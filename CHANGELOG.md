@@ -26,8 +26,8 @@ Work from before this file started is in the git history.
   reporting; content reports; secret scanning with push protection; Dependabot
   security updates; the dependency graph; malware alerts; Copilot Autofix
   off), closing T72 and narrowing T3 and T64; updates T50; and adds T85, T86
-  (a check script for the pinned skills) and T87 (docs/08 §2.4 in step with
-  the ruleset).
+  (a check script for the pinned skills), T87 (docs/08 §2.4 in step with
+  the ruleset) and T88 (checking vendored skills for upstream updates).
 
 ## 2026-11-02
 
