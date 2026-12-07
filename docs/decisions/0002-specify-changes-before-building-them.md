@@ -38,7 +38,7 @@ reviewed in rounds and merged before its code, because it uses the review
 rounds and stop rules CLAUDE.md already has, and takes Spec Kit's best steps
 as practice (clarify before review, a check of the requirements themselves,
 showing each requirement met) without its tool and conventions. Spec 0001 (R1
-to R11) sets it out. A trivial change (R4) needs no spec, and an urgent fix
+to R11) sets it out. A change R4 exempts needs no spec, and an urgent fix
 may skip it with the maintainer's say-so, its spec written afterwards.
 
 ### Consequences
