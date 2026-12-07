@@ -27,7 +27,7 @@ Work from before this file started is in the git history.
   security updates; the dependency graph; malware alerts; Copilot Autofix
   off), closing T72 and narrowing T3 and T64; updates T50; and adds T85, T86
   (a check script for the pinned skills), T87 (docs/08 §2.4 in step with
-  the ruleset) T88 (checking vendored skills for upstream updates)
+  the ruleset), T88 (checking vendored skills for upstream updates)
   and T89 (a review benchmark built from our own history).
 
 ## 2026-11-02
