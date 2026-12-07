@@ -22,8 +22,9 @@ matter to how:
   any more often than no skill did;
 - its gates showed no measurable gain on its senior rate, at about twice
   the time;
-- a one-line prompt ("You are a senior backend engineer…") got about three
-  quarters of its overall gain on change tasks.
+- a one-line prompt ("You are a senior backend engineer…") matched about
+  three quarters of its overall gain across all its tasks with one model
+  (Sonnet), and less with the other (Haiku).
 
 How should SeniorGate be brought in, if at all?
 
@@ -111,8 +112,8 @@ review brief templates state the cap and the leaving out of nits (R11).
 
 ### A one-line persona prompt
 
-- Good, because it is one sentence, and got about three quarters of
-  SeniorGate's gain on change tasks.
+- Good, because it is one sentence, and matched about three quarters of
+  SeniorGate's overall gain with one of the two models tested.
 - Bad, because on review tasks it did worse than no skill, where
   SeniorGate's review mode did better.
 

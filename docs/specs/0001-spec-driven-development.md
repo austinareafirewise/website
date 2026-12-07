@@ -352,8 +352,10 @@ check: how a reviewer tells it is met.
   pull request without a spec; T15 (automated review) uses the tracked
   brief templates. Each says what we did before and why it changed.
   - *Check:* each named place says so, and a search of the repository for
-    "scope and threat model", "reviewer's brief", "every material
-    finding", "Nit or question" and "A nit is fixed" finds nothing out of
+    "scope and threat model", "reviewer's brief" and "every material
+    finding", and of CLAUDE.md for the word "nit" in any case (which
+    catches its review steps 4 and 6 and "nit fixes" under "When to
+    stop", however they are formatted or wrapped), finds nothing out of
     step.
 
 ## Threat model
