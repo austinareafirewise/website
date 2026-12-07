@@ -134,6 +134,7 @@ even when it is harder. IDs are never reused.
 | T30 | A `pre-merge-commit` hook, so a local merge with no conflict is checked like a commit. | PR #4 review | Low | Medium | — | — |
 | T31 | Harden the secrets check against changes made on a branch, and decide about tags (the cases are in PR #3's description, under "Follow-ups"). Follows T3. | PR #3 review | Low | Medium | Org owner (ruleset) | T3 |
 | T32 | The GitHub check and the deploy gate decide "binary" slightly differently (both fail closed). | PR #3 review | Low | Medium | — | — |
+| T88 | Check every skill vendored into `.claude/skills/` (SeniorGate's today) for new upstream versions on a schedule: for example, a scheduled GitHub Actions job that compares each pinned commit with the source repository's latest release or commit and opens a reminder when they differ. Each update is then a pull request of its own, in which the changed skill text is read and the pin and its SHAs move together (spec 0001, ADR 0004). | Maintainer | Low | Medium | — | — |
 
 ## Notes
 
