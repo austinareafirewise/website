@@ -18,7 +18,11 @@ Work from before this file started is in the git history.
   its hooks or benchmark). It changes no process yet; the pull request that
   builds it will. Also brings in three corrections that #14's final check of
   facts found: T82 and T84 in TODO.md, and the wording of #14's own entry
-  below. Adds T85 (a guide missing from `docs/README.md`'s index).
+  below. Adds T85 (a guide missing from `docs/README.md`'s index). Records
+  the GitHub settings the maintainer applied on 2026-12-07 (docs/08 §2.4's
+  ruleset, squash-only merges, deleting merged branches, private
+  vulnerability reporting, content reports): closes T72, and narrows T3 and
+  T64 to what is left.
 
 ## 2026-11-02
 
