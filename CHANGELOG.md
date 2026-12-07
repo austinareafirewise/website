@@ -15,15 +15,19 @@ Work from before this file started is in the git history.
   specified, reviewed in rounds and approved before its code is written; how
   code is then reviewed against it; how architectural decisions are recorded
   as ADRs in MADR's format; that every spec and ADR is kept for good; and how
-  SeniorGate's skills come in (pinned, without its hooks, gate script or
-  benchmark; ADR 0004). It changes no process yet; the pull request that
-  builds it will. Also brings in three corrections that #14's final check of
-  facts found (T82 and T84 in TODO.md, and the wording of #14's own entry
-  below); records the GitHub settings the maintainer applied on 2026-12-07
-  (docs/08 §2.4's ruleset, squash-only merges, deleting merged branches,
-  private vulnerability reporting, content reports), closing T72 and narrowing
-  T3 and T64; and adds T85 (a guide missing from `docs/README.md`'s index) and
-  T86 (a check script for the pinned skills).
+  SeniorGate's skills come in, pinned, with its cap of five findings a review
+  round but without its hooks, gate script or benchmark (ADR 0004). It changes
+  no process yet; the pull request that builds it will. Also brings in three
+  corrections that #14's final check of facts found (T82 and T84 in TODO.md,
+  and the wording of #14's own entry below); records the GitHub settings the
+  maintainer applied on 2026-12-07 (the ruleset of docs/08 §2.4, with
+  "Restrict creations" and "Require branches to be up to date before merging"
+  besides; squash-only merges; deleting merged branches; private vulnerability
+  reporting; content reports; secret scanning with push protection; Dependabot
+  security updates; the dependency graph; malware alerts; Copilot Autofix
+  off), closing T72 and narrowing T3 and T64; updates T50; and adds T85, T86
+  (a check script for the pinned skills) and T87 (docs/08 §2.4 in step with
+  the ruleset).
 
 ## 2026-11-02
 
