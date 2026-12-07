@@ -11,4 +11,4 @@ an accepted one is never rewritten, only superseded.
 | [0001](0001-record-architecture-decisions.md) | Record architectural decisions as ADRs, in MADR's format | proposed |
 | [0002](0002-specify-changes-before-building-them.md) | Specify every change but a trivial one before building it, with our own process | proposed |
 | [0003](0003-keep-every-spec-and-adr.md) | Keep every spec and ADR, whatever becomes of it | proposed |
-| [0004](0004-use-seniorgate-skills-pinned-without-hooks.md) | Use SeniorGate's skills, copied and pinned, without its hooks, gate script or benchmark | proposed |
+| [0004](0004-use-seniorgate-skills-with-review-cap.md) | Use SeniorGate's skills, copied and pinned, with its review cap, without its hooks, gate script or benchmark | proposed |

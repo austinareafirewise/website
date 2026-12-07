@@ -26,21 +26,20 @@ How should a change be specified, and with what?
 
 ## Considered Options
 
-- Our own process in the repository: one spec file per change in
-  `docs/specs/`, reviewed in rounds, merged before its code
-- GitHub Spec Kit, installed
-- Kiro's layout: three files per change (requirements, design, tasks)
-- Keep the scope statement in the pull request description
+- Our own process
+- GitHub Spec Kit
+- Kiro's three files
+- Keep the scope statement
 
 ## Decision Outcome
 
-Chosen option: "Our own process in the repository", because it uses the
-review rounds and stop rules CLAUDE.md already has, and takes Spec Kit's
-best steps as practice (clarify before review, a check of the requirements
-themselves, a cross-check before building, showing each requirement met)
-without its tool and conventions. Spec 0001 (R1 to R11) sets it out. A
-trivial change (R4) needs no spec, and an urgent fix may skip it with the
-maintainer's say-so, its spec written afterwards.
+Chosen option: "Our own process": one spec file per change in `docs/specs/`,
+reviewed in rounds and merged before its code, because it uses the review
+rounds and stop rules CLAUDE.md already has, and takes Spec Kit's best steps
+as practice (clarify before review, a check of the requirements themselves,
+showing each requirement met) without its tool and conventions. Spec 0001 (R1
+to R11) sets it out. A trivial change (R4) needs no spec, and an urgent fix
+may skip it with the maintainer's say-so, its spec written afterwards.
 
 ### Consequences
 

@@ -23,18 +23,17 @@ stay in the repository?
 
 ## Considered Options
 
-- Keep every spec and ADR for good, built, withdrawn, rejected or
-  superseded, each with its status
-- Keep only the specs that were built and the ADRs that were accepted
+- Keep everything
+- Keep only what was built or accepted
 
 ## Decision Outcome
 
-Chosen option: "Keep every spec and ADR for good", because a withdrawn spec
-or a rejected ADR records an option that was weighed, which otherwise
-would have to be weighed again. A spec that won't be built still merges,
-marked *withdrawn* with the reason, and an ADR that won't be accepted
-merges as *rejected*; an accepted ADR is never rewritten, only superseded
-(spec 0001, R1, R2, R14, R17).
+Chosen option: "Keep everything", built, withdrawn, rejected or superseded,
+each with its status, because a withdrawn spec or a rejected ADR records an
+option that was weighed, which otherwise would have to be weighed again. A
+spec that won't be built still merges, marked *withdrawn* with the reason, and
+an ADR that won't be accepted merges as *rejected*; an accepted ADR is never
+rewritten, only superseded (spec 0001, R1, R2, R14, R17).
 
 ### Consequences
 

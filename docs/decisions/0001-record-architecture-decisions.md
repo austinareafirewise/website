@@ -27,19 +27,17 @@ not what else was weighed or why. How should those decisions be recorded?
 
 ## Considered Options
 
-- Architectural Decision Records in MADR's format, in `docs/decisions/`
-- Michael Nygard's original, shorter ADR format
-- Keep recording decisions in CLAUDE.md, pull request descriptions and the
-  changelog
+- MADR
+- Nygard's format
+- Keep things as they are
 
 ## Decision Outcome
 
-Chosen option: "Architectural Decision Records in MADR's format", because it
-keeps the options and their pros and cons beside the outcome, and its
-*Confirmation* part asks how we will know a decision is followed, which
-suits this repository's rule to test, not assert. Spec 0001 (R14 to R18)
-says where ADRs live, what they hold, when one is needed, and how one is
-reviewed and kept.
+Chosen option: "MADR", in `docs/decisions/`, because it keeps the options and
+their pros and cons beside the outcome, and its *Confirmation* part asks how
+we will know a decision is followed, which suits this repository's rule to
+test, not assert. Spec 0001 (R14 to R18) says where ADRs live, what they hold,
+when one is needed, and how one is reviewed and kept.
 
 ### Consequences
 

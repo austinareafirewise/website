@@ -1,0 +1,119 @@
+---
+status: proposed
+date: 2026-12-07
+decision-makers: the maintainer
+consulted: Claude (reading SeniorGate's repository), independent reviewers of #15
+informed: anyone who works on this repository
+---
+
+# Use SeniorGate's skills, copied and pinned, with its review cap, without its hooks, gate script or benchmark
+
+## Context and Problem Statement
+
+SeniorGate (<https://github.com/moelsaka01/seniorgate>, MIT) is a set of
+four Claude Code skills, a gate script its hooks can run, and a benchmark,
+SeniorBench. The maintainer wants it brought in. Its own published results
+matter to how:
+
+- its gain on review tasks came almost entirely from cleaner reviews with
+  fewer extra findings, the result of its cap of five findings and its
+  leaving out of nits; it didn't find the defect a human reviewer found
+  any more often than no skill did;
+- its gates showed no measurable gain, at about twice the time;
+- a one-line prompt ("You are a senior backend engineer…") got about three
+  quarters of its overall gain on change tasks.
+
+How should SeniorGate be brought in, if at all?
+
+## Decision Drivers
+
+- Third-party text every session loads should be pinned and read, so it
+  can't change unseen.
+- No third-party code should run on the maintainer's computer or in CI
+  unless it has been read in full and earns its place.
+- Review rounds should converge: fewer findings of little weight per round
+  helps them finish within CLAUDE.md's five-round limit.
+- CLAUDE.md's rules win wherever SeniorGate's differ, except where a
+  decision like this one adopts SeniorGate's rule.
+
+## Considered Options
+
+- Copied skills with the review cap
+- Copied skills without the review cap
+- SeniorGate's plugin
+- A one-line persona prompt
+- No SeniorGate
+
+## Decision Outcome
+
+Chosen option: "Copied skills with the review cap", because it keeps the
+part of SeniorGate its results support (reviews capped at five findings,
+most severe first, without nits) along with its change discipline and its
+way of writing a finding, and runs no third-party code. The four skill
+files are copied into `.claude/skills/`, pinned by commit and blob SHA;
+code, spec and ADR reviews use its review mode as written, on our own
+severity scale, while a check of factual claims stays uncapped; and
+SeniorGate's ranking that puts documentation "last or not at all", and its
+optional gate step, don't apply (spec 0001, R11, R12, R18). SeniorBench
+isn't run: it takes hundreds of runs on tasks unrelated to this repository.
+
+### Consequences
+
+- Good, because each review round brings at most five findings, the most
+  severe first, so rounds stay focused and are more likely to finish
+  within the five-round limit.
+- Good, because the skills are available to every session at a known,
+  read version, and no third-party code runs.
+- Bad, because a capped round can hold back a real problem past the fifth
+  until a later round; CLAUDE.md's stop rule that the count "doesn't fall"
+  can't be judged from a round that hit the cap.
+- Bad, because the benefit of SeniorGate's change discipline and finding
+  format, beyond what a one-line prompt gives, is unmeasured.
+- Bad, because the copies must be updated by hand, in a pull request of
+  their own, and until a check script exists (TODO.md, T86) an edited copy
+  is caught only by reading its diff in review.
+
+### Confirmation
+
+Each copied file's git blob SHA matches the one spec 0001 (R12) lists; no
+file from SeniorGate's `checks/` or `hooks/` folders is tracked; and the
+review brief templates state the cap and the leaving out of nits (R11).
+
+## Pros and Cons of the Options
+
+### Copied skills with the review cap
+
+- Good, because it keeps the part SeniorGate's results support.
+- Good, because the version is fixed and reviewed, and no code runs.
+- Bad, because capped rounds can hold real problems back a round.
+
+### Copied skills without the review cap
+
+- Good, because every material finding is reported each round.
+- Bad, because it keeps only the parts of SeniorGate with no measured
+  benefit, and rounds have more findings of little weight.
+
+### SeniorGate's plugin
+
+- Good, because it is SeniorGate as its author ships it.
+- Bad, because its hooks run its script on every session start, file edit
+  and stop (the script gates only when opted in), the script hasn't been
+  read in full, and the gates showed no measurable gain.
+
+### A one-line persona prompt
+
+- Good, because it is one sentence, and got about three quarters of
+  SeniorGate's gain on change tasks.
+- Bad, because on review tasks it did worse than no skill, where
+  SeniorGate's review mode did better.
+
+### No SeniorGate
+
+- Good, because there is nothing to pin or maintain.
+- Bad, because we lose its review cap and finding format.
+
+## More Information
+
+Spec 0001 (`docs/specs/0001-spec-driven-development.md`). SeniorGate at
+commit `acdba327a9ee78f08613e5b2a18e38ddf8a7b62c`: its README and
+RESULTS.md report the results above.

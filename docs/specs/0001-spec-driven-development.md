@@ -7,8 +7,11 @@
   - SeniorGate's skills only, pinned, with no hooks, gate script or
     benchmark;
   - a spec for every change except trivial ones;
-  - reviewers report every material finding, written SeniorGate's way, with
-    no cap on their number;
+  - reviewers write findings SeniorGate's way; at first with no cap on
+    their number, then, after review round 4 showed that SeniorGate's
+    measured gain came from its cap, with its cap of five findings and its
+    leaving out of nits, in code, spec and ADR reviews (not in a check of
+    facts);
   - a spec always merges in a pull request of its own, before its code;
   - a change to an approved spec gets review rounds when it adds, removes
     or alters a requirement, and otherwise a check of its factual claims;
@@ -63,8 +66,6 @@ with the options weighed and why one was chosen.
 - A script or CI job that checks the pinned skills. It is a TODO.md item
   (T86); until then the skills' text is read in review whenever it
   changes.
-- Prompt caching. Claude Code already caches its own requests, and this
-  repository makes no Claude API calls of its own.
 - Writing specs for work already done, or ADRs for decisions made before
   this spec (R19).
 - Anything on the website, in AWS, or in GitHub's settings.
@@ -79,6 +80,8 @@ check: how a reviewer tells it is met.
 - **R1. Where specs live, and that all are kept.** Each spec is one file,
   `docs/specs/NNNN-<slug>.md`, numbered in order from 0001; a number is
   never reused, and the slug is neutral, since it is public once pushed.
+  A number is taken when its spec merges: before merging, it is checked
+  against `main`, and renumbered if another spec took it first.
   Every spec written is kept for good, whatever becomes of it: a spec that
   won't be built still merges, with its status set to *withdrawn* and the
   reason. `docs/specs/README.md` lists every spec with its status.
@@ -86,36 +89,38 @@ check: how a reviewer tells it is met.
     deleted and withdrawn specs still merge.
 - **R2. Status.** A spec's first lines give its status: *draft*;
   *approved*; *implemented*; *withdrawn* (with the reason); or *superseded
-  by NNNN*. Its own pull request sets *approved* after its final check of
-  facts, in the commit the maintainer is then asked to approve; it becomes
-  true at the merge. Later changes of status are made in the pull request
-  that causes them, with the index updated to match, and are checked with
-  that pull request's other factual claims, not in review rounds.
+  by NNNN*. Its own pull request sets *approved*, in the spec and in the
+  index, after its final check of facts, in the commit the maintainer is
+  then asked to approve; it becomes true at the merge. Later changes of
+  status are made in the pull request that causes them, again in both,
+  and are checked with that pull request's other factual claims, not in
+  review rounds.
   - *Check:* CLAUDE.md states the statuses and who sets each.
 - **R3. What a spec holds.** `docs/specs/TEMPLATE.md` gives, in order: a
-  header (title; status; who asked for it and when; the decisions, each
-  with who made it and when); Problem; Goals; Non-goals; Requirements, each
-  with an ID and an acceptance check a reviewer can run or read; Threat
-  model; Principles and rules touched (from CLAUDE.md); Design, each
-  decision naming its ADR; Files and documents affected; Test plan,
+  header (title; status; who asked for it and when; the decisions, each with
+  who made it and when); Problem; Goals; Non-goals; Requirements, each with an
+  ID and an acceptance check a reviewer can run or read; Threat model;
+  Principles and rules touched (from CLAUDE.md); Design, naming each ADR it
+  relies on or creates (R16); Files and documents affected; Test plan,
   negative tests included; Rollout and rollback (whether it publishes the
   site, needs AWS access or a setting changed); Open questions; Follow-ups
   known when it was written. A section that doesn't apply says "None".
   - *Check:* the template exists with that header and those sections; this
     spec follows it.
 - **R4. When a spec is needed.** Every change needs an approved spec before
-  its code is written, except: a typo or wording fix that changes no
-  meaning; a revert of a merged change (docs/08 §2.5); a commit brought in
-  under "Nothing waits outside the repository"; a pull request that
-  changes only TODO.md and its changelog entry; Dependabot's updates; a
-  pull request that only adds specs or ADRs or changes their status; and a
-  new pin of SeniorGate's skills (R12). An urgent fix (a live weakness or
-  outage) may also skip the spec with the maintainer's say-so in the
-  conversation; its spec, recording what was built, follows in a pull
-  request of its own, with status *implemented*, checked as facts. A pull
-  request without a spec states its scope and threat model in its
-  description, as before, and that is its reviewers' yardstick. Work that
-  turns out not to be trivial stops until it has a spec.
+  its code is written, except: a typo or wording fix that changes no meaning;
+  a revert of a merged change (docs/08 §2.5); a commit brought in under
+  "Nothing waits outside the repository"; a pull request that changes only
+  TODO.md and its changelog entry; Dependabot's updates; a pull request that
+  only adds or changes specs or ADRs (reviewed as R8 and R17 say); and a new
+  pin of SeniorGate's skills (R12). An urgent fix (a live weakness or outage)
+  may also skip the spec with the maintainer's say-so in the conversation; the
+  urgent pull request adds a TODO.md item for the spec it owes, and that spec,
+  recording what was built, follows in a pull request of its own, with status
+  *implemented*, checked as facts. A pull request without a spec states its
+  scope and threat model in its description, as before, and that is its
+  reviewers' yardstick. Work that turns out not to be trivial stops until it
+  has a spec.
   - *Check:* CLAUDE.md states the rule, each exception, the urgent path,
     the scope statement for a pull request without a spec, and what
     happens to work that grows.
@@ -123,7 +128,8 @@ check: how a reviewer tells it is met.
   area that needs work in general terms only, as TODO.md does; its
   requirements and checks are written so they don't describe the
   weakness. The details live in `.claude/state/specs/NNNN-details.md`
-  until the fix merges, and the reviewers read them there. Once it merges,
+  until the fix merges, and the reviewers read them there (the brief names
+  the file, R11). Once it merges,
   the details are added to the spec in a pull request checked as facts
   (R8). No ADR describes a weakness that isn't fixed: an ADR for such a
   decision is written after the fix merges.
@@ -190,16 +196,26 @@ check: how a reviewer tells it is met.
   reviewer's brief ("Reviewing a pull request", step 1 of "One round";
   "Keeping state on local disk", "Agents do the same"), with its own
   yardstick: the spec, the ADR, the spec and its ADRs (or a scope
-  statement, R4), or the claims to check. Each tells the reviewer to write
-  findings as SeniorGate's review mode does (anchored on the line to
-  change, one cause per finding, "when X, then Y instead of Z"), on our
-  severity scale and bar rather than SeniorGate's, and to set aside the
-  parts of the `seniorgate-core` skill that conflict with ours: its cap of
-  five findings, its leaving out of nits, and its ranking that puts
-  documentation "last or not at all". Every material finding is reported.
+  statement, R4), or the claims to check. It names, as readable, any file
+  of details R5 holds back. Like any document, it follows "No code in
+  documents": a procedure it needs lives in a script it names. The three
+  review templates tell the reviewer to use SeniorGate's review mode as
+  written: each finding anchored on the line to change, one cause per
+  finding, "when X, then Y instead of Z"; at most five findings, the most
+  severe first; nits left out. They keep our severity scale and bar
+  (blocking, should fix, question) rather than SeniorGate's, and set aside
+  its ranking that puts documentation "last or not at all". The
+  fact-check template is uncapped: every false claim is reported. A spec
+  pull request that also holds ADRs gets one reviewer a round, whose brief
+  is the spec template with the ADR template's additions. Since a round
+  stops at five, a round that reports five blocking or should-fix findings
+  doesn't count toward CLAUDE.md's stop rule that the count "doesn't fall
+  from one round to the next".
   - *Check:* the four templates exist; each is checked against those two
-    CLAUDE.md passages, and each names the three parts of the skill it
-    sets aside.
+    CLAUDE.md passages and "No code in documents"; the review templates
+    state the cap, the leaving out of nits, our severity scale and the
+    ranking set aside; the fact-check template states it is uncapped;
+    CLAUDE.md states the stop-rule exception.
 
 ### SeniorGate
 
@@ -215,14 +231,15 @@ check: how a reviewer tells it is met.
   | `seniorgate-backend` | `23dddf9f8d87281916d5898cbb9a74ed1a809ab9` |
   | `seniorgate-devops` | `4cd29c619e922ee0ac1b11a73d2c2a9f177dfb79` |
   | `seniorgate-data-engineer` | `43ea6e45e804ef7f3abe79e75c0fdc979a635a45` |
+  | `LICENSE` (to `.claude/skills/LICENSE`) | `12eef9da780750b41ae62c986e30b7cd343a7e51` |
 
   `.claude/skills/SENIORGATE.md` names the source, the commit, each path
-  and SHA, and the licence, which is copied beside it as `LICENSE` (blob
-  `12eef9da780750b41ae62c986e30b7cd343a7e51`). Nothing from SeniorGate's
+  and SHA, and the licence. Nothing from SeniorGate's
   `checks/` or `hooks/` folders is copied. A new pin is a pull request of
   its own, in which the changed skill text is read.
-  - *Check:* `git hash-object` of each copied file matches the table; no
-    `checks/` or `hooks/` file is tracked.
+  - *Check:* `git hash-object` of each of the five copied files matches the
+    table; `SENIORGATE.md` names the commit and every path and SHA in it;
+    no `checks/` or `hooks/` file is tracked.
 - **R13. What git tracks under `.claude/`.** `.gitignore` ignores
   everything under `.claude/` except `.claude/skills/` (`.claude/*`, then
   `!.claude/skills/`; a rule for `.claude/` itself can't be undone for a
@@ -237,7 +254,8 @@ check: how a reviewer tells it is met.
 
 - **R14. Where ADRs live, and that all are kept.** Each ADR is one file,
   `docs/decisions/NNNN-<title-with-dashes>.md`, numbered in order from
-  0001, never reused, with a neutral title. Every ADR written is kept for
+  0001, never reused, with a neutral title; a number is taken as R1 says
+  for specs. Every ADR written is kept for
   good, whatever its status. `docs/decisions/README.md` lists every ADR
   with its status.
   - *Check:* the folder and its index exist; CLAUDE.md says ADRs are never
@@ -265,7 +283,8 @@ check: how a reviewer tells it is met.
   - *Check:* CLAUDE.md gives this test.
 - **R17. How an ADR is reviewed and accepted.** A new ADR comes in the spec
   pull request that needs it, or in a pull request of its own, and is
-  reviewed in the same rounds, with the ADR brief (R11) adding: the
+  reviewed in the same rounds by the same reviewer, whose brief (R11)
+  adds: the
   options were real and fairly described, the consequences name the bad
   as well as the good, and the confirmation can be checked. Its status
   follows R2's rule: *accepted* after the final check of facts, becoming
@@ -278,7 +297,9 @@ check: how a reviewer tells it is met.
 - **R18. Claude and reviewers use ADRs, and CLAUDE.md comes first.**
   CLAUDE.md tells Claude to read the accepted ADRs for an area before
   changing it, and to propose an ADR when a change makes a decision R16
-  covers. A change that contradicts an accepted ADR, without one
+  covers; when that happens during an implementation pull request, work on
+  that part stops until the ADR merges in a pull request of its own (R17).
+  A change that contradicts an accepted ADR, without one
   superseding it, is a should-fix or blocking finding. CLAUDE.md also says
   that wherever SeniorGate's skills differ from it, in a change or a
   review, CLAUDE.md wins, and that `seniorgate-core`'s optional gate step
@@ -305,7 +326,8 @@ check: how a reviewer tells it is met.
   pull request without a spec; T15 (automated review) uses the tracked
   brief templates. Each says what we did before and why it changed.
   - *Check:* each named place says so, and a search of the repository for
-    "scope and threat model" and for "brief" finds nothing out of step.
+    "scope and threat model", "reviewer's brief" and "every material
+    finding" finds nothing out of step.
 
 ## Threat model
 
@@ -321,7 +343,7 @@ and no ADR describes one (R5).
 The standard; "Ground rules": every change through a pull request, treat
 the repository as public (R1, R5, R14), merging and approval (R2, R8, R17);
 "Keeping state on local disk" (R5, R11); "Tracking work" (R5, R19, R20);
-"Keeping the documents right" (R20); "Reviewing a pull request" (R7, R9,
+"Keeping the documents right" (R11, R20); "Reviewing a pull request" (R7, R9,
 R11, R18); the lesson that rounds converge only with a stated scope, which
 a spec now gives.
 
@@ -331,8 +353,9 @@ a spec now gives.
 - **Specify every change but a trivial one, with our own in-repo process
   rather than GitHub Spec Kit, one file per spec** (ADR 0002).
 - **Keep every spec and ADR, built or not** (ADR 0003).
-- **Copy SeniorGate's skills, pinned, without its hooks, gate script or
-  benchmark, with CLAUDE.md taking precedence** (ADR 0004).
+- **Copy SeniorGate's skills, pinned, with its review cap, without its
+  hooks, gate script or benchmark, with CLAUDE.md taking precedence
+  elsewhere** (ADR 0004).
 
 ## Files and documents affected
 
@@ -349,11 +372,12 @@ Claude's memory notes on how work is done.
 
 ## Test plan
 
-- R12: `git hash-object` on each copied file against the table; `git
+- R12: `git hash-object` on each of the five copied files against the
+  table; `git
   ls-files .claude/skills` lists no `checks/` or `hooks/` path.
 - R13: `git check-ignore -v` on the five paths R13 names, in the checkout
   and in a scratch repository with stand-in files.
-- R20: a repository-wide search for "scope and threat model" and "brief".
+- R20: a repository-wide search for the phrases R20's check names.
 - The rest is documentation, checked by the review rounds.
 
 ## Rollout and rollback
@@ -361,10 +385,13 @@ Claude's memory notes on how work is done.
 No site publish, no AWS, no GitHub setting. The process applies to every
 change started after the pull request that builds it merges, and to that
 pull request itself (R10); work in progress then finishes under the old
-rules. Rollback: revert the building pull request and set this spec's
-status to *withdrawn* with the reason; this spec and ADRs 0001 to 0004 come
-in this pull request and stay, as R1 and R14 require, and the ADRs are set
-to *deprecated*.
+rules. ADRs 0001 to 0004 are accepted when this spec merges, but the
+process they describe takes effect only when the building pull request
+merges; until then no change is held to it. Rollback: revert the building
+pull request and set this spec's status to *withdrawn* with the reason;
+this spec and the ADRs come in this pull request and stay, as R1 and R14
+require; ADRs 0001, 0002 and 0004 are set to *deprecated*, and ADR 0003,
+which keeps them, stays accepted.
 
 ## Open questions
 
