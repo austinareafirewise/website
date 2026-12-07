@@ -10,19 +10,20 @@ Work from before this file started is in the git history.
 
 - **Spec 0001: specify a change, and record its decisions, before building
   it** ([#15](https://github.com/austinareafirewise/website/pull/15)). At the
-  maintainer's request, the first spec, in a new folder `docs/specs/`: how a
-  change will be specified, reviewed in rounds and approved before its code is
-  written; how code is then reviewed against it; how architectural decisions
-  will be recorded as ADRs (MADR, in `docs/decisions/`); that every spec and
-  ADR is kept for good; and how SeniorGate's skills come in (pinned, without
-  its hooks or benchmark). It changes no process yet; the pull request that
+  maintainer's request, the first spec, in a new folder `docs/specs/`, and the
+  first four ADRs, in a new folder `docs/decisions/`: how a change will be
+  specified, reviewed in rounds and approved before its code is written; how
+  code is then reviewed against it; how architectural decisions are recorded
+  as ADRs in MADR's format; that every spec and ADR is kept for good; and how
+  SeniorGate's skills come in (pinned, without its hooks, gate script or
+  benchmark; ADR 0004). It changes no process yet; the pull request that
   builds it will. Also brings in three corrections that #14's final check of
-  facts found: T82 and T84 in TODO.md, and the wording of #14's own entry
-  below. Adds T85 (a guide missing from `docs/README.md`'s index). Records
-  the GitHub settings the maintainer applied on 2026-12-07 (docs/08 §2.4's
-  ruleset, squash-only merges, deleting merged branches, private
-  vulnerability reporting, content reports): closes T72, and narrows T3 and
-  T64 to what is left.
+  facts found (T82 and T84 in TODO.md, and the wording of #14's own entry
+  below); records the GitHub settings the maintainer applied on 2026-12-07
+  (docs/08 §2.4's ruleset, squash-only merges, deleting merged branches,
+  private vulnerability reporting, content reports), closing T72 and narrowing
+  T3 and T64; and adds T85 (a guide missing from `docs/README.md`'s index) and
+  T86 (a check script for the pinned skills).
 
 ## 2026-11-02
 
