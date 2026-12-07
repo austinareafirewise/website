@@ -135,6 +135,7 @@ even when it is harder. IDs are never reused.
 | T31 | Harden the secrets check against changes made on a branch, and decide about tags (the cases are in PR #3's description, under "Follow-ups"). Follows T3. | PR #3 review | Low | Medium | Org owner (ruleset) | T3 |
 | T32 | The GitHub check and the deploy gate decide "binary" slightly differently (both fail closed). | PR #3 review | Low | Medium | — | — |
 | T88 | Check every skill vendored into `.claude/skills/` (SeniorGate's today) for new upstream versions on a schedule: for example, a scheduled GitHub Actions job that compares each pinned commit with the source repository's latest release or commit and opens a reminder when they differ. Each update is then a pull request of its own, in which the changed skill text is read and the pin and its SHAs move together (spec 0001, ADR 0004). | Maintainer | Low | Medium | — | — |
+| T89 | A benchmark of how well our review briefs and SeniorGate's skills find problems, built from this repository's own review history: replay the diffs reviewed in #11 to #15, whose findings were reproduced, with and without the skills and the cap, and score how many known findings come back and how many extra ones; with a spec and ADR of its own, which may revisit ADR 0004. In place of SeniorGate's own benchmark, which runs on tasks unrelated to this repository. | Maintainer | Low | Hard | Maintainer (the cost of the model runs) | — |
 
 ## Notes
 
