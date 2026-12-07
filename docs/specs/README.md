@@ -6,4 +6,4 @@ spec ever written stays here, whatever its status (ADR 0003).
 
 | Spec | Title | Status |
 | --- | --- | --- |
-| [0001](0001-spec-driven-development.md) | Specify a change, and record its decisions, before building it | draft |
+| [0001](0001-spec-driven-development.md) | Specify a change, and record its decisions, before building it | approved |
