@@ -6,6 +6,18 @@ history records), naming any [TODO.md](TODO.md) items it closed. How this file
 is kept is in [CLAUDE.md](CLAUDE.md#tracking-work-todomd-and-changelogmd).
 Work from before this file started is in the git history.
 
+## 2026-12-07
+
+- **Spec 0001: specify a change before building it**
+  ([#15](https://github.com/austinareafirewise/website/pull/15)). At the
+  maintainer's request, the first spec, in a new folder `docs/specs/`: how a
+  change will be specified, reviewed in rounds and approved before its code
+  is written, how code is then reviewed against it, and how SeniorGate's
+  skills come in (pinned, without its hooks or benchmark). It changes no
+  process yet; the pull request that builds it will. Also brings in three
+  corrections that #14's final check of facts found: T82 and T84 in TODO.md,
+  and the wording of #14's own entry below.
+
 ## 2026-11-02
 
 - **Fail the security scan on any new Semgrep finding**
