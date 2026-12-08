@@ -1157,5 +1157,4 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   checked about every 15 seconds (a subagent's state file, a command's
   log, CI's status), so that when it ends, or stalls, the next step
   starts at once rather than up to a minute later. The maintainer asked
-  for this on 2026-12-08, after closer watching had cut the idle time
-  between steps.
+  for this on 2026-12-08.
