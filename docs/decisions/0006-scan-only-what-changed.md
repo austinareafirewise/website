@@ -101,7 +101,8 @@ pass; a pull request changing only Markdown shows the skips.
   where the job isn't one of a matrix.
 - Bad, because a job-level `if:` can't read the `matrix` context, so for
   **Security scan**, one matrix of jobs, it can't skip one tool and not
-  another: each tool would need a job of its own.
+  another: each tool would need a job of its own. Deciding inside each
+  job, as the chosen option does, lets every scanner decide for itself.
 - Bad, because the job shows only as skipped, with no log to say why.
 - Bad, because the decision runs in a job of its own, apart from the scan
   it governs.

@@ -20,6 +20,10 @@
     image: its job runs on the runner itself, and runs the pinned image
     in a step only when there is something to check (the maintainer,
     after round 3).
+  - Each scanner decides for itself whether it has anything new, inside
+    its own job, through a script that wraps it; no job reads another
+    job's decision, and nothing depends on reading the matrix (the
+    maintainer, during round 4).
 
 ## Problem
 
@@ -207,9 +211,12 @@ checks"), and this change gives no new way to do so.
   script and the decision both read (R3), extending what
   `.github/scripts/security-scan.sh`'s `pick` patterns and
   `.githooks/file-types` hold today.
-- Each workflow runs the decision as its first step after checkout,
-  fetching `main` and enough history to find the base; later steps run
-  only when it says `scan` (R5). The matrix in **Security scan** stays.
+- Each job runs the decision for its own check, and only its own, as
+  its first step after checkout, fetching `main` and enough history to
+  find the base; its later steps run only when it says `scan` (R5). In
+  **Security scan** each matrix job passes its tool's name to the same
+  wrapping script, so every scanner decides on its own; nothing is
+  decided at the job level or across jobs.
 - The Accessibility check's job loses its `container:` and runs on the
   runner: after the decision, a step runs the Playwright image, still
   pinned by digest, with the checkout mounted, and installs the pinned
