@@ -52,7 +52,8 @@ does.
 ## Goals
 
 - **G1.** A check with nothing new to scan passes in seconds, saying
-  why; a check with anything new runs its whole scan, as today.
+  why; a check with anything new runs its whole scan, as today (apart
+  from where shellcheck searches for its disable directive, R3).
 - **G2.** No change a check would read goes unscanned because of this:
   when a check can't tell what changed, it scans in full.
 - **G3.** The rule holds for every check, including ones added later, and
@@ -91,7 +92,8 @@ check: how a reviewer tells it is met.
   - on `main`: the commit `main` pointed at before the push.
   A run that isn't a push (the weekly run, a run started by hand) has no
   base: every check scans in full. Whenever a check scans, it runs its
-  whole existing scan, unchanged: this spec decides only whether it
+  whole existing scan, unchanged apart from where shellcheck searches
+  for its disable directive (R3): this spec decides only whether it
   scans, never what it reads once it does.
   - *Check:* the tests of R9 show each case.
 - **R3. What each check reads, in one place.** Each check has one
@@ -106,7 +108,12 @@ check: how a reviewer tells it is met.
   shellcheck's search for its disable directive covers only the files
   shellcheck reads: shell scripts (by extension or first line) and the
   files they source, which it follows (`--external-sources`; it reads no
-  settings file, `--norc`), such as `.githooks/file-types`. Today it
+  settings file, `--norc`). The sourced files are found on each run from
+  the scripts themselves (their `source` and `.` lines, and their
+  `# shellcheck source=` directives), never kept as a list; a source
+  that can't be resolved to a tracked file is a can't-tell case (R4).
+  Today these are `.githooks/file-types` and `.github/scan/tools.env`.
+  Today it
   covers every tracked text file, so it would scan whenever any text
   file changed, a Markdown file included. zizmor searches text files
   under `.github/` for its ignore comment, so it scans when one changes.
@@ -123,7 +130,8 @@ check: how a reviewer tells it is met.
     check scan; for the Accessibility check, a change to a style sheet
     under `src/` and one to a training lesson each scan; for shellcheck,
     a disable directive in a file a script sources, without an extension,
-    still fails it, and a change to that file scans.
+    still fails it, and a change to that file scans; so does a change to
+    a file that a script newly starts to source, alone, in a later push.
 - **R4. When it can't tell, it scans.** Any failure to establish the base
   or the files between it and the commit (the base can't be fetched or
   found, the history is shallow, `main` was rewritten so the old commit
