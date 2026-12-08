@@ -61,6 +61,11 @@
     files outside the folders that have their own routes or that tools
     and the site read, and never a dated record; a source is what the
     prose describes, never another document except where a rule is set.
+  - 2026-12-08, after round 3, which the maintainer chose to fix and
+    follow with a fourth round: a correction that describes a retired
+    practice notes it with the reason a record gives, and without one is
+    not a correction; the threat model covers the change; and "When to
+    stop" is named among the places the build changes.
 
 ## Problem
 
@@ -165,16 +170,23 @@ check: how a reviewer tells it is met.
   accepted ADR or an approved spec). Another document is never the source
   of a fact. A correction may add what its source says where the prose
   leaves it out, but adds no guidance the source doesn't give, such as
-  why a setting is on; and where its sources disagree with each other, a
-  change is not a correction. A correction's pull request names, for
+  why a setting is on. Where the prose describes a practice that has
+  since changed, the correction says so, as "Keeping the documents right"
+  asks, with the reason as a record states it (CLAUDE.md, an accepted
+  ADR, an approved spec, or the CHANGELOG.md entry of the change that
+  retired it); with no recorded reason, the change is not a correction.
+  Where its sources disagree with each other, a change is not a
+  correction. A correction's pull request names, for
   each change, its source; it gets a check of its factual claims (R11's
   fact-check template) instead of review rounds, and the maintainer's
   approval like any other. That check is told, for each change, both to
   confirm that the source says what the corrected text now says, and to
   report a change that does more than correct: one that changes a rule,
   requirement or principle where it is set, adds guidance, follows a
-  source that looks wrong, changes a record of an earlier date, or is
-  outside the prose this exception covers. Such a change comes out of
+  source that looks wrong, rests on sources that disagree with each
+  other, changes a record of an earlier date, notes a retired practice
+  without a recorded reason, or is outside the prose this exception
+  covers. Such a change comes out of
   the pull request and is handled as a change of its own. An
   urgent fix (a live weakness or outage) may also skip the spec with the
   maintainer's say-so in the conversation; the urgent pull request adds
@@ -187,15 +199,20 @@ check: how a reviewer tells it is met.
   - *Check:* CLAUDE.md states the rule, each exception, the urgent path,
     the scope statement for a pull request without a spec, and what
     happens to work that grows. For a correction, CLAUDE.md also states
-    what a document and a source are, what is left out, what its pull
-    request names, that it is checked as facts, and what happens to a
-    change that does more than correct. `docs/reviewing/fact-check.md`
+    that it changes only the prose of a `.md` file outside the folders
+    listed above, and never a dated record; what its source is; how it
+    notes a retired practice; what its pull request names; that it is
+    checked as facts; and what happens to a change that does more than
+    correct. `docs/reviewing/fact-check.md`
     gives the checker of a correction both duties above, in words a
     filled-in brief keeps. README.md's "How a change goes live", docs/08
     §2.2, `docs/reviewing/README.md` and `docs/reviewing/code-review.md`
     name it where they list the changes that need no spec or only a check
-    of facts; and CLAUDE.md's "Reviewing a pull request" and docs/08 §2.2
-    no longer say that every pull request has review rounds.
+    of facts; CLAUDE.md's "Reviewing a pull request" (its opening and
+    "When to stop") and docs/08 §2.2 no longer say that every pull
+    request has review rounds; and "When to stop" says that a pull
+    request checked only as facts is ready to merge once that check
+    finds nothing false or unsettled.
 - **R5. A spec about a weakness that isn't fixed.** The spec names the
   area that needs work in general terms only, as TODO.md does; its
   requirements and checks are written so they don't describe the
@@ -431,6 +448,15 @@ third-party code is copied or run (R12); and a spec is public, so one about
 a weakness that isn't fixed keeps its details local until the fix merges,
 and no ADR describes one (R5).
 
+The later change to R4, for corrections, guards against honest mistakes
+by a maintainer or by Claude: a change to a rule, requirement or
+principle shipped as a correction, and so not reviewed in rounds; a
+document that was right "corrected" to match a source that is wrong, or
+a dated record rewritten to match today; and a builder or checker unable
+to tell whether a change qualifies. Its guard is the check of facts that
+every correction gets, with the duties R4 gives it, and the maintainer's
+approval. Deliberate abuse by a maintainer is out of scope.
+
 ## Principles and rules touched
 
 The standard; "Ground rules": every change through a pull request, treat
@@ -466,13 +492,13 @@ Claude's memory notes on how work is done.
 The later change to R4, for corrections, in its own pull request: this
 spec, `docs/specs/README.md` (its status) and CHANGELOG.md. In the pull
 request that builds it: CLAUDE.md ("Specifying a change", and the
-opening of "Reviewing a pull request"); README.md's "How a change goes
-live"; `docs/08-making-changes.md` §2.2; `docs/reviewing/fact-check.md`,
-`docs/reviewing/README.md` and `docs/reviewing/code-review.md`;
-CHANGELOG.md; this spec's status, back to *implemented*. T87 (what is
-set), T91 and T92 then come as corrections, in one pull request; why
-each rule is on, and how a branch is brought up to date, go the normal
-route (T101).
+opening and "When to stop" of "Reviewing a pull request"); README.md's
+"How a change goes live"; `docs/08-making-changes.md` §2.2;
+`docs/reviewing/fact-check.md`, `docs/reviewing/README.md` and
+`docs/reviewing/code-review.md`; CHANGELOG.md; this spec's status, back
+to *implemented*. T87 (what is set), T91 and T92 then come as
+corrections, in one pull request; why each rule is on, and how a branch
+is brought up to date, go the normal route (T101).
 
 ## Test plan
 
