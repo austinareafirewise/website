@@ -672,6 +672,9 @@ class ShellcheckRefusalTest(unittest.TestCase):
             with self.subTest(path=path):
                 write(self.repo, path, "# shellcheck disable=SC2034\n")
                 code, out = self.scan()
+                # The scan must have run and passed, or "not found" proves nothing.
+                self.assertEqual(code, 0, out)
+                self.assertIn("PASS: shellcheck found nothing", out)
                 self.assertNotIn("disable directive found", out)
                 (self.repo / path).unlink()
 
