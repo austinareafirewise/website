@@ -25,11 +25,11 @@ Work from before this file started is in the git history.
   recorded reasons; T128 added. Also T124 (ESLint in our own checks), T125
   (GitHub's code scanning and code quality, revisited later), T126 (the
   Alliance's 501(c)(3) status) and T127 (a benchmark of the Fable model)
-  added, with T5, T43 and T89 updated to match; and five lessons in
+  added, with T5, T43 and T89 updated to match; and seven lessons in
   CLAUDE.md: `gh` adds its scope hint to a real 404 too; read a tool's
   licence before running it on our code; take times from the clock; a
   tool that pins its own dependencies can make an alert unfixable by
-  updating; and Semgrep's parser changes between minor releases.
+  updating; Semgrep's parser changes between minor releases; a package being imported isn't its code being run, with how to see what Semgrep imports; and what Checkov's `--skip-download` covers. The scan script's Semgrep and Checkov commands point to the record.
 - **ADRs 0010–0016: record the decisions made before spec 0001**
   ([#30](https://github.com/austinareafirewise/website/pull/30)). Seven
   ADRs record, from what the repository shows, decisions made before
