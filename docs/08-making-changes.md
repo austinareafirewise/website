@@ -185,8 +185,9 @@ each change. Another that needs no spec (a typo fix, a revert, a TODO.md
 update and the other exceptions CLAUDE.md lists) says instead what it is
 for, what it guards against and what it deliberately doesn't. Each ends
 with its follow-ups and the log of its review rounds, or, for one that
-gets only a check of its factual claims (a correction, or a TODO.md-only
-update), of that check.
+gets only a check of its factual claims (the kinds CLAUDE.md's "Reviewing
+a pull request" lists, such as a correction or a TODO.md-only update), of
+that check.
 
 When a review finding may show the spec wrong rather than the code, you
 decide which. If the spec is wrong, work on the code stops until a pull
