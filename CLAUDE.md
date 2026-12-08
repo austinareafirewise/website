@@ -1077,6 +1077,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   marking a script `binary` takes it out of both. Where it matters, decide
   binary by the file's content (a NUL byte), not by its attributes.
 
+- `git grep -E` doesn't read `\b` as a word boundary (Apple Git 2.54.0):
+  `git grep -E '\bT108\b'` matched nothing and exited 1, as if nothing
+  named the item, while `-w` and `-P` each found it. Write `-w`, or `-P`,
+  and try a pattern on a line known to match before trusting "nothing
+  found".
+
 ### Git hooks
 
 - `core.hooksPath` replaces `.git/hooks/` entirely.
