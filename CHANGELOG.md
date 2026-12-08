@@ -15,8 +15,10 @@ Work from before this file started is in the git history.
   be up to date before merging", which the ruleset has had since
   2026-12-07. docs/08 §2.3 and README.md's "How a change goes live" add the
   review and the maintainer's approval in the conversation that CLAUDE.md
-  asks for before a merge. docs/03 lists every top-level folder and file
-  the repository tracks, where it named six. Closes T87, T91 and T92; T101
+  asks for before a merge, and docs/08 §2.2 no longer presents two of the
+  kinds of pull request that get only a check of facts as the whole list.
+  docs/03 lists every top-level folder and file the repository tracks,
+  where it named six. Closes T87, T91 and T92; T101
   no longer waits on T87. Also adds T103 and T104 (the Dependabot alerts on
   the scanners' dependencies) and T106 (running the Accessibility check in
   full only when what it checks has changed), brought in under "Nothing
