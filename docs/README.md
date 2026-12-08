@@ -36,6 +36,7 @@ The optional board-editing and members systems add a few dollars a month
 | [05-runbook.md](05-runbook.md) | Everything afterwards — editing, rollback, removing people, costs | reference |
 | [06-cms-design.md](06-cms-design.md) | How the board-editing feature works and why it is built that way | reference |
 | [08-making-changes.md](08-making-changes.md) | **For whoever edits the code** — Claude Code, pushing to GitHub, and which of the three deploy paths a change needs | reference |
+| [claude-code-setup.md](claude-code-setup.md) | What Claude Code uses in our work, from outside the repository: where each comes from, its pin, and how to check it | reference |
 
 Do them in order. Step 2 fails in confusing ways if step 1 was not finished.
 
