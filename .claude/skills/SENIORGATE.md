@@ -4,8 +4,8 @@ This folder holds a copy of four Claude Code skills from SeniorGate, by
 Mohamed Elsaka, under the MIT licence in [LICENSE](LICENSE). Claude Code
 loads every skill in `.claude/skills/` in each session in this repository.
 Why we use them, and how, is in
-[ADR 0004](../../docs/decisions/0004-use-seniorgate-skills-with-review-cap.md)
-and [spec 0001](../../docs/specs/0001-spec-driven-development.md) (R11,
+[ADR 0004](../../docs/decisions/ADR-0004-use-seniorgate-skills-with-review-cap.md)
+and [spec 0001](../../docs/specs/SPEC-0001-spec-driven-development.md) (R11,
 R12, R18).
 
 This file is the record of the current pin. The first pin is also recorded

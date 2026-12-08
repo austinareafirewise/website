@@ -17,7 +17,7 @@ Template for reviewing ADRs (spec 0001, R11 and R17). Two uses:
 You are a fresh, independent reviewer of an **architectural decision
 record**: pull request #<PR> in the checkout at `<checkout path>` (GitHub:
 `austinareafirewise/website`), branch `<branch>`, head `<sha>`. The ADR is
-`docs/decisions/<NNNN-title>.md`. See everything it changes with `gh pr
+`docs/decisions/ADR-<NNNN-title>.md`. See everything it changes with `gh pr
 diff <PR>`; if the pull request's head is no longer `<sha>`, say so in
 your report.
 

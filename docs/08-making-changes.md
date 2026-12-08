@@ -183,7 +183,13 @@ it is met. A correction, which brings a document's prose into line with
 what it describes (CLAUDE.md, "Specifying a change"), names the source of
 each change. Another that needs no spec (a typo fix, a revert, a TODO.md
 update and the other exceptions CLAUDE.md lists) says instead what it is
-for, what it guards against and what it deliberately doesn't. Each ends
+for, what it guards against and what it deliberately doesn't. Whatever its
+kind, it names by ID each TODO.md item it clears: a pull request takes on
+as many items as share its files or rules, and never one its spec or scope
+doesn't name (CLAUDE.md, "Tracking work", under "Clear items together";
+until 2026-12-08 most pull requests took on one item each). Its sections
+come from the pull request template, `.github/pull_request_template.md`.
+Each ends
 with its follow-ups and the log of its review rounds, or, for one that
 gets only a check of its factual claims (the kinds CLAUDE.md's "Reviewing
 a pull request" lists, such as a correction or a TODO.md-only update), of
@@ -209,8 +215,14 @@ Make the change, then:
 git add <the files>
 git commit -m "what changed"
 git push -u origin HEAD
-gh pr create --fill
+gh pr create --template pull_request_template.md
 ```
+
+`--template` takes the template's bare file name, which `gh` looks up among
+the templates on `main`, and it works only at a terminal, where `gh` asks
+for the title and opens the template to fill in. Until 2026-12-08 this step
+was `gh pr create --fill`, which writes the description from the commits;
+the template now gives the sections a description needs.
 
 Or tell the session "commit this on a branch and open a pull request". It
 writes the message, which should say what changed in plain words — the
@@ -292,12 +304,24 @@ ruleset**. On GitHub's free plan a ruleset works only while the repository
 is public; a private one needs a paid plan (TODO.md, T5 and T43).
 
 - **Target:** the default branch (`main`); enforcement **Active**
-- **Restrict creations**, **Restrict deletions** and **Block force pushes**
-- **Require a pull request before merging**, with **0** required approvals —
-  more would leave a lone maintainer unable to merge anything — and
-  **Allowed merge methods** set to **Squash** only
+- **Restrict creations** and **Restrict deletions**, so `main` can't be
+  replaced or removed
+- **Block force pushes**, so history on `main` isn't rewritten
+- **Require a pull request before merging**, so every change is reviewed
+  and checked before it reaches `main`, with:
+  - **0** required approvals — more would leave a lone maintainer unable
+    to merge anything;
+  - **Allowed merge methods** set to **Squash** only, so each change is
+    one commit on `main`, whose message is written and checked before the
+    merge;
+  - the extra approval required for changes no one is attributed with
+    (`require_extra_approval_for_unattributed_changes`) left on: a tool
+    such as Copilot can make and commit changes without human review, and
+    though we don't use Copilot, the setting guards against any other
+    source of unattributed changes
 - **Require status checks to pass**, with **Require branches to be up to
-  date before merging** on: `gitleaks` (the job in **Check for
+  date before merging** on, so every required check has passed on what
+  `main` will hold: `gitleaks` (the job in **Check for
   secrets**), and the gate jobs of **Security scan**: `actionlint (gate)`,
   `shellcheck (gate)`, `trufflehog (gate)`, `cfn-lint (gate)`,
   `bandit (gate)`, `zizmor (gate)`, `exiftool (gate)` and `semgrep (gate)`
@@ -306,7 +330,16 @@ is public; a private one needs a paid plan (TODO.md, T5 and T43).
 - **Bypass list:** empty, so the rule applies to owners too
 
 Also under **Settings → General → Pull Requests**, turn on **Automatically
-delete head branches**, so a merged branch doesn't linger on GitHub.
+delete head branches**, so no stale branch lingers on GitHub once merged.
+
+A branch that has fallen behind `main` can't merge until it is brought up
+to date. Merge `main` into it and push (on the pull request's page, GitHub's
+**Update branch** button does this when it offers **Update with merge
+commit**); no force-push is needed, and a rebase, which would need one,
+isn't used. A push
+runs the workflows in the pushed commit, so this also gives the branch any
+check added to `main` since it was cut (CLAUDE.md, the lesson "A push runs
+the workflows in the pushed commit").
 
 If history ever has to be rewritten, turn **Block force pushes** off only
 for that, and straight back on afterwards.

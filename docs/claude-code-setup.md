@@ -10,8 +10,8 @@ servers they bring. This document records which of them our work actually
 uses, where each comes from, and how to get it back if it goes missing;
 and it lists everything installed, so a change shows. Why we record it,
 and keep pinned copies, rather than switching anything off, is in
-[spec 0002](specs/0002-record-and-copy-what-claude-code-uses.md) and
-[ADR 0005](decisions/0005-record-and-copy-what-claude-code-uses.md).
+[spec 0002](specs/SPEC-0002-record-and-copy-what-claude-code-uses.md) and
+[ADR 0005](decisions/ADR-0005-record-and-copy-what-claude-code-uses.md).
 
 Nothing from outside the repository outranks it: where a skill, agent,
 command, hook's text or memory differs from [CLAUDE.md](../CLAUDE.md), an
@@ -51,7 +51,10 @@ no difference. **Exit 1** lists each difference; handle each by its kind:
   own work starts; nothing is committed.
 - **A copied file that differs from its record in what is committed.** The
   carry-over records it in TODO.md, and the copy is restored from its pinned
-  commit in a pull request of its own.
+  commit in a pull request whose spec or scope names that item (CLAUDE.md,
+  "Tracking work", under "Clear items together"): a restore is neither a
+  new copy nor a new pin. Until 2026-12-08 the restore came in a pull
+  request of its own (spec 0002, R6; spec 0005).
 - **A used skill found in more than one place**, such as the desktop
   app's `anthropic-skills:pdf` and a copy a signed-in terminal session
   downloaded into `~/.claude/skills/synced/`, **or a plugin installed more
@@ -105,7 +108,12 @@ What the script reads, and what it can't see:
   unless `desktopSessionCleanupPeriodDays` is set). A skill a user starts
   by typing its name, rather than one a session calls, isn't counted. A
   skill call that names no skill is counted by the names of its input's
-  fields, so a call of a new shape shows as a difference.
+  fields, so a call of a new shape shows as a difference. The transcripts
+  also give the models, Claude Code versions and effort levels sessions
+  used (spec 0002, R8): the model each assistant entry names, leaving out
+  `<synthetic>`, which Claude Code writes for entries no model made, and
+  the `version` and `effort` each entry names; an entry without one of
+  these is left out of that count.
 - A plugin is *used here* when a skill or agent of its own was called, or
   one of its MCP servers. Its hooks and MCP servers are read from its
   manifest, its `hooks/hooks.json` and its `.mcp.json`.
@@ -177,11 +185,19 @@ missing, reinstalling or updating the desktop app brings it back.
 Claude Code's own built-in tools (reading and editing files, running
 commands, searching, fetching web pages and the like) are versioned with
 Claude Code. Those used here are listed in the table below, with every other
-name the check counts.
+name the check counts: the skills, agents and MCP servers above, and the
+models, Claude Code versions and effort levels this repository's sessions
+used. A model, version or effort level used but not listed is a
+difference, handled like anything else used but not recorded. Since
+2026-12-08 (spec 0002, R8; spec 0005); before, which models and Claude
+Code versions our work had used wasn't recorded, only the version installed
+now (Versions, below).
 
 <!-- check: used -->
 | Kind | Name |
 | --- | --- |
+| Claude Code version | 2.1.309 |
+| Claude Code version | 2.1.335 |
 | MCP server | Claude_Browser |
 | MCP server | ccd_connectors |
 | MCP server | ccd_directory |
@@ -194,6 +210,9 @@ name the check counts.
 | agent | fork |
 | agent | general-purpose |
 | agent | web-fetch |
+| effort level | medium |
+| model | claude-haiku-5-5 |
+| model | claude-opus-5-5 |
 | skill | anthropic-skills:built-in-browser |
 | skill | anthropic-skills:pdf |
 | skill | claude-api |

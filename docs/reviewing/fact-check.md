@@ -57,6 +57,11 @@ rule is CLAUDE.md's "Specifying a change", under "A correction".
   CLAUDE.md leaves out). The pull request's own changelog entry, the
   TODO.md rows it closes or changes, and its lesson and TODO.md commits
   aren't corrections: check them as facts.
+- **After a change is taken out.** If an earlier check reported a change
+  as doing more than correct and it has since come out of the pull
+  request, check the pull request's changelog entry and TODO.md rows
+  again, as facts: neither may still name what was taken out (an entry
+  "closes T87" whose change is gone, say).
 
 ## Given as fact
 
@@ -70,7 +75,7 @@ checkout before you start, and your progress there as you go. If you were
 started to replace an earlier checker, read that file first. It is the only
 file you may write in the checkout, and the only file in `.claude/state/`
 you may read<, apart from the details file
-`.claude/state/specs/NNNN-details.md`, which holds what a spec keeps out of
+`.claude/state/specs/SPEC-NNNN-details.md`, which holds what a spec keeps out of
 public text>. Read CLAUDE.md for the repository's
 rules; its "Lessons learned" apply to how you check.
 

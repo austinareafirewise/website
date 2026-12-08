@@ -477,9 +477,29 @@ def worktrees(context: Context) -> list[Path]:
     return [Path(line[len("worktree "):]) for line in result.stdout.splitlines() if line.startswith("worktree ")]
 
 
+# The kinds of name read from tool calls. Models, versions and effort
+# levels are read from every entry, so they alone don't show that the
+# transcripts' format is still one the check understands.
+TOOL_KINDS = ("tool", "skill", "agent", "MCP server")
+
+
 def names_in(entry: object, used: set[tuple[str, str]], id_servers: dict[str, set[str]]) -> None:
     message = entry.get("message") if isinstance(entry, dict) else None
     content = message.get("content") if isinstance(message, dict) else None
+    if isinstance(entry, dict):
+        # Spec 0002, R8: the Claude Code version and effort level an entry
+        # names, and the model an assistant entry names. `<synthetic>` is
+        # what Claude Code writes for an entry no model made. An entry
+        # without the field is left out, not an error.
+        version = entry.get("version")
+        if isinstance(version, str) and version:
+            used.add(("Claude Code version", version))
+        effort = entry.get("effort")
+        if isinstance(effort, str) and effort:
+            used.add(("effort level", effort))
+        model = message.get("model") if isinstance(message, dict) else None
+        if entry.get("type") == "assistant" and isinstance(model, str) and model and model != "<synthetic>":
+            used.add(("model", model))
     for block in content if isinstance(content, list) else []:
         if not isinstance(block, dict) or block.get("type") != "tool_use":
             continue
@@ -552,7 +572,7 @@ def usage(context: Context, found: Found) -> None:
         read_transcript(path, found.used, found.id_servers, context)
     for tools in found.id_servers.values():
         found.used.add(("MCP server", f"<id> ({', '.join(sorted(tools))})"))
-    if not found.used:
+    if not any(kind in TOOL_KINDS for kind, _ in found.used):
         # Transcripts there, but nothing in them read as a tool use: their
         # format has changed (ADR 0005), so nothing used could be counted.
         raise CantLook("the transcripts hold no tool use the check recognises: their format may have changed")

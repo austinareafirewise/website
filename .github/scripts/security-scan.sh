@@ -21,7 +21,8 @@
 #           .github/scan/semgrep-allowed.txt lists them by.
 #   report  findings are counted, and only the count is printed. For tools
 #           whose existing findings are still being triaged: TODO.md says
-#           which, and each moves to gate in a pull request of its own.
+#           which, and each moves to gate in a pull request whose spec
+#           or scope names it (CLAUDE.md, "Tracking work").
 #
 # Expects the tool on PATH (install-scanner.sh) and, for Semgrep, the pinned
 # rules checked out at $SEMGREP_RULES.

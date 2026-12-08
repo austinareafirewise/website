@@ -118,6 +118,10 @@ class Fixture:
             dict(type="tool_use", **use)]}}) for use in tool_uses]
         return write(folder / name, "\n".join(lines) + "\n")
 
+    def entries(self, folder: Path, name: str, entries: list[dict]) -> Path:
+        """A transcript of the given entries, one JSON object a line."""
+        return write(folder / name, "".join(json.dumps(e) + "\n" for e in entries))
+
     def projects(self, checkout: Path) -> Path:
         return self.home / ".claude" / "projects" / check.transcript_folder(checkout)
 
@@ -149,6 +153,13 @@ class Fixture:
             {"name": "Skill", "input": {"skill": "anthropic-skills:pdf"}},
             {"name": "Agent", "input": {"subagent_type": "general-purpose"}},
             {"name": "mcp__terminal__run_in_terminal", "input": {}},
+        ])
+        # The model, Claude Code version and effort level a session used
+        # (spec 0002, R8).
+        self.entries(self.projects(self.checkout), "models.jsonl", [
+            {"type": "assistant", "version": "2.1.335", "effort": "medium",
+             "message": {"model": "claude-test-1", "content": [
+                 {"type": "tool_use", "name": "Read", "input": {}}]}},
         ])
 
     def write_document(self) -> None:
@@ -560,6 +571,53 @@ class CheckClaudeSetupTest(unittest.TestCase):
         self.f.transcript(self.f.projects(self.f.checkout), "two.jsonl", [
             {"name": "Skill", "input": {"skill": "newskill"}}])
         self.assertDifference("used but not recorded: skill newskill")
+
+    def test_model_used_but_not_recorded(self) -> None:
+        self.f.entries(self.f.projects(self.f.checkout), "two.jsonl", [
+            {"type": "assistant", "message": {"model": "claude-test-2", "content": []}}])
+        self.assertDifference("used but not recorded: model claude-test-2")
+
+    def test_claude_code_version_used_but_not_recorded(self) -> None:
+        self.f.entries(self.f.projects(self.f.checkout), "two.jsonl", [
+            {"type": "user", "version": "2.1.400", "message": {"content": "hello"}}])
+        self.assertDifference("used but not recorded: Claude Code version 2.1.400")
+
+    def test_effort_level_used_but_not_recorded(self) -> None:
+        self.f.entries(self.f.projects(self.f.checkout), "two.jsonl", [
+            {"type": "user", "effort": "high", "message": {"content": "hello"}}])
+        self.assertDifference("used but not recorded: effort level high")
+
+    def test_models_versions_and_effort_levels_listed(self) -> None:
+        status, lines = check.run(self.f.context, list_only=True)
+        self.assertEqual(status, 0, lines)
+        for row in ("| model | claude-test-1 |", "| Claude Code version | 2.1.335 |",
+                    "| effort level | medium |"):
+            self.assertIn(row, lines)
+
+    def test_synthetic_model_not_counted(self) -> None:
+        self.f.entries(self.f.projects(self.f.checkout), "two.jsonl", [
+            {"type": "assistant", "message": {"model": "<synthetic>", "content": []}}])
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        self.assertIn("no differences", output)
+
+    def test_entry_without_model_version_or_effort_not_counted(self) -> None:
+        self.f.entries(self.f.projects(self.f.checkout), "two.jsonl", [
+            {"type": "assistant", "message": {"content": [
+                {"type": "tool_use", "name": "Read", "input": {}}]}},
+            {"type": "assistant", "version": None, "effort": 3, "message": "not a dict"}])
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        self.assertIn("no differences", output)
+
+    def test_models_alone_dont_show_the_transcripts_are_understood(self) -> None:
+        folder = self.f.projects(self.f.checkout)
+        for path in folder.glob("*.jsonl"):
+            path.unlink()
+        self.f.entries(folder, "reshaped.jsonl", [
+            {"type": "assistant", "version": "2.1.335", "effort": "medium",
+             "message": {"model": "claude-test-1", "content": "no tool use here"}}])
+        self.assertCantLook("no tool use the check recognises")
 
     def test_tool_used_only_in_a_subagent_transcript(self) -> None:
         self.f.transcript(self.f.projects(self.f.checkout) / "session" / "subagents", "agent-1.jsonl",

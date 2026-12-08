@@ -9,12 +9,12 @@ an accepted one is never rewritten, only superseded. A new ADR starts from
 
 | ADR | Decision | Status |
 | --- | --- | --- |
-| [0001](0001-record-architecture-decisions.md) | Record architectural decisions as ADRs, in MADR's format | accepted |
-| [0002](0002-specify-changes-before-building-them.md) | Specify every change but a trivial one before building it, with our own process | accepted |
-| [0003](0003-keep-every-spec-and-adr.md) | Keep every spec and ADR, whatever becomes of it | accepted |
-| [0004](0004-use-seniorgate-skills-with-review-cap.md) | Use SeniorGate's skills, copied and pinned, with its review cap, without its hooks, gate script or benchmark | accepted |
-| [0005](0005-record-and-copy-what-claude-code-uses.md) | Record what Claude Code uses in our work, keep pinned reference copies, and switch nothing off | accepted |
-| [0006](0006-scan-only-what-changed.md) | No CI check scans when there is nothing new for it to scan | accepted |
-| [0007](0007-do-the-work-in-forked-agents.md) | Do the work in forked agents, with the main session watching | accepted |
-| [0008](0008-clear-todo-items-together.md) | Clear TODO.md items together, as many to a pull request as share its files or rules | accepted |
-| [0009](0009-no-hosted-code-quality-services.md) | Use pinned tools in our own Actions, not hosted code-quality or coverage services | accepted |
+| [0001](ADR-0001-record-architecture-decisions.md) | Record architectural decisions as ADRs, in MADR's format | accepted |
+| [0002](ADR-0002-specify-changes-before-building-them.md) | Specify every change but a trivial one before building it, with our own process | accepted |
+| [0003](ADR-0003-keep-every-spec-and-adr.md) | Keep every spec and ADR, whatever becomes of it | accepted |
+| [0004](ADR-0004-use-seniorgate-skills-with-review-cap.md) | Use SeniorGate's skills, copied and pinned, with its review cap, without its hooks, gate script or benchmark | accepted |
+| [0005](ADR-0005-record-and-copy-what-claude-code-uses.md) | Record what Claude Code uses in our work, keep pinned reference copies, and switch nothing off | accepted |
+| [0006](ADR-0006-scan-only-what-changed.md) | No CI check scans when there is nothing new for it to scan | accepted |
+| [0007](ADR-0007-do-the-work-in-forked-agents.md) | Do the work in forked agents, with the main session watching | accepted |
+| [0008](ADR-0008-clear-todo-items-together.md) | Clear TODO.md items together, as many to a pull request as share its files or rules | accepted |
+| [0009](ADR-0009-no-hosted-code-quality-services.md) | Use pinned tools in our own Actions, not hosted code-quality or coverage services | accepted |
