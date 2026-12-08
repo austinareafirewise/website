@@ -1064,6 +1064,17 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   help: links, severities, custom policies), not external checks; those
   are verified, with `ecdsa`, only when `--external-checks-public-key`
   is given (Checkov 3.3.30).
+- "Seven days old" picks different releases when judged by the clock and
+  by the date: on 2026-12-08, Checkov 3.4.13 and 3.4.14 (uploaded
+  2026-12-01 at 10:46 and 12:20 UTC) were more than seven days old by the
+  clock, while uv's `--exclude-newer 2026-12-01T00:00:00Z` stopped at
+  3.4.12. A cutoff needs one definition, shared by every script that uses
+  it.
+- Dependabot's `uv` ecosystem keeps `uv pip compile`'s `--universal` and
+  `--generate-hashes` only when the compiled file's own text holds them
+  (`compile_file_updater.rb`, dependabot-core at 788a977, read in the
+  source, not run): a file compiled with `--no-header`, which drops the
+  command line, loses `--universal` on its next regeneration.
 - A claim that updating a tool fixes something holds only for a release
   we may use now. Check it against releases already past the seven-day
   wait (`.github/scan/README.md`): on 2026-12-08 the newest such releases
