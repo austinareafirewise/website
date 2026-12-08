@@ -25,6 +25,10 @@
   - the maintainer's own skills, uploaded to the Claude account, may be
     named publicly with what each is for; they have no public home yet,
     and the document says so;
+  - the app's plugin ids and marketplace ids are account details, kept
+    out of the document and the check's output like the account folders;
+  - with more than one account folder in one of the app's plugin places,
+    the check says it can't look;
   - two earlier drafts were turned down after the maintainer read their
     consequences: one only documented what loads from outside; the next
     switched off every plugin not copied in (ADR 0005).
@@ -117,16 +121,20 @@ used whenever one might apply and that they override default behaviour.
   policy-commentary) are named with what each is for, and the document
   says they have no public home yet. Authors are named only, never with an
   email address or other contact. The document holds no personal data: no
-  account details, no user name, none of the folder names under the app's
-  `local-agent-mode-sessions/` (written `<id>`), and no path under a home
-  folder other than in the form `~/...`. It records the desktop app's and
+  account details, no user name, none of the app's account identifiers: the two
+  `<id>` folder levels under `local-agent-mode-sessions/`, the
+  `plugin_*` folder names (each plugin's id in the app's
+  `rpm/manifest.json`) and the marketplace ids that manifest gives (a
+  plugin is named by its name, and the folders are written `<id>` and
+  `plugin_<id>`), and no path under a home folder other than in the form
+  `~/...`. It records the desktop app's and
   Claude Code's versions, which R5 compares.
   - *Check:* every name R5's usage listing prints has an entry with each
     point above; R5's plugin listing and the document agree, plugin for
     plugin; the maintainer compares the count with the plugins the desktop
     app shows as installed; a search of the document finds neither the
-    maintainer's user name, nor any email address, nor any folder name
-    under `local-agent-mode-sessions/`.
+    maintainer's user name, nor any email address, nor any of those
+    identifiers, searched for by their values as R5 finds them.
 
 - **R2. Reference copies.** A used plugin or skill whose licence allows it
   is copied into `vendor/claude/<source>/<name>/` from its public source,
@@ -141,15 +149,23 @@ used whenever one might apply and that they override default behaviour.
   and that the public one is what is copied.
   Copied files are checked by **Check for secrets** (gitleaks, with the
   pre-commit hook) and **Security scan** like any other. A finding in a
-  copy is never settled by editing it: it is put to the maintainer before
-  the building pull request asks for approval, and, if it is a false
-  result, settled by an exception keyed to that copy's file and the value
-  matched, where that check keeps its exceptions (an allowlist entry in
-  `.gitleaks.toml`, as docs/08 §4.1 says; `.github/scan/` for Security
-  scan), read line by line in review; the decision is recorded in the pull
-  request's description. Upstream's `pdf` skill draws two such findings
-  from `.gitleaks.toml`'s `cli-password-argument` rule (2026-12-07): `qpdf
-  --password=` examples in `SKILL.md` and `REFERENCE.md`. The document says how to bring a reference copy into a
+  copy is never settled by editing it: each is put to the maintainer
+  before the building pull request asks for approval, who decides it. A
+  false result, or a true one in code this repository never runs (a
+  reference copy is kept to read, not to run), is settled by an exception
+  keyed to that copy's file and what was matched, whose reason says which
+  it is, where that check keeps its exceptions: an allowlist entry in
+  `.gitleaks.toml` (docs/08 §4.1), or an entry in
+  `.github/scan/semgrep-allowed.txt` (`.github/scan/README.md`). Each is
+  read line by line in review, and the decisions are recorded in the pull
+  request's description. A finding the maintainer won't except leaves
+  that skill uncopied and documented only, as one that can't be copied
+  is. On 2026-12-07, with the pinned tools and rules, the upstream copies
+  drew: from gitleaks, two `cli-password-argument` findings in `pdf`
+  (`qpdf --password=` examples in `SKILL.md` and `REFERENCE.md`), none in
+  `claude-api`; from Semgrep, 15 findings, six in `pdf`'s scripts (all
+  `unspecified-open-encoding`) and nine in `claude-api`'s `shared/`
+  files; from Bandit, none. The document says how to bring a reference copy into a
   session that lacks it (installing the plugin from its source, or copying
   the reference copy into the developer's own `~/.claude/skills/`).
   - *Check:* each copied file's `git hash-object` equals the blob SHA its
@@ -177,8 +193,15 @@ used whenever one might apply and that they override default behaviour.
     should last goes into CLAUDE.md, TODO.md or `.claude/state/`;
 
   and it links `docs/claude-code-setup.md`. The skills copied into
-  `.claude/skills/` stay governed by ADR 0004.
-  - *Check:* read CLAUDE.md for each point and the link.
+  `.claude/skills/` stay governed by ADR 0004. CLAUDE.md's three
+  exceptions for the third-party text in `.claude/skills/` (in "The
+  standard", "Keeping the documents right" and "Recording decisions")
+  name the reference copies in `vendor/claude/` too: they are kept exactly
+  as published, outside the rules for our own documents and the
+  standard's list of things to fix elsewhere, and a problem found in one
+  goes to TODO.md for its next pin.
+  - *Check:* read CLAUDE.md for each point, the link, and each of the
+    three exceptions naming `vendor/claude/`.
 
 - **R4. The memory moved.** Auto-memory points at `.claude/state/memory/`
   in the main checkout, which git already ignores. Claude Code shares one
@@ -275,8 +298,8 @@ used whenever one might apply and that they override default behaviour.
   account; a manifest, install record, transcript or record file it can't
   parse; a record file missing; either version unreadable; no transcripts
   found; not macOS). Its output holds no absolute path, no user name, no
-  email address, none of the folder names under
-  `local-agent-mode-sessions/` (shown as `<id>`), and nothing from a
+  email address, none of the app's account identifiers R1 names (shown
+  as `<id>` and `plugin_<id>`), and nothing from a
   transcript but the names it counts. It reads hooks and MCP servers only
   from a plugin's manifest and its top-level `hooks/hooks.json` and
   `.mcp.json`. It has tests, using Python's standard library only, with a
@@ -291,7 +314,8 @@ used whenever one might apply and that they override default behaviour.
   parsed (2); a synced plugin not in the document (1), and one whose
   manifest can't be parsed (2); the app's or Claude Code's version changed
   (1 each); two `<id>/<id>/` folders in one plugin place (2); the made-up
-  app folder's `<id>` names absent from the output; a skill in
+  app folder's `<id>` folder names, `plugin_*` names and marketplace ids
+  absent from the output; a skill in
   `~/.claude/skills/` and one in its `synced/` folder, each not in the
   document (1 each); a used skill found both in a plugin and in
   `synced/` (1); run in a
@@ -457,8 +481,8 @@ the untracked local settings file.
   `scripts/check-claude-setup.py` and its tests,
   `scripts/setup-claude-memory.py`.
 - Changed: CLAUDE.md (R3, R6), `docs/08-making-changes.md` §1 and §2.3,
-  `.gitleaks.toml` (R2, the `pdf` copy's two exceptions, if the maintainer
-  agrees they are false results),
+  `.gitleaks.toml` and `.github/scan/semgrep-allowed.txt` (R2, the
+  copies' exceptions, as the maintainer decides them),
   `docs/README.md`, CHANGELOG.md, and this spec's status line and
   `docs/specs/README.md` (to *implemented*).
 - Searched, changed only if they describe Claude Code sessions or what
@@ -474,8 +498,8 @@ the untracked local settings file.
   seen to fail for their own reason; the script on the maintainer's
   computer.
 - R1, R5: a search of the document and the script's output for the
-  maintainer's user name, any email address and the folder names under
-  `local-agent-mode-sessions/`.
+  maintainer's user name, any email address and the app's account
+  identifiers R1 names.
 
 ## Rollout and rollback
 
