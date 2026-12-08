@@ -8,15 +8,19 @@ Work from before this file started is in the git history.
 
 ## 2026-12-07
 
-- **Spec 0002: record what Claude Code loads from outside the repository**
+- **Spec 0002: bring what Claude Code uses here into the repository**
   ([#18](https://github.com/austinareafirewise/website/pull/18)). At the
-  maintainer's request, spec 0002 and ADR 0005: a document listing the
-  plugins, tools and memory the maintainer's Claude Code sessions load that
-  the repository doesn't provide, a script that lists the plugins, the code
-  they run on the maintainer's computer read and described, and a rule in
-  CLAUDE.md that this repository's rules win where anything loaded from
-  outside it differs. Also adds a lesson to CLAUDE.md, carried over from
-  #17: fill each review round's brief from its template.
+  maintainer's request, spec 0002 and ADR 0005: what can shape development
+  here (plugins, skills, hooks, memory) is to come from the repository,
+  pinned and read, unless there is no other choice. Anthropic's `pdf` skill,
+  the one outside skill used here, is to be copied in and pinned; every
+  other plugin switched off by a tracked `.claude/settings.json`; the
+  auto-memory folder moved into an ignored folder in the checkout; what
+  stays outside documented in full; and a check at the start of every
+  development cycle. Adds T93 (running the scripts' tests in GitHub
+  Actions) and widens T86 and T88 to every copied skill. Also adds a lesson
+  to CLAUDE.md, carried over from #17: fill each review round's brief from
+  its template.
 - **Build spec 0001: specify changes and record decisions before building
   them** ([#17](https://github.com/austinareafirewise/website/pull/17)).
   Puts spec 0001's process into force: CLAUDE.md gains "Specifying a change"
