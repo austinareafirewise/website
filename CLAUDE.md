@@ -1094,10 +1094,17 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - `gh pr merge --delete-branch` deletes the local branch too.
 - `gh pr create` starts a description from
   `.github/pull_request_template.md` only when it asks for the body
-  itself, or is given `--template`; with `--body` or `--body-file` it
-  never reads the template, and refuses `--template` alongside them
-  (gh 2.103.3's `pkg/cmd/pr/create/create.go`, read as text). A
-  template that a process should use must be named in that process.
+  itself, at a terminal, or is given `--template` there; with `--body`
+  or `--body-file` it never reads the template, and refuses `--template`
+  alongside them. Run without a terminal (as a session runs it), it also
+  refuses `--template` with only `--title`: it wants a body or `--fill`
+  (gh 2.103.3's `pkg/cmd/pr/create/create.go`, read as text). A session
+  drafts the body from the template and passes it with `--body-file`.
+- `gh api` without a scope an endpoint needs can answer "Not Found (HTTP
+  404)" rather than 403: `orgs/<org>/installations` does without
+  `admin:org`, adding a hint about the scope. Read as-is, that looks like
+  "nothing there"; check the exit status and the message before
+  concluding anything.
 - `gh` finds its repository from the git checkout it runs in. Run outside
   one (from a scratch folder, say), `gh run view <id> --log` exits 1 with
   "failed to determine base repo" and prints no log, so a count taken
