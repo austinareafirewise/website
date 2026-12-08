@@ -939,6 +939,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   file` prints the line, then exits 1 with `sed: --: No such file or
   directory`. Read the file through `<` instead, which also copes with a
   name that starts with `-`.
+- macOS's `grep -Z` decompresses its input; it doesn't end names with a
+  NUL as GNU's does. Write `--null`, which both read the same way.
+- A trap set after a command that can fail doesn't catch that command's
+  failure. Set an ERR trap, and whatever it calls, before the first
+  command that could fail, `cd` included.
 - `set -e` doesn't catch a failure inside `for x in $(cmd)`.
 - `set -e` is off inside `$(...)`, so a function that checks something
   carries on past a failed check when called as `x=$(check ...)`. Call it
@@ -1051,6 +1056,16 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   rounds kept finding gaps until the fifth.
   Name what the exception covers, then read it against every rule it
   touches.
+- **A mutation must break only what its test is about.** To show the
+  scan tests failed for their reason, a "never skips" mutation also
+  replaced the reason the decision gave, so tests that check the reason
+  failed too, and the run seemed to show the wrong tests failing. Change
+  the one behaviour under test, and keep everything else, messages
+  included.
+- **Wait on what a command actually writes.** A background wait for a
+  line its script never printed (an `EXIT` line, when the script ended
+  on another) waited for ever, and showed as a task still running. Key a
+  wait on the command ending, or on a line the script is known to write.
 - **Don't leave the maintainer waiting blind on a subagent.** A review
   round or check of facts run by a subagent takes minutes, and waiting
   with no word of where it is or how long is left wore on the maintainer
