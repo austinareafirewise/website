@@ -178,10 +178,14 @@ a name that describes a weakness before it is fixed.
 What the pull request's description carries depends on the change. One
 that builds a spec names the spec and the requirement IDs it builds, and
 before you are asked to approve it, lists each requirement with the evidence
-it is met. One that needs no spec (a typo fix, a revert, a TODO.md update
-and the other exceptions CLAUDE.md lists) says instead what it is for, what
-it guards against and what it deliberately doesn't. Either way it ends with
-its follow-ups and the log of its review rounds.
+it is met. A correction, which brings a document's prose into line with
+what it describes (CLAUDE.md, "Specifying a change"), names the source of
+each change. Another that needs no spec (a typo fix, a revert, a TODO.md
+update and the other exceptions CLAUDE.md lists) says instead what it is
+for, what it guards against and what it deliberately doesn't. Each ends
+with its follow-ups and the log of its review rounds, or, for one that
+gets only a check of its factual claims (a correction, or a TODO.md-only
+update), of that check.
 
 When a review finding may show the spec wrong rather than the code, you
 decide which. If the spec is wrong, work on the code stops until a pull

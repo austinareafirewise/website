@@ -6,6 +6,21 @@ history records), naming any [TODO.md](TODO.md) items it closed. How this file
 is kept is in [CLAUDE.md](CLAUDE.md#tracking-work-todomd-and-changelogmd).
 Work from before this file started is in the git history.
 
+## 2026-12-08
+
+- **Build spec 0001's corrections exception**
+  ([#21](https://github.com/austinareafirewise/website/pull/21)). Builds
+  spec 0001's R4 as changed in #20: CLAUDE.md's "Specifying a change" now
+  says what a correction may change, what its source is, what its pull
+  request holds, and what its check of facts reports; "Reviewing a pull
+  request" names the kinds of pull request that get only a check of facts,
+  and "When to stop" says when such a pull request is ready to merge.
+  README.md's "How a change goes live", docs/08 §2.2 and the briefs in
+  `docs/reviewing/` say the same, and `fact-check.md` gains the section a
+  correction's checker is given. Spec 0001 is *implemented* again. Also
+  adds T102, an ADR turning down hosted code-quality services, brought in
+  under "Nothing waits outside the repository".
+
 ## 2026-12-07
 
 - **Spec 0001: corrections of documents need no spec**
