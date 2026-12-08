@@ -16,9 +16,9 @@
     repository](../../CLAUDE.md#tracking-work-todomd-and-changelogmd) says;
   - plugins are listed one by one; the desktop app's own tools, Claude
     Code's built-in skills and the auto-memory folder get a line each;
-  - after review round 1: scripts that come inside an outside plugin's
-    skills aren't read in advance; instead, a session here reads such a
-    script in full before running it (R3).
+  - after review round 1: code that comes with an outside plugin and runs
+    only when a session chooses to run it isn't read in advance; instead,
+    a session here reads it in full before running it (R3).
 
 ## Problem
 
@@ -31,9 +31,11 @@ provides. On the maintainer's computer, on 2026-12-07, that was:
   script at every session start, and what those print is added to the
   session as instructions; one MCP server, research-desk's reference
   lookup, is a program run on the maintainer's computer, and the other ten
-  are outside services (two of them with no address set). Their skills
-  also bring 78 scripts (70 of them in Anthropic's own skills), which run
-  only when a session chooses to run one;
+  are outside services (two of them with no address set). The plugins
+  also hold scripts that their skills tell a session to run, such as 78
+  under their `skills/` folders (70 of them in Anthropic's own skills) and
+  others elsewhere in a plugin (research-superpowers' `scripts/`); these
+  run only when a session chooses to run one;
 - the desktop app's own tools (its browser, terminal, artifacts, Chrome
   and computer-use tools and others);
 - Claude Code's built-in skills (such as `/code-review` and
@@ -71,18 +73,17 @@ has been read in full and earns its place.
 - Switching any plugin off, or making every contributor's session load
   the same things. A tracked `.claude/settings.json` that did either was
   considered and turned down (ADR 0005).
-- Reading the skill text of the outside plugins, or the scripts their
-  skills bring, in advance. Their skills are loaded on demand and are
-  subordinate to this repository's rules (R3), and a script a skill brings
-  is read when a session is about to run it (R3); only the code that runs
-  unasked is read in advance (R2).
+- Reading the skill text of the outside plugins, or the code they hold
+  that runs only when a session chooses to run it, in advance. Their
+  skills are loaded on demand and are subordinate to this repository's
+  rules (R3), and such code is read when a session is about to run it
+  (R3); only the code that runs unasked is read in advance (R2).
 - Listing a contributor's own plugins: the document lists the
   maintainer's, and says that others' may differ.
 - Listing plugins on Windows or Linux. The script reads the Claude desktop
   app's folder on macOS, which is what the maintainer uses.
 - Running the script's tests in GitHub Actions. No test of a script runs
-  there yet; running them is part of the work on tests and coverage that
-  the maintainer has queued after this (a TODO.md item, R6).
+  there yet; that is TODO.md, T93.
 
 ## Requirements
 
@@ -110,7 +111,9 @@ has been read in full and earns its place.
   under a person's home folder other than in the form `~/...`.
   - *Check:* run the R4 script and compare its output with the document's
     list: every plugin it prints is listed, with the same version and hash,
-    and the document lists no plugin it doesn't print. Read the document
+    and the document lists no plugin it doesn't print; and the maintainer
+    compares the number of plugins with the plugins the desktop app shows
+    as installed. Read the document
     for the other items above, and search it for the maintainer's user name
     and for any email address (an `@` followed by a domain): none found.
 
@@ -137,14 +140,21 @@ has been read in full and earns its place.
   skills, agents, hooks and MCP servers; Claude Code's and the desktop
   app's built-in skills and tools; user-level settings; the auto-memory
   folder — is guidance at most: where it differs from CLAUDE.md, an
-  accepted ADR or an approved spec, those win. It names
+  accepted ADR or an approved spec, those win. This covers what a session
+  reads as instructions (skills, agents, commands, the text hooks add, the
+  memory folder). A setting or hook that Claude Code enforces, such as a
+  permission rule or a hook that blocks a tool, is never worked around:
+  where it stops something CLAUDE.md asks for, the session tells the
+  maintainer and waits. It names
   `docs/claude-code-setup.md` for the list. It also says that a session
-  here doesn't run a script that comes with an outside plugin's skill
-  until it has read it in full, and that it tells the maintainer what the
-  script does before running it. The skills copied into `.claude/skills/`
+  here doesn't run code that comes with an outside plugin (in its skills,
+  agents, commands or any other file it holds), at a skill's, agent's or
+  command's direction, until it has read it in full, and that it tells the
+  maintainer what the code does before running it. The skills copied into `.claude/skills/`
   stay governed by ADR 0004.
-  - *Check:* read CLAUDE.md for the rule, the rule on skills' scripts, and
-    the link; the rule covers each kind listed here.
+  - *Check:* read CLAUDE.md for the rule, the rule on enforced settings
+    and hooks, the rule on plugins' code, and the link; the rule covers
+    each kind listed here.
 
 - **R4. A script that lists the plugins.**
   `scripts/list-claude-plugins.py`, read-only, prints one line for each
@@ -159,15 +169,21 @@ has been read in full and earns its place.
   `hooks/hooks.json`; MCP servers from the manifest's `mcpServers` field
   and the plugin's top-level `.mcp.json`; files of those names further down
   (such as a plugin's examples or templates) are ignored. A field the
-  manifest leaves out is printed as "none given". It reads the Claude
-  desktop app's plugin folder by default, or a folder given on its command
-  line. It fails, with a message and a non-zero exit code, when it finds no
+  manifest leaves out is printed as "none given". By default it reads the
+  two places the desktop app installs plugins, under
+  `~/Library/Application Support/Claude/local-agent-mode-sessions/`:
+  `skills-plugin/<id>/<id>/` (Anthropic's own skills) and
+  `<id>/<id>/rpm/plugin_*/` (every other plugin), each a plugin folder
+  holding `.claude-plugin/plugin.json`; nothing else under that folder,
+  such as a session's working folders, counts as installed. A folder given
+  on its command line is read the same way. It fails, with a message and a non-zero exit code, when it finds no
   plugin, or a manifest it can't parse or that has no name. Its output
   holds no absolute path, no user name and no email address. It has tests,
   using Python's standard library only, covering: a folder with two plugins
   (one with hooks and a local MCP server in its top-level files, one
   declaring them in its manifest and holding a nested `.mcp.json` that is
-  ignored); a manifest with no version or author (printed as "none
+  ignored), one in each of the two places; a `.claude-plugin/plugin.json`
+  in a session's working folder (not listed); a manifest with no version or author (printed as "none
   given"); an author with an email address (not printed); an empty folder
   (fails); an unparsable manifest (fails); a changed file (changed hash);
   and a changed top-level `manifest.json` alone (same hash).
@@ -181,7 +197,9 @@ has been read in full and earns its place.
   every pull request ([Nothing waits outside the
   repository](../../CLAUDE.md#tracking-work-todomd-and-changelogmd)), and
   the same step in `docs/08-making-changes.md` §2.3, add running the script
-  and comparing its output with the document. A difference goes in that
+  and comparing its output with the document, on the maintainer's computer
+  only: the document records the maintainer's setup, so on anyone else's
+  computer a difference is expected and isn't recorded. A difference goes in that
   pull request's first commit, as a carry-over: the document updated, with
   the hooks and locally run MCP servers of any new or changed plugin read
   as R2 says first. CLAUDE.md's list of the files that commit may touch
@@ -192,8 +210,7 @@ has been read in full and earns its place.
     the document.
 
 - **R6. Links and records.** `docs/08-making-changes.md` §1 and
-  `docs/README.md` link the document. TODO.md gains an item for running the
-  tests of `scripts/` in GitHub Actions. CHANGELOG.md has the building pull
+  `docs/README.md` link the document. CHANGELOG.md has the building pull
   request's entry.
   - *Check:* read each file.
 
@@ -223,7 +240,7 @@ off is the defence against that, and the maintainer's to choose.
   pinned and read, and that no third-party code runs unread: ADR 0005 says
   how far this spec meets them for what the repository doesn't provide (R2
   reads the code that runs unasked, late, as it has already run; R3 has a
-  skill's script read before a session runs it; the skill text isn't read
+  plugin's other code read before a session runs it; the skill text isn't read
   or pinned).
 
 ## Design
@@ -233,8 +250,7 @@ repository's rules first, rather than doing nothing, switching plugins off
 with a tracked `.claude/settings.json`, or copying the plugins into the
 repository. It relies on ADR 0004 for the skills the repository does copy.
 
-The desktop app keeps installed plugins under
-`~/Library/Application Support/Claude/local-agent-mode-sessions/`, each
+The desktop app keeps installed plugins in the two places R4 names, each
 with a `.claude-plugin/plugin.json` manifest and, where it has them,
 `skills/`, `agents/`, `commands/`, `hooks/hooks.json` and `.mcp.json`; a
 manifest may also declare hooks and MCP servers itself. Where the app puts
@@ -275,5 +291,4 @@ None.
 
 ## Follow-ups
 
-- Running the tests of `scripts/` in GitHub Actions (R6 adds its TODO.md
-  item).
+- Running the tests of `scripts/` in GitHub Actions: T93.
