@@ -1095,9 +1095,15 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - shellcheck's GitHub releases carry no checksums file (v0.7.2 to v0.12.0,
   checked 2026-12-08), unlike actionlint's, TruffleHog's and gitleaks'.
   GitHub's own record of each file (the asset's `digest`) is the only
-  published one, so a rule asking for the project's own checksums can't
-  be met for it. Check that each record a rule names exists for every
-  tool it covers.
+  published one, and only from v0.11.0: v0.10.0 and earlier have no
+  `digest` on any asset, so they have no published record at all. A rule
+  asking for the project's own checksums can't be met for it. Check that
+  each record a rule names exists for every tool and every release it
+  covers.
+- PyPI's upload order isn't its version order: Semgrep 1.181.1 was first
+  uploaded 2.5 minutes after 1.182.1 (2026-10-22), a backport. Picking
+  "the newest release" by upload date can pick a lower version; order by
+  version.
 
 ### git
 
