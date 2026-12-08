@@ -745,7 +745,17 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   two levels down, which shellcheck follows. And where the decision and
   the scan share a definition, they must agree on every case: the scan
   refused a template-named file that wasn't text, while the decision,
-  unable to read it, called it no template and skipped.
+  unable to read it, called it no template and skipped. The same goes for
+  where it reads from: a decision that counted local actions in one folder
+  (`.github/actions/<name>/`) missed those in others, which a workflow can
+  use and actionlint loads.
+- **Don't decide by parsing a language you can only guess at.** A
+  decision that found what shell scripts source by matching their lines
+  drew a new gap in each of three review rounds (a source after `&&`, a
+  source two levels down, an apostrophe inside double quotes that threw
+  off a count of single quotes). Where a rule that can't miss is
+  available, such as one keyed on which kinds of file can't be the thing
+  sought, prefer it, even if it scans more often.
 - **Every file is either read or refused.** If a scanner can't read a file
   type, refuse that type outright rather than letting it pass unread.
 - **Tell a finding apart from the tool failing.** When both share an exit
