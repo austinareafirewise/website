@@ -80,15 +80,13 @@ working aids, not records.
   rule "Record every lesson learned" says that anything a tool, script or
   service does that we didn't expect — ours or anyone else's, found by
   us, a reviewer or a security tool — is a lesson, and that it is
-  recorded as soon as it is found, before the next step of the work and
-  without waiting to be asked. One that someone else reports (a reviewer,
-  an agent) is reproduced first, as every finding is (step 5). It goes
-  where CLAUDE.md already sends a lesson, which this spec doesn't change:
-  to the pull request it came from, pushed before approval is asked for,
-  or, where the ground rules, "Nothing waits outside the repository" or
-  "When to stop" send it elsewhere, there, noted in
-  `.claude/state/session.md` straight away. The exception for a weakness
-  that isn't fixed stays.
+  recorded as soon as it is found, before the main session's next step
+  and without waiting to be asked; one an agent finds reaches the main
+  session as R3 says. One that someone else reports (a reviewer, an
+  agent) is reproduced first, as every finding is (step 5). It goes by
+  the routes the ground rule, "Nothing waits outside the repository" and
+  "When to stop" already give, which this spec doesn't change. The
+  exception for a weakness that isn't fixed stays.
   - *Check:* the ground rule says the new parts and points to those
     routes rather than restating them; steps 5 and 8, "When to stop" and
     "Nothing waits outside the repository" agree with it; the words "as
@@ -103,7 +101,7 @@ working aids, not records.
   says so in its report, under a heading of its own ("Lessons"), and
   doesn't edit CLAUDE.md itself; the main session records it as R1 says.
   A fork that finds one partway through its work also notes it in its
-  state file at once and carries on, and the main session takes it up at
+  state file at once and carries on, and the main session records it at
   its next check of that file (R7), before starting its own next step.
   For a reviewer the report is the only channel, as the author doesn't
   read a reviewer's state file. "Reviewing a pull request", step 4, names
@@ -116,8 +114,9 @@ working aids, not records.
     and `fact-check.md` asks for a "Lessons" heading, and the templates
     and README agree with step 4.
 - **R4. Forks do the work.** "Claude Code sessions" gains a part on
-  dividing the work, saying: work of more than a few tool calls is done in
-  agents forked with the session's full context; independent steps run in
+  dividing the work, saying: work of more than a few tool calls, except
+  what R6 keeps for fresh subagents, is done in agents forked with the
+  session's full context; independent steps run in
   parallel forks; and the main session mostly watches them and reports
   their progress. Quick things (a question, a read, a single edit) stay in
   the main session, and the maintainer may tell a session to do something
@@ -135,10 +134,13 @@ working aids, not records.
   session to run it. A throwaway clone under the scratch folder, which no
   one else uses, is outside this rule.
   - *Check:* the part says each of these, the git commands included.
-- **R6. Fresh reviewers stay fresh.** The same part says that review
+- **R6. What fresh subagents keep.** The same part says that review
   rounds and checks of facts are not forked, pointing to "Reviewing a pull
-  request", step 1, rather than restating its rule.
-  - *Check:* the part says so and points there; step 1 is unchanged.
+  request", step 1, rather than restating its rule, and that reading a
+  large third-party copy in full stays with fresh subagents too, where a
+  small, independent context is the point.
+  - *Check:* the part says both and points to step 1; step 1 is
+    unchanged.
 - **R7. How often to watch and report.** The same part says that the main
   session checks running work (a fork's state file, a command's log, CI's
   status) about every 15 seconds; for a fresh reviewer it checks only that
@@ -168,11 +170,14 @@ working aids, not records.
   - *Check:* the text says so, with that date.
 - **R10. Documents in step.** `docs/claude-code-setup.md`'s row for the
   `fork` agent points to the new part of CLAUDE.md instead of to T113.
-  TODO.md loses T112 and T113. No other document describes either rule:
-  a search of the repository for "as soon as possible", "fork" and
-  "subagent" finds nothing out of step.
-  - *Check:* the row says so; the rows are gone; the search, run and
-    quoted, finds nothing out of step.
+  TODO.md loses T112 and T113. The setup record's `general-purpose` row
+  and TODO.md's T95, which give fresh subagents the reading of copies in
+  full, already agree with R6 and are unchanged. No other document
+  describes either rule: a search of the repository for "as soon as
+  possible", "fork" and "subagent" finds nothing out of step.
+  - *Check:* the row says so; the rows are gone; the `general-purpose`
+    row and T95 agree with R6; the search, run and quoted, finds nothing
+    out of step.
 - **R11. A fork's work is checked.** The part on dividing the work (R4)
   says that the main session confirms what a fork reports before relying
   on it: a result the fork claims (tests pass, a search finds nothing) is

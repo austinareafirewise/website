@@ -14,10 +14,11 @@ A Claude Code session here can do its work itself, or hand it to agents:
 fresh subagents, which know only their brief, or forks, which start with
 the whole conversation. Until 2026-12-08 a session did most work itself and
 used fresh subagents for review rounds and checks of facts, which must stay
-independent (CLAUDE.md, "Reviewing a pull request"). While it worked, it
-couldn't tell the maintainer where things stood, and steps that didn't
-depend on each other ran one after another. How should a session divide
-its work between itself and its agents?
+independent (CLAUDE.md, "Reviewing a pull request"), and for reading large
+copies in full. While it worked, it couldn't tell the maintainer where
+things stood, and steps that didn't depend on each other ran one after
+another. How should a session divide its work between itself and its
+agents?
 
 ## Decision Drivers
 
@@ -44,15 +45,15 @@ its work between itself and its agents?
 Chosen option: "Forks with the session's full context, the main session
 watching", because a fork starts with everything the session knows, so
 nothing is lost in a brief. That is what sets it apart: fresh subagents
-also run side by side while the main session watches, but each knows
-only what its brief retells. The main session checks each fork's state
-file about every 15 seconds, reports to the maintainer about once a
-minute, and starts the next step as soon as one ends. Review rounds and
-checks of facts keep fresh subagents, as before. Commits and pushes stay
-with the main session, and a file two agents could both change is given to
-one. Quick things (a question, a read, a single edit) stay in the main
-session, and the maintainer may tell a session to do something itself.
-Spec 0004 carries this out.
+also run side by side while the main session watches, but each knows only
+what its brief retells. The main session checks each fork's state file
+about every 15 seconds, reports to the maintainer about once a minute, and
+starts the next step as soon as one ends. Review rounds, checks of facts
+and reading a large copy in full keep fresh subagents, as before. Commits
+and pushes stay with the main session, and a file two agents could both
+change is given to one. Quick things (a question, a read, a single edit)
+stay in the main session, and the maintainer may tell a session to do
+something itself. Spec 0004 carries this out.
 
 ### Consequences
 
