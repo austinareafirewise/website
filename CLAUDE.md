@@ -851,6 +851,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 
 ### Other scanners
 
+- shellcheck reads any comment that starts `# shellcheck ` as a
+  directive, so a prose comment such as "# shellcheck reads its scripts"
+  fails with SC1073 ("Couldn't parse this shellcheck directive"), and a
+  script that sources the file then fails with SC1094. Don't start a
+  comment with the word `shellcheck`.
 - exiftool given a list of tags leaves out its own `Error` tag, so a file it
   can't read looks clean: ask for `-ExifTool:Error` explicitly. Phone video
   keeps its location under QuickTime tags (`-GPS*` reads every group). It
