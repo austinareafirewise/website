@@ -1092,6 +1092,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   --global --add safe.directory "$GITHUB_WORKSPACE"` before anything runs
   git.
 - `gh pr merge --delete-branch` deletes the local branch too.
+- `gh` finds its repository from the git checkout it runs in. Run outside
+  one (from a scratch folder, say), `gh run view <id> --log` exits 1 with
+  "failed to determine base repo" and prints no log, so a count taken
+  from its output reads nothing. Name the repository (`-R
+  <owner>/<repo>`, or `GH_REPO`) and check each command's exit status
+  before trusting what it printed.
 - `gh pr merge --subject … --body-file …` was recorded byte for byte on a
   pull request whose commits all had one author. With several authors,
   GitHub may add `Co-authored-by:` lines of its own, so compare the recorded
