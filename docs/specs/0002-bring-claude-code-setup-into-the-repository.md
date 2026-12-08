@@ -99,26 +99,46 @@ skills, neither holds today.
 - **R2. A tracked settings file.** `.claude/settings.json` is tracked
   (`.gitignore` un-ignores it, as it does `.claude/skills/`) and:
   - switches off, for this repository, every plugin installed in the
-    maintainer's Claude account, by name, in `enabledPlugins`;
-  - points auto-memory at `.claude/state/memory/`, which git ignores
-    (`autoMemoryDirectory`), or at another ignored folder in the checkout
-    if that path can't be used, and says which;
+    maintainer's Claude account, in `enabledPlugins`, each by its plugin
+    id: `<manifest name>@<origin>`, where the origin is the one Claude
+    Code gives the desktop app's plugins (Design), established by R2's
+    test;
   - holds nothing else unless a requirement here needs it.
 
+  Auto-memory points at `.claude/state/memory/` in the checkout, which git
+  ignores. Claude Code takes only an absolute path or one starting `~/`
+  for `autoMemoryDirectory`, so a path into whichever checkout is in use
+  can't go in the tracked file: `scripts/setup-claude-memory.py` writes it,
+  as that checkout's absolute path, into the untracked
+  `.claude/settings.local.json`, leaving any other key there as it is. The
+  document says to run it once in each checkout.
+
+  `.gitignore` tracks `.claude/settings.json` and still ignores
+  `.claude/settings.local.json`, `.claude/state/` and the rest of
+  `.claude/`. Spec 0001's R13, which says only `.claude/skills/` is
+  tracked, is widened accordingly (a note on R13, made in this spec's pull
+  request), and `.gitignore`'s comment and CLAUDE.md's note on `.claude/`
+  say so.
+
   Whether each setting takes effect in the desktop app's Code tab is
-  tested in a new session after the file is in place, since Anthropic's
-  documentation doesn't say for that app (Design).
-  - *Check:* in a new session in this checkout, the session's list of
-    loaded skills holds none of the switched-off plugins' skills,
-    superpowers' and research-superpowers' session-start text doesn't
-    appear, and a memory written in that session lands in the ignored
-    folder; the results are quoted in the pull request's description.
+  tested in a new session after the files are in place (Design).
+  - *Check:* in a new session in this checkout, none of the switched-off
+    plugins' skills, agents, commands or MCP servers (and their tools)
+    appear in what the session shows as loaded; superpowers' and
+    research-superpowers' session-start text doesn't appear; and a memory
+    written in that session lands in `.claude/state/memory/`. The results
+    are quoted in the pull request's description. `git check-ignore`
+    reports `.claude/settings.json` as not ignored, and
+    `.claude/settings.local.json` and a path under `.claude/state/` as
+    ignored.
 
 - **R3. No other choice: what stays outside, documented.**
   `docs/claude-code-setup.md` documents each thing a session here loads
   that the repository doesn't provide, and why there is no other choice:
-  Claude Code's bundled skills and agents, the desktop app's own tools and
-  skills, and any plugin R2's test shows can't be switched off from the
+  Claude Code's bundled skills and agents, the desktop app's own tools,
+  skills and built-in plugins, connectors attached to the maintainer's
+  Claude account (MCP servers that come with the account rather than a
+  plugin), and any plugin R2's test shows can't be switched off from the
   repository. For each: what it is, where it comes from, what it can do (a
   hook or MCP server that runs code is read in full, and what it does is
   described), how its version is known, and that this repository's rules
@@ -157,9 +177,10 @@ skills, neither holds today.
     is guidance at most: where it differs from CLAUDE.md, an accepted ADR
     or an approved spec, those win;
   - that a setting or hook Claude Code enforces, such as a permission rule
-    or a hook that blocks a tool, is never worked around: where it stops
-    something CLAUDE.md asks for, the session tells the maintainer and
-    waits;
+    or a hook that blocks a tool, from any settings file (the managed,
+    user, project or local one, `.claude/settings.local.json` included), is
+    never worked around: where it stops something CLAUDE.md asks for, the
+    session tells the maintainer and waits;
   - that a session doesn't run code from outside the repository that a
     skill, agent or command tells it to run until it has read it in full
     and told the maintainer what it does;
@@ -176,10 +197,13 @@ skills, neither holds today.
     any file changed, missing or not recorded is a difference;
   - every plugin installed in the desktop app's two plugin places (Design),
     listed with R4's fields, and whether `.claude/settings.json` switches
-    it off: one installed but not switched off is a difference;
-  - `.claude/settings.json`'s auto-memory setting, and anything at user
-    level that adds skills, agents, commands, hooks, plugins or
-    instructions (`~/.claude/skills/`, `~/.claude/agents/`,
+    it off: a plugin counts as switched off only when its exact plugin id
+    (R2) is `false`; one installed but not switched off is a difference;
+  - `.claude/settings.local.json`: an `autoMemoryDirectory` other than this
+    checkout's `.claude/state/memory/`, or one missing, is a difference, as
+    is any `enabledPlugins` or `hooks` there;
+  - anything at user level that adds skills, agents, commands, hooks,
+    plugins or instructions (`~/.claude/skills/`, `~/.claude/agents/`,
     `~/.claude/commands/`, `~/.claude/CLAUDE.md`, and `enabledPlugins`,
     `hooks` or `autoMemoryDirectory` in `~/.claude/settings.json`): any
     such thing is a difference.
@@ -193,7 +217,9 @@ skills, neither holds today.
   top-level `hooks/hooks.json` and `.mcp.json`. It has tests, using
   Python's standard library only, with a made-up home folder and app
   folder, covering: everything matching (exit 0); each kind of difference
-  above (its own message); a changed, a missing and an extra copied file;
+  above (its own message); a plugin switched off under the right name but
+  the wrong origin (a difference); a changed, a missing and an extra
+  copied file;
   a plugin found in a session's working folder (ignored); one of the two
   plugin places empty (can't look); a manifest with no version or author
   ("none given"); an author with an email address (not printed); an
@@ -207,8 +233,9 @@ skills, neither holds today.
   at the start of every pull request ([Nothing waits outside the
   repository](../../CLAUDE.md#tracking-work-todomd-and-changelogmd)), and
   the same step in `docs/08-making-changes.md` §2.3, add, on the
-  maintainer's computer: running the script, and comparing the skills the
-  session itself shows as loaded with the list in
+  maintainer's computer: running the script, and comparing the skills, agents,
+  commands and MCP servers the session itself shows as loaded with the
+  list in
   `docs/claude-code-setup.md`. A difference is recorded in that pull
   request's first commit, as a carry-over: the document updated (a new
   plugin installed, a version changed) or, where something from outside is
@@ -220,7 +247,8 @@ skills, neither holds today.
   - *Check:* read CLAUDE.md, docs/08 §2.3 and the document for these
     steps.
 
-- **R8. The memory moved.** The notes in the auto-memory folder under
+- **R8. The memory moved.** `scripts/setup-claude-memory.py` (R2) is run
+  in the maintainer's checkout first. The notes in the auto-memory folder under
   `~/.claude/projects/` for this checkout are moved to the folder R2 names,
   and the old folder's notes are removed only with the maintainer's OK.
   - *Check:* the new folder holds every note the old one held (by name and
@@ -271,14 +299,17 @@ documenting what comes from outside, or pinning plugins through a
 marketplace the settings file declares. It relies on ADR 0004 for how
 copies are kept.
 
-Anthropic's documentation (code.claude.com, read 2026-12-07) says a
-project's `.claude/settings.json` can switch off a plugin enabled
-elsewhere, including plugins synced from a claude.ai account (keys of the
-form `<name>@synced`), and can set `autoMemoryDirectory`, honoured only
-once the folder is trusted. It doesn't say whether plugins installed
-through the desktop app's Code tab are switched off that way, or how a
-relative memory path is resolved; R2's test settles both, and R3 covers
-whatever can't be switched off. The `claude` command isn't installed on the
+Anthropic's documentation (code.claude.com, read 2026-12-07) says every
+plugin has an id `<name>@<origin>`, and a project's `.claude/settings.json`
+can switch one off by setting that id to `false`, which a local settings
+file can override. Plugins synced from a claude.ai account have the origin
+`synced`; plugins loaded from a folder have `inline`. The desktop app keeps
+data for this computer's plugins under `~/.claude/plugins/data/` in
+folders named `<name>-inline`, which suggests `inline` here, but the
+documentation doesn't say so for the desktop app; R2's test settles which,
+and R3 covers whatever can't be switched off. `autoMemoryDirectory` takes
+an absolute path or one starting `~/`, and a project's value applies only
+once the folder is trusted. The `claude` command isn't installed on the
 maintainer's computer, so the check script reads the app's folders rather
 than asking Claude Code.
 
@@ -300,8 +331,12 @@ since its files can be checked against a commit anyone can see.
 
 - New: `.claude/skills/pdf/` (copied), `.claude/skills/ANTHROPIC-SKILLS.md`,
   `.claude/settings.json`, `docs/claude-code-setup.md`,
-  `scripts/check-claude-setup.py` and its tests.
-- Changed: `.gitignore`, CLAUDE.md (R5, R7), `docs/08-making-changes.md`
+  `scripts/check-claude-setup.py` and its tests,
+  `scripts/setup-claude-memory.py`.
+- Changed in this spec's pull request: spec 0001's R13 (a note that this
+  spec widens it).
+- Changed: `.gitignore` and its comment, CLAUDE.md (R5, R7, and its note
+  on `.claude/` under "Lessons learned"), `docs/08-making-changes.md`
   §1 and §2.3, `docs/README.md`, CHANGELOG.md, and
   this spec's status line and `docs/specs/README.md` (to *implemented*).
 - Searched, changed only if they describe Claude Code sessions:
@@ -312,8 +347,9 @@ since its files can be checked against a commit anyone can see.
 
 - R1: each copied file's blob SHA checked against the record and the
   public repository.
-- R2: a new session in this checkout, as R2's check says, its results
-  quoted.
+- R2: a new session in this checkout, as R2's check says (skills,
+  agents, commands, MCP servers, session-start text, memory), its results
+  quoted; `git check-ignore` on the three paths.
 - R6: the tests, each checked by exit code and message, the failing cases
   seen to fail for their own reason; the script on the maintainer's
   computer.

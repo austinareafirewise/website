@@ -274,6 +274,9 @@ check: how a reviewer tells it is met.
     `.claude/tools/`, `.claude/settings.local.json` and
     `.claude/launch.json` as ignored, and a file under `.claude/skills/` as
     not ignored.
+  - *Widened by spec 0002 (R2):* from the pull request that builds spec
+    0002, `.claude/settings.json` is tracked too, and
+    `.claude/settings.local.json` stays ignored.
 
 ### Architectural decisions
 

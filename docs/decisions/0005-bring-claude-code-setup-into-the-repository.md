@@ -51,7 +51,9 @@ and agents, the desktop app's own tools, and any plugin the settings file
 proves unable to switch off — is documented in full, and this
 repository's rules come first over it. The auto-memory folder moves into
 the checkout, in a folder git ignores, so it stays with the repository
-without publishing what it holds.
+without publishing what it holds; since Claude Code takes only an
+absolute path for it, that one setting goes in each checkout's untracked
+local settings file, written by a script.
 
 "Document what comes from outside" was the first draft of spec 0002. The
 maintainer turned it down after reading its consequences: skill text and
@@ -66,10 +68,12 @@ CLAUDE.md wins as the only safeguard.
   when something from outside is installed or in effect.
 - Bad, because the maintainer's other plugins are unavailable in sessions
   here; using one means bringing it in, read and pinned, in a pull request.
-- Bad, because whether a project setting can switch off plugins installed
-  through the desktop app's Code tab isn't documented; until spec 0002's
-  test shows it, it may not, and then those plugins can only be documented
-  or removed from the account.
+- Bad, because which plugin id the desktop app's Code tab gives its
+  plugins (and so which key switches each off) isn't documented for that
+  app; until spec 0002's test shows it, switching off may not work, and
+  then those plugins can only be documented or removed from the account.
+- Bad, because an untracked local settings file overrides the tracked one,
+  and Claude Code writes to it itself; the check has to read it too.
 - Bad, because the check depends on the desktop app's folder layout, which
   Anthropic doesn't document and may change; the check then says it can't
   look, rather than reporting nothing.
