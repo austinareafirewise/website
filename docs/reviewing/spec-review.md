@@ -70,8 +70,18 @@ A missing, ambiguous or contradictory point a builder would act on is
 **should fix** or **blocking**. Extraneous text is should fix when it would
 make the change bigger; otherwise leave it out. A **question** is something
 only the maintainer can settle. Text that misleads no one is left out.
-Anything below the standard elsewhere in the repository goes in a separate
-"Elsewhere in the repository" list.
+
+The bar for this spec, from its own threat model and goals: <in this
+spec's terms, what an honest mistake by a maintainer or volunteer looks
+like; and, if its threat model leaves deliberate attackers out, that a case
+only a deliberate attacker would set up isn't blocking or should fix — or
+say that abuse is in scope>. A widening of what the spec claims to cover
+isn't blocking or should fix either: it becomes a TODO.md follow-up, or a
+question when only the maintainer can say whether the spec's scope or
+threat model is right. A finding outside the spec's stated scope is still
+worth reporting, ranked like any other: it becomes a follow-up rather than
+holding the merge. Anything below the standard elsewhere in the repository
+goes in a separate "Elsewhere in the repository" list.
 
 ## The ADRs
 

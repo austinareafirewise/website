@@ -56,9 +56,18 @@ Whether the ADR records a real decision truthfully, and agrees with the
 specs, the accepted ADRs and CLAUDE.md. A finding is **should fix** or
 **blocking** when a reader would decide differently, or follow the decision
 wrongly, because of it; a **question** is something only the maintainer can
-settle. Text that misleads no one is left out. Anything below the standard
-elsewhere in the repository goes in a separate "Elsewhere in the
-repository" list.
+settle. Text that misleads no one is left out.
+
+The bar for this ADR: <in its terms, what would lead a reader to decide
+differently or follow the decision wrongly; and, if the decision's threat
+model leaves deliberate attackers out, that a case only a deliberate
+attacker would set up isn't blocking or should fix>. A widening of what the
+decision covers isn't blocking or should fix either: it becomes a TODO.md
+follow-up, or a question when only the maintainer can say whether the
+decision's scope is right. A finding outside the ADR's scope is still worth
+reporting, ranked like any other: it becomes a follow-up rather than
+holding the merge. Anything below the standard elsewhere in the repository
+goes in a separate "Elsewhere in the repository" list.
 
 ## What to check in an ADR
 
