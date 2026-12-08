@@ -1082,10 +1082,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   line its script never printed (an `EXIT` line, when the script ended
   on another) waited for ever, and showed as a task still running. Key a
   wait on the command ending, or on a line the script is known to write.
-- **Don't leave the maintainer waiting blind on a subagent.** A review
-  round or check of facts run by a subagent takes minutes, and waiting
-  with no word of where it is or how long is left wore on the maintainer
-  (2026-12-08). Say how long it is
-  likely to take when it starts, from earlier runs of the same kind;
-  then, as its state file records each step, pass the step on with the
-  time so far, and say when it is done.
+- **Don't leave the maintainer waiting blind** on anything that runs for
+  more than a minute or so: a subagent, a command, a test suite, a scan,
+  CI. A review round or check of facts run by a subagent takes minutes,
+  and waiting with no word of where it is or how long is left wore on
+  the maintainer (2026-12-08); the same day they asked for the same of
+  every long command. Say how long it is likely to take when it starts,
+  from earlier runs of the same kind; then, as it goes (a subagent's
+  state file recording each step, a command's log), pass on where it is
+  with the time so far, and say when it is done.
