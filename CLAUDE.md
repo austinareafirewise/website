@@ -1207,6 +1207,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   `admin:org`, adding a hint about the scope. Read as-is, that looks like
   "nothing there"; check the exit status and the message before
   concluding anything.
+- The reverse also happens: `gh` adds its scope hint to a 404 that is
+  real. On a repository that has never had code scanning,
+  `code-scanning/alerts` and `code-scanning/analyses` exit 1 with "no
+  analysis found (HTTP 404)" and a hint that `admin:repo_hook` is
+  needed. Read the API's own message as well as gh's hint before
+  deciding which it is.
 - `gh` finds its repository from the git checkout it runs in. Run outside
   one (from a scratch folder, say), `gh run view <id> --log` exits 1 with
   "failed to determine base repo" and prints no log, so a count taken
@@ -1257,6 +1263,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   review found in TruffleHog's source that it reads commit messages too.
   Read the pinned version's source or run it, and say which, before
   stating what a tool reads.
+- **Read a tool's licence before running it on our code.** "Free on
+  public repositories" isn't the same as free on every public
+  repository: CodeQL's CLI licence allows analysis only of code released
+  under an OSI-approved licence, or with a paid licence, and this
+  repository has no licence. That was found only after the CodeQL bundle
+  had been downloaded for a local trial (2026-12-08); it then analysed
+  nothing.
 - **Comments and docs drift from the code**, and this repository has had
   several confident, wrong ones ("can't be skipped", "looks inside .docx",
   "the hooks don't run for merge", "the repository is private"). Test each
@@ -1382,6 +1395,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   as a watcher printing each running agent's time since its state file
   was created; and when several pieces of work run at once, give each its
   own clock rather than one number.
+- **Take times from the clock, never from memory.** On 2026-12-08 a
+  forked agent stamped its state file 13:05, 13:10 and 13:18 while the
+  clock read 13:02 to 13:04, and the main session wrote a guessed 13:35
+  in `session.md` at 13:21. Stamp with `date`, and have each brief ask
+  agents to do the same.
 - **Watch running work more often than you report it.** Reporting to the
   maintainer about once a minute is enough, but the work itself is
   checked about every 15 seconds, as [Dividing the
