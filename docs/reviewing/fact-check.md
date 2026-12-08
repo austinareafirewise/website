@@ -1,15 +1,17 @@
 # Brief: check of factual claims, pull request #<PR>
 
 <!--
-Template for a check of factual claims (spec 0001, R11; CLAUDE.md, "When
-to stop"). Used after the "Done" round, for the lessons, TODO.md updates
-and other commits pushed after it; for a pull request that needs only a
-check of facts (one that changes only TODO.md and its changelog entry, a
-change to a spec that only corrects wording or facts, a spec merged as
-withdrawn, an ADR merged as rejected); and to re-check corrections. Copy it
-to .claude/state/<work>/factcheck-brief<-N>.md, fill in every
-<placeholder>, delete these comments, and give it to a fresh subagent (not
-a fork). Unlike a review round, a check of facts has no cap.
+Template for a check of factual claims (spec 0001, R11; CLAUDE.md, "When to
+stop"). Used after the "Done" round, for the lessons, TODO.md updates and
+other commits pushed after it; for a pull request that needs only a check
+of facts (a correction, CLAUDE.md "Specifying a change"; one that changes
+only TODO.md and its changelog entry; a change to a spec that only corrects
+wording or facts; the spec an urgent fix owes, recording what was built; a
+spec merged as withdrawn; an ADR merged as rejected); and to re-check what
+an earlier check found wrong. Copy it to
+.claude/state/<work>/factcheck-brief<-N>.md, fill in every <placeholder>,
+delete these comments, and give it to a fresh subagent (not a fork). Unlike
+a review round, a check of facts has no cap.
 -->
 
 You are a fresh, independent checker. Your job is narrow: verify the
@@ -29,6 +31,32 @@ settle. Don't review design, wording or completeness.
   TODO.md stays sorted as its scales say.
 - <Where to check particular claims: the sources they cite, the settings or
   pull requests they describe.>
+
+<If the pull request is a correction, keep the next section with its text
+unchanged, and list under "What to check" each change with the source the
+pull request names for it; otherwise delete the section.>
+
+## This pull request is a correction
+
+It is checked only by you, so for it you do two more things, besides the
+factual claims, and here the line above about design doesn't apply. The
+rule is CLAUDE.md's "Specifying a change", under "A correction".
+
+- **Each change against its source.** The source the pull request names
+  for each change is listed under "What to check". Confirm that it is a
+  source as CLAUDE.md defines one, and that it says what the corrected
+  text now says.
+- **Report every change that does more than correct:** one that changes
+  a rule, requirement or principle where it is set; adds guidance the
+  source doesn't give; follows a source that looks wrong; rests on sources
+  that disagree with each other; changes a record of an earlier date (a
+  CHANGELOG.md entry, or a note already written as history); replaces
+  prose about a practice that has since changed without saying so; notes
+  a retired practice without a recorded reason; or is outside the prose a
+  correction may change (a file that isn't `.md`, or one in a folder
+  CLAUDE.md leaves out). The pull request's own changelog entry, the
+  TODO.md rows it closes or changes, and its lesson and TODO.md commits
+  aren't corrections: check them as facts.
 
 ## Given as fact
 

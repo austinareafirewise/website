@@ -9,8 +9,8 @@ pushed to GitHub. How review works is CLAUDE.md's "Reviewing a pull request".
 | --- | --- |
 | [spec-review.md](spec-review.md) | A review round of a spec, and of the ADRs in the same pull request |
 | [adr-review.md](adr-review.md) | What to check in an ADR, and a review round of an ADR in a pull request of its own |
-| [code-review.md](code-review.md) | A review round of a change built against a spec, or of one that needs no spec |
-| [fact-check.md](fact-check.md) | A check of factual claims, which has no cap |
+| [code-review.md](code-review.md) | A review round of a change built against a spec, or of one that needs no spec and has review rounds |
+| [fact-check.md](fact-check.md) | A check of factual claims, which has no cap: after the last round, and instead of rounds for a correction and the other kinds CLAUDE.md's "Reviewing a pull request" names |
 
 Review rounds report at most five findings, most severe first, and leave out
 nits, as SeniorGate's review mode does (ADR 0004); a check of facts reports

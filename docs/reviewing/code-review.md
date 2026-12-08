@@ -41,8 +41,9 @@ them is in this brief.
   accepted ADRs it names: <ADR numbers>. The spec's requirements and their
   acceptance checks are your yardstick." Name any details file R5 holds
   back, as readable: `.claude/state/specs/NNNN-details.md`.
-- or, for a pull request without a spec (spec 0001, R4), its scope and
-  threat model, pasted here in full.>
+- or, for a pull request without a spec that has review rounds (spec
+  0001, R4), its scope and threat model, pasted here in full. A
+  correction has no rounds: use fact-check.md.>
 
 Its follow-up list (work already known and left for later; don't report
 it again): <TODO.md IDs, or "none">.

@@ -326,15 +326,58 @@ every review round a settled yardstick.
   [Nothing waits outside the
   repository](#tracking-work-todomd-and-changelogmd); a pull request that
   changes only TODO.md and its changelog entry; Dependabot's updates; a pull
-  request that only adds or changes specs or ADRs; and a new pin of
-  SeniorGate's skills. An urgent fix (a live weakness or outage) may also
-  skip the spec with the maintainer's say-so in the conversation: its pull
-  request adds a TODO.md item for the spec it owes, and that spec, recording
-  what was built, follows in a pull request of its own, with status
-  *implemented*, checked as facts. A pull request without a spec states its
-  scope and threat model in its description, as every pull request did
-  before, and that is its reviewers' yardstick. Work that turns out to fit
-  none of these exceptions stops until it has a spec.
+  request that only adds or changes specs or ADRs; a new pin of SeniorGate's
+  skills; and a correction (next bullet). An urgent fix (a live weakness or
+  outage) may also skip the spec with the maintainer's say-so in the
+  conversation: its pull request adds a TODO.md item for the spec it owes,
+  and that spec, recording what was built, follows in a pull request of its
+  own, with status *implemented*, checked as facts. A pull request without a
+  spec states its scope and threat model in its description, as every pull
+  request did before, and that is its reviewers' yardstick. Work that turns
+  out to fit none of these exceptions stops until it has a spec.
+- **A correction** brings the prose of a document into line with what it
+  describes, and needs no spec (spec 0001, R4). Until the pull request
+  that built this (2026-12-08), a correction needed a spec like any other
+  change, though there was nothing to specify, and three (T87, T91, T92)
+  waited for one each.
+  - *What it may change:* only the prose of a `.md` file, and not one in
+    `src/` (a change there publishes the site), `.github/`, `.githooks/`,
+    `.claude/skills/`, `vendor/claude/`, `docs/specs/` or
+    `docs/decisions/`, which have routes of their own. Never a record of
+    what was true at an earlier date: a CHANGELOG.md entry (one wrong
+    when written is put right as [Nothing waits outside the
+    repository](#tracking-work-todomd-and-changelogmd) says), or a note
+    already written as history of a retired practice ("Until <date> …").
+  - *Its source* is what the prose describes: the repository's code,
+    configuration and files; a GitHub setting as applied and recorded in
+    CHANGELOG.md; or, for a rule, the place it is set (this file, an
+    accepted ADR or an approved spec). Another document is never the
+    source of a fact, and the source itself isn't changed. A correction
+    may add what its source says where the prose leaves it out, but no
+    guidance the source doesn't give, such as why a setting is on. Where
+    the prose describes a practice that has since changed, the correction
+    says so, with the reason as a record states it (this file, an
+    accepted ADR, an approved spec, or the CHANGELOG.md entry of the
+    change that retired it); with no recorded reason, the change isn't a
+    correction. Nor is one whose sources disagree with each other.
+  - *Its pull request* names, for each change, its source, in its
+    description; that takes the place of a scope and threat model. Besides
+    its corrections it holds only its own new CHANGELOG.md entry; the
+    removal of the TODO.md rows it closes, with the changes to other rows
+    that needs; the TODO.md items and lessons it turns up, each as a commit
+    touching only that file; and any commit brought in under Nothing waits
+    outside the repository. It gets a check of its factual claims
+    (`docs/reviewing/fact-check.md`) instead of review rounds, and the
+    maintainer's approval like any other pull request.
+  - *The check* confirms, for each change, that its source says what the
+    corrected text now says, and reports a change that does more than
+    correct: one that changes a rule, requirement or principle where it
+    is set, adds guidance, follows a source that looks wrong, rests on
+    sources that disagree, changes a record of an earlier date, replaces
+    prose about a practice that has since changed without saying so,
+    notes a retired practice without a recorded reason, or is outside
+    the prose a correction may change. Such a change comes out of the
+    pull request and is handled as a change of its own.
 - **Where specs live.** One file each, `docs/specs/NNNN-<slug>.md`, started
   from `docs/specs/TEMPLATE.md`, numbered in order from 0001 and never
   reused, with a neutral slug, since it is public once pushed. A number is
@@ -499,7 +542,13 @@ first:
 
 Before a pull request is merged, it goes through rounds of independent
 review until a round finds nothing material — or until the rounds stop
-converging, and a person decides.
+converging, and a person decides. A few kinds get a check of their factual
+claims instead ([When to stop](#when-to-stop)): a correction ([Specifying
+a change](#specifying-a-change)); a pull request that changes only TODO.md
+and its changelog entry; a change to an approved spec that only corrects
+its wording or facts, or adds the details it held back; the spec an urgent
+fix owes, recording what was built; a spec merged as *withdrawn*; and an
+ADR merged as *rejected*.
 
 ### Before the first round: scope and threat model
 
@@ -622,17 +671,21 @@ is wrong is for a person to decide.
 ### When to stop
 
 **Done** when a fresh round reports no blocking or should-fix finding that the
-author, in step 5, can reproduce. Only then is the pull request ready to
-merge.
+author, in step 5, can reproduce. Only then is a pull request that has
+review rounds ready to merge.
 
-Lessons, TODO.md updates and corrections that misled no one, pushed after
-that round, get a check of their own before the merge, from the brief
+Lessons, TODO.md updates and fixes of wording or fact that misled no one,
+pushed after that round, get a check of their own before the merge, from the brief
 `docs/reviewing/fact-check.md`: a fresh reviewer verifies only the factual claims
 in those commits. It doesn't restart the count. A claim it finds wrong is
 fixed and checked again; one that can't be settled is taken out, and it and
 any lessons that check itself teaches go into the next pull request, as
 [Nothing waits outside the repository](#tracking-work-todomd-and-changelogmd)
 says, so this one can close.
+
+A pull request that gets only a check of facts is ready to merge once that
+check finds nothing false or unsettled and, for a correction, every change
+it reports as doing more than correct has been taken out.
 
 The commit that then sets a spec's or ADR's status ([Specifying a
 change](#specifying-a-change)) changes nothing but status lines, comes after
