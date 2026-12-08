@@ -292,6 +292,20 @@ class CheckClaudeSetupTest(unittest.TestCase):
         write(self.f.skills_plugin / "skills" / "pdf" / "SKILL.md", "pdf skill, updated\n")
         self.assertDifference("used skill changed: anthropic-skills:pdf")
 
+    def test_used_plugin_skill_without_a_folder_hash(self) -> None:
+        self.f.transcript(self.f.projects(self.f.checkout), "two.jsonl", [
+            {"name": "Skill", "input": {"skill": "hooked:guide"}}])
+        document = self.f.checkout / "docs" / "claude-code-setup.md"
+        document.write_text(document.read_text() + "| skill | hooked:guide |\n")
+        self.assertDifference("used skill has no folder hash recorded: hooked:guide")
+
+    def test_used_skills_row_too_short(self) -> None:
+        document = self.f.checkout / "docs" / "claude-code-setup.md"
+        text = document.read_text()
+        row = next(line for line in text.splitlines() if line.startswith("| anthropic-skills:pdf |"))
+        document.write_text(text.replace(row, "| anthropic-skills:pdf | desktop app |"))
+        self.assertCantLook("the used-skills table has a row with too few cells")
+
     def test_plugin_in_a_session_folder_is_ignored(self) -> None:
         _, lines = check.run(self.f.context, list_only=True)
         self.assertNotIn("in-a-session", "\n".join(lines))
@@ -337,6 +351,21 @@ class CheckClaudeSetupTest(unittest.TestCase):
             {"version": 2, "plugins": {"extra@mkt": [{"scope": "user", "installPath": str(folder),
                                                       "version": "1.0.0"}]}}))
         self.assertDifference("plugin installed but not recorded: extra (Claude Code install record)")
+
+    def test_one_plugin_installed_twice_in_the_install_record(self) -> None:
+        folders = []
+        for version in ("1.0.0", "1.1.0"):
+            folder = self.f.root / "cache" / "mkt" / "tool" / version
+            self.f.plugin(folder, {"name": "tool", "version": version})
+            folders.append(folder)
+        write(self.f.home / ".claude" / "plugins" / "installed_plugins.json", json.dumps(
+            {"plugins": {"tool@mkt": [{"scope": "user", "installPath": str(folders[0])},
+                                      {"scope": "project", "installPath": str(folders[1])}]}}))
+        self.assertDifference("plugin installed more than once: tool (Claude Code install record)")
+
+    def test_two_desktop_plugins_with_one_name(self) -> None:
+        self.f.plugin(self.f.rpm / "plugin_second", {"name": "plain", "version": "9.0.0"})
+        self.assertDifference("plugin installed more than once: plain (desktop app)")
 
     def test_install_record_under_the_cache_dir_setting(self) -> None:
         root = self.f.root / "elsewhere"
@@ -427,6 +456,49 @@ class CheckClaudeSetupTest(unittest.TestCase):
         write(self.f.projects(self.f.checkout) / "live.jsonl", '{"type": "user"}\n{"type": "assi')
         status, output = self.run_check()
         self.assertEqual(status, 0, output)
+
+    def test_last_line_cut_mid_character_is_skipped(self) -> None:
+        path = self.f.projects(self.f.checkout) / "live.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b'{"type": "user"}\n{"type": "assistant", "x": "caf\xc3')
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+
+    def test_transcript_line_not_utf8(self) -> None:
+        path = self.f.projects(self.f.checkout) / "bad.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b'{"x": "\xff"}\n')
+        self.assertCantLook("a transcript line isn't UTF-8")
+
+    def test_document_not_utf8(self) -> None:
+        (self.f.checkout / "docs" / "claude-code-setup.md").write_bytes(b"\xff\n")
+        self.assertCantLook("can't read docs/claude-code-setup.md")
+
+    def test_record_file_not_utf8(self) -> None:
+        (self.f.checkout / "vendor" / "claude" / "ANTHROPIC-SKILLS.md").write_bytes(b"\xff\n")
+        self.assertCantLook("can't read vendor/claude/ANTHROPIC-SKILLS.md")
+
+    def test_unreadable_file_in_a_hashed_folder(self) -> None:
+        secret = self.f.rpm / HOOKED_ID / "unreadable.txt"
+        write(secret, "x\n")
+        secret.chmod(0)
+        try:
+            self.assertCantLook("can't read a file in")
+        finally:
+            secret.chmod(0o600)
+
+    def test_unexpected_error_exits_2_without_a_traceback(self) -> None:
+        import contextlib
+        import io
+        from unittest import mock
+        stderr = io.StringIO()
+        with mock.patch.object(check, "run", side_effect=RuntimeError("/Users/someone/x")), \
+                mock.patch.object(sys, "argv", ["check-claude-setup.py"]), \
+                contextlib.redirect_stderr(stderr):
+            status = check.main()
+        self.assertEqual(status, 2)
+        self.assertIn("can't look: the check failed unexpectedly (RuntimeError)", stderr.getvalue())
+        self.assertNotIn("/Users/someone", stderr.getvalue())
 
     def test_no_transcripts(self) -> None:
         import shutil

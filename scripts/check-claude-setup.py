@@ -119,6 +119,14 @@ class Found:
     used: set[tuple[str, str]] = field(default_factory=set)
     folders_read: list[str] = field(default_factory=list)
     identifiers: set[str] = field(default_factory=set)
+    duplicates: list[str] = field(default_factory=list)
+
+    def add_plugin(self, plugin: "Plugin") -> None:
+        """Keep a plugin; one already found under its name in its place is reported."""
+        key = (plugin.where, plugin.name)
+        if key in self.plugins:
+            self.duplicates.append(f"plugin installed more than once: {plugin.name} ({plugin.where})")
+        self.plugins[key] = plugin
 
 
 # ---------------------------------------------------------------- helpers
@@ -174,10 +182,13 @@ def folder_hash(folder: Path) -> str:
             entries.append(Path(dirpath) / name)
     for path in sorted(entries, key=lambda p: p.relative_to(folder).as_posix()):
         relative = path.relative_to(folder).as_posix()
-        if path.is_symlink():
-            content = b"link:" + os.readlink(path).encode()
-        else:
-            content = hashlib.sha256(path.read_bytes()).digest()
+        try:
+            if path.is_symlink():
+                content = b"link:" + os.readlink(path).encode()
+            else:
+                content = hashlib.sha256(path.read_bytes()).digest()
+        except OSError as error:
+            raise CantLook(f"can't read a file in a folder it hashes ({relative})") from error
         digest.update(relative.encode() + b"\0" + content + b"\n")
     return digest.hexdigest()
 
@@ -311,7 +322,7 @@ def desktop_plugins(context: Context, found: Found) -> None:
             found.identifiers.add(str(entry["marketplaceId"]))
         source = entry.get("upstreamRepoUrl") or SOURCE_KINDS.get(entry.get("marketplaceKind"), NONE_GIVEN)
         plugin = read_plugin(folder, "desktop app", source, context)
-        found.plugins[(plugin.where, plugin.name)] = plugin
+        found.add_plugin(plugin)
         for skill in sorted((folder / "skills").glob("*/SKILL.md")):
             found.plugin_skills.setdefault(f"{plugin.name}:{skill.parent.name}", []).append(
                 ("desktop app", skill.parent, str(entry.get("updatedAt") or NONE_GIVEN)[:10])
@@ -332,12 +343,12 @@ def claude_code_plugins(context: Context, found: Found) -> None:
                 if not isinstance(path, str):
                     raise CantLook(f"can't parse Claude Code's install record: {plugin_id} has no installPath")
                 plugin = read_plugin(Path(path), "Claude Code install record", plugin_id.split("@", 1)[-1], context)
-                found.plugins[(plugin.where, plugin.name)] = plugin
+                found.add_plugin(plugin)
     synced = context.claude_dir / "plugins" / "synced"
     if synced.is_dir():
         for folder in sorted(p for p in synced.iterdir() if p.is_dir()):
             plugin = read_plugin(folder, "synced", "synced from the account", context)
-            found.plugins[(plugin.where, plugin.name)] = plugin
+            found.add_plugin(plugin)
             for skill in sorted((folder / "skills").glob("*/SKILL.md")):
                 found.plugin_skills.setdefault(f"{plugin.name}:{skill.parent.name}", []).append(
                     ("synced plugin", skill.parent, NONE_GIVEN)
@@ -418,13 +429,19 @@ def names_in(entry: object, used: set[tuple[str, str]]) -> None:
 
 
 def read_transcript(path: Path, used: set[tuple[str, str]], context: Context) -> None:
-    text = path.read_text(encoding="utf-8", errors="strict")
-    lines = text.split("\n")
-    if lines and lines[-1] == "":
-        lines.pop()
-    elif lines:
-        lines.pop()  # a last line still being written: not complete yet
-    for number, line in enumerate(lines, 1):
+    try:
+        data = path.read_bytes()
+    except OSError as error:
+        raise CantLook(f"can't read a transcript ({shown(path, context)})") from error
+    lines = data.split(b"\n")
+    # The last piece is empty when the file ends in a line break; otherwise
+    # it is a line still being written, maybe cut mid-character: skip it.
+    lines.pop()
+    for number, raw in enumerate(lines, 1):
+        try:
+            line = raw.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise CantLook(f"a transcript line isn't UTF-8 ({shown(path, context)}, line {number})") from error
         if not line.strip():
             continue
         try:
@@ -461,7 +478,7 @@ def tables(path: Path, context: Context) -> dict[str, list[list[str]]]:
     """Each table in `path` that follows a `<!-- check: NAME -->` line, by NAME."""
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
-    except OSError as error:
+    except (OSError, UnicodeDecodeError) as error:
         raise CantLook(f"can't read {shown(path, context)}") from error
     found: dict[str, list[list[str]]] = {}
     marker = re.compile(r"^<!-- check: ([a-z-]+) -->$")
@@ -486,8 +503,10 @@ def record_rows(record: Path, context: Context) -> dict[str, str]:
     """A pin record's table: copied-to path -> blob SHA."""
     try:
         text = record.read_text(encoding="utf-8")
-    except OSError as error:
+    except FileNotFoundError as error:
         raise CantLook(f"a record file is missing ({shown(record, context)})") from error
+    except (OSError, UnicodeDecodeError) as error:
+        raise CantLook(f"can't read {shown(record, context)}") from error
     rows = re.findall(r"^\| `[^`]+` \| `([^`]+)` \| `([0-9a-f]{40})` \|$", text, re.M)
     if not rows:
         raise CantLook(f"the table in {shown(record, context)} can't be read")
@@ -551,6 +570,7 @@ def compare(found: Found, recorded: dict[str, list[list[str]]], differences: lis
             raise CantLook(f"{DOCUMENT} has no {name} table")
         return recorded[name]
 
+    differences.extend(found.duplicates)
     listed = {(row[1], row[0]): row for row in table("installed-plugins") if len(row) >= 7}
     for key, plugin in sorted(found.plugins.items()):
         row = listed.get(key)
@@ -563,9 +583,14 @@ def compare(found: Found, recorded: dict[str, list[list[str]]], differences: lis
     for key in sorted(set(listed) - set(found.plugins)):
         differences.append(f"plugin recorded but not installed: {key[1]} ({key[0]})")
 
-    for row in table("used-skills"):
-        if len(row) < 4:
-            continue
+    used_skill_rows = table("used-skills")
+    if any(len(row) < 4 for row in used_skill_rows):
+        raise CantLook("the used-skills table has a row with too few cells")
+    hashed = {row[0] for row in used_skill_rows}
+    for kind, name in sorted(found.used):
+        if kind == "skill" and name in found.plugin_skills and name not in hashed:
+            differences.append(f"used skill has no folder hash recorded: {name}")
+    for row in used_skill_rows:
         name, _where, stamp, digest = row[:4]
         places = found.plugin_skills.get(name, [])
         if not places:
@@ -674,7 +699,12 @@ def main() -> int:
         home=Path.home(),
         plugin_root=Path(plugin_root).expanduser() if plugin_root else None,
     )
-    status, lines = run(context, list_only=arguments.list)
+    try:
+        status, lines = run(context, list_only=arguments.list)
+    except Exception as error:  # any failure at all means the check didn't look
+        # Only the error's type: its text can hold a path with the user name.
+        print(f"can't look: the check failed unexpectedly ({type(error).__name__})", file=sys.stderr)
+        return 2
     stream = sys.stderr if status == 2 else sys.stdout
     for line in lines:
         print(line, file=stream)

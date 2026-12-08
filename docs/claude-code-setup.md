@@ -33,8 +33,10 @@ It compares what is installed and used with the tables below, and the pinned
 copies with their records. **Exit 0** means it looked at everything and found
 no difference. **Exit 1** lists each difference; handle each by its kind:
 
-- **A plugin installed, removed or changed; a used skill changed; a version
-  changed; a built-in plugin not listed; something used but not recorded.**
+- **A plugin installed, removed or changed, or installed more than once in
+  one place; a used skill changed, or with no folder hash recorded; a
+  version changed; a built-in plugin not listed; something used but not
+  recorded.**
   Update this document in the pull request's first commit, as a carry-over
   (CLAUDE.md, "Nothing waits outside the repository"). `--list` prints what
   the script found in the tables' own format, to copy from. Something newly
@@ -51,8 +53,9 @@ no difference. **Exit 1** lists each difference; handle each by its kind:
   `python3 scripts/setup-claude-memory.py` again; nothing is committed.
 
 **Exit 2** means the script couldn't look, and says why (a plugin place
-empty or holding more than one account's folders, a file it can't parse, a
-record file missing, a version it can't read, no transcripts, not macOS).
+empty or holding more than one account's folders, a file it can't read or
+parse, a record file missing, a version it can't read, no transcripts, not
+macOS, or the script itself failing, when it names only the kind of error).
 The session stops before the pull request's own work and tells the
 maintainer; the work goes on only once it is fixed, or the maintainer says
 so in the conversation. A layout that has changed gets a TODO.md item, to
@@ -129,8 +132,10 @@ it beyond those notes.
 | `web-fetch` | Reading a web page when the session has no fetch tool of its own | Built into Claude Code |
 | `claude-code-guide` | Questions about Claude Code itself | Built into Claude Code |
 
-They are versioned with Claude Code; if one goes missing, a newer or older
-Claude Code brings it back.
+They are versioned with Claude Code, and licensed with it, under
+Anthropic's terms for Claude Code rather than an open licence, so no
+reference copy is kept: they exist only as part of Claude Code. If one goes
+missing, a newer or older Claude Code brings it back.
 
 ### MCP servers
 
@@ -140,7 +145,10 @@ Claude Code brings it back.
 | `terminal` | Running long commands where the maintainer can watch | Built into the desktop app |
 | `ccd_connectors`, `ccd_directory`, `ccd_pr`, `ccd_session`, `ccd_turn`, `ccd_view` | The desktop app's own controls: the task list, sessions, pull request status, its panes | Built into the desktop app |
 
-They come with the desktop app and are versioned with it.
+They come with the desktop app and are versioned and licensed with it,
+under Anthropic's terms for the app rather than an open licence, so no
+reference copy is kept: they exist only as part of the app. If one goes
+missing, reinstalling or updating the desktop app brings it back.
 
 ### Tools
 
