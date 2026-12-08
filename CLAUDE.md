@@ -947,6 +947,14 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - A trap set after a command that can fail doesn't catch that command's
   failure. Set an ERR trap, and whatever it calls, before the first
   command that could fail, `cd` included.
+- An ERR trap carried into a subshell by `set -E` runs there: an `exit 0`
+  in it ends only the subshell (a pipeline's part, a `$(...)`, a
+  `<(...)`), and the caller carries on as if nothing failed. Have the
+  handler fail a subshell (`[ "$BASHPID" != "$$" ]`), and write what a
+  `<(...)` would produce to a file at the top level instead.
+- A trap's output goes wherever output is redirected when it fires: one
+  that fired inside `f > list` wrote its message into the list. Send a
+  handler's messages to a descriptor saved at the start (`exec 3>&1`).
 - `set -e` doesn't catch a failure inside `for x in $(cmd)`.
 - `set -e` is off inside `$(...)`, so a function that checks something
   carries on past a failed check when called as `x=$(check ...)`. Call it
@@ -1043,6 +1051,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   reported. A sentence about which git hooks run was corrected for merges
   and found wrong again for rebases: list the cases (each command, with and
   without a conflict) and test each one.
+- **On macOS, a temporary folder has two names.** Python's temporary
+  folders are under `/var/…`, which is a link to `/private/var/…`; `cd`
+  to git's top level gives the second. A fake git that matched the first
+  never fired, and the tests built on it "failed" for an unrelated
+  reason. Compare resolved paths (`Path.resolve()`).
 - **A negative test passes only if it fails for the reason it tests.**
   Two tests "passed" because a new check failed on every input, the clean
   repository included. Check the failure message, and run the clean case.
