@@ -21,8 +21,11 @@ Work from before this file started is in the git history.
   theirs (0010, 0011, 0014); where the record is silent on why a choice was
   made or what else was weighed, the ADR says so. Closes T90 and adds
   T120 (deploying the stacks from GitHub Actions). Also the lesson on
-  `git grep -E` now says only `-E` loses `\b`, and T119 asks for one
-  watcher for the whole stretch of work.
+  `git grep -E` now says only `-E` loses `\b`, T119 asks for one watcher
+  for the whole stretch of work, T121 is added (the documents disagree on
+  how the site stack is deployed), and two lessons in CLAUDE.md: a watcher
+  prints as soon as anything it watches changes, and time so far is
+  reported as measured, as a clock reading.
 - **Build spec 0005: clear TODO.md items together; tidy specs and ADRs**
   ([#29](https://github.com/austinareafirewise/website/pull/29)). Builds
   spec 0005 and the requirements #28 amended or added in specs 0001
