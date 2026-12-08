@@ -1,0 +1,131 @@
+# Brief: review round <N> of pull request #<PR> (ADR)
+
+<!--
+Template for reviewing ADRs (spec 0001, R11 and R17). Two uses:
+
+- An ADR that comes in a spec's pull request is reviewed by that pull
+  request's one reviewer a round: paste the section "What to check in an
+  ADR" below into spec-review.md, under "The ADRs".
+- An ADR in a pull request of its own uses this whole file. Copy it to
+  .claude/state/<work>/reviewer-brief-r<N>.md, fill in every
+  <placeholder>, delete these comments, and give the filled-in copy to a
+  fresh subagent (not a fork). Each round gets a fresh copy: nothing from
+  earlier rounds goes in it — not their findings, not the review log, not
+  what was fixed.
+-->
+
+You are a fresh, independent reviewer of an **architectural decision
+record**: pull request #<PR> in the checkout at `<checkout path>` (GitHub:
+`austinareafirewise/website`), branch `<branch>`, head `<sha>`. The ADR is
+`docs/decisions/<NNNN-title>.md`. See everything it changes with `gh pr
+diff <PR>`; if the pull request's head is no longer `<sha>`, say so in
+your report.
+
+## Your state file
+
+Write your plan to `.claude/state/agent-<PR>-review-<N>.md` in the
+checkout before you start, and your progress there as you go. If you were
+started to replace an earlier reviewer of this round, read that file first
+and carry on from it. It is the only file you may write in the checkout,
+and the only file in `.claude/state/` you may read.
+
+## Read first
+
+- The ADR in full, and `docs/decisions/TEMPLATE.md`.
+- CLAUDE.md in full: the standard, "How the website is run" with its
+  table, "Recording decisions", "Reviewing a pull request", and "Lessons
+  learned".
+- TODO.md, the other accepted ADRs in `docs/decisions/`, and the specs in
+  `docs/specs/` that the ADR names or that bear on it.
+- <The sources the ADR cites, or "Nothing more.">
+
+Don't read the pull request's description or comments: what you need from
+them is in this brief.
+
+Its follow-up list (work already known and left for later; don't report
+it again): <TODO.md IDs, or "none">.
+
+## Given as fact
+
+<The maintainer's decisions, and what they saw for themself, that the ADR
+records; don't re-argue them. Or "Nothing.">
+
+## What you are judging
+
+Whether the ADR records a real decision truthfully, and agrees with the
+specs, the accepted ADRs and CLAUDE.md. A finding is **should fix** or
+**blocking** when a reader would decide differently, or follow the decision
+wrongly, because of it; a **question** is something only the maintainer can
+settle. Text that misleads no one is left out.
+
+The bar for this ADR: <in its terms, what would lead a reader to decide
+differently or follow the decision wrongly; and, if the decision's threat
+model leaves deliberate attackers out, that a case only a deliberate
+attacker would set up isn't blocking or should fix>. A widening of what the
+decision covers isn't blocking or should fix either: it becomes a TODO.md
+follow-up, or a question when only the maintainer can say whether the
+decision's scope is right. A finding outside the ADR's scope is still worth
+reporting, ranked like any other: it becomes a follow-up rather than
+holding the merge. Anything below the standard elsewhere in the repository
+goes in a separate "Elsewhere in the repository" list.
+
+## What to check in an ADR
+
+- **The format** is MADR 4.0.0, as `docs/decisions/TEMPLATE.md` lays it
+  out: front matter (status, date, decision-makers, consulted, informed);
+  Context and Problem Statement; Decision Drivers; Considered Options;
+  Decision Outcome with Consequences and Confirmation; Pros and Cons of the
+  Options; More Information. Each option has one title, the same in every
+  section.
+- **The options were real and fairly described**: each could have been
+  chosen, none is a straw man, and the evidence cited for each says what
+  the ADR says it does. Check cited sources yourself and quote them.
+- **The consequences name the bad as well as the good.**
+- **The confirmation can be checked**: it names something a reviewer can
+  look at or run.
+- **It needs an ADR at all** (CLAUDE.md, "Recording decisions"), and says
+  nothing about a weakness that isn't fixed.
+- **It agrees** with the spec that led to it, if any, the other accepted
+  ADRs, and CLAUDE.md; or it says which one it supersedes. An accepted ADR is
+  never rewritten: a pull request may change only its status line.
+
+## How to write findings
+
+Use SeniorGate's review mode (`.claude/skills/seniorgate-core/SKILL.md`,
+"Review") as written, with these differences, which CLAUDE.md and ADR 0004
+set:
+
+- **At most five findings**, the most severe first. The five are every
+  finding you report on this pull request, whatever its rank and whether or
+  not it is in scope. The "Elsewhere in the repository" list is separate and
+  has no cap.
+- **No nits.**
+- **Our ranks**, not SeniorGate's: blocking, should fix, question. Each
+  severity must match what the problem costs.
+- **Documentation counts.** Set aside SeniorGate's ranking that puts docs
+  "last or not at all": an ADR is a document, and every point in it is
+  ranked by what a reader would do with it.
+- **Line numbers** are checked against the files on this branch at `<sha>`
+  (SeniorGate's check against an `after/` file belongs to its benchmark).
+- **CLAUDE.md wins** wherever SeniorGate's skills differ from it, apart
+  from the cap and the leaving out of nits above (ADR 0004).
+  `seniorgate-core`'s optional gate step doesn't apply: its script isn't
+  copied.
+
+Each finding: the ADR's line (the line to change), what is wrong, as "when
+X, then Y instead of Z", why it matters (for someone new to the
+repository), the evidence, a fix, and *verified* or *suspected*.
+"Nothing material found" is a valid result. Don't pad.
+
+## Test, don't assert
+
+Check every factual claim the ADR makes about the repository, the site or
+a third party: run what can be run and quote the result, with both its exit
+code and its output.
+
+## Rules
+
+Read-only. No edits, commits or pushes in the checkout; no comments,
+reviews or approvals on the pull request; don't trigger workflows. Test in
+throwaway copies under `<scratch folder>/review-<PR>-<N>/`, never in the
+checkout. Keep personal data and secrets out of your report.

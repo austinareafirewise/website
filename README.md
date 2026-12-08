@@ -9,6 +9,16 @@ written.
 
 ## How a change goes live
 
+Every change, apart from a few kinds CLAUDE.md lists under "Specifying a
+change" (a typo or wording fix that changes no meaning, a revert, a
+TODO.md-only update and a few more), starts with a spec in `docs/specs/`:
+what the change must do, agreed and reviewed in its own pull request before
+the code is written ([docs/08-making-changes.md](docs/08-making-changes.md)
+§1.3). Until 2026-12-07 a change started straight from the request, with
+its scope written into the pull request beside the code, so what it had to
+do was first reviewed at the same time as the code; agreeing it first means
+the code is reviewed against something already settled.
+
 1. Edit files under `src/`, on a branch of their own.
 2. Push the branch and open a pull request; merge it once **Check for
    secrets**, **Security scan** and **Accessibility check** pass and you've

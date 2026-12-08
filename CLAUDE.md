@@ -22,10 +22,14 @@ or a pattern you're about to copy — don't copy it, and don't pass it by in
 silence: add it to TODO.md (for a weakness that isn't fixed, as [Tracking
 work](#tracking-work-todomd-and-changelogmd) says) and propose a pull request
 of its own for it. Don't fold it into an unrelated pull request; that hides it
-from the review it needs.
+from the review it needs. The one exception is the third-party text copied
+into `.claude/skills/`: a problem found there is recorded in TODO.md, for the
+next pin or for its author, and the copy isn't edited ([Recording
+decisions](#recording-decisions)).
 
-The standard and a pull request's scope (see [Reviewing a pull
-request](#reviewing-a-pull-request)) answer different questions. The
+The standard and a pull request's scope — its spec (see [Specifying a
+change](#specifying-a-change)), or, for a pull request that needs none, its
+scope statement — answer different questions. The
 standard says *how well* everything is done: every line a pull request
 changes must meet it. The scope says *what problem* the pull request takes
 on — which cases a safety check must handle, say — and so where its review
@@ -183,15 +187,18 @@ work is written down locally as it happens.
 - **What the work runs on lives there too**, not only notes about it:
   scripts the process depends on (a merge check, a test harness, in
   `.claude/tools/` or the work's own folder), drafts of text that will be
-  published (a pull request description, a squash message), and briefs
-  reused for agents. A temporary folder is only for what can be rebuilt,
+  published (a pull request description, a squash message), and each
+  agent's filled-in brief (the templates are tracked, in
+  `docs/reviewing/`). A temporary folder is only for what can be rebuilt,
   and `session.md` says how to rebuild it.
 - **Before a compaction, check nothing needed is only in the
   conversation**: a decision, a reason, a file in a temporary folder.
 - **After a compaction or crash**, read `session.md` and the files it points
   to before doing anything else.
 - State files may hold what can't go in the repository, such as details of a
-  weakness that isn't fixed, because they stay local. Never secrets.
+  weakness that isn't fixed, because git ignores them and they are never
+  pushed to GitHub. A maintainer's own backup of the checkout may copy them,
+  so they are as private as that backup. Never secrets.
 
 ## Tracking work: TODO.md and CHANGELOG.md
 
@@ -255,8 +262,11 @@ was done.
 - **A weakness that isn't fixed** goes into TODO.md only in general terms —
   naming the area that needs work, not what is wrong or how it could be
   used — or not at all. Its details go to the maintainer in the
-  conversation, and into the changelog once it is fixed. This is the one
-  rule for such findings; the other sections point here.
+  conversation, and into the changelog once it is fixed. A spec about one
+  keeps its details in `.claude/state/specs/` until it is fixed ([Specifying
+  a change](#specifying-a-change)), and no ADR describes one until then
+  ([Recording decisions](#recording-decisions)). These are the rules for
+  such findings; the other sections point here.
 - **To choose what to do next**, start at the top of TODO.md: high
   importance first, then what unblocks the most, then low difficulty.
 
@@ -266,6 +276,9 @@ Every document in the repository — every `.md` file wherever it is (the
 ones at the top, the guides in `docs/`, the READMEs, the board's training
 pages in `src/admin/training/`), the other pages written for people (such
 as `docs/field-guide.html`), and comments anywhere — follows three rules.
+The one exception is the third-party text copied into `.claude/skills/`,
+which is kept exactly as published ([Recording
+decisions](#recording-decisions)).
 
 - **Change one, check them all.** When a change touches a document, or
   changes anything a document describes, search the whole repository for
@@ -290,6 +303,153 @@ as `docs/field-guide.html`), and comments anywhere — follows three rules.
   this rule still hold command blocks; moving them into scripts is TODO.md,
   T55.
 
+## Specifying a change
+
+What a change must do is agreed, written down and reviewed before its code
+is written, in a spec (spec 0001, ADR 0002). Until the pull request that
+built spec 0001 (2026-12-07), a pull request's description stated its scope
+and threat model, written alongside the code, so what a change had to do was
+first reviewed at the same time as the code, and cases a reviewer raised
+mid-review (in #11 and #14) were left for later. Agreeing it first gives
+every review round a settled yardstick.
+
+- **When a spec is needed.** Every change needs an approved spec before its
+  code is written, except: a typo or wording fix that changes no meaning; a
+  revert of a merged change (docs/08 §2.5); a commit brought in under
+  [Nothing waits outside the
+  repository](#tracking-work-todomd-and-changelogmd); a pull request that
+  changes only TODO.md and its changelog entry; Dependabot's updates; a pull
+  request that only adds or changes specs or ADRs; and a new pin of
+  SeniorGate's skills. An urgent fix (a live weakness or outage) may also
+  skip the spec with the maintainer's say-so in the conversation: its pull
+  request adds a TODO.md item for the spec it owes, and that spec, recording
+  what was built, follows in a pull request of its own, with status
+  *implemented*, checked as facts. A pull request without a spec states its
+  scope and threat model in its description, as every pull request did
+  before, and that is its reviewers' yardstick. Work that turns out to fit
+  none of these exceptions stops until it has a spec.
+- **Where specs live.** One file each, `docs/specs/NNNN-<slug>.md`, started
+  from `docs/specs/TEMPLATE.md`, numbered in order from 0001 and never
+  reused, with a neutral slug, since it is public once pushed. A number is
+  taken when its spec merges: before merging it is checked against `main`,
+  and renumbered if another spec took it first. `docs/specs/README.md` lists
+  every spec with its status. Specs are never deleted: one that won't be
+  built still merges, marked *withdrawn* with the reason (ADR 0003).
+- **Writing one.** Claude drafts it from what the maintainer asked for, then
+  asks the maintainer every question the draft leaves open before the first
+  review round, so a spec goes to review with no open questions. A question
+  that comes up during review is asked too. Each answer goes in the spec's
+  header as a decision, with who made it and when.
+- **A spec about a weakness that isn't fixed** names the area that needs
+  work in general terms only, as TODO.md does, and its requirements and
+  checks are written so they don't describe the weakness. The details live in
+  `.claude/state/specs/NNNN-details.md` until the fix merges, and its
+  reviewers read them there (their brief names the file). Once the fix
+  merges, the details are added to the spec in a pull request checked as
+  facts. ([A weakness that isn't
+  fixed](#tracking-work-todomd-and-changelogmd) is the rule for every other
+  kind of record.)
+- **Reviewing a spec.** As code is reviewed ([Reviewing a pull
+  request](#reviewing-a-pull-request)), from the brief
+  `docs/reviewing/spec-review.md`. A finding is one of:
+  - *missing:* a requirement the problem or goals need; a requirement
+    without an acceptance check, or with one that could pass while the
+    requirement isn't met; a failure or edge case; a principle, rule, file
+    or document the change touches but the spec doesn't name;
+  - *extraneous:* a requirement that serves no goal; design detail that
+    constrains the build for no stated reason; repetition;
+  - *ambiguous:* two careful readers could build different things from it;
+  - *contradictory:* with itself, this file, TODO.md, an accepted ADR,
+    another spec, or the repository as it stands.
+
+  A missing, ambiguous or contradictory point a builder would act on is
+  should fix or blocking; extraneous text is should fix when it would make
+  the change bigger, and otherwise left out. A claim about the repository as
+  it stands is tested, not assumed.
+- **Status.** A spec's first lines give its status: *draft*; *approved*;
+  *implemented*; *withdrawn* (with the reason); or *superseded by NNNN*. Its
+  own pull request sets *approved*, in the spec and in the index, after its
+  final check of facts, in a commit that changes only status lines (its
+  ADRs' too), which the maintainer is then asked to approve; it becomes true
+  at the merge. Later changes of status are made in the pull request that
+  causes them, again in both, and are checked with that pull request's other
+  factual claims, not in review rounds.
+- **Approval and changes.** A spec is approved by merging its pull request
+  with the maintainer's approval, as for any pull request; it always merges
+  in a pull request of its own, and its code comes in later pull requests,
+  however small the change. A change to an approved spec that adds, removes
+  or alters a requirement gets review rounds; one that only corrects wording
+  or facts, or adds the details a spec held back, gets a check of its factual
+  claims. A pull request that merges a spec as *withdrawn* needs the
+  maintainer's approval and a check of its factual claims.
+- **Building against a spec.** An implementation pull request names its
+  spec and the requirement IDs it builds, and its reviewers get the spec and
+  the accepted ADRs it names as their yardstick
+  (`docs/reviewing/code-review.md`). When a finding may show the spec wrong
+  rather than the code, the maintainer decides which; if the spec is wrong,
+  work stops until a pull request changing it merges. A finding outside the
+  spec becomes a TODO.md item and goes in the pull request's follow-up list;
+  the spec's own Follow-ups section isn't edited after approval. Before
+  asking for approval, the pull request's description lists each
+  requirement it builds with the evidence it is met (a test, a check's
+  output, a commit). The pull request that builds a spec's last requirement
+  sets its status to *implemented*.
+
+## Recording decisions
+
+Each significant decision is recorded as an architectural decision record
+(ADR), with the options weighed and why one was chosen (ADR 0001). Until the
+pull request that built spec 0001 (2026-12-07), the reasons for the
+repository's larger choices were spread over this file, pull request
+descriptions and the changelog, or not written down, so a choice already
+weighed could only be weighed again.
+
+- **When one is needed.** A decision gets an ADR when it is hard to reverse
+  or shapes how the site, its infrastructure, its checks or our way of
+  working are built: choosing a service, tool, library or vendored material;
+  a data or storage model; a security or privacy design; how a principle in
+  [How the website is run](#how-the-website-is-run) is met; a rule for how we
+  work, chosen from real alternatives; and turning down an option that will
+  otherwise keep coming up. A choice inside one change that nothing else
+  depends on doesn't, and nor does a lesson in this file, which records what
+  was learned rather than a choice. A spec's Design section names each ADR it
+  relies on or creates.
+- **Where ADRs live.** One file each, `docs/decisions/NNNN-<title>.md`,
+  started from `docs/decisions/TEMPLATE.md` (MADR 4.0.0's format), numbered
+  as specs are, with a neutral title. `docs/decisions/README.md` lists every
+  ADR with its status. ADRs are never deleted (ADR 0003).
+- **Reviewing and accepting one.** A new ADR comes in the spec pull request
+  that needs it, or in a pull request of its own, and is reviewed in the same
+  rounds by the same reviewer: one reviewer a round, whose brief adds
+  `docs/reviewing/adr-review.md`. Its status is *proposed* until its final
+  check of facts, then *accepted*, in the ADR and in the index, in a
+  status-only commit (its spec's, when it comes with one), becoming true at
+  the merge; one that won't be accepted merges as
+  *rejected*, with a check of its factual claims. An accepted ADR is never
+  rewritten: a change of mind is a new ADR that supersedes it, and the old
+  one's status line is the only edit made to it.
+- **Using them.** Before changing anything, read the accepted ADRs (the
+  index lists them) that bear on it. When a change makes a decision that
+  needs an ADR, propose one; if that happens during an implementation pull
+  request, work on that part stops until the ADR merges in a pull request of
+  its own. A change that contradicts an accepted ADR, without one superseding
+  it, is a should-fix or blocking finding.
+- **No ADR describes a weakness that isn't fixed.** One for such a decision
+  is written after the fix merges.
+- **SeniorGate's skills** are copied into `.claude/skills/`, pinned, and
+  Claude Code loads them in every session here (ADR 0004;
+  `.claude/skills/SENIORGATE.md` records the current pin). They are
+  third-party text, kept exactly as published: outside [Keeping the
+  documents right](#keeping-the-documents-right) and the standard's list of
+  things to fix elsewhere, and a problem found in one goes to TODO.md, for
+  the next pin or for SeniorGate's author. A new pin is a pull request of its
+  own, in which the changed skill text is read in full and `SENIORGATE.md`
+  is updated with the copies. Wherever the skills differ from this file,
+  this file wins, except where an accepted ADR adopts SeniorGate's rule (ADR
+  0004: a review round's cap of five findings and its leaving out of nits).
+  `seniorgate-core`'s optional gate step doesn't apply: its script isn't
+  copied.
+
 ## Reviewing a pull request
 
 Before a pull request is merged, it goes through rounds of independent
@@ -298,12 +458,15 @@ converging, and a person decides.
 
 ### Before the first round: scope and threat model
 
-The pull request description says what the change is for, what it guards
-against, and what it deliberately doesn't. For a safety check that means its
-threat model — for example "honest mistakes by one or two trusted
-maintainers, not a determined insider". Every round's reviewer gets this
-statement along with the code. It isn't a hint about findings; it is the
-yardstick for what the pull request must cover. Without it each round
+A pull request's spec says what the change is for, what it guards against,
+and what it deliberately doesn't ([Specifying a
+change](#specifying-a-change)); a pull request that needs no spec says the
+same in its description. For a safety check that means its threat model —
+for example "honest mistakes by one or two trusted maintainers, not a
+determined insider". Every round's reviewer gets the spec and the accepted
+ADRs it names, or the description's statement, along with the code. It isn't
+a hint about findings; it is the yardstick for what the pull request must
+cover. Without it each round
 raises the bar, and the rounds never end. (How well it is done is
 [the standard](#the-standard), which every changed line must meet.)
 
@@ -317,8 +480,11 @@ is wrong is for a person to decide.
 ### One round
 
 1. **A fresh reviewer.** Start a new subagent — a fresh one, not a fork, which
-   would carry this whole conversation. Give it the branch, the pull request
-   number, the description's scope and threat model and its follow-up list,
+   would carry this whole conversation, with a brief filled in from the
+   template in `docs/reviewing/` for the kind of review (a spec, an ADR,
+   code). Give it the branch, the pull request number, its yardstick (the
+   spec and the accepted ADRs it names, or the description's scope and
+   threat model) and its follow-up list,
    TODO.md, [the standard](#the-standard), [How the website is
    run](#how-the-website-is-run) with its table, this section and the lessons
    below — not the review log, not the earlier rounds' findings, not the
@@ -361,35 +527,49 @@ is wrong is for a person to decide.
    code and its output. A safety check in the changed code that can pass
    without checking, on any input within the stated scope, is always
    blocking.
-4. **Findings**, each with file and line, what is wrong, why it matters
-   (written for someone new to the repository), evidence, a fix, and
-   *verified* or *suspected*. Ranked blocking, should fix, nit, question.
-   "Nothing material found" is a valid result and must not be padded.
-   Judged against the pull request's stated scope:
+4. **Findings**, each with file and line (the line to change), what is
+   wrong, as "when X, then Y instead of Z", why it matters (written for
+   someone new to the repository), evidence, a fix, and *verified* or
+   *suspected*: SeniorGate's way of writing a finding, one cause each.
+   Ranked blocking, should fix or question. **At most five a round**, the
+   most severe first; the five are every finding reported on the pull
+   request, whatever its rank and whether or not it is in scope, while the
+   "elsewhere in the repository" list is separate and has no cap. **No
+   nits.** "Nothing material found" is a valid result and must not be
+   padded. Judged against the pull request's yardstick:
    - **Blocking** or **should fix** needs a realistic problem: an honest
      mistake a maintainer or volunteer could make, a check that can pass
      without having looked, a statement that is false or misleading — or
-     missing — where a reader would act on it, or a breach of a rule in this
-     file.
-   - **Nit** or **question**: a case only a deliberate attacker would set
-     up, when the stated threat model leaves deliberate attackers out (a
-     pull request whose threat model is abuse, such as a public form's
-     abuse controls, judges those cases as real); a widening of what the
-     change claims to cover; and wording, placement or completeness that
-     wouldn't mislead anyone. A widening
-     worth doing becomes a TODO.md item, not a reason to hold the merge.
+     missing — where a reader would act on it, a breach of a rule in this
+     file, or a change that contradicts its spec or an accepted ADR.
+   - **Not blocking or should fix:** a case only a deliberate attacker would
+     set up, when the stated threat model leaves deliberate attackers out (a
+     pull request whose threat model is abuse, such as a public form's abuse
+     controls, judges those cases as real); a widening of what the change
+     claims to cover; and wording, placement or completeness that wouldn't
+     mislead anyone. Such a point is reported as a question only when the
+     author must answer it, and is otherwise left out. A widening worth
+     doing becomes a TODO.md item, not a reason to hold the merge.
+
+   Until the pull request that built spec 0001 (2026-12-07), rounds had no
+   cap, and nits were reported and then fixed or declined. SeniorGate's
+   published results put its gain in review on cleaner reviews with fewer
+   extra findings, which its cap of five and its leaving out of nits are
+   meant to produce, so we adopted both (ADR 0004). A check of factual
+   claims ([When to stop](#when-to-stop)) has no cap.
 5. **The author verifies before fixing.** Reproduce each finding. One that
    doesn't reproduce is recorded as such, with the evidence, and not fixed.
    Reviewers are wrong sometimes, and so are authors.
 6. **Fix or decline.** Fix every verified blocking and should-fix finding that
    is within scope, or on a changed line below the standard, and re-run the
-   affected tests — checking both the exit code and the output of each. A nit
-   is fixed, or declined with a one-line reason. Fix what was found; don't add
+   affected tests — checking both the exit code and the output of each. A
+   question is answered, in the pull request's description or in the change.
+   Fix what was found; don't add
    new capability to answer a finding — new code is new surface for the next
    round, and a pull request that grows each round can't converge.
 7. **Record the round** in the pull request description's review log:
-   round number, counts by severity, verified / not reproduced, fixed /
-   declined. Describe findings neutrally.
+   round number, counts by rank (blocking, should fix, question), verified /
+   not reproduced, fixed / declined. Describe findings neutrally.
 8. **Record the lessons** the round taught in this file, as in the
    ground rules: a commit that touches only this file. The next round checks
    its claims.
@@ -400,22 +580,28 @@ is wrong is for a person to decide.
 author, in step 5, can reproduce. Only then is the pull request ready to
 merge.
 
-Lessons, TODO.md updates and nit fixes pushed after that round get a check of
-their own before the merge: a fresh reviewer verifies only the factual claims
+Lessons, TODO.md updates and corrections that misled no one, pushed after
+that round, get a check of their own before the merge, from the brief
+`docs/reviewing/fact-check.md`: a fresh reviewer verifies only the factual claims
 in those commits. It doesn't restart the count. A claim it finds wrong is
 fixed and checked again; one that can't be settled is taken out, and it and
 any lessons that check itself teaches go into the next pull request, as
 [Nothing waits outside the repository](#tracking-work-todomd-and-changelogmd)
 says, so this one can close.
 
+The commit that then sets a spec's or ADR's status ([Specifying a
+change](#specifying-a-change)) changes nothing but status lines, comes after
+the final check of facts, and needs no check of its own.
+
 **Stop and ask a person** — don't start another round — when the rounds stop
-converging. Only blocking and should-fix findings count here; nits don't,
-and a round that meets "Done" is done:
+converging. Only blocking and should-fix findings count here; questions
+don't, and a round that meets "Done" is done:
 
 - a blocking or should-fix finding comes back after it was fixed, or after
   it was declined;
 - the count of verified blocking and should-fix findings doesn't fall from
-  one round to the next;
+  one round to the next (a round that reached the cap of five doesn't count
+  for this: it may have held findings back);
 - most findings are in code changed to fix the previous round (churn);
 - what remains is a matter of taste or judgment, not correctness; or
 - five rounds have run.
@@ -429,10 +615,12 @@ Whatever teaches a lesson — a security tool, an independent reviewer, or
 our own review — it goes here as soon as it is learned, written as the
 general rule rather than the story, so the same mistake isn't made twice.
 When this file gets too long to read in one go, move each topic below into
-its own file and import it from here with `@path/to/file.md`. (`.claude/`
-is gitignored, for local preview settings and the state files in [Keeping
-state on local disk](#keeping-state-on-local-disk); narrow that rule first
-if the files are to live there, and keep `.claude/state/` ignored.)
+its own file and import it from here with `@path/to/file.md`. (Git ignores
+everything in `.claude/` except `.claude/skills/`: the local preview
+settings and the state files in [Keeping state on local
+disk](#keeping-state-on-local-disk) are never pushed to GitHub. To keep the
+topic files there, un-ignore their folder as `.claude/skills/` is, and keep
+`.claude/state/` ignored.)
 
 ### Safety checks
 

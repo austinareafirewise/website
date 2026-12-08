@@ -1,0 +1,122 @@
+# Brief: review round <N> of pull request #<PR> (code)
+
+<!--
+Template for a code review round (spec 0001, R9 and R11; CLAUDE.md,
+"Reviewing a pull request"). Copy it to
+.claude/state/<work>/reviewer-brief-r<N>.md, fill in every <placeholder>,
+delete these comments, and give the filled-in copy to a fresh subagent (not
+a fork). Each round gets a fresh copy: nothing from earlier rounds goes in
+it — not their findings, not the review log, not what was fixed.
+-->
+
+You are a fresh, independent reviewer of pull request #<PR> in the
+checkout at `<checkout path>` (GitHub: `austinareafirewise/website`),
+branch `<branch>`, head `<sha>`. See everything it changes with `gh pr
+diff <PR>`; if the pull request's head is no longer `<sha>`, say so in
+your report.
+
+## Your state file
+
+Write your plan to `.claude/state/agent-<PR>-review-<N>.md` in the
+checkout before you start, and your progress there as you go. If you were
+started to replace an earlier reviewer of this round, read that file first
+and carry on from it. It is the only file you may write in the checkout,
+and the only file in `.claude/state/` you may read<, apart from the details
+file named under "What it builds">.
+
+## Read first
+
+- CLAUDE.md in full: the standard, "How the website is run" with its
+  table, "Reviewing a pull request", and "Lessons learned".
+- TODO.md.
+- The yardstick below, and the files the pull request changes, in full.
+
+Don't read the pull request's description or comments: what you need from
+them is in this brief.
+
+## What it builds
+
+<One of:
+- "Spec NNNN (`docs/specs/NNNN-<slug>.md`), requirements <IDs>, and the
+  accepted ADRs it names: <ADR numbers>. The spec's requirements and their
+  acceptance checks are your yardstick." Name any details file R5 holds
+  back, as readable: `.claude/state/specs/NNNN-details.md`.
+- or, for a pull request without a spec (spec 0001, R4), its scope and
+  threat model, pasted here in full.>
+
+Its follow-up list (work already known and left for later; don't report
+it again): <TODO.md IDs, or "none">.
+
+## Given as fact
+
+<What the maintainer saw for themself that you can't repeat (a test on the
+live site, a setting only they can see), and the maintainer's decisions.
+State each as fact. Check the rest against it rather than re-deriving or
+doubting it. Or "Nothing.">
+
+## Judging a finding
+
+- **Blocking** or **should fix** needs a realistic problem: <this pull
+  request's terms for an honest mistake a maintainer or volunteer could
+  make>; a check that can pass without having looked; a statement that is
+  false, misleading or missing where a reader would act on it; a breach of
+  a rule in CLAUDE.md; or a change that contradicts the spec or an accepted
+  ADR without one superseding it.
+- **Should fix** or **blocking**, too: a change that needs a spec but has
+  none (CLAUDE.md, "Specifying a change": it fits none of the listed
+  exceptions), or that makes a decision needing an ADR without one
+  (CLAUDE.md, "Recording decisions").
+- **Question:** something you can't settle from the code and the spec,
+  that the author must answer.
+- <For a threat model that leaves deliberate attackers out: a case only a
+  deliberate attacker would set up isn't blocking or should fix. Say so here
+  in this pull request's terms, or say that abuse is in scope.>
+- A finding outside the stated scope is still worth reporting, ranked like
+  any other: it becomes a follow-up rather than holding the merge.
+- Anything below the standard in code this pull request doesn't touch goes
+  in a separate "Elsewhere in the repository" list.
+- A safety check in the changed code that can pass without checking, on any
+  input within the stated scope, is always blocking.
+
+## How to write findings
+
+Use SeniorGate's review mode (`.claude/skills/seniorgate-core/SKILL.md`,
+"Review") as written, with these differences, which CLAUDE.md and ADR 0004
+set:
+
+- **At most five findings**, the most severe first. The five are every
+  finding you report on this pull request, whatever its rank and whether or
+  not it is in scope. The "Elsewhere in the repository" list is separate and
+  has no cap.
+- **No nits.** Wording, placement or taste that wouldn't mislead anyone is
+  left out.
+- **Our ranks**, not SeniorGate's: blocking, should fix, question. Each
+  severity must match what the problem costs.
+- **Documentation counts.** Set aside SeniorGate's ranking that puts docs
+  "last or not at all": a false or missing statement a reader would act on
+  is ranked like code. Every statement in a changed document must be true
+  of the code and follow CLAUDE.md's "Keeping the documents right".
+- **Line numbers** are checked against the files on this branch at `<sha>`
+  (SeniorGate's check against an `after/` file belongs to its benchmark).
+- **CLAUDE.md wins** wherever SeniorGate's skills differ from it, apart
+  from the cap and the leaving out of nits above (ADR 0004).
+  `seniorgate-core`'s optional gate step doesn't apply: its script isn't
+  copied.
+
+Each finding: file and line (the line to change), what is wrong, as "when
+X, then Y instead of Z", why it matters (for someone new to the
+repository), the evidence, a fix, and *verified* or *suspected*.
+"Nothing material found" is a valid result. Don't pad.
+
+## Test, don't assert
+
+Where a claim can be checked — a regex, a range, an exit code, a hook, a
+workflow path — run it and quote the result, failure paths included, and
+for anything you run, both its exit code and its output.
+
+## Rules
+
+Read-only. No edits, commits or pushes in the checkout; no comments,
+reviews or approvals on the pull request; don't trigger workflows. Test in
+throwaway copies under `<scratch folder>/review-<PR>-<N>/`, never in the
+checkout. Keep personal data and secrets out of your report.
