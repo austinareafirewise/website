@@ -1,0 +1,217 @@
+# Spec 0003: Scan only what changed
+
+- **Status:** draft
+- **Asked for by:** the maintainer, 2026-12-08 (TODO.md, T106)
+- **Decisions** (all by the maintainer, 2026-12-08):
+  - No CI check scans when there is nothing new for it to scan. This
+    applies to every check, today's and any added later, and the rule
+    goes into CLAUDE.md. It is about the time people spend waiting on
+    checks, cycle after cycle, for changes that give a check nothing to
+    read.
+  - A check with nothing new still runs, as the ruleset requires its
+    result: it ends early, says why in its log, and passes. The scanners
+    stay one matrix of jobs in **Security scan**.
+  - On a branch, "new" means what the whole branch changes against
+    `main`, not only the latest push.
+  - On `main`, the same rule applies, against the commit before the push.
+  - Every check also runs in full once a week on `main`, whatever
+    changed, as a safety net against a mistake in the skipping.
+
+## Problem
+
+Every push runs every check in full. Most of today's pushes change only
+Markdown: specs, TODO.md, CHANGELOG.md, CLAUDE.md and the guides. Of the
+ten required checks (the ruleset on `main`), only the secrets checks
+(`gitleaks`, and `trufflehog (gate)`, which reads every commit) have
+anything new to read in such a push. The others install their tools and scan files no commit on
+the branch has touched: cfn-lint reads CloudFormation templates, bandit
+Python, shellcheck shell scripts, actionlint and zizmor workflows, Semgrep
+code, scripts, HTML and YAML, exiftool pictures, videos and documents with
+metadata, and the Accessibility check the site's pages. A pull request whose review asks for several pushes
+waits on all of them each time, and the maintainer waits with it.
+
+`deploy.yml` already runs only when `src/` changes on `main`. Nothing else
+does.
+
+## Goals
+
+- **G1.** A push gives each check only what is new for it, and a check
+  with nothing new passes in seconds, saying why.
+- **G2.** No change a check would read goes unscanned because of this:
+  when a check can't tell what changed, it scans in full.
+- **G3.** The rule holds for every check, including ones added later, and
+  is written down where work here is governed (CLAUDE.md, and an ADR).
+
+## Non-goals
+
+- Making a scan that does run faster (a smaller install, caching). Not
+  tracked; a TODO.md item if wanted.
+- Changing what any check looks for, its rules, its allow-lists or its
+  pinned versions (T50, T103).
+- The deploy workflow: it already runs only when `src/` changes on
+  `main`, and the secrets check it makes before publishing is unchanged.
+- Running the tests of `scripts/` in CI (T93).
+
+## Requirements
+
+Each requirement has an ID that later pull requests cite, and an acceptance
+check: how a reviewer tells it is met.
+
+- **R1. The rule.** CLAUDE.md states that no CI check scans when there is
+  nothing new for it to scan; that "new" is what the requirements below
+  define; that a check which can't tell scans in full; that every check
+  added later defines what it reads (R3) before it is required; and that
+  a weekly full run (R7) is the safety net. ADR 0006 records the decision
+  and the options weighed.
+  - *Check:* CLAUDE.md says each of those; ADR 0006 exists, is listed in
+    `docs/decisions/README.md`, and names this spec.
+- **R2. What is new.** For each check, a push has something new when a
+  file of the kinds it reads, or a file the check itself is made of
+  (R3), differs between the push's commit and its base, or appears in any
+  commit between them. The base is:
+  - on a branch other than `main`: the merge base of the commit and
+    `main` as it is on GitHub when the run starts;
+  - on `main`: the commit `main` pointed at before the push.
+  A run that isn't a push (the weekly run, a run started by hand) has no
+  base: every check scans in full.
+  - *Check:* the tests of R8 show each case.
+- **R3. What each check reads, in one place.** Each check has one
+  definition of the files it reads, used both by the scan and by the
+  decision whether to scan, so the two can't drift apart. A check's own
+  files are part of what it reads: its workflow, the scripts it runs,
+  its configuration, allow-lists, pinned versions and requirement files,
+  and the code that makes the decision. A file whose kind is known only
+  from its content (a script without an extension, known by its first
+  line) counts as that kind when changed.
+  - *Check:* reading the workflows and scripts shows a single definition
+    per check, used by both; a test changes a file of each kind, and one
+    of each check's own files, and sees the check scan.
+- **R4. When it can't tell, it scans.** Any failure to establish the base
+  or the files between it and the commit (the base can't be fetched or
+  found, the history is shallow, `main` was rewritten so the old commit
+  isn't an ancestor, a git command fails, an event the decision doesn't
+  know) makes the check scan in full, and its log says why.
+  - *Check:* the tests of R8 show each case scanning, with the reason in
+    the log.
+- **R5. A skip says why, and costs little.** A check with nothing new
+  decides before it installs anything, writes one line naming the base
+  commit, the commit checked and that nothing it reads changed, and
+  passes. Its job summary says the same. A check that scans says what
+  was new.
+  - *Check:* a run on a branch changing only Markdown shows each such
+    check ending without installing, with that line; the run's time for
+    a skipped check is under a minute.
+- **R6. Every check.** The rule covers each job of **Security scan**
+  (required or not), the Accessibility check and **Check for secrets**.
+  The secrets checks read every commit and every file, so any push with a
+  commit has something new for them; they never skip such a push. A
+  check with no definition (R3) scans every time.
+  - *Check:* reading the workflows shows the decision in front of every
+    check, and a check without a definition takes the full-scan path.
+- **R7. A weekly full run.** Once a week, every check that can skip
+  runs in full on `main` (a scheduled run), whatever changed. Its
+  failure shows on `main` like any other. The secrets checks, which
+  never skip a push with a commit (R6), are left as they are.
+  - *Check:* **Security scan** and the Accessibility check each have a
+    weekly schedule, and the decision treats a scheduled run as "scan in
+    full" (R2).
+- **R8. Tests.** The decision has tests, run on the maintainer's computer
+  with the other tests of `scripts/`, in throwaway repositories, that
+  show for each check: a change only to files it doesn't read skips; a
+  change to a file it reads scans; a change to one of its own files
+  scans; a file added and removed again within the branch scans (it is
+  in the history); and each can't-tell case of R4 scans. Each negative
+  test fails for the reason it tests. In CI, the decision proves itself
+  before it is trusted: given a sample change of a kind the check reads,
+  it must say "scan", or the check scans in full and fails.
+  - *Check:* the tests pass, with their output; the CI self-test is seen
+    to fail when the decision is broken on purpose.
+- **R9. Documents.** docs/08 §4.3 and §4.4, `.github/scan/README.md`
+  and `.github/a11y/README.md` say when each check scans and how to read
+  a skip.
+  - *Check:* each says so, and agrees with the workflows.
+
+## Threat model
+
+Honest mistakes by a maintainer or by Claude: a file kind left out of a
+check's definition, a check's own file left out, a run cancelled by a
+newer push, a base that can't be found, a decision that is wrong and
+passes. Each of these must end in a scan, not a skip (R2 to R8). A
+deliberate attacker is out of scope: a branch can already change the
+checks that judge it (CLAUDE.md, "A branch runs its own copy of the
+checks"), and this change gives no new way to do so.
+
+## Principles and rules touched
+
+- CLAUDE.md's lessons "A check that reports success must have looked" and
+  "Take what a check expects from the record, never from what is there":
+  a skip is a success that hasn't looked, so it is allowed only when the
+  decision has shown there is nothing to look at, and it says so (R4,
+  R5, R8). The rule in R1 makes that an explicit, recorded exception.
+- "cancel-in-progress on a branch scanned only since its last push leaves
+  pushes unscanned": R2 compares the whole branch with `main`.
+- "Name configuration explicitly": R3's single definition per check.
+- None of the website's principles is touched; nothing in `src/`
+  changes.
+
+## Design
+
+- A script, `.github/scripts/scan-needed.sh` (name to be settled in the
+  build), takes a check's name and the event, finds the base (R2), lists
+  the files changed and those in every commit between (with
+  `--no-renames`, and `--remerge-diff` for merges), and prints `scan` or
+  `skip`, with the reason. Any error prints `scan` (R4).
+- The definitions of what each check reads move into one file the scan
+  script and the decision both read (R3), extending what
+  `.github/scripts/security-scan.sh`'s `pick` patterns and
+  `.githooks/file-types` hold today.
+- Each workflow runs the decision as its first step after checkout,
+  fetching `main` and enough history to find the base; later steps run
+  only when it says `scan` (R5). The matrix in **Security scan** stays.
+- **Security scan** and the Accessibility check gain `schedule:`
+  (weekly; a scheduled run is always on `main`) (R7).
+- ADR 0006 (created with this spec) records the rule and the options
+  weighed: run everything always; GitHub's `paths:` filters (which leave
+  required checks waiting for ever); a check per job skipped by a
+  job-level `if:`; ending early inside the job (chosen).
+
+## Files and documents affected
+
+In this pull request: this spec; `docs/specs/README.md`; ADR 0006 and
+`docs/decisions/README.md`; TODO.md (T106 widened, as its first commit);
+CHANGELOG.md.
+
+In the pull request that builds it: `.github/workflows/security-scan.yml`,
+`accessibility.yml` and `secrets-scan.yml`; `.github/scripts/` (the
+decision, and `security-scan.sh` reading the shared definitions);
+`.githooks/file-types` if the definitions move; tests in
+`scripts/tests/`; CLAUDE.md (the rule, R1); docs/08 §4.3 and §4.4;
+`.github/scan/README.md`; `.github/a11y/README.md`; CHANGELOG.md; TODO.md
+(T106 removed); this spec's status.
+
+## Test plan
+
+- R2, R3, R4, R8: the tests in throwaway repositories, one per case, each
+  run first against a decision broken on purpose to see it fail for the
+  reason it tests.
+- R5, R6: a pull request changing only Markdown shows every check but
+  the secrets checks skipping, each with its line; a push changing one CloudFormation template shows cfn-lint
+  and Checkov scanning and the others not.
+- R7: a run started by hand (treated like the weekly run) scans
+  everything.
+- R1, R9: reading CLAUDE.md, ADR 0006 and the guides.
+
+## Rollout and rollback
+
+No site publish, no AWS access, no setting changed: the ruleset's
+required checks keep their names and still report. Rollback: revert the
+building pull request; every check then scans in full again.
+
+## Open questions
+
+None.
+
+## Follow-ups
+
+- T93: run the tests of `scripts/`, including R8's, in CI.
+- T50 and T103: keeping the scanners' pins current.
