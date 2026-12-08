@@ -76,8 +76,9 @@ little gain where they aren't used.
   driver that no third-party code runs unread isn't met for them. The
   check records each hook and shows when one is added or changed, but
   doesn't stop it running.
-- Bad, because the check reads the desktop app's folders and Claude Code's
-  session transcripts, whose layouts Anthropic doesn't document; when they
+- Bad, because the check reads the desktop app's folders, whose layout
+  Anthropic doesn't document, and Claude Code's session transcripts, whose
+  line format it doesn't; when they
   change, the check says it can't look rather than reporting nothing.
 - Bad, because reference copies go stale: each needs a pull request to
   update, and a scheduled check for new versions (TODO.md, T88).

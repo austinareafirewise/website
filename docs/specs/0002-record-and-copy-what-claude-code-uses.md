@@ -117,13 +117,16 @@ used whenever one might apply and that they override default behaviour.
   policy-commentary) are named with what each is for, and the document
   says they have no public home yet. Authors are named only, never with an
   email address or other contact. The document holds no personal data: no
-  account details, no user name, and no path under a home folder other
-  than in the form `~/...`.
+  account details, no user name, none of the folder names under the app's
+  `local-agent-mode-sessions/` (written `<id>`), and no path under a home
+  folder other than in the form `~/...`. It records the desktop app's and
+  Claude Code's versions, which R5 compares.
   - *Check:* every name R5's usage listing prints has an entry with each
     point above; R5's plugin listing and the document agree, plugin for
     plugin; the maintainer compares the count with the plugins the desktop
     app shows as installed; a search of the document finds neither the
-    maintainer's user name nor any email address.
+    maintainer's user name, nor any email address, nor any folder name
+    under `local-agent-mode-sessions/`.
 
 - **R2. Reference copies.** A used plugin or skill whose licence allows it
   is copied into `vendor/claude/<source>/<name>/` from its public source,
@@ -205,19 +208,28 @@ used whenever one might apply and that they override default behaviour.
     and each `vendor/claude/<SOURCE>.md`: a file changed, missing or not
     recorded is a difference. The record files themselves aren't copies,
     and aren't counted as files not recorded;
-  - every plugin installed in the desktop app's two plugin places, and
-    every one in Claude Code's own install record,
-    `~/.claude/plugins/installed_plugins.json` (Design), with R1's fields,
+  - every plugin installed in the desktop app's two plugin places, every
+    one in Claude Code's own install record,
+    `~/.claude/plugins/installed_plugins.json`, and every one Claude Code
+    has synced from the account into `~/.claude/plugins/synced/` (Design;
+    under the folder `CLAUDE_CODE_PLUGIN_CACHE_DIR` names instead, when it
+    is set), with R1's fields,
     against the document's list: one added, removed or at another version,
     or with a hook added, removed or changed, is a difference. For a
     plugin with hooks, "changed" is judged by a SHA-256 hash of the whole
     plugin folder, since a hook can run or read any file in it
     (superpowers' adds a skill file from outside `hooks/`), together with
-    the command each hook runs. No install record means none is installed
-    that way;
+    the command each hook runs. No install record, and no `synced/`
+    folder, mean none is installed that way;
   - each skill used here that loads from an installed plugin, by a
     SHA-256 hash of its own folder against the one R1 records: a change is
     a difference, whether or not its plugin's version moved;
+  - the desktop app's version (`CFBundleShortVersionString` in
+    `/Applications/Claude.app/Contents/Info.plist`) and Claude Code's (the
+    version folder under `~/Library/Application Support/Claude/claude-code/`)
+    against those the document records: either changed is a difference,
+    since the built-in plugins, bundled skills and agents, and built-in
+    tools change with them;
   - the ids of plugins built into the app, from the app's own record
     (`~/.claude.json`'s `pluginUsage`, a usage count that keeps ids, not
     versions), against the document: one not listed is a difference;
@@ -242,10 +254,13 @@ used whenever one might apply and that they override default behaviour.
 
   It exits 0 only when it has looked at all of the above and found no
   difference, 1 when it finds one, and 2, with its own message, when it
-  can't look (either of the desktop app's plugin places empty, a manifest,
-  install record, transcript or record file it can't parse, a record file missing, no transcripts found, not
-  macOS). Its output holds no
-  absolute path, no user name, no email address and nothing from a
+  can't look (either of the desktop app's plugin places empty, or holding
+  more than one `<id>/<id>/` folder, as after signing in to a second
+  account; a manifest, install record, transcript or record file it can't
+  parse; a record file missing; either version unreadable; no transcripts
+  found; not macOS). Its output holds no absolute path, no user name, no
+  email address, none of the folder names under
+  `local-agent-mode-sessions/` (shown as `<id>`), and nothing from a
   transcript but the names it counts. It reads hooks and MCP servers only
   from a plugin's manifest and its top-level `hooks/hooks.json` and
   `.mcp.json`. It has tests, using Python's standard library only, with a
@@ -257,7 +272,10 @@ used whenever one might apply and that they override default behaviour.
   changed in a used skill of a plugin without hooks whose version didn't
   move (1); a plugin in Claude Code's install record not in the document
   (1); no install record (none counted); an install record that can't be
-  parsed (2); run in a
+  parsed (2); a synced plugin not in the document (1), and one whose
+  manifest can't be parsed (2); the app's or Claude Code's version changed
+  (1 each); two `<id>/<id>/` folders in one plugin place (2); the made-up
+  app folder's `<id>` names absent from the output; run in a
   worktree, the main checkout's setting read (0 when it is right, 1 when
   it isn't);
   a built-in plugin id not in the document (1); transcripts in a
@@ -297,7 +315,15 @@ used whenever one might apply and that they override default behaviour.
     says of anything found below the standard; a deliberate change to a
     copy is a new pin, in a pull request of its own;
   - the memory setting missing or wrong: `scripts/setup-claude-memory.py`
-    is run again; nothing is committed.
+    is run again; nothing is committed;
+  - the desktop app's or Claude Code's version changed: the document is
+    updated in the carry-over, as for a plugin changed.
+
+  When the script can't look (exit 2), the session stops before the pull
+  request's own work and tells the maintainer what it couldn't read;
+  the pull request's work goes on only once it is fixed or the maintainer
+  says so in the conversation. A layout that has changed gets a TODO.md
+  item in the carry-over, to change the script.
 
   A pull request that brings in a new reference copy, or a new pin of
   one, builds against this spec's R2: like any implementation pull
@@ -309,8 +335,9 @@ used whenever one might apply and that they override default behaviour.
   is run and its differences are reported to the maintainer, not
   recorded.
   - *Check:* read CLAUDE.md, docs/08 §2.3 and the document for these
-    steps, one for each kind of difference, and for how a pull request
-    adding or re-pinning a copy names spec 0002 and R2.
+    steps, one for each kind of difference, one for the script being
+    unable to look, and for how a pull request adding or re-pinning a copy
+    names spec 0002 and R2.
 
 - **R7. Links and records.** `docs/08-making-changes.md` §1 and
   `docs/README.md` link the document, and it names the record files.
@@ -371,7 +398,15 @@ folder named from the checkout's path, with each session's subagents'
 transcripts one level down, in `<session>/subagents/`. Plugins installed
 with Claude Code's own plugin commands are under `~/.claude/plugins/`,
 listed in its `installed_plugins.json`; on the maintainer's computer
-(2026-12-07) that folder exists but holds no install record. Claude Code's
+(2026-12-07) that folder exists but holds no install record. Plugins
+synced from the Claude account to Claude Code in a terminal load from its
+`synced/` folder, as `<name>@synced`, with no install record (code.claude.com,
+plugins/loading, read 2026-12-07); there is none on the maintainer's
+computer today. The desktop app's version is in its `Info.plist`, and
+the Claude Code it runs is in a folder named by its version under
+`~/Library/Application Support/Claude/claude-code/` (18.35363.2 and
+2.1.335 on 2026-12-07). Each desktop app plugin place holds one
+`<id>/<id>/` folder today. Claude Code's
 own folders are described in Anthropic's documentation (code.claude.com,
 `.claude` directory, read 2026-12-07); the desktop app's plugin places
 aren't, so the script says it can't look, rather than reporting nothing,
@@ -413,7 +448,8 @@ the untracked local settings file.
   seen to fail for their own reason; the script on the maintainer's
   computer.
 - R1, R5: a search of the document and the script's output for the
-  maintainer's user name and any email address.
+  maintainer's user name, any email address and the folder names under
+  `local-agent-mode-sessions/`.
 
 ## Rollout and rollback
 
