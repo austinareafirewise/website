@@ -1,0 +1,20 @@
+# Reviewer briefs
+
+The templates for the briefs a fresh reviewer is given, so any maintainer on
+any computer starts from the same text (spec 0001, R11). Each round's
+filled-in copy stays in `.claude/state/`, which git ignores, so it is never
+pushed to GitHub. How review works is CLAUDE.md's "Reviewing a pull request".
+
+| Template | For |
+| --- | --- |
+| [spec-review.md](spec-review.md) | A review round of a spec, and of the ADRs in the same pull request |
+| [adr-review.md](adr-review.md) | What to check in an ADR, and a review round of an ADR in a pull request of its own |
+| [code-review.md](code-review.md) | A review round of a change built against a spec, or of one that needs no spec |
+| [fact-check.md](fact-check.md) | A check of factual claims, which has no cap |
+
+Review rounds report at most five findings, most severe first, and leave out
+nits, as SeniorGate's review mode does (ADR 0004); a check of facts reports
+every false claim. Before this folder existed (until the pull request that
+built spec 0001), each brief was written afresh for each round and kept only
+in `.claude/state/`, so its text could differ from one round, or one
+computer, to the next, and another maintainer had nothing to start from.

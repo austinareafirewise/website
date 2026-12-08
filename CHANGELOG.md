@@ -8,6 +8,20 @@ Work from before this file started is in the git history.
 
 ## 2026-12-07
 
+- **Build spec 0001: specify changes and record decisions before building
+  them** ([#17](https://github.com/austinareafirewise/website/pull/17)).
+  Puts spec 0001's process into force: CLAUDE.md gains "Specifying a change"
+  and "Recording decisions", and its review rules now cap a round at five
+  findings, most severe first, with no nits (checks of facts stay uncapped);
+  templates for specs (`docs/specs/TEMPLATE.md`), ADRs
+  (`docs/decisions/TEMPLATE.md`) and the four reviewer briefs
+  (`docs/reviewing/`); SeniorGate's four skills and its licence copied into
+  `.claude/skills/` at commit `acdba32`, with `SENIORGATE.md` recording the
+  pin, and `.gitignore` now tracking that one folder of `.claude/`; docs/08
+  §1.3 and §2.2, README.md and `docs/README.md` say how a change now starts
+  and what its pull request carries. Spec 0001 is now *implemented*. Updates
+  T15, T69 and T88, and adds T90 (ADRs for the decisions made before spec
+  0001), T91 (the merge step in README and docs/08) and T92 (docs/03's list of files).
 - **Spec 0001: specify a change, and record its decisions, before building
   it** ([#15](https://github.com/austinareafirewise/website/pull/15)). At the
   maintainer's request, the first spec, in a new folder `docs/specs/`, and the

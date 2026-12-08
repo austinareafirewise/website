@@ -39,6 +39,15 @@ The optional board-editing and members systems add a few dollars a month
 
 Do them in order. Step 2 fails in confusing ways if step 1 was not finished.
 
+Three folders record how changes are decided, rather than how the site is
+set up:
+
+| | |
+| --- | --- |
+| [specs/](specs/README.md) | What each change must do, agreed and reviewed before its code is written |
+| [decisions/](decisions/README.md) | Architectural decisions (ADRs): each significant choice, the options weighed, and why |
+| [reviewing/](reviewing/README.md) | The briefs given to the independent reviewers of a pull request |
+
 [`infra/site-stack.yaml`](../infra/site-stack.yaml) is the template. It is
 commented throughout, and the comments explain *why*, not just what — it is
 meant to be read by whoever inherits this.
