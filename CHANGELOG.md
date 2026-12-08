@@ -8,6 +8,24 @@ Work from before this file started is in the git history.
 
 ## 2026-12-08
 
+- **Spec 0005 and ADRs 0008 and 0009: clear TODO.md items together; tidy
+  specs and ADRs** ([#28](https://github.com/austinareafirewise/website/pull/28)).
+  Adds spec 0005: a pull request takes on as many TODO.md items as share
+  its files or rules, naming each, and the rules that asked for "a pull
+  request of its own" change to match, except where they keep work apart
+  for a reason of their own. It also covers spec and ADR files named
+  `SPEC-NNNN-…` and `ADR-NNNN-…` (T108), the spec template asking when
+  each acceptance check can be seen (T115), a pull request template
+  (T69), and docs/08 §2.4 saying why each ruleset setting is on (T101).
+  Amends spec 0001 for T105, T108, T115 and the batching rule; spec 0002
+  for T97 and T94; and spec 0004 for T117 and T118. Adds ADR 0008, the
+  batching decision, and ADR 0009, which turns down hosted code-quality
+  and coverage services in favour of pinned tools in our own Actions,
+  closing T102. The rest is not in CLAUDE.md or the repository yet: a
+  later pull request builds it. Also lessons in CLAUDE.md (clearing as
+  many TODO.md items in one pull request as it can carry; testing a
+  search against what it must let pass), and T118's source corrected to
+  name both rounds of #27's review that raised it.
 - **Build spec 0004: record lessons at once; work through forks**
   ([#27](https://github.com/austinareafirewise/website/pull/27)). Builds
   spec 0004, closing T112 and T113. CLAUDE.md's ground rule on lessons
