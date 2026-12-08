@@ -1,7 +1,14 @@
 # Accessibility check
 
-`.github/workflows/accessibility.yml` runs `check.mjs` on every push. It
-serves `src/` on 127.0.0.1, blocks every request to another host (so pages
+`.github/workflows/accessibility.yml` runs `check.mjs`, in the pinned
+Playwright image, through `run-in-container.sh`. The job runs on every
+push, but checks only when the push changes something under `src/` or the
+check's own files; with nothing new, its first step logs `skip:` with the
+commits compared, before the image is pulled, and the job passes. When it
+can't tell, it checks. The whole check also runs once a week on `main`.
+docs/08 §4.4 says how to read a skip (spec 0003).
+
+`check.mjs` serves `src/` on 127.0.0.1, blocks every request to another host (so pages
 are checked as a visitor with every blocker on sees them), and checks each
 page in a real browser.
 

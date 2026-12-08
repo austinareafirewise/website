@@ -9,4 +9,4 @@ starts from [TEMPLATE.md](TEMPLATE.md), which isn't a spec itself.
 | --- | --- | --- |
 | [0001](0001-spec-driven-development.md) | Specify a change, and record its decisions, before building it | implemented |
 | [0002](0002-record-and-copy-what-claude-code-uses.md) | Record, and keep copies of, what Claude Code uses in our work | approved |
-| [0003](0003-scan-only-what-changed.md) | Scan only what changed | approved |
+| [0003](0003-scan-only-what-changed.md) | Scan only what changed | implemented |

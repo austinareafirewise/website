@@ -1,7 +1,13 @@
 # Security scanners
 
-`.github/workflows/security-scan.yml` runs these on every push, one job each,
-through `.github/scripts/security-scan.sh`:
+`.github/workflows/security-scan.yml` runs these, one job each, through
+`.github/scripts/security-scan.sh`. Each job runs on every push, but its
+scanner scans only when the push brings something new that it reads, or
+changes its own files, as `.github/scripts/check-reads.sh` defines; with
+nothing new the job's first step logs `skip:` with the commits compared,
+and passes. When it can't tell, it scans. Every scanner also runs in full
+once a week on `main`. docs/08 §4.3 says when each one scans and how
+to read a skip (spec 0003).
 
 | Tool | Reads | Mode |
 | --- | --- | --- |

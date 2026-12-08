@@ -6,9 +6,10 @@ name: Security scan
 # scanner (spec 0003): scan-needed.sh decides that first, from what
 # check-reads.sh says the scanner reads, and ends the job early, saying
 # why, when there is nothing. Every scanner also runs in full once a week
-# on main, and when started by hand. What each reads, the known-bad sample it must
-# catch, and how it fails closed are in .github/scripts/security-scan.sh;
-# the pinned versions are in .github/scan/.
+# on main, and when started by hand. What each reads, the known-bad sample
+# it must catch, and how it fails closed are in
+# .github/scripts/security-scan.sh; the pinned versions are in
+# .github/scan/.
 #
 # mode: gate fails the job on any finding. mode: report prints only how many
 # there are, never what or where, because Actions logs are as public as the
@@ -68,8 +69,8 @@ jobs:
 
       # Before anything is installed. Only an explicit skip=true skips the
       # steps below, so a missing or misspelled answer means a scan. If the
-      # decision's self-test fails, the scan still runs and the last step
-      # fails the job.
+      # decision fails (its self-test, or it can't run), the scan still
+      # runs and the last step fails the job.
       - name: Decide whether there is anything new to scan
         id: decide
         continue-on-error: true
@@ -116,8 +117,8 @@ jobs:
           GH_TOKEN: ${{ matrix.tool == 'zizmor' && github.token || '' }}
         run: .github/scripts/security-scan.sh "$TOOL" "$MODE"
 
-      - name: Fail if the decision's self-test failed
+      - name: Fail if the decision failed
         if: steps.decide.outcome == 'failure'
         run: |
-          echo "::error::scan-needed.sh failed its self-test (see its step); the scan ran in full"
+          echo "::error::scan-needed.sh failed: its self-test, or it couldn't run (see its step). The scan ran in full"
           exit 1

@@ -51,8 +51,8 @@ jobs:
 
       # Before the image is pulled. Only an explicit skip=true skips the
       # check, so a missing or misspelled answer means a check. If the
-      # decision's self-test fails, the check still runs and the last step
-      # fails the job.
+      # decision fails (its self-test, or it can't run), the check still
+      # runs and the last step fails the job.
       - name: Decide whether there is anything new to check
         id: decide
         continue-on-error: true
@@ -62,8 +62,8 @@ jobs:
         if: steps.decide.outputs.skip != 'true'
         run: .github/a11y/run-in-container.sh
 
-      - name: Fail if the decision's self-test failed
+      - name: Fail if the decision failed
         if: steps.decide.outcome == 'failure'
         run: |
-          echo "::error::scan-needed.sh failed its self-test (see its step); the check ran in full"
+          echo "::error::scan-needed.sh failed: its self-test, or it couldn't run (see its step). The check ran in full"
           exit 1
