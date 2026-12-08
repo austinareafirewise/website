@@ -54,6 +54,13 @@
     and files under `src/` are left out of the exception, since a change
     there publishes the site and can leave the board's recorded narration
     out of step.
+  - 2026-12-07, after this change's review round 2, which found that a
+    broad definition of a correction kept reaching files it shouldn't
+    (dated records, comments that tools read, one document used as the
+    source of another): the exception is narrowed to the prose of `.md`
+    files outside the folders that have their own routes or that tools
+    and the site read, and never a dated record; a source is what the
+    prose describes, never another document except where a rule is set.
 
 ## Problem
 
@@ -144,26 +151,31 @@ check: how a reviewer tells it is met.
   TODO.md and its changelog entry; Dependabot's updates; a pull request that
   only adds or changes specs or ADRs (reviewed as R8 and R17 say); a new
   pin of SeniorGate's skills (R12); and a correction of a document. A
-  document is what CLAUDE.md's "Keeping the documents right" calls one
-  (every `.md` file, other pages written for people, and comments in
-  code, but not code), except files under `src/` (a change there
-  publishes the site), an accepted ADR (never rewritten, R17) and an
-  approved spec's Follow-ups section (R9). A correction brings a document
-  into line with its source, without changing the source: the repository
-  as it stands, an accepted ADR, an approved spec, or a GitHub setting as
-  applied and recorded in CHANGELOG.md. It may bring a document's
-  restatement of a rule into line with the rule where it is set (CLAUDE.md,
-  an accepted ADR or an approved spec); it adds no guidance, such as why
-  a setting is on; and when the sources disagree with each other, the
-  change is not a correction. A correction's pull request names, for each
-  change, its source; it gets a check of its factual claims (R11's
+  correction changes only the prose of a `.md` file, and not one in
+  `src/` (a change there publishes the site), `.github/`, `.githooks/`,
+  `.claude/skills/`, `vendor/claude/`, `docs/specs/` or `docs/decisions/`
+  (which have routes of their own, R8 and R17). It never changes a record
+  of what was true at an earlier date: a CHANGELOG.md entry (one that was
+  wrong when written is corrected as "Nothing waits outside the
+  repository" says), or text that describes a retired practice. It brings
+  the prose into line with its source, without changing the source. The
+  source is what the prose describes: the repository's code,
+  configuration and files; a GitHub setting as applied and recorded in
+  CHANGELOG.md; or, for a rule, the place it is set (CLAUDE.md, an
+  accepted ADR or an approved spec). Another document is never the source
+  of a fact. A correction may add what its source says where the prose
+  leaves it out, but adds no guidance the source doesn't give, such as
+  why a setting is on; and where its sources disagree with each other, a
+  change is not a correction. A correction's pull request names, for
+  each change, its source; it gets a check of its factual claims (R11's
   fact-check template) instead of review rounds, and the maintainer's
   approval like any other. That check is told, for each change, both to
   confirm that the source says what the corrected text now says, and to
   report a change that does more than correct: one that changes a rule,
-  requirement or principle where it is set, adds guidance, or follows a
-  source that looks wrong rather than the document. Such a change comes
-  out of the pull request and is handled as a change of its own. An
+  requirement or principle where it is set, adds guidance, follows a
+  source that looks wrong, changes a record of an earlier date, or is
+  outside the prose this exception covers. Such a change comes out of
+  the pull request and is handled as a change of its own. An
   urgent fix (a live weakness or outage) may also skip the spec with the
   maintainer's say-so in the conversation; the urgent pull request adds
   a TODO.md item for the spec it owes, and that spec, recording what was
@@ -458,8 +470,9 @@ opening of "Reviewing a pull request"); README.md's "How a change goes
 live"; `docs/08-making-changes.md` §2.2; `docs/reviewing/fact-check.md`,
 `docs/reviewing/README.md` and `docs/reviewing/code-review.md`;
 CHANGELOG.md; this spec's status, back to *implemented*. T87 (what is
-set), T91 and T92 then come as corrections, in one pull request; T87's
-"why each is on" goes the normal route (T101).
+set), T91 and T92 then come as corrections, in one pull request; why
+each rule is on, and how a branch is brought up to date, go the normal
+route (T101).
 
 ## Test plan
 
