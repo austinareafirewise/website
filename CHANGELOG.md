@@ -18,7 +18,9 @@ Work from before this file started is in the git history.
   correct. Files under `src/`, `.github/`, `.githooks/`, the pinned
   copies, specs, ADRs and dated records such as this file's entries are
   left out. Spec 0001 goes back to *approved* until the pull request that
-  builds the change.
+  builds the change. Also adds a lesson to CLAUDE.md (define an exception
+  by what it covers), narrows T87 to a correction, and adds T101 for the
+  new guidance it held.
 - **Build spec 0002: record what Claude Code uses, and copy the pdf skill**
   ([#19](https://github.com/austinareafirewise/website/pull/19)). Builds
   spec 0002's requirements except the `claude-api` copy (T95, left for a
