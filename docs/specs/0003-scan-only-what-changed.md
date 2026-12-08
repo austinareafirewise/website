@@ -33,7 +33,10 @@
   - Which files shellcheck reads is decided by kind, not by reading the
     scripts: it skips only when every changed file is of a listed kind
     that can't be shell, and any other file counts (the maintainer, after
-    review round 4 of #24). The list is the broad one R3 gives. Until
+    review round 4 of #24). The list is the broad one R3 gives, with
+    video, fonts, the other document, data and archive kinds
+    `.githooks/file-types` knows, `.txt`, `.in` and git's own files
+    added at the maintainer's request on reading the draft. Until
     this amendment, the files a script sources were found from its
     `source` and `.` lines; each of three review rounds of #24 found a
     way that missed one (a source after `&&`, one two levels down, an
@@ -138,12 +141,22 @@ check: how a reviewer tells it is met.
   - pictures: `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.avif`,
     `.ico`, `.svg`, `.heic`, `.heif`, `.tif`, `.tiff`, `.bmp`;
   - audio: `.mp3`, `.m4a`, `.wav`, `.ogg`, `.aac`, `.flac`;
-  - PDFs and Office files: `.pdf`, `.doc`, `.docx`, `.xls`, `.xlsx`,
-    `.ppt`, `.pptx`, `.odt`, `.ods`, `.odp`.
+  - video: `.mp4`, `.webm`, `.mov`, `.m4v`, `.3gp`;
+  - fonts: `.woff`, `.woff2`, `.ttf`, `.otf`;
+  - PDFs and office documents: `.pdf`, `.rtf`, `.doc`, `.docx`,
+    `.docm`, `.xls`, `.xlsx`, `.xlsm`, `.xlsb`, `.xltx`, `.ppt`,
+    `.pptx`, `.pptm`, `.odt`, `.ods`, `.odp`, `.pages`, `.numbers`,
+    `.key`;
+  - other data and mail: `.csv`, `.tsv`, `.eml`, `.msg`;
+  - archives: `.zip`, `.7z`, `.rar`, `.tar`, `.gz`, `.tgz`, `.xz`,
+    `.bz2`;
+  - plain lists: `.txt` (the scanners' allow-lists and requirements)
+    and `.in` (the requirements' inputs);
+  - git's own files, by name: `.gitignore`, `.gitattributes` and
+    `.gitkeep`.
 
   A file with no extension, or with any extension not listed (`.sh`,
-  `.bash`, `.env`, `.in` and `.txt` among them), counts as one
-  shellcheck reads, and so does each of shellcheck's own files (its
+  `.bash` and `.env` among them), counts as one shellcheck reads, and so does each of shellcheck's own files (its
   workflow, scripts and pinned versions, above), whatever its kind. Its
   search for its disable directive covers every tracked text file it
   reads in this sense, so the search and the decision share one
