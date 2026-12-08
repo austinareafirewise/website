@@ -8,6 +8,34 @@ Work from before this file started is in the git history.
 
 ## 2026-12-08
 
+- **Build spec 0005: clear TODO.md items together; tidy specs and ADRs**
+  ([#29](https://github.com/austinareafirewise/website/pull/29)). Builds
+  spec 0005 and the requirements #28 amended or added in specs 0001
+  (R1, R3, R4, R5, R8, R14, R17, R18, R19), 0002 (R5, R6, R8) and 0004
+  (R1, R5, R7). CLAUDE.md's "Tracking work" now has a pull request take on
+  as many TODO.md items as share its files or rules, naming each by ID
+  (ADR 0008), and the standard, "How the website is run", "Nothing waits
+  outside the repository", review step 2, the comments in the security
+  scan's files and TODO.md's T46, T55, T90 and T111 follow it; a spec or
+  ADR merges in a pull request of specs and ADRs, several to one. Spec and
+  ADR files are renamed `SPEC-NNNN-<slug>.md` and `ADR-NNNN-<title>.md`,
+  with every link, both indexes and templates and the review briefs; the
+  spec template asks when each acceptance check can be seen; a pull
+  request template, `.github/pull_request_template.md`, which docs/08
+  §2.3 names in `gh pr create --template`; docs/08 §2.4 says why each
+  ruleset setting is on, adds the extra approval for unattributed
+  changes, and says how a branch is brought up to date; the weekly-run
+  ground rule states spec 0003's R8; a correction's changelog entry and
+  TODO.md rows are checked again when a change is taken out; while a
+  fresh reviewer reads the checkout, no one changes it; what the main
+  session watches shows each kind of work's real state; and
+  `scripts/check-claude-setup.py` counts the models, Claude Code versions
+  and effort levels sessions used, with tests, and
+  `docs/claude-code-setup.md` records them. Specs 0001, 0004 and 0005 are
+  now implemented; spec 0002 stays approved until its `claude-api` copy
+  (T95). Closes T69, T94, T97, T101, T105, T108, T115, T116, T117 and
+  T118. Also T99 no longer points to T94, T119 is added, and a lesson in
+  CLAUDE.md (`git grep -E` doesn't read `\b` as a word boundary).
 - **Spec 0005 and ADRs 0008 and 0009: clear TODO.md items together; tidy
   specs and ADRs** ([#28](https://github.com/austinareafirewise/website/pull/28)).
   Adds spec 0005: a pull request takes on as many TODO.md items as share

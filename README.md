@@ -13,9 +13,9 @@ Every change, apart from a few kinds CLAUDE.md lists under "Specifying a
 change" (a typo or wording fix that changes no meaning, a revert, a
 TODO.md-only update, a correction that brings a document's prose into line
 with what it describes, and a few more), starts with a spec in `docs/specs/`:
-what the change must do, agreed and reviewed in its own pull request before
-the code is written ([docs/08-making-changes.md](docs/08-making-changes.md)
-§1.3). Until 2026-12-07 a change started straight from the request, with
+what the change must do, agreed and reviewed in a pull request of specs and
+ADRs before the code is written ([docs/08-making-changes.md](docs/08-making-changes.md)
+§1.3; CLAUDE.md, "Specifying a change", under "Approval and changes"). Until 2026-12-07 a change started straight from the request, with
 its scope written into the pull request beside the code, so what it had to
 do was first reviewed at the same time as the code; agreeing it first means
 the code is reviewed against something already settled.

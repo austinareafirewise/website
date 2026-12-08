@@ -21,8 +21,10 @@ diff. When you notice something below it elsewhere — in a file you're reading,
 or a pattern you're about to copy — don't copy it, and don't pass it by in
 silence: add it to TODO.md (for a weakness that isn't fixed, as [Tracking
 work](#tracking-work-todomd-and-changelogmd) says) and propose a pull request
-of its own for it. Don't fold it into an unrelated pull request; that hides it
-from the review it needs. The one exception is the third-party text copied
+whose spec or scope names it, alongside the items that share its files or
+rules, as [Tracking work](#tracking-work-todomd-and-changelogmd) says. Don't
+fold it into a pull request whose spec or scope doesn't name it; that hides
+it from the review it needs. The one exception is the third-party text copied
 into `.claude/skills/` and `vendor/claude/`: a problem found there is
 recorded in TODO.md, for the next pin or for its author, and the copy isn't
 edited ([Recording decisions](#recording-decisions)).
@@ -40,7 +42,8 @@ stops. Neither lowers the other.
 These are the principles the site is held to. Where it falls short of one
 today, the principle still stands: the gap is work to do, not an exception.
 Every change moves toward them, none moves away, and each gap is closed in a
-pull request of its own.
+pull request whose spec or scope names it ([Tracking
+work](#tracking-work-todomd-and-changelogmd)).
 
 1. **Accessible.** WCAG best practice, as far as it can be followed.
 2. **JavaScript only where it earns its place** — where a page can't work
@@ -153,7 +156,11 @@ either way. *Falls short*: a gap, described in its row.
   log and passes; when it can't tell, it scans in full. A check added
   later defines what it reads there before it is made required. Once a
   week every check that can skip runs in full on `main`, whatever
-  changed, as the safety net. Until 2026-12-08 every check scanned in
+  changed, as the safety net, as spec 0003's R8 sets it. The secrets
+  checks, which never skip a push that brings a commit (spec 0003, R6),
+  are left as they were: `gitleaks` (**Check for secrets**) has no weekly
+  run, and TruffleHog runs weekly as one of **Security scan**'s jobs.
+  Until 2026-12-08 every check scanned in
   full on every push, so a change to one document waited minutes for
   scanners that had nothing of it to read.
 - **Force-pushing** a pull request branch needs the maintainer's explicit OK
@@ -181,7 +188,8 @@ either way. *Falls short*: a gap, described in its row.
   [Nothing waits outside the
   repository](#tracking-work-todomd-and-changelogmd) says; one the final
   check of facts teaches, as [When to stop](#when-to-stop) says; and while
-  a fork holds this file, as [Dividing the work](#dividing-the-work) says. A
+  a fork holds this file or a fresh reviewer reads the checkout, as
+  [Dividing the work](#dividing-the-work) says. A
   lesson-only commit doesn't change the scope of the review, but its
   factual claims are checked in the next round like any others — lessons
   have been wrong. Until 2026-12-08 this rule said "as soon as possible"
@@ -212,7 +220,8 @@ work is written down locally as it happens.
 - **What the work runs on lives there too**, not only notes about it:
   scripts the process depends on (a merge check, a test harness, in
   `.claude/tools/` or the work's own folder), drafts of text that will be
-  published (a pull request description, a squash message), and each
+  published (a pull request description, drafted from
+  `.github/pull_request_template.md`, and a squash message), and each
   agent's filled-in brief (the templates are tracked, in
   `docs/reviewing/`). A temporary folder is only for what can be rebuilt,
   and `session.md` says how to rebuild it.
@@ -276,8 +285,8 @@ was done.
   lessons, whose claims that pull request's review checks like any
   lesson commit's, and whose changelog entry names any item closed that way.
   Only the record goes in early; the fix for something found below the
-  standard still gets a pull request of its own, as [the
-  standard](#the-standard) says. So every pull request starts by checking
+  standard still gets a pull request whose spec or scope names it, as [the
+  standard](#the-standard) and **Clear items together** below say. So every pull request starts by checking
   which TODO.md items are now done and what is waiting, and, on the
   maintainer's computer, by running `python3 scripts/check-claude-setup.py`:
   [docs/claude-code-setup.md](docs/claude-code-setup.md#keeping-this-record-right)
@@ -299,8 +308,35 @@ was done.
   a change](#specifying-a-change)), and no ADR describes one until then
   ([Recording decisions](#recording-decisions)). These are the rules for
   such findings; the other sections point here.
+- **Clear items together** (ADR 0008). A pull request takes on as many
+  TODO.md items as share its files or rules, and its spec or scope
+  statement names each one it clears, by ID. An item shares them when its
+  change falls within the pull request's spec or scope, or touches the
+  same passage or rule (not merely the same file). An item that needs a
+  spec waits until a spec names it, and one spec may name several. An
+  item is never folded into a pull request whose spec or scope doesn't
+  name it, as [the standard](#the-standard) says, since that hides it
+  from its review. How many items one pull request carries has no limit
+  of its own: [When to stop](#when-to-stop) decides when a batch must be
+  split. Some work is still kept apart, each for the reason given where
+  its rule is set: a spec or ADR merges before its code, in a pull
+  request of specs and ADRs ([Specifying a
+  change](#specifying-a-change)); a new reference copy or pin is read in
+  full in a pull request with no other work ([Recording
+  decisions](#recording-decisions)); and a change a correction's check
+  reports as doing more than correct leaves the correction's pull
+  request. Until 2026-12-08 most pull requests took on one item, as the
+  standard, [How the website is run](#how-the-website-is-run), this
+  section's **Nothing waits outside the repository**, step 2 of [One
+  round](#one-round), spec 0001 and some TODO.md rows asked, each item
+  "in a pull request of its own"; each carried its own spec or scope,
+  review rounds, CI runs, merge and backup, and TODO.md grew to 103
+  items, faster than it was cleared (spec 0005).
 - **To choose what to do next**, start at the top of TODO.md: high
   importance first, then what unblocks the most, then low difficulty.
+  Having chosen that item, gather the items that share its files or
+  rules, as **Clear items together** says, and take them on in the same
+  pull request.
 
 ## Keeping the documents right
 
@@ -351,12 +387,14 @@ every review round a settled yardstick.
   [Nothing waits outside the
   repository](#tracking-work-todomd-and-changelogmd); a pull request that
   changes only TODO.md and its changelog entry; Dependabot's updates; a pull
-  request that only adds or changes specs or ADRs; a new pin of SeniorGate's
+  request of specs and ADRs (as **Approval and changes** below defines
+  one); a new pin of SeniorGate's
   skills; and a correction (next bullet). An urgent fix (a live weakness or
   outage) may also skip the spec with the maintainer's say-so in the
   conversation: its pull request adds a TODO.md item for the spec it owes,
-  and that spec, recording what was built, follows in a pull request of its
-  own, with status *implemented*, checked as facts. A pull request without a
+  and that spec, recording what was built, follows in a pull request of
+  specs and ADRs (**Approval and changes**), with status *implemented*,
+  checked as facts. A pull request without a
   spec states its scope and threat model in its description, as every pull
   request did before, and that is its reviewers' yardstick. Work that turns
   out to fit none of these exceptions stops until it has a spec.
@@ -402,10 +440,19 @@ every review round a settled yardstick.
     prose about a practice that has since changed without saying so,
     notes a retired practice without a recorded reason, or is outside
     the prose a correction may change. Such a change comes out of the
-    pull request and is handled as a change of its own.
-- **Where specs live.** One file each, `docs/specs/NNNN-<slug>.md`, started
-  from `docs/specs/TEMPLATE.md`, numbered in order from 0001 and never
-  reused, with a neutral slug, since it is public once pushed. A number is
+    pull request and is handled as a change of its own; the pull
+    request's CHANGELOG.md entry and TODO.md rows are then checked as
+    facts again, so neither names what was taken out. Until 2026-12-08
+    they weren't checked again, and only the maintainer's approval after
+    the last push stood between such an entry ("closes T87", say) and a
+    change no longer in the pull request (spec 0001, R4; spec 0005).
+- **Where specs live.** One file each, `docs/specs/SPEC-NNNN-<slug>.md`,
+  started from `docs/specs/TEMPLATE.md`, numbered in order from 0001 and
+  never reused, with a neutral slug, since it is public once pushed; the
+  folder's `README.md` and `TEMPLATE.md` keep their names. In prose a spec
+  is still "spec 0001". Until 2026-12-08 spec files were named
+  `NNNN-<slug>.md`, as ADRs were, so a file's name alone didn't say which
+  kind it was (spec 0005, R3). A number is
   taken when its spec merges: before merging it is checked against `main`,
   and renumbered if another spec took it first. `docs/specs/README.md` lists
   every spec with its status. Specs are never deleted: one that won't be
@@ -418,7 +465,9 @@ every review round a settled yardstick.
 - **A spec about a weakness that isn't fixed** names the area that needs
   work in general terms only, as TODO.md does, and its requirements and
   checks are written so they don't describe the weakness. The details live in
-  `.claude/state/specs/NNNN-details.md` until the fix merges, and its
+  `.claude/state/specs/SPEC-NNNN-details.md` (named `NNNN-details.md` until
+  2026-12-08, when spec files took the `SPEC-` prefix) until the fix
+  merges, and its
   reviewers read them there (their brief names the file). Once the fix
   merges, the details are added to the spec in a pull request checked as
   facts. ([A weakness that isn't
@@ -450,9 +499,23 @@ every review round a settled yardstick.
   causes them, again in both, and are checked with that pull request's other
   factual claims, not in review rounds.
 - **Approval and changes.** A spec is approved by merging its pull request
-  with the maintainer's approval, as for any pull request; it always merges
-  in a pull request of its own, and its code comes in later pull requests,
-  however small the change. A change to an approved spec that adds, removes
+  with the maintainer's approval, as for any pull request; its code comes
+  in later pull requests, however small the change. Adding a spec or ADR,
+  or changing a spec's requirements or an ADR's content, merges only in a
+  pull request of specs and ADRs: one that changes nothing but specs,
+  ADRs and their indexes, apart from the commits any pull request may
+  carry (its own TODO.md and CHANGELOG.md changes, lessons, and commits
+  brought in under [Nothing waits outside the
+  repository](#tracking-work-todomd-and-changelogmd)); several specs and
+  ADRs may merge in one (spec 0001, R8). Any pull request may change a
+  status line as **Status** says, rename spec and ADR files as **Where
+  specs live** and [Where ADRs live](#recording-decisions) say, and change
+  the index rows that go with either. Until 2026-12-08 a spec always
+  merged in a pull request of its own; now several specs and ADRs may
+  share one, so that work whose items share files or rules can be
+  specified together ([Tracking
+  work](#tracking-work-todomd-and-changelogmd), **Clear items together**;
+  spec 0005). A change to an approved spec that adds, removes
   or alters a requirement gets review rounds; one that only corrects wording
   or facts, or adds the details a spec held back, gets a check of its factual
   claims. A pull request that merges a spec as *withdrawn* needs the
@@ -489,12 +552,17 @@ weighed could only be weighed again.
   depends on doesn't, and nor does a lesson in this file, which records what
   was learned rather than a choice. A spec's Design section names each ADR it
   relies on or creates.
-- **Where ADRs live.** One file each, `docs/decisions/NNNN-<title>.md`,
+- **Where ADRs live.** One file each, `docs/decisions/ADR-NNNN-<title>.md`,
   started from `docs/decisions/TEMPLATE.md` (MADR 4.0.0's format), numbered
-  as specs are, with a neutral title. `docs/decisions/README.md` lists every
-  ADR with its status. ADRs are never deleted (ADR 0003).
+  as specs are, with a neutral title; the folder's `README.md` and
+  `TEMPLATE.md` keep their names. `docs/decisions/README.md` lists every
+  ADR with its status. ADRs are never deleted (ADR 0003). Until 2026-12-08
+  ADR files were named `NNNN-<title>.md`, as specs were (spec 0005, R3);
+  the bodies of ADRs accepted before then still name the old paths, as a
+  record of when they were accepted.
 - **Reviewing and accepting one.** A new ADR comes in the spec pull request
-  that needs it, or in a pull request of its own, and is reviewed in the same
+  that needs it, or in another pull request of specs and ADRs ([Approval
+  and changes](#specifying-a-change)), and is reviewed in the same
   rounds by the same reviewer: one reviewer a round, whose brief adds
   `docs/reviewing/adr-review.md`. Its status is *proposed* until its final
   check of facts, then *accepted*, in the ADR and in the index, in a
@@ -507,7 +575,7 @@ weighed could only be weighed again.
   index lists them) that bear on it. When a change makes a decision that
   needs an ADR, propose one; if that happens during an implementation pull
   request, work on that part stops until the ADR merges in a pull request of
-  its own. A change that contradicts an accepted ADR, without one superseding
+  specs and ADRs ([Approval and changes](#specifying-a-change)). A change that contradicts an accepted ADR, without one superseding
   it, is a should-fix or blocking finding.
 - **No ADR describes a weakness that isn't fixed.** One for such a decision
   is written after the fix merges.
@@ -585,7 +653,15 @@ How a session shares its work with agents (spec 0004, ADR 0007):
   current branch (switching branches, `stash`, `restore`, `reset` and the
   like) stay with the main session too: a fork that needs one asks the
   main session to run it. A throwaway clone under the scratch folder,
-  which no one else uses, is outside this rule.
+  which no one else uses, is outside this rule. While a fresh reviewer
+  reads the checkout (a review round or a check of facts), no one changes
+  it: no commit, no edit to a tracked file, and none of those git
+  commands; files under `.claude/state/`, which git ignores, are outside
+  this. A lesson or TODO.md item found meanwhile is noted in
+  `.claude/state/session.md` and committed once the round ends, as under
+  a fork's hold. Until 2026-12-08 this part said nothing of a reviewer,
+  and a lesson committed during a round of #27 changed the file under the
+  reviewer (spec 0004, R5).
 - **Lessons an agent finds** go in its report, under a heading of their
   own ("Lessons"); the agent doesn't edit this file. A fork that finds one
   partway through also notes it in its state file at once and carries on,
@@ -595,14 +671,25 @@ How a session shares its work with agents (spec 0004, ADR 0007):
   finds nothing) is confirmed from its state file, its log or a re-run,
   by exit code and output, before it is reported to the maintainer or
   committed.
-- **Watching and reporting.** The main session checks running work (a
-  fork's state file, a command's log, CI's status) about every 15
-  seconds. For a fresh reviewer it checks only that the reviewer is still
-  running, the time so far and the length of its state file, never what
-  the file says ([Keeping state on local
-  disk](#keeping-state-on-local-disk)). It reports to the maintainer about
-  once a minute, with an estimate at the start: the time so far as a
-  clock reading (1:13), and an estimate in whole minutes.
+- **Watching and reporting.** The main session checks running work about
+  every 15 seconds, and what it reports shows the work's real state:
+  - a fork: its diff so far (files, lines added and removed) and the last
+    step its state file records;
+  - a fresh reviewer: that it is still running, the time so far, its
+    state file's length in lines and bytes and how long since it last
+    wrote, how many scratch files it has made, whether the checkout has
+    changed, and whether the pull request's head has moved; never what
+    its state file says ([Keeping state on local
+    disk](#keeping-state-on-local-disk));
+  - a command: the last lines of its log;
+  - CI: each check's result as it finishes.
+
+  It reports to the maintainer about once a minute, with an estimate at
+  the start: the time so far as a clock reading (1:13), and an estimate
+  in whole minutes. Until 2026-12-08 it watched a fork's state file, a
+  command's log and CI's status, and for a reviewer only that it was
+  running, the time so far and its state file's length; the maintainer
+  asked then to see each kind of work's real state (spec 0004, R7).
 
 Until 2026-12-08 a session did most of its work itself, using agents
 mainly for review; the maintainer decided then that forks, which carry the
@@ -675,7 +762,9 @@ is wrong is for a person to decide.
    "elsewhere in the repository" list. Those are handled like out-of-scope
    findings — an item in TODO.md, recorded as [Tracking
    work](#tracking-work-todomd-and-changelogmd) says if it is an unfixed
-   weakness — and proposed as pull requests of their own; they don't hold this
+   weakness — and proposed as pull requests whose spec or scope names them
+   ([Tracking work](#tracking-work-todomd-and-changelogmd), **Clear items
+   together**); they don't hold this
    merge and don't count toward the rounds. For every kind of file touched,
    that means: git and GitHub (commits, branches, hooks, rulesets,
    Dependabot); GitHub Actions (pinning, `permissions`, script injection,
@@ -988,6 +1077,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   marking a script `binary` takes it out of both. Where it matters, decide
   binary by the file's content (a NUL byte), not by its attributes.
 
+- `git grep -E` doesn't read `\b` as a word boundary (Apple Git 2.54.0):
+  `git grep -E '\bT108\b'` matched nothing and exited 1, as if nothing
+  named the item, while `-w` and `-P` each found it. Write `-w`, or `-P`,
+  and try a pattern on a line known to match before trusting "nothing
+  found".
+
 ### Git hooks
 
 - `core.hooksPath` replaces `.git/hooks/` entirely.
@@ -1195,7 +1290,9 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   check skipping, but any branch is compared with `main`, so while the
   pull request that builds the decision is open, its own changes make
   every check scan. Name such a check, and where its evidence will be
-  recorded, when the spec is written.
+  recorded, when the spec is written: since 2026-12-08 the spec template
+  asks this of every acceptance check (`docs/specs/TEMPLATE.md`; spec
+  0001, R3).
 - **A negative test passes only if it fails for the reason it tests.**
   Two tests "passed" because a new check failed on every input, the clean
   repository included. Check the failure message, and run the clean case.
@@ -1260,7 +1357,8 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   reads the files in the checkout, pinned to the commit its brief names;
   a lesson committed there during its round (#27, round 1) changed
   CLAUDE.md under it and moved the checkout's head past that commit. Hold
-  a commit until the round ends, or give the reviewer a clone of its own.
+  a commit until the round ends, as [Dividing the work](#dividing-the-work)
+  says.
 - **Wait on what a command actually writes.** A background wait for a
   line its script never printed (an `EXIT` line, when the script ended
   on another) waited for ever, and showed as a task still running. Key a
@@ -1271,10 +1369,9 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   and waiting with no word of where it is or how long is left wore on
   the maintainer (2026-12-08); the same day they asked for the same of
   every long command. Say how long it is likely to take when it starts,
-  from earlier runs of the same kind; then, as it goes (a fork's state
-  file recording each step, a reviewer's still running, a command's log),
-  pass on where it is with the time so far, and say when it is done
-  ([Dividing the work](#dividing-the-work)).
+  from earlier runs of the same kind; then, as it goes, pass on where it
+  is as [Dividing the work](#dividing-the-work) says, and say when it is
+  done.
 - **Watch running work more often than you report it.** Reporting to the
   maintainer about once a minute is enough, but the work itself is
   checked about every 15 seconds, as [Dividing the
@@ -1285,6 +1382,8 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   Taking one item a pull request, each with its own review, let TODO.md
   grow faster than it was cleared: by 2026-12-08 it held 103 items, a
   debt that kept the work from the site itself. Group the items that
-  touch the same files or rules, and clear them together; the rules
-  that still ask for "a pull request of its own" are being changed to
-  match (2026-12-08, at the maintainer's request).
+  touch the same files or rules, and clear them together. The rules that
+  asked for "a pull request of its own" were changed to match on
+  2026-12-08, at the maintainer's request ([Tracking
+  work](#tracking-work-todomd-and-changelogmd), **Clear items together**;
+  spec 0005).

@@ -24,7 +24,8 @@ to read a skip (spec 0003).
 *Gate* fails on any finding and prints its rule, file and line. *Report*
 prints only a count, because Actions logs are as public as the repository;
 a tool runs that way while its existing findings are triaged, and moves
-to gate in a pull request of its own (TODO.md). Semgrep moved on
+to gate in a pull request whose spec or scope names it (TODO.md; CLAUDE.md,
+"Tracking work"). Semgrep moved on
 2026-11-02. In both modes a check fails if
 the tool errors, reads nothing, or misses the known-bad sample it is given
 first.

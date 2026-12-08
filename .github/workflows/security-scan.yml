@@ -14,7 +14,8 @@ name: Security scan
 # mode: gate fails the job on any finding. mode: report prints only how many
 # there are, never what or where, because Actions logs are as public as the
 # repository and some existing findings are still being triaged. Each tool
-# in report mode moves to gate in a pull request of its own (TODO.md).
+# in report mode moves to gate in a pull request whose spec or scope
+# names it (TODO.md; CLAUDE.md, "Tracking work").
 #
 # Push only, no pull_request trigger, as in secrets-scan.yml: every change
 # arrives as a branch here, and both would run every check twice.

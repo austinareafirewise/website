@@ -1,7 +1,7 @@
 # Spec NNNN: <what the change does, in plain words>
 
 <!--
-Copy this file to docs/specs/NNNN-<slug>.md: the next unused number, and a
+Copy this file to docs/specs/SPEC-NNNN-<slug>.md: the next unused number, and a
 neutral slug, since it is public once pushed. The number is checked against
 main before merging, and renumbered if another spec took it first (spec
 0001, R1). Add the spec to docs/specs/README.md.
@@ -10,8 +10,13 @@ Every section stays. One that doesn't apply says "None." Delete these
 comments before the first review round.
 
 A spec about a weakness that isn't fixed names the area in general terms
-only, and keeps its details in .claude/state/specs/NNNN-details.md until
+only, and keeps its details in .claude/state/specs/SPEC-NNNN-details.md until
 the fix merges (spec 0001, R5).
+
+Until 2026-12-08 this template didn't ask when each acceptance check can be
+seen, and a check that could only be seen after the merge was found only
+in review (spec 0005, R4); before then spec files were named
+NNNN-<slug>.md, and details files NNNN-details.md (spec 0005, R3).
 -->
 
 - **Status:** draft
@@ -37,11 +42,13 @@ or the site are tested, not assumed.>
 ## Requirements
 
 Each requirement has an ID that later pull requests cite, and an acceptance
-check: how a reviewer tells it is met.
+check: how a reviewer tells it is met, and when it can be seen.
 
 - **R1. <Short name.>** <What must be true when the change is built.>
   - *Check:* <a test, a command and the result that means a pass, or what
-    to read and what it must say>.
+    to read and what it must say>. <When it can be seen: "Seen in the
+    repository as the pull request leaves it", or "Seen only after the
+    merge", saying where its evidence will be recorded (spec 0001, R3).>
 
 ## Threat model
 

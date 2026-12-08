@@ -15,7 +15,7 @@ add the section from adr-review.md under "The ADRs" below.
 You are a fresh, independent reviewer of a **specification**: pull request
 #<PR> in the checkout at `<checkout path>` (GitHub:
 `austinareafirewise/website`), branch `<branch>`, head `<sha>`. The spec
-is `docs/specs/<NNNN-slug>.md`. See everything it changes with `gh pr diff
+is `docs/specs/SPEC-<NNNN-slug>.md`. See everything it changes with `gh pr diff
 <PR>`; if the pull request's head is no longer `<sha>`, say so in your
 report.
 
@@ -26,7 +26,7 @@ checkout before you start, and your progress there as you go. If you were
 started to replace an earlier reviewer of this round, read that file first
 and carry on from it. It is the only file you may write in the checkout,
 and the only file in `.claude/state/` you may read<, apart from the details
-file `.claude/state/specs/NNNN-details.md`, which holds what the spec keeps
+file `.claude/state/specs/SPEC-NNNN-details.md`, which holds what the spec keeps
 out of public text (spec 0001, R5)>.
 
 ## Read first

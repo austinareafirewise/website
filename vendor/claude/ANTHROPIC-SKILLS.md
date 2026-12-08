@@ -3,8 +3,8 @@
 This folder holds reference copies of skills from Anthropic's public skills
 repository. They are kept to read, not to run, and Claude Code doesn't load
 them: they are outside `.claude/`. Why we keep them, and how, is in
-[spec 0002](../../docs/specs/0002-record-and-copy-what-claude-code-uses.md)
-(R2) and [ADR 0005](../../docs/decisions/0005-record-and-copy-what-claude-code-uses.md);
+[spec 0002](../../docs/specs/SPEC-0002-record-and-copy-what-claude-code-uses.md)
+(R2) and [ADR 0005](../../docs/decisions/ADR-0005-record-and-copy-what-claude-code-uses.md);
 what each is used for is in
 [docs/claude-code-setup.md](../../docs/claude-code-setup.md).
 
