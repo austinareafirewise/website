@@ -955,6 +955,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - A trap's output goes wherever output is redirected when it fires: one
   that fired inside `f > list` wrote its message into the list. Send a
   handler's messages to a descriptor saved at the start (`exec 3>&1`).
+- A pattern that looks for shell syntax in shell scripts also meets the
+  other languages they hold in quotes: a search for `source` or `.`
+  after `then` or `|` matched jq programs (`then .[] else . end`). Try
+  such a pattern on every script in the repository before trusting it,
+  and decide what a match inside quotes means.
 - `set -e` doesn't catch a failure inside `for x in $(cmd)`.
 - `set -e` is off inside `$(...)`, so a function that checks something
   carries on past a failed check when called as `x=$(check ...)`. Call it
