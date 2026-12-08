@@ -50,7 +50,10 @@ keeps the universal resolution, while still telling the maintainer
 without anyone having to look; the script makes each move the same as the
 README's procedure, every time. The report runs monthly, and its run
 fails when a pin is behind, so GitHub's notice of a failed run tells the
-maintainer, with no write permission (spec 0006, R2).
+maintainer, with no write permission (spec 0006, R2). GitHub sends that
+notice to whoever created the workflow, last changed its schedule, or
+enabled it again after it was disabled, and only if they have
+notifications for Actions switched on (spec 0006, Design).
 
 ### Consequences
 

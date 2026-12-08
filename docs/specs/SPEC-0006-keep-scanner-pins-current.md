@@ -2,8 +2,8 @@
 
 - **Status:** draft
 - **Asked for by:** the maintainer, 2026-12-08 ("Start T50"; earlier
-  that day, T50 was to be done "soon", after #31). Clears TODO.md's T50
-  and T103.
+  that day, T50 was to be done "soon", after #31). Clears TODO.md's T50,
+  T103 and T130.
 - **Decisions** (all by the maintainer, 2026-12-08, answering the
   questions the draft left open):
   - T103, moving Semgrep to 1.188.0 or later, is cleared here, as the
@@ -75,9 +75,16 @@ commit at all.
   in the Problem above, the version (or commit) pinned and the newest
   release (or commit) at least seven days old, each from its source of
   record, and whether the pin is current or behind.
-  - It finds the pins by reading the files named above, and checks both
-    ways: every pin it expects is found, and every pin those files hold
-    is expected. A pin it can't read, a source it can't reach, or an
+  - It finds the pins by reading the files named above, where a pin is:
+    each `<NAME>_VERSION` and `<NAME>_SHA256` pair in `tools.env`;
+    `GITLEAKS_VERSION` and `GITLEAKS_SHA256` in the gitleaks action; the
+    tool's own line in each `.github/scan/requirements/*.in`, every
+    `*.in` there counting; and the `ref:` of each checkout in
+    `security-scan.yml` whose `repository:` is `semgrep/semgrep-rules`.
+    The actions' SHA pins, which Dependabot moves, and the dependency
+    lines of the `.txt` files, which a move regenerates (R3), aren't
+    pins here. It checks both ways: every pin it expects is found, and
+    every pin those places hold is expected. A pin it can't read, a source it can't reach, or an
     unexpected pin is "couldn't look", never "current".
   - It exits 0 when every pin is current, with a status of its own when
     one is behind, and with another when it couldn't look, and says
@@ -102,7 +109,10 @@ commit at all.
     and fails if and only if the report found a pin behind or couldn't
     look; its link is recorded in CHANGELOG.md's entry for the next pull
     request (seen only after the merge: `workflow_dispatch` runs only
-    from the default branch).
+    from the default branch). A run on demand notifies the person who
+    started it, not as a scheduled run does, so the first scheduled run
+    is also checked: its notice reached the maintainer, and its link is
+    recorded the same way (seen only after that run).
 - **R3. One command moves a pin.** A script moves one named pin to the
   newest release past the wait, or to a version given, and refuses one
   younger than seven days. It changes only the pin's own files, commits
@@ -110,26 +120,40 @@ commit at all.
   - *Python tools:* it sets `<tool>==<version>` in `<tool>.in` and
     regenerates `<tool>.txt` with uv as the README does today, with
     `--exclude-newer` set to the start of the day seven days back (UTC).
-  - *Release files:* it downloads the file, computes its SHA-256, and
-    writes the version and checksum only when the checksum matches both
-    records the README names (GitHub's record of the file and the
-    project's own published checksums; for exiftool, CPAN's
-    `CHECKSUMS`).
+  - *Release files and gitleaks:* it downloads the file, computes its
+    SHA-256, and writes the version and checksum (to `tools.env`, or for
+    gitleaks to `.github/actions/install-gitleaks/action.yml`) only when
+    the checksum matches both of the tool's records:
+    - actionlint, TruffleHog and gitleaks: GitHub's record of the file
+      (its `digest`) and the project's own published checksums (for
+      gitleaks, `gitleaks_<version>_checksums.txt`);
+    - shellcheck, which publishes no checksums: GitHub's record of the
+      file and our own download, which leaves one published record;
+    - exiftool, not released on GitHub: CPAN's `CHECKSUMS` file and our
+      own download.
   - *Semgrep's rules:* it writes the full SHA of the newest commit on
     the rules' default branch that is at least seven days old.
   - It ends by naming what is left to do by hand (R5).
   - *Check:* its tests show, by exit status and output, each kind of
-    move, a refusal of a release too new, and a checksum mismatch
-    leaving every file unchanged. Seen in the repository as the pull
+    move (gitleaks and shellcheck included), a refusal of a release too
+    new, and a checksum mismatch leaving every file unchanged. Seen in the repository as the pull
     request leaves it.
 - **R4. The documents name the scripts.** `.github/scan/README.md`'s
   "Moving a pin" names the scripts, says when to run each and what a
   pass means, and keeps no command block (CLAUDE.md, "No code in
   documents"); it says what was done before and why it changed. The
   header of `tools.env`, the comment in the gitleaks action, and
-  docs/08 §4.3 agree with it.
-  - *Check:* read each; `git grep` for "Dependabot isn't set up to move"
-    and for `uv pip compile` outside the scripts finds nothing. Seen in
+  docs/08 §4.2 (gitleaks, which today says nothing updates it and gives
+  a procedure checking one record) and §4.3 agree with it. The README
+  and the header of `tools.env` say which two records each tool's
+  checksum is checked against, as R3 lists them, shellcheck's being
+  one published record and our own download. TODO.md's T55, whose row
+  names the README's command block, is updated to match.
+  - *Check:* read each; `git grep` for "Dependabot isn't set up to move",
+    "nothing updates that" and `uv pip compile`, limited to
+    `.github/scan/README.md`, `.github/scan/tools.env`,
+    `.github/actions/install-gitleaks/action.yml` and
+    `docs/08-making-changes.md`, finds nothing. Seen in
     the repository as the pull request leaves it.
 - **R5. A move is checked before it merges.** "Moving a pin" says what a
   move's pull request must show: the scan's own run with the new
@@ -179,7 +203,7 @@ None of the site's principles: nothing here reaches the site. CLAUDE.md:
   the new workflow runs only on its schedule and on demand, not on
   pushes, so it isn't a check the ruleset requires, and has nothing to
   skip (R2).
-- "Clear items together" (ADR 0008): T50 and T103 share these files.
+- "Clear items together" (ADR 0008): T50, T103 and T130 share these files.
 
 ## Design
 
@@ -193,7 +217,11 @@ and the commits API for Semgrep's rules. GitHub sends the notice of a
 failed scheduled run to the person who created the workflow, or who
 last changed its `schedule` (GitHub's documentation, "Notifications for
 workflow runs", read 2026-12-08), so a change to the schedule by anyone
-but the maintainer moves the notices to them. ADR 0018 (no override of a
+but the maintainer moves the notices to them. If the workflow is
+disabled and enabled again, as GitHub does to a public repository's
+scheduled workflows after 60 days with no activity, the notices go to
+whoever enabled it. Either way, they arrive only if that person has
+notifications for Actions switched on. ADR 0018 (no override of a
 tool's own pins) still holds: R3 changes only `<tool>.in`'s own line.
 
 What Dependabot would do, read in `dependabot/dependabot-core` at commit
@@ -214,8 +242,9 @@ to security updates.
 New: the scripts in `.github/scripts/`, their tests in `scripts/tests/`,
 and a workflow in `.github/workflows/`. Changed:
 `.github/scan/README.md`, `.github/scan/tools.env` (header),
-`.github/actions/install-gitleaks/action.yml` (comment),
-`docs/08-making-changes.md` (§4.3), TODO.md (T50 and T103), CHANGELOG.md. For R7: `.github/scan/requirements/semgrep.in` and
+`.github/actions/install-gitleaks/action.yml` (comment, and its pin
+when gitleaks moves), `docs/08-making-changes.md` (§4.2 and §4.3),
+TODO.md (T50, T103 and T130 removed; T55 updated), CHANGELOG.md. For R7: `.github/scan/requirements/semgrep.in` and
 `.txt`, `.github/scan/semgrep-allowed.txt`, the files Semgrep can't
 parse or flags if they are fixed, and the alerts table in the README.
 
