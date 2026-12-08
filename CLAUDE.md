@@ -1051,6 +1051,17 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   (tried 2026-12-08).
   Run `.github/scripts/scan-locally.sh semgrep` before planning a move of
   its pin, not after.
+- A package being imported and its code being run are different
+  claims: `semgrep scan` imports the whole `mcp` SDK at start-up (88
+  modules) and runs none of it. To see what it imports, set
+  `PYTHONPROFILEIMPORTTIME=1` in the environment: `semgrep` hands over
+  to `semgrep-core`, which starts Python again as a new process, so
+  `python -X importtime` on the `semgrep` command sees only the wrapper
+  (none of the 88; Semgrep 1.182.1, 2026-12-08).
+- Checkov's `--skip-download` is about data from Prisma Cloud (its
+  help: links, severities, custom policies), not external checks; those
+  are verified, with `ecdsa`, only when `--external-checks-public-key`
+  is given (Checkov 3.3.30).
 - A claim that updating a tool fixes something holds only for a release
   we may use now. Check it against releases already past the seven-day
   wait (`.github/scan/README.md`): on 2026-12-08 the newest such releases
