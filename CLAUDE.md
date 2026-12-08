@@ -896,3 +896,6 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   repository included. Check the failure message, and run the clean case.
 - **State the scope before reviewing**, and fix only what was found.
   Without both, rounds of review don't converge.
+- **Fill each round's brief from its template**, never by editing the
+  previous round's brief. In #17, a brief copied from round 2 missed text
+  the template had gained since, and round 3 ran without it.
