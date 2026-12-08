@@ -97,7 +97,11 @@ pass; a pull request changing only Markdown shows the skips.
 
 ### Skip a job with a job-level `if:` decided by an earlier job
 
-- Good, because a skipped job counts as passed for a required check.
+- Good, because a skipped job counts as passed for a required check,
+  where the job isn't one of a matrix.
+- Bad, because a job-level `if:` can't read the `matrix` context, so for
+  **Security scan**, one matrix of jobs, it can't skip one tool and not
+  another: each tool would need a job of its own.
 - Bad, because the job shows only as skipped, with no log to say why.
 - Bad, because the decision runs in a job of its own, apart from the scan
   it governs.
@@ -106,7 +110,9 @@ pass; a pull request changing only Markdown shows the skips.
 
 - Good, because every required result is reported, with the reason.
 - Good, because the decision and the scan read one definition.
-- Bad, because each skipped job still starts a runner, for a few seconds.
+- Bad, because each skipped job still starts a runner, and the
+  Accessibility check, which runs in a container, still pulls its image
+  first, which takes tens of seconds.
 
 ## More Information
 

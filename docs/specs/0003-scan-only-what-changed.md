@@ -93,13 +93,18 @@ check: how a reviewer tells it is met.
   As the scripts stand, shellcheck searches every tracked text file for
   its disable directive, so it scans whenever any text file changes, a
   Markdown file included; zizmor does the same for text files under
-  `.github/`. A file whose kind is known only from its content (a script
-  without an extension, known by its first line) counts as that kind
-  when changed.
+  `.github/`. A check reads every file its scan can load, not only those
+  it lists: the Accessibility check lists the pages (`.html` under
+  `src/`), but the pages load the rest of `src/` (styles, scripts,
+  pictures, and the training lessons in `src/admin/training/`), so it
+  reads every file under `src/`, whatever its type. A file whose kind is
+  known only from its content (a script without an extension, known by
+  its first line) counts as that kind when changed.
   - *Check:* reading the workflows and scripts shows a single definition
     per check, used by both; a test changes a file of each kind, one of
     each check's own files, and each file a check refuses, and sees the
-    check scan.
+    check scan; for the Accessibility check, a change to a style sheet
+    under `src/` and one to a training lesson each scan.
 - **R4. When it can't tell, it scans.** Any failure to establish the base
   or the files between it and the commit (the base can't be fetched or
   found, the history is shallow, `main` was rewritten so the old commit
@@ -108,13 +113,18 @@ check: how a reviewer tells it is met.
   - *Check:* the tests of R9 show each case scanning, with the reason in
     the log.
 - **R5. A skip says why, and costs little.** A check with nothing new
-  decides before it installs anything, writes one line naming the base
-  commit, the commit checked and that nothing it reads changed, and
-  passes. Its job summary says the same. A check that scans says what
-  was new.
-  - *Check:* a run on a branch changing only Markdown shows each such
-    check ending without installing, with that line; the run's time for
-    a skipped check is under a minute.
+  decides in its first step after checkout, before any step that
+  installs or runs a tool, writes one line naming the base commit, the
+  commit checked and that nothing it reads changed, and passes. Its job
+  summary says the same. A check that scans says what was new. The
+  Accessibility check's job runs in a container, which GitHub pulls
+  before any step; the job stays as it is, and the pull is part of what
+  its skip costs.
+  - *Check:* a run on a branch changing only Markdown outside `src/`
+    shows each such check ending after its decision step, with that
+    line; a skipped job of **Security scan** takes under a minute, and a
+    skipped Accessibility check under a minute more than its container
+    pull.
 - **R6. Every check.** The rule covers each job of **Security scan**
   (required or not), the Accessibility check and **Check for secrets**.
   The secrets checks read every commit and every file, so any push with a
@@ -227,7 +237,8 @@ and T71 brought in line); this spec's status.
 - R2, R3, R4, R9: the tests in throwaway repositories, one per case, each
   run first against a decision broken on purpose to see it fail for the
   reason it tests.
-- R5, R6: a pull request changing only Markdown shows every check but
+- R5, R6: a pull request changing only Markdown outside `src/` shows
+  every check but
   the secrets checks, shellcheck, and zizmor when the file is under
   `.github/`, skipping, each with its line; a push changing one
   CloudFormation template shows cfn-lint, Checkov, Semgrep (which reads
