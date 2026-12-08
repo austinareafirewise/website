@@ -14,8 +14,10 @@ The repository is public, and what merges into `main` under `src/` is on
 the live site about a minute later (ADR 0010). Between 2026-10-31 and
 2026-11-02 the maintainer added checks for secrets and personal data (pull
 request #3), security scanners (#8, with Semgrep made a gate in #14) and an
-accessibility check (#11), and the ruleset on `main` requires them
-(`docs/08-making-changes.md` §2.4). This ADR records that decision after
+accessibility check (#11). #3 also wrote down the ruleset that makes the
+checks required before a merge (`docs/08-making-changes.md` §2.4); the
+maintainer applied it on 2026-12-07 (TODO.md, T3), so until then no check
+was required. This ADR records that decision after
 the fact (spec 0001, R19). What must every change pass before it can reach
 `main`, and where and how should it be checked?
 
@@ -33,7 +35,9 @@ the fact (spec 0001, R19). What must every change pass before it can reach
 
 ## Considered Options
 
-Pull request #3 built both of these, and made only the second required.
+Pull request #3 built both of these, and wrote down the ruleset that
+would make only the second required; it took effect when the maintainer
+applied it on 2026-12-07 (TODO.md, T3).
 
 - Local git hooks only
 - Checks in GitHub Actions on every push, required by the ruleset, with

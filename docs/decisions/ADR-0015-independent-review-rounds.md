@@ -55,7 +55,10 @@ decide, when they stop converging: a finding comes back, the count doesn't
 fall, the findings are mostly in the previous round's fixes, what is left
 is taste, or five rounds have run. Lessons and record updates pushed after
 the last round get a check of their factual claims (CLAUDE.md, "Reviewing
-a pull request" and "When to stop").
+a pull request" and "When to stop"). A few kinds of pull request get only
+a check of their factual claims, with no rounds: a correction, one that
+changes only TODO.md and its changelog entry, and the others CLAUDE.md's
+"Reviewing a pull request" lists (spec 0001).
 
 ### Consequences
 

@@ -33,13 +33,15 @@ The record shows the option chosen. Deploying the stacks from GitHub
 Actions wasn't weighed and turned down: as the maintainer said on
 2026-12-08, the deploys were simply never automated.
 
-- Deploy each stack by hand with the AWS CLI, from a maintainer's computer
+- Deploy each stack by hand, from a maintainer's computer
 
 ## Decision Outcome
 
-Chosen option: "Deploy each stack by hand with the AWS CLI, from a
+Chosen option: "Deploy each stack by hand, from a
 maintainer's computer". A change under `lambda/` or `infra/` is deployed
-by someone with the Alliance's AWS profile, from the repository's root:
+by someone with the Alliance's AWS profile: the site stack through the
+CloudFormation console (`docs/02-deploy-stack.md`; `docs/05-runbook.md`),
+and the other two with the AWS CLI, from the repository's root:
 `aws cloudformation package` uploads each Lambda's code and rewrites its
 reference, and `aws cloudformation deploy` applies the template
 (`docs/08-making-changes.md` §3.2; `infra/README.md`). A push that touches
@@ -60,7 +62,8 @@ doing that is TODO.md, T120.
   someone deploys it, and the repository can say one thing while AWS runs
   another (`docs/08-making-changes.md` lists "API change had no effect"
   among its common problems).
-- Bad, because deploying needs a person with AWS access and the CLI set up.
+- Bad, because deploying needs a person with AWS access, and the AWS CLI
+  set up for the two stacks deployed with it.
 
 ### Confirmation
 
@@ -71,7 +74,7 @@ this one.
 
 ## Pros and Cons of the Options
 
-### Deploy each stack by hand with the AWS CLI, from a maintainer's computer
+### Deploy each stack by hand, from a maintainer's computer
 
 - Good, because the only credentials that can change the stacks are a
   maintainer's own.

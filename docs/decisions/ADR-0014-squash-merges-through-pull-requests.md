@@ -40,9 +40,9 @@ the merge is done. This ADR records that decision after the fact (spec
 ## Considered Options
 
 The record shows the change from the old practice. GitHub offers three
-ways to merge a pull request, and the maintainer chose squashing among
-them as industry practice (2026-12-08; GitHub's "Pull request merges",
-under More Information).
+ways to merge a pull request (GitHub's "Pull request merges", under More
+Information), and the maintainer chose squashing among them as industry
+practice (2026-12-08).
 
 - Commit and push straight to `main` (the practice until #3)
 - Every change through a pull request, merged with a merge commit
