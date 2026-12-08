@@ -6,6 +6,30 @@ history records), naming any [TODO.md](TODO.md) items it closed. How this file
 is kept is in [CLAUDE.md](CLAUDE.md#tracking-work-todomd-and-changelogmd).
 Work from before this file started is in the git history.
 
+## 2026-12-07
+
+- **Spec 0001: specify a change, and record its decisions, before building
+  it** ([#15](https://github.com/austinareafirewise/website/pull/15)). At the
+  maintainer's request, the first spec, in a new folder `docs/specs/`, and the
+  first four ADRs, in a new folder `docs/decisions/`: how a change will be
+  specified, reviewed in rounds and approved before its code is written; how
+  code is then reviewed against it; how architectural decisions are recorded
+  as ADRs in MADR's format; that every spec and ADR is kept for good; and how
+  SeniorGate's skills come in, pinned, with its cap of five findings a review
+  round but without its hooks, gate script or benchmark (ADR 0004). It changes
+  no process yet; the pull request that builds it will. Also brings in three
+  corrections that #14's final check of facts found (T82 and T84 in TODO.md,
+  and the wording of #14's own entry below); records the GitHub settings the
+  maintainer applied on 2026-12-07 (the ruleset of docs/08 §2.4, with
+  "Restrict creations" and "Require branches to be up to date before merging"
+  besides; squash-only merges; deleting merged branches; private vulnerability
+  reporting; content reports; secret scanning with push protection; Dependabot
+  security updates; the dependency graph; malware alerts; Copilot Autofix
+  off), closing T72 and narrowing T3 and T64; updates T50; and adds T85, T86
+  (a check script for the pinned skills), T87 (docs/08 §2.4 in step with
+  the ruleset), T88 (checking vendored skills for upstream updates)
+  and T89 (a review benchmark built from our own history).
+
 ## 2026-11-02
 
 - **Fail the security scan on any new Semgrep finding**
@@ -14,17 +38,17 @@ Work from before this file started is in the git history.
   none is a security problem. The ones judged harmless are listed in
   `.github/scan/semgrep-allowed.txt`, each by rule, file and the SHA-256 of
   the lines it covers, with its reason, and Semgrep moves from report to gate:
-  any finding, unparsed file or time-out not listed fails the job, and so does
-  any entry that no longer matches. A gate's findings, unparsed files and
-  stale entries are all printed before the job fails. Two small items it found
-  become T80 (an unused option that sets `innerHTML` in the admin page) and
-  T81 (escaping settings and links in two emails, for consistency). A new
-  script, `.github/scripts/scan-locally.sh`, runs a scan on your own computer,
-  which is how to get the hash a new entry needs. Closes T47; adds T80 to T84
-  (T82: the three files Semgrep can't fully read; T83: keying entries on the
-  full rule id; T84: saying where to clone, after a checkout in an
-  iCloud-synced folder was damaged); docs/08 and the scan README say what
-  changed.
+  any time-out, and any finding or unparsed file not listed, fails the job,
+  and so does any entry that no longer matches. A gate's findings, unparsed
+  files and stale entries are all printed before the job fails. Two small
+  items it found become T80 (an unused option that sets `innerHTML` in the
+  admin page) and T81 (escaping settings and links in two emails, for
+  consistency). A new script, `.github/scripts/scan-locally.sh`, runs a scan
+  on your own computer, which is how to get the hash a new entry needs. Closes
+  T47; adds T80 to T84 (T82: the three files Semgrep can't fully read; T83:
+  keying entries on the full rule id; T84: saying where to clone, after a
+  checkout in an iCloud-synced folder was damaged); docs/08 and the scan
+  README say what changed.
 
 - **Put work that unblocks other work first in TODO.md**
   ([#13](https://github.com/austinareafirewise/website/pull/13)). At the
