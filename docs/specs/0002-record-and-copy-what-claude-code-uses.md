@@ -85,11 +85,12 @@ used whenever one might apply and that they override default behaviour.
   reference copy is kept (R2) and where, or why not; and, where none is
   kept, enough to bring it back: where to get it, what it does and how a
   session uses it. To begin with that is: SeniorGate's skills (loaded
-  copies, ADR 0004); Anthropic's `pdf` skill (a reference copy); the
-  desktop app's `built-in-browser` skill (licensed "Proprietary" and not
-  in Anthropic's public skills repository, so documented only); and the
-  bundled skills, agents and tools named in the Problem, which come with
-  Claude Code and the desktop app and are versioned with them.
+  copies, ADR 0004); Anthropic's `pdf` skill and Claude Code's bundled
+  `claude-api` skill (reference copies, R2); the desktop app's
+  `built-in-browser` skill (licensed "Proprietary" and not in Anthropic's
+  public skills repository, so documented only); and the other bundled
+  agents and tools named in the Problem, which come with Claude Code and
+  the desktop app and are versioned with them.
 
   Claude Code's own built-in tools (reading and editing files, running
   commands, fetching web pages and the like) are documented as a group,
@@ -98,7 +99,8 @@ used whenever one might apply and that they override default behaviour.
   It also lists every plugin installed in the maintainer's Claude account,
   as of its date, with its name, version, source, whether it is used here,
   and whether it has hooks and, for each hook, when it runs and what it
-  runs, so a change shows (R5). Plugins built into the desktop app are
+  runs, and, for a plugin with hooks, the hash of its folder R5 compares,
+  so a change shows. Plugins built into the desktop app are
   listed by id only, with the desktop app's version, since the app's
   record of them gives no version of their own; the document says that a
   removed one may not show. The source
@@ -124,8 +126,11 @@ used whenever one might apply and that they override default behaviour.
   a record file per source (`vendor/claude/<SOURCE>.md`), kept as
   SeniorGate's copies are: third-party text, never edited here; read in
   full before it is committed; outside `.claude/`, so Claude Code doesn't
-  load it. To begin with, that is Anthropic's `pdf` skill, from
-  <https://github.com/anthropics/skills> (`skills/pdf/`, Apache 2.0).
+  load it. To begin with, that is two skills from Anthropic's public
+  repository, <https://github.com/anthropics/skills>, both Apache 2.0:
+  `pdf` (`skills/pdf/`) and `claude-api` (`skills/claude-api/`). Where the
+  copy a session loads differs from the public one, the document says so,
+  and that the public one is what is copied.
   Copied files are scanned by **Security scan** like any other; if a
   scanner flags one, the finding is put to the maintainer before the
   building pull request asks for approval, and the decision is recorded in
@@ -160,18 +165,24 @@ used whenever one might apply and that they override default behaviour.
   - *Check:* read CLAUDE.md for each point and the link.
 
 - **R4. The memory moved.** Auto-memory points at `.claude/state/memory/`
-  in the checkout, which git already ignores. Claude Code takes only an
-  absolute path or one starting `~/` for `autoMemoryDirectory`, so
-  `scripts/setup-claude-memory.py` writes this checkout's absolute path
-  into its untracked `.claude/settings.local.json`, leaving any other key
-  there as it is; the document says to run it once in each checkout and
-  each worktree, and that a worktree where it hasn't been run keeps
+  in the main checkout, which git already ignores. Claude Code shares one
+  memory folder across a repository's worktrees by default
+  (code.claude.com, read 2026-12-07), and this keeps that: in the main
+  checkout and in each of its worktrees, `scripts/setup-claude-memory.py`
+  writes the absolute path of the main checkout's `.claude/state/memory/`
+  (the main checkout being the folder holding the shared git directory,
+  `git rev-parse --git-common-dir`) into that folder's untracked
+  `.claude/settings.local.json`, since Claude Code takes only an absolute
+  path or one starting `~/` for `autoMemoryDirectory`. It leaves any other
+  key there as it is. The document says to run it once in each checkout
+  and each worktree, and that a worktree where it hasn't been run keeps
   Claude Code's default memory folder. The
   notes in the old folder under `~/.claude/projects/` are copied to the new
   one, and the old folder's notes are removed only with the maintainer's
   OK.
-  - *Check:* in a new session in this checkout, a memory written lands in
-    `.claude/state/memory/`; the new folder holds every note the old one
+  - *Check:* in a new session in the main checkout, and in one in a
+    worktree of it after the script has run there, a memory written lands
+    in the main checkout's `.claude/state/memory/`; the new folder holds every note the old one
     held (by name and content); `git check-ignore` reports
     `.claude/settings.local.json` and `.claude/state/memory/x.md` as
     ignored; the pull request's description says what became of the old
@@ -185,8 +196,10 @@ used whenever one might apply and that they override default behaviour.
   - every plugin installed in the desktop app's two plugin places
     (Design), with R1's fields, against the document's list: one added,
     removed or at another version, or with a hook added, removed or
-    changed (by a SHA-256 hash of its `hooks/` folder and the command each
-    hook runs), is a difference;
+    changed, is a difference. For a plugin with hooks, "changed" is
+    judged by a SHA-256 hash of the whole plugin folder, since a hook can
+    run or read any file in it (superpowers' adds a skill file from
+    outside `hooks/`), together with the command each hook runs;
   - the ids of plugins built into the app, from the app's own record
     (`~/.claude.json`'s `pluginUsage`, a usage count that keeps ids, not
     versions), against the document: one not listed is a difference;
@@ -198,7 +211,9 @@ used whenever one might apply and that they override default behaviour.
     prints which folders it read; transcripts from paths no longer in use
     aren't read, and the document says so;
   - `.claude/settings.local.json`: an `autoMemoryDirectory` missing, or
-    other than this checkout's `.claude/state/memory/`, is a difference.
+    other than the main checkout's `.claude/state/memory/` (as R4 finds
+    it), is a difference, whether the script runs in the main checkout or
+    in a worktree.
 
   It exits 0 only when it has looked at all of the above and found no
   difference, 1 when it finds one, and 2, with its own message, when it
@@ -211,7 +226,10 @@ used whenever one might apply and that they override default behaviour.
   made-up home folder, app folder and transcripts, covering: everything
   matching (0); each kind of difference above (1, its own message); a
   changed, a missing and an extra copied file; a plugin in a session's
-  working folder (ignored); a hook added to a plugin, and one changed (1);
+  working folder (ignored); a hook added to a plugin, one changed, and a
+  file outside `hooks/` changed in a plugin with hooks (1 each); run in a
+  worktree whose setting names the main checkout's folder (0) and one
+  whose setting names its own (1);
   a built-in plugin id not in the document (1); transcripts in a
   worktree's folder (read, and named in the output); one plugin place
   empty (2); a manifest with no
@@ -227,16 +245,27 @@ used whenever one might apply and that they override default behaviour.
   at the start of every pull request ([Nothing waits outside the
   repository](../../CLAUDE.md#tracking-work-todomd-and-changelogmd)), and
   the same step in `docs/08-making-changes.md` §2.3, add running the
-  script on the maintainer's computer. A difference goes in that pull
-  request's first commit, as a carry-over: the document updated. Something
-  newly used that can be copied gets a TODO.md item in the same commit,
-  and its reference copy comes in a pull request of its own, read and
-  pinned as R2 says. CLAUDE.md's list of the files a carry-over commit may
-  touch gains `docs/claude-code-setup.md`. On another developer's
-  computer the script is run and its differences are reported to the
-  maintainer, not recorded.
+  script on the maintainer's computer. Each kind of difference is handled
+  its own way:
+  - a plugin installed, removed or changed, a built-in plugin id not
+    listed, or something used but not recorded: the document is updated
+    in that pull request's first commit, as a carry-over. Something newly
+    used that can be copied also gets a TODO.md item in the same commit,
+    and its reference copy comes in a pull request of its own, read and
+    pinned as R2 says;
+  - a copied file changed, missing or not recorded: the copy is restored
+    from its pinned commit, so it matches its record again, before the
+    pull request's own work starts; a deliberate change to a copy is a
+    new pin, in a pull request of its own;
+  - the memory setting missing or wrong: `scripts/setup-claude-memory.py`
+    is run again; nothing is committed.
+
+  CLAUDE.md's list of the files a carry-over commit may touch gains
+  `docs/claude-code-setup.md`. On another developer's computer the script
+  is run and its differences are reported to the maintainer, not
+  recorded.
   - *Check:* read CLAUDE.md, docs/08 §2.3 and the document for these
-    steps.
+    steps, one for each kind of difference.
 
 - **R7. Links and records.** `docs/08-making-changes.md` §1 and
   `docs/README.md` link the document, and it names the record files.
@@ -300,8 +329,10 @@ installed on the maintainer's computer, so the script reads these files
 rather than asking Claude Code.
 
 The `pdf` skill the app installs differs from the public repository's in
-four of its eight scripts (2026-12-07); the public repository's is copied,
-since its files can be checked against a commit anyone can see.
+four of its eight scripts (2026-12-07), and the `claude-api` skill
+bundled with Claude Code is versioned with Claude Code, not with the
+public repository; in both cases the public repository's is copied, since
+its files can be checked against a commit anyone can see.
 
 `autoMemoryDirectory` takes an absolute path or one starting `~/`
 (code.claude.com, read 2026-12-07), so it can't name a folder inside
@@ -310,7 +341,8 @@ the untracked local settings file.
 
 ## Files and documents affected
 
-- New: `vendor/claude/anthropic-skills/pdf/` (copied),
+- New: `vendor/claude/anthropic-skills/pdf/` and
+  `vendor/claude/anthropic-skills/claude-api/` (copied),
   `vendor/claude/ANTHROPIC-SKILLS.md`, `docs/claude-code-setup.md`,
   `scripts/check-claude-setup.py` and its tests,
   `scripts/setup-claude-memory.py`.

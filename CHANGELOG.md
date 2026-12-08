@@ -13,7 +13,8 @@ Work from before this file started is in the git history.
   the maintainer's request, spec 0002 and ADR 0005: every plugin, skill,
   agent, MCP server or tool from outside the repository that is used in our
   work is to be documented, and copied in as a pinned reference copy where
-  its licence allows (to begin with, Anthropic's `pdf` skill); nothing a
+  its licence allows (to begin with, Anthropic's `pdf` and `claude-api`
+  skills); nothing a
   developer has loaded is switched off; this repository's rules come first;
   the auto-memory folder moves into an ignored folder in the checkout; and a
   check runs at the start of every development cycle. Adds T93 (running the
