@@ -72,6 +72,10 @@
     being noted, and a correction's pull request may also hold its own
     changelog entry, the TODO.md rows it closes and commits brought in
     under "Nothing waits outside the repository".
+  - 2026-12-08, after round 5, the last CLAUDE.md allows: the maintainer
+    chose to fix its two findings (the rows and lessons a correction's
+    pull request may also hold, and that a reported overreach is taken
+    out before merging) and have the fixes checked as facts.
 
 ## Problem
 
@@ -184,9 +188,12 @@ check: how a reviewer tells it is met.
   retired it); with no recorded reason, the change is not a correction.
   Where its sources disagree with each other, a change is not a
   correction. Besides its corrections, a correction's pull request holds
-  only its own new CHANGELOG.md entry, the removal of the TODO.md rows it
-  closes, and any commit brought in under "Nothing waits outside the
-  repository"; these are checked as facts like any others, not as
+  only its own new CHANGELOG.md entry; the removal of the TODO.md rows it
+  closes, with the changes to other rows that removal needs; TODO.md
+  items and lessons it turns up, each as a commit touching only that
+  file, as CLAUDE.md asks of every pull request; and any commit brought
+  in under "Nothing waits outside the repository". These are checked as
+  facts like any others, not as
   corrections. A correction's pull request names, for each change, its
   source; it gets a check of its factual claims (R11's
   fact-check template) instead of review rounds, and the maintainer's
@@ -223,9 +230,13 @@ check: how a reviewer tells it is met.
     name it where they list the changes that need no spec or only a check
     of facts; CLAUDE.md's "Reviewing a pull request" (its opening and
     "When to stop") and docs/08 §2.2 no longer say that every pull
-    request has review rounds; and "When to stop" says that a pull
+    request has review rounds; "When to stop" says that a pull
     request checked only as facts is ready to merge once that check
-    finds nothing false or unsettled.
+    finds nothing false or unsettled and, for a correction, every change
+    it reports as doing more than correct has been taken out;
+    `docs/reviewing/fact-check.md` names corrections where it lists the
+    pull requests that need only a check of facts; and "When to stop"
+    no longer uses "corrections" for anything but R4's.
 - **R5. A spec about a weakness that isn't fixed.** The spec names the
   area that needs work in general terms only, as TODO.md does; its
   requirements and checks are written so they don't describe the
