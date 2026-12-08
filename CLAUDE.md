@@ -1212,7 +1212,10 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   must catch.** A pattern written to find spec files still under their
   old names (`NNNN-<slug>`) also matched the new form
   (`SPEC-NNNN-<slug>`), so it would have reported every renamed file as
-  missed. Only running it against both forms showed it.
+  missed. Only running it against both forms showed it. A tool's name
+  can hide inside another's, too: `git grep -i ruff` matches
+  "trufflehog", so a search for a tool that "found" it proves nothing
+  until it matches whole words (`-w`).
 - **A search for a phrase in Markdown misses it wherever a line wraps.**
   `git grep` and `grep` match one line at a time, so a phrase split over
   two lines isn't found: a search for "of its own" in CLAUDE.md missed
