@@ -422,8 +422,9 @@ weighed could only be weighed again.
   that needs it, or in a pull request of its own, and is reviewed in the same
   rounds by the same reviewer: one reviewer a round, whose brief adds
   `docs/reviewing/adr-review.md`. Its status is *proposed* until its final
-  check of facts, then *accepted* in the same status-only commit as its
-  spec's, becoming true at the merge; one that won't be accepted merges as
+  check of facts, then *accepted*, in the ADR and in the index, in a
+  status-only commit (its spec's, when it comes with one), becoming true at
+  the merge; one that won't be accepted merges as
   *rejected*, with a check of its factual claims. An accepted ADR is never
   rewritten: a change of mind is a new ADR that supersedes it, and the old
   one's status line is the only edit made to it.

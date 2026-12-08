@@ -31,7 +31,7 @@ out of public text (spec 0001, R5)>.
 
 ## Read first
 
-- The spec in full.
+- The spec in full, and `docs/specs/TEMPLATE.md`.
 - CLAUDE.md in full: the standard, "How the website is run" with its
   table, "Reviewing a pull request", and "Lessons learned".
 - TODO.md, and the accepted ADRs in `docs/decisions/` that the spec names
@@ -65,6 +65,10 @@ Classify each finding as:
 - **ambiguous:** two careful readers could build different things from it;
 - **contradictory:** with itself, CLAUDE.md, TODO.md, an accepted ADR,
   another spec, or the repository as it stands.
+
+Check the spec's layout too: every section the template has is present, in
+its order, with "None" where it doesn't apply. A section left out is
+*missing*.
 
 A missing, ambiguous or contradictory point a builder would act on is
 **should fix** or **blocking**. Extraneous text is should fix when it would
