@@ -1210,6 +1210,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   harmless notice that it couldn't give the command a process group of
   its own (the command still ran). Close each tab when its run ends, so
   the next one can run where it can be watched.
+- **Key a watcher's heartbeat on the last one it printed, not on the
+  clock.** A watcher that printed a heartbeat when the time so far fell
+  in the first 15 seconds of a minute, checking every 15 seconds,
+  skipped a minute: each pass also queried GitHub and took about 17
+  seconds, so the passes fell at 1:59 and 2:16 and neither was in the
+  window. Print the heartbeat when the minute differs from the last one
+  printed.
 - **Wait on what a command actually writes.** A background wait for a
   line its script never printed (an `EXIT` line, when the script ended
   on another) waited for ever, and showed as a task still running. Key a
