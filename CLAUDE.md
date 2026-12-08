@@ -975,8 +975,9 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   the template had gained since, and round 3 ran without it.
 - **Define an exception by what it covers, not by what it leaves out.**
   An exception for "a correction of a document", resting on a broad
-  definition of a document, drew new findings in each of #20's first
-  three rounds, each a kind of file the definition reached that it
-  shouldn't (the site's pages, dated records, comments that tools read).
+  definition of a document, drew findings in each of #20's first two
+  rounds, each a kind of file the definition reached that it shouldn't
+  (the site's pages, dated records, comments that tools read), and the
+  rounds kept finding gaps until the fifth.
   Name what the exception covers, then read it against every rule it
   touches.
