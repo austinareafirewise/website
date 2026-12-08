@@ -244,10 +244,19 @@ class DecisionTest(unittest.TestCase):
                 self.assertScans(r.run(check), why_for(check, f"{path} changed"))
 
     def test_a_local_action_scans_actionlint(self):
-        r = self.repo({".github/actions/x/action.yml": "name: x\nruns:\n  using: composite\n  steps: []\n"})
-        r.branch()
-        r.commit({".github/actions/x/action.yml": "name: x2\nruns:\n  using: composite\n  steps: []\n"})
-        self.assertScans(r.run("actionlint"), ".github/actions/x/action.yml changed")
+        # A workflow can use a local action from any folder (uses: ./path),
+        # and actionlint loads it wherever it is.
+        action = "name: x\nruns:\n  using: composite\n  steps: []\n"
+        for path in (".github/actions/x/action.yml",
+                     ".github/actions/group/x/action.yaml",
+                     "tools/my-action/action.yml"):
+            with self.subTest(path=path):
+                tmp = self.tmp / path.replace("/", "_")
+                tmp.mkdir()
+                r = Repo(tmp, {path: action})
+                r.branch()
+                r.commit({path: action.replace("name: x", "name: x2")})
+                self.assertScans(r.run("actionlint"), f"{path} changed")
 
     def test_the_accessibility_check_reads_all_of_src(self):
         for path in ("src/site.css", "src/admin/training/lesson.md"):

@@ -560,7 +560,7 @@ brings something new that it reads (§4.1; spec 0003):
 
 | Scanner | Scans when the push changes |
 | --- | --- |
-| actionlint | a workflow, a local action's `action.yml` (it checks a workflow's inputs against it), or a configuration file it would load by itself |
+| actionlint | a workflow, any `action.yml` or `action.yaml` in any folder (a workflow can use a local action from anywhere, and actionlint checks the workflow's inputs against it), or a configuration file it would load by itself |
 | shellcheck | a shell script (by name or by its first line), or a file one sources, at any level; and always, when a source can't be placed (one later on its line, one written with a variable, one outside the checkout or not tracked) |
 | TruffleHog | anything: it reads every commit, even one that changes no file |
 | cfn-lint, Checkov | a CloudFormation template, a file named like one that isn't text (the scan refuses it), or a configuration file either would load |

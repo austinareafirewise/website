@@ -25,8 +25,9 @@ is_known_check() {  # check
 # File names, matched without regard to case.
 actionlint_re='^\.github/workflows/[^/]+\.ya?ml$'
 # Not given to actionlint, but loaded by it: a local action a workflow uses,
-# whose inputs it checks the workflow's with: against.
-actionlint_loads_re='^\.github/actions/[^/]+/action\.ya?ml$'
+# whose inputs it checks the workflow's with: against. A workflow can use
+# one from any folder (uses: ./path), so every action.yml counts.
+actionlint_loads_re='(^|/)action\.ya?ml$'
 shellcheck_re='\.(sh|bash)$'
 template_re='\.(ya?ml|json|template)$'           # cfn-lint and Checkov
 bandit_re='\.py$'
