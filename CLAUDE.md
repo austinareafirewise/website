@@ -142,7 +142,8 @@ either way. *Falls short*: a gap, described in its row.
   check) runs where the maintainer can see it live — in the app's Terminal
   panel — piped through `tee` into a log under `.claude/state/logs/`, which
   is what Claude reads afterwards. Don't cut its output down (`| tail`)
-  before anyone has seen it.
+  before anyone has seen it. How often running work is checked and
+  reported is in [Dividing the work](#dividing-the-work).
 - **No check scans when there is nothing new for it to scan** (spec
   0003, ADR 0006). Every CI check still runs on every push, as the
   ruleset needs its result, but each decides first, from what it reads
@@ -165,15 +166,27 @@ either way. *Falls short*: a gap, described in its row.
   isn't fixed yet in anything that lands in the repository or on GitHub;
   [Tracking work](#tracking-work-todomd-and-changelogmd) says how one is
   recorded.
-- **Record every lesson learned** in this file as soon as possible — see
-  [Lessons learned](#lessons-learned) — unless it describes a weakness that
-  isn't fixed, which waits until it is. Add it to the pull request the lesson
-  came from, as a commit that touches only this file; with no pull request
-  open, or after approval (a lesson pushed then would need approving again),
-  as [Nothing waits outside the
-  repository](#tracking-work-todomd-and-changelogmd) says. A lesson-only
-  commit doesn't change the scope of the review, but its factual claims are
-  checked in the next round like any others — lessons have been wrong.
+- **Record every lesson learned** in this file — see [Lessons
+  learned](#lessons-learned) — unless it describes a weakness that isn't
+  fixed, which waits until it is. Anything a tool, script or service does
+  that we didn't expect, ours or anyone else's, found by us, a reviewer or
+  a security tool, is a lesson. It is recorded as soon as it is found,
+  before the main session's next step, without waiting to be asked; one
+  an agent finds reaches the main session as [Dividing the
+  work](#dividing-the-work) says, and one someone else reports is
+  reproduced first, as every finding is (step 5 of [One
+  round](#one-round)). Add it to the pull request the lesson came from,
+  as a commit that touches only this file; with no pull request open, or
+  after approval (a lesson pushed then would need approving again), as
+  [Nothing waits outside the
+  repository](#tracking-work-todomd-and-changelogmd) says; one the final
+  check of facts teaches, as [When to stop](#when-to-stop) says; and while
+  a fork holds this file, as [Dividing the work](#dividing-the-work) says. A
+  lesson-only commit doesn't change the scope of the review, but its
+  factual claims are checked in the next round like any others — lessons
+  have been wrong. Until 2026-12-08 this rule said "as soon as possible"
+  and named no trigger, and the maintainer had to ask whether the
+  surprises found that day had been recorded yet.
 
 ## Keeping state on local disk
 
@@ -191,8 +204,8 @@ work is written down locally as it happens.
 - **A work file is enough to resume from on its own**: the goal and scope,
   each decision and who made it, facts found (pins, versions, test results),
   the steps with what is done, and what is next.
-- **Agents do the same.** Each agent's brief names its own state file
-  (`.claude/state/agent-<task>.md`). It writes its plan there before it
+- **Agents do the same**, forks included. Each agent's brief or
+  directive names its own state file (`.claude/state/agent-<task>.md`). It writes its plan there before it
   starts and its progress as it goes; one started to replace it is told to
   read that file first. A reviewer's file is for a replacement reviewer only:
   the author doesn't read it, so review stays independent.
@@ -550,6 +563,52 @@ first:
   `scripts/setup-claude-memory.py`) is a working aid, not a record: what
   should last goes into this file, TODO.md or `.claude/state/`.
 
+### Dividing the work
+
+How a session shares its work with agents (spec 0004, ADR 0007):
+
+- **Forks do the work.** Work of more than a few tool calls is done in
+  agents forked with the session's full context, independent steps in
+  parallel forks, while the main session mostly watches them and reports
+  their progress. Quick things (a question, a read, a single edit) stay
+  in the main session, and the maintainer may tell a session to do
+  something itself.
+- **Fresh subagents keep** review rounds and checks of facts ([One
+  round](#one-round), step 1), and reading a large third-party copy in
+  full, where a small, independent context is the point.
+- **One agent each.** Commits and pushes stay with the main session. A
+  file two agents could both change is given to one of them, the main
+  session counting as one: while a fork holds a file, the main session
+  doesn't change it, and a lesson meant for this file while a fork holds
+  it is noted in `.claude/state/session.md` and committed once the fork is
+  done. Git commands that change the checkout's working tree, index or
+  current branch (switching branches, `stash`, `restore`, `reset` and the
+  like) stay with the main session too: a fork that needs one asks the
+  main session to run it. A throwaway clone under the scratch folder,
+  which no one else uses, is outside this rule.
+- **Lessons an agent finds** go in its report, under a heading of their
+  own ("Lessons"); the agent doesn't edit this file. A fork that finds one
+  partway through also notes it in its state file at once and carries on,
+  and the main session records it at its next check of that file, before
+  starting its own next step. A reviewer's report is its only channel.
+- **A fork's work is checked.** What a fork claims (tests pass, a search
+  finds nothing) is confirmed from its state file, its log or a re-run,
+  by exit code and output, before it is reported to the maintainer or
+  committed.
+- **Watching and reporting.** The main session checks running work (a
+  fork's state file, a command's log, CI's status) about every 15
+  seconds. For a fresh reviewer it checks only that the reviewer is still
+  running, the time so far and the length of its state file, never what
+  the file says ([Keeping state on local
+  disk](#keeping-state-on-local-disk)). It reports to the maintainer about
+  once a minute, with an estimate at the start: the time so far as a
+  clock reading (1:13), and an estimate in whole minutes.
+
+Until 2026-12-08 a session did most of its work itself, using agents
+mainly for review; the maintainer decided then that forks, which carry the
+whole conversation, do the work, so nothing is lost in a brief and the
+main session is free to watch (ADR 0007).
+
 ## Reviewing a pull request
 
 Before a pull request is merged, it goes through rounds of independent
@@ -640,7 +699,9 @@ is wrong is for a person to decide.
    Ranked blocking, should fix or question. **At most five a round**, the
    most severe first; the five are every finding reported on the pull
    request, whatever its rank and whether or not it is in scope, while the
-   "elsewhere in the repository" list is separate and has no cap. **No
+   "elsewhere in the repository" list and the "Lessons" list are separate
+   and have no cap. A lesson is a behaviour nobody expected (see the
+   ground rules), never a finding against the pull request. **No
    nits.** "Nothing material found" is a valid result and must not be
    padded. Judged against the pull request's yardstick:
    - **Blocking** or **should fix** needs a realistic problem: an honest
@@ -665,7 +726,8 @@ is wrong is for a person to decide.
    claims ([When to stop](#when-to-stop)) has no cap.
 5. **The author verifies before fixing.** Reproduce each finding. One that
    doesn't reproduce is recorded as such, with the evidence, and not fixed.
-   Reviewers are wrong sometimes, and so are authors.
+   A lesson the reviewer reports is reproduced the same way before it is
+   recorded. Reviewers are wrong sometimes, and so are authors.
 6. **Fix or decline.** Fix every verified blocking and should-fix finding that
    is within scope, or on a changed line below the standard, and re-run the
    affected tests — checking both the exit code and the output of each. A
@@ -676,9 +738,8 @@ is wrong is for a person to decide.
 7. **Record the round** in the pull request description's review log:
    round number, counts by rank (blocking, should fix, question), verified /
    not reproduced, fixed / declined. Describe findings neutrally.
-8. **Record the lessons** the round taught in this file, as in the
-   ground rules: a commit that touches only this file. The next round checks
-   its claims.
+8. **Record the lessons** the round taught in this file, as the ground
+   rules say. The next round checks their claims.
 
 ### When to stop
 
@@ -722,8 +783,9 @@ merge, more work, or a change of approach.
 ## Lessons learned
 
 Whatever teaches a lesson — a security tool, an independent reviewer, or
-our own review — it goes here as soon as it is learned, written as the
-general rule rather than the story, so the same mistake isn't made twice.
+our own review — it goes here as the ground rule [Record every lesson
+learned](#ground-rules) says, written as the general rule rather than the
+story, so the same mistake isn't made twice.
 When this file gets too long to read in one go, move each topic below into
 its own file and import it from here with `@path/to/file.md`. (Git ignores
 everything in `.claude/` except `.claude/skills/`: the local preview
@@ -1030,6 +1092,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   --global --add safe.directory "$GITHUB_WORKSPACE"` before anything runs
   git.
 - `gh pr merge --delete-branch` deletes the local branch too.
+- `gh` finds its repository from the git checkout it runs in. Run outside
+  one (from a scratch folder, say), `gh run view <id> --log` exits 1 with
+  "failed to determine base repo" and prints no log, so a count taken
+  from its output reads nothing. Name the repository (`-R
+  <owner>/<repo>`, or `GH_REPO`) and check each command's exit status
+  before trusting what it printed.
 - `gh pr merge --subject … --body-file …` was recorded byte for byte on a
   pull request whose commits all had one author. With several authors,
   GitHub may add `Co-authored-by:` lines of its own, so compare the recorded
@@ -1148,6 +1216,18 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   harmless notice that it couldn't give the command a process group of
   its own (the command still ran). Close each tab when its run ends, so
   the next one can run where it can be watched.
+- **Key a watcher's heartbeat on the last one it printed, not on the
+  clock.** A watcher that printed a heartbeat when the time so far fell
+  in the first 15 seconds of a minute, checking every 15 seconds,
+  skipped a minute: each pass also queried GitHub and took about 17
+  seconds, so the passes fell at 1:59 and 2:16 and neither was in the
+  window. Print the heartbeat when the minute differs from the last one
+  printed.
+- **Don't change the checkout while a reviewer reads it.** A reviewer
+  reads the files in the checkout, pinned to the commit its brief names;
+  a lesson committed there during its round (#27, round 1) changed
+  CLAUDE.md under it and moved the checkout's head past that commit. Hold
+  a commit until the round ends, or give the reviewer a clone of its own.
 - **Wait on what a command actually writes.** A background wait for a
   line its script never printed (an `EXIT` line, when the script ended
   on another) waited for ever, and showed as a task still running. Key a
@@ -1158,12 +1238,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   and waiting with no word of where it is or how long is left wore on
   the maintainer (2026-12-08); the same day they asked for the same of
   every long command. Say how long it is likely to take when it starts,
-  from earlier runs of the same kind; then, as it goes (a subagent's
-  state file recording each step, a command's log), pass on where it is
-  with the time so far, and say when it is done.
+  from earlier runs of the same kind; then, as it goes (a fork's state
+  file recording each step, a reviewer's still running, a command's log),
+  pass on where it is with the time so far, and say when it is done
+  ([Dividing the work](#dividing-the-work)).
 - **Watch running work more often than you report it.** Reporting to the
   maintainer about once a minute is enough, but the work itself is
-  checked about every 15 seconds (a subagent's state file, a command's
-  log, CI's status), so that when it ends, or stalls, the next step
-  starts at once rather than up to a minute later. The maintainer asked
-  for this on 2026-12-08.
+  checked about every 15 seconds, as [Dividing the
+  work](#dividing-the-work) says, so that when it ends, or stalls, the
+  next step starts at once rather than up to a minute later. The
+  maintainer asked for this on 2026-12-08.

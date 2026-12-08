@@ -14,7 +14,9 @@ pushed to GitHub. How review works is CLAUDE.md's "Reviewing a pull request".
 
 Review rounds report at most five findings, most severe first, and leave out
 nits, as SeniorGate's review mode does (ADR 0004); a check of facts reports
-every false claim. Before this folder existed (until the pull request that
-built spec 0001), each brief was written afresh for each round and kept only
-in `.claude/state/`, so its text could differ from one round, or one
-computer, to the next, and another maintainer had nothing to start from.
+every false claim. Every report also ends with a "Lessons" list, outside any
+cap, as CLAUDE.md's "Reviewing a pull request", step 4, says. Before this
+folder existed (until the pull request that built spec 0001), each brief was
+written afresh for each round and kept only in `.claude/state/`, so its text
+could differ from one round, or one computer, to the next, and another
+maintainer had nothing to start from.
