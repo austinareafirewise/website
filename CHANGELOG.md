@@ -16,7 +16,8 @@ Work from before this file started is in the git history.
   the check's own files; a check that can't tell scans in full; and the
   checks that can skip run in full once a week on `main`. ADR 0006 records
   the rule and the options weighed. T106 is widened to every CI check, as
-  its first commit.
+  its first commit, and T107 (pinning the runner image in every
+  workflow) is added from its review.
 - **Correct docs/08, README.md and docs/03 (T87, T91, T92)**
   ([#22](https://github.com/austinareafirewise/website/pull/22)). The first
   corrections under spec 0001's R4, checked as facts rather than in review
