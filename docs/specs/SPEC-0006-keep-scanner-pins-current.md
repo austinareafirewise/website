@@ -1,0 +1,243 @@
+# Spec 0006: Keep the scanners' pins current
+
+- **Status:** draft
+- **Asked for by:** the maintainer, 2026-12-08 ("Start T50"; earlier
+  that day, T50 was to be done "soon", after #31). Clears TODO.md's T50
+  and T103.
+- **Decisions** (all by the maintainer, 2026-12-08, answering the
+  questions the draft left open):
+  - T103, moving Semgrep to 1.188.0 or later, is cleared here, as the
+    first move made with the new script (R7), rather than on its own.
+  - The report reaches the maintainer by failing its scheduled run, so
+    that GitHub sends its notice of a failed run; no issue is opened, so
+    the workflow needs no write permission (R2).
+  - A pull request that Dependabot's security updates open on
+    `.github/scan/requirements/` is closed, and the move made with the
+    script instead; the repository's setting for security updates stays
+    as it is (R6).
+  - The accessibility check's container image is left out: it isn't a
+    scanner, and it moves by hand with Playwright.
+  - The report runs monthly, as Dependabot's updates do (R2).
+
+## Problem
+
+The scanners the security scan and the secrets check run are pinned by
+version and checksum, so that what runs in CI changes only when someone
+decides it should (`.github/scan/README.md`). Nothing tells anyone when a
+pin falls behind, and nothing but a person following the README moves
+one. On 2026-12-08 most pins were still at the versions chosen on
+2026-11-01 (TODO.md, T50). The pins are:
+
+- the four release files in `.github/scan/tools.env` (actionlint,
+  shellcheck, TruffleHog, exiftool);
+- gitleaks, in `.github/actions/install-gitleaks/action.yml`;
+- the five Python tools in `.github/scan/requirements/` (Bandit,
+  cfn-lint, Checkov, Semgrep, zizmor), each a one-line `<tool>.in` and a
+  hash-locked `<tool>.txt` that uv regenerates with every dependency
+  released at least seven days earlier (`--exclude-newer`);
+- Semgrep's rules, a commit of `semgrep/semgrep-rules` named in
+  `.github/workflows/security-scan.yml`.
+
+Dependabot already moves the workflows' actions and the accessibility
+check's npm packages (`.github/dependabot.yml`), and could be pointed at
+the requirements folder. On 2026-12-08 its source and GitHub's
+documentation showed what it would do there (Design; ADR 0017): it pairs
+each `<tool>.txt` with its `<tool>.in` and keeps the hashes, but
+regenerates the file with pip-compile rather than uv, so it can't hold
+the dependencies to the seven-day wait (its `cooldown` covers only the
+tool it is updating) or resolve for every platform as `--universal`
+does. It can't read `tools.env`, the gitleaks action or the rules
+commit at all.
+
+## Goals
+
+- **G1.** Someone is told, without having to look, when any scanner pin
+  has a newer release past the seven-day wait.
+- **G2.** Moving a pin is one command that follows the README's
+  procedure exactly, so a move is quick and the same every time.
+- **G3.** Every package a move brings in has been out for at least seven
+  days, the tool's own dependencies included.
+
+## Non-goals
+
+- Moving pins without a person: every move is a pull request someone
+  opens and reviews.
+- The actions and the accessibility check's npm packages, which
+  Dependabot already moves, and the accessibility check's container
+  image, which moves by hand with Playwright (`.github/a11y/README.md`;
+  the maintainer's decision above).
+- Overriding a tool's own pins of its dependencies (ADR 0018).
+- Running the scripts' tests in CI (T93).
+
+## Requirements
+
+- **R1. A report of every pin.** A script reports, for each pin listed
+  in the Problem above, the version (or commit) pinned and the newest
+  release (or commit) at least seven days old, each from its source of
+  record, and whether the pin is current or behind.
+  - It finds the pins by reading the files named above, and checks both
+    ways: every pin it expects is found, and every pin those files hold
+    is expected. A pin it can't read, a source it can't reach, or an
+    unexpected pin is "couldn't look", never "current".
+  - It exits 0 when every pin is current, with a status of its own when
+    one is behind, and with another when it couldn't look, and says
+    which in its output. Any error it doesn't expect is "couldn't look"
+    (CLAUDE.md, "Any failure in a check is 'couldn't look'").
+  - It prints tool names, versions, dates and commit SHAs only.
+  - *Check:* its tests show each outcome, by exit status and by output:
+    all current; one behind; a release younger than seven days ignored;
+    a pin missing from a file; an extra pin in a file; a source that
+    fails. Seen in the repository as the pull request leaves it.
+- **R2. Told without looking.** A workflow runs the report once a month
+  on a schedule, as `.github/dependabot.yml`'s updates run, and on
+  demand. The run fails when the report finds a pin behind or couldn't
+  look, so that GitHub's notice of a failed run reaches the maintainer,
+  and passes only when every pin is current. It opens no issue, and its
+  token can only read. It follows CLAUDE.md's rules for GitHub Actions: actions pinned by
+  SHA, least `permissions`, no `${{ }}` in `run:`, a timeout, and
+  `persist-credentials: false`.
+  - *Check:* actionlint, zizmor and shellcheck pass on it in the pull
+    request's own run, and its `permissions` grant nothing beyond
+    reading. A run on demand, after the merge, shows the report's output,
+    and fails if and only if the report found a pin behind or couldn't
+    look; its link is recorded in CHANGELOG.md's entry for the next pull
+    request (seen only after the merge: `workflow_dispatch` runs only
+    from the default branch).
+- **R3. One command moves a pin.** A script moves one named pin to the
+  newest release past the wait, or to a version given, and refuses one
+  younger than seven days. It changes only the pin's own files, commits
+  nothing, and on any failure changes nothing.
+  - *Python tools:* it sets `<tool>==<version>` in `<tool>.in` and
+    regenerates `<tool>.txt` with uv as the README does today, with
+    `--exclude-newer` set to the start of the day seven days back (UTC).
+  - *Release files:* it downloads the file, computes its SHA-256, and
+    writes the version and checksum only when the checksum matches both
+    records the README names (GitHub's record of the file and the
+    project's own published checksums; for exiftool, CPAN's
+    `CHECKSUMS`).
+  - *Semgrep's rules:* it writes the full SHA of the newest commit on
+    the rules' default branch that is at least seven days old.
+  - It ends by naming what is left to do by hand (R5).
+  - *Check:* its tests show, by exit status and output, each kind of
+    move, a refusal of a release too new, and a checksum mismatch
+    leaving every file unchanged. Seen in the repository as the pull
+    request leaves it.
+- **R4. The documents name the scripts.** `.github/scan/README.md`'s
+  "Moving a pin" names the scripts, says when to run each and what a
+  pass means, and keeps no command block (CLAUDE.md, "No code in
+  documents"); it says what was done before and why it changed. The
+  header of `tools.env`, the comment in the gitleaks action, and
+  docs/08 §4.3 agree with it.
+  - *Check:* read each; `git grep` for "Dependabot isn't set up to move"
+    and for `uv pip compile` outside the scripts finds nothing. Seen in
+    the repository as the pull request leaves it.
+- **R5. A move is checked before it merges.** "Moving a pin" says what a
+  move's pull request must show: the scan's own run with the new
+  version; for Semgrep or its rules, `.github/scan/semgrep-allowed.txt`
+  brought up to date; and each row of "Dependabot alerts on the
+  scanners' dependencies" checked again (spec 0007).
+  - *Check:* the README says each of these. Seen in the repository as
+    the pull request leaves it.
+- **R6. Dependabot's own pull requests on these files.** The README says
+  that a pull request Dependabot's security updates open on
+  `.github/scan/requirements/` is closed, not merged, and the move made
+  with R3's script instead, and why: Dependabot regenerates the file
+  with pip-compile, outside the seven-day wait (ADR 0017).
+  - *Check:* the README says so. Seen in the repository as the pull
+    request leaves it.
+- **R7. Semgrep moved (T103).** Semgrep is
+  moved with R3's script to the newest release past the wait, 1.188.0 or
+  later. Every file it can't parse and every finding it reports is fixed
+  or listed in `semgrep-allowed.txt` with its reason, no entry there is
+  stale, and the `opentelemetry-api` row of the alerts table is updated
+  to match.
+  - *Check:* the pull request's own **Security scan** run passes
+    `semgrep (gate)` with the new version, and its log names it. Seen in
+    the repository as the pull request leaves it.
+
+## Threat model
+
+Honest mistakes by one or two trusted maintainers: a pin left behind for
+months, a move that skips a step of the procedure, a checksum copied
+wrongly, or a dependency newer than the wait slipping in. And a scanner
+release that is hijacked and pulled within days, which the seven-day
+wait keeps out. Not a determined insider, and not a release that stays
+malicious past the wait, which pinning by checksum and reviewing each
+move address only in part.
+
+## Principles and rules touched
+
+None of the site's principles: nothing here reaches the site. CLAUDE.md:
+
+- "A check that reports success must have looked", "Tell a finding apart
+  from the tool failing", "Any failure in a check is 'couldn't look'",
+  "Compare from both sides" and "Take what a check expects from the
+  record" (R1).
+- "GitHub and GitHub Actions" (R2).
+- "No code in documents" and "When a practice is retired, say so" (R4).
+- "No check scans when there is nothing new for it to scan" (ADR 0006):
+  the new workflow runs only on its schedule and on demand, not on
+  pushes, so it isn't a check the ruleset requires, and has nothing to
+  skip (R2).
+- "Clear items together" (ADR 0008): T50 and T103 share these files.
+
+## Design
+
+Two scripts in `.github/scripts/`, or one with two commands, with tests
+beside the existing ones in `scripts/tests/`, and one workflow. ADR 0017
+records why a report and a script, rather than Dependabot's `pip`
+updates. The sources of record: GitHub's releases API for the release
+files and gitleaks, by `published_at`; PyPI's JSON API for the Python
+tools, by the upload time of the release's files; MetaCPAN for exiftool;
+and the commits API for Semgrep's rules. GitHub sends the notice of a
+failed scheduled run to the person who created the workflow, or who
+last changed its `schedule` (GitHub's documentation, "Notifications for
+workflow runs", read 2026-12-08), so a change to the schedule by anyone
+but the maintainer moves the notices to them. ADR 0018 (no override of a
+tool's own pins) still holds: R3 changes only `<tool>.in`'s own line.
+
+What Dependabot would do, read in `dependabot/dependabot-core` at commit
+`788a977` and `github/docs` at `732b1d0` on 2026-12-08, through `gh
+api`: `python/lib/dependabot/python/pip_compile_file_matcher.rb` pairs a
+`.txt` with the `.in` of the same name, needing no header;
+`file_updater/pip_compile_file_updater.rb` runs `pip-compile` (pip-tools
+7.5.3, as the docs list it) with `--generate-hashes` and `--no-header`
+taken from our file, and has no `--universal` or `--exclude-newer`;
+`language_version_manager.rb` takes the Python version from a
+`.python-version` file, or else the highest it has installed; and the
+options reference says `cooldown`, which the `pip` ecosystem supports,
+skips a dependency's new release within the period, and doesn't apply
+to security updates.
+
+## Files and documents affected
+
+New: the scripts in `.github/scripts/`, their tests in `scripts/tests/`,
+and a workflow in `.github/workflows/`. Changed:
+`.github/scan/README.md`, `.github/scan/tools.env` (header),
+`.github/actions/install-gitleaks/action.yml` (comment),
+`docs/08-making-changes.md` (§4.3), TODO.md (T50 and T103), CHANGELOG.md. For R7: `.github/scan/requirements/semgrep.in` and
+`.txt`, `.github/scan/semgrep-allowed.txt`, the files Semgrep can't
+parse or flags if they are fixed, and the alerts table in the README.
+
+## Test plan
+
+R1 and R3 by their tests, each failure path shown to fail for its reason
+and with the clean case run. R2 by the pull request's own checks and, after
+the merge, a run on demand. R4 to R6 by reading. R7 by the pull
+request's own Security scan run.
+
+## Rollout and rollback
+
+Nothing publishes the site, and no AWS access is needed. The workflow
+starts on its schedule once merged; GitHub disables a scheduled workflow
+in a public repository after 60 days with no activity (docs/08 §4.3).
+Rolled back by reverting; a pin moved under R7 is moved back the same
+way, with R3's script.
+
+## Open questions
+
+None.
+
+## Follow-ups
+
+- T93: run the scripts' tests in CI.
