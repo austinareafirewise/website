@@ -175,12 +175,12 @@ check: how a reviewer tells it is met.
   to a file it reads scans; a change to one of its own files scans; a file
   added and removed again within the branch scans (it is in the history);
   a file whose name has an accent or a space, in a path the check reads,
-  scans; and each can't-tell case of R4 scans. Each negative test fails for the
-  reason it tests. A job whose decision step gives no answer, or one under
-  another name, scans: its steps are skipped only on an explicit `skip`.
-  In CI, the decision proves itself before it is trusted: given a sample
-  change of a kind the check reads, it must say "scan", or the check scans
-  in full and fails.
+  scans; and each can't-tell case of R4 scans. Each negative test fails
+  for the reason it tests. A job whose decision step gives no answer, or
+  one under another name, scans: its steps are skipped only on an explicit
+  `skip`. In CI, the decision proves itself before it is trusted: given a
+  sample change of a kind the check reads, it must say "scan", or the
+  check scans in full and fails.
   - *Check:* the tests pass, with their output; the CI self-test is seen
     to fail when the decision is broken on purpose.
 - **R10. Documents.** docs/08 §4.3 and §4.4, `.github/scan/README.md` and
