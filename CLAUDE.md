@@ -257,8 +257,11 @@ was done.
 - **A weakness that isn't fixed** goes into TODO.md only in general terms —
   naming the area that needs work, not what is wrong or how it could be
   used — or not at all. Its details go to the maintainer in the
-  conversation, and into the changelog once it is fixed. This is the one
-  rule for such findings; the other sections point here.
+  conversation, and into the changelog once it is fixed. A spec about one
+  keeps its details in `.claude/state/specs/` until it is fixed ([Specifying
+  a change](#specifying-a-change)), and no ADR describes one until then
+  ([Recording decisions](#recording-decisions)). These are the rules for
+  such findings; the other sections point here.
 - **To choose what to do next**, start at the top of TODO.md: high
   importance first, then what unblocks the most, then low difficulty.
 
@@ -571,14 +574,18 @@ is wrong is for a person to decide.
 author, in step 5, can reproduce. Only then is the pull request ready to
 merge.
 
-Lessons, TODO.md updates, corrections that misled no one, and the commit
-that sets a spec's or ADR's status, pushed after that round, get a check of
-their own before the merge, from the brief `docs/reviewing/fact-check.md`: a fresh reviewer verifies only the factual claims
+Lessons, TODO.md updates and corrections that misled no one, pushed after
+that round, get a check of their own before the merge, from the brief
+`docs/reviewing/fact-check.md`: a fresh reviewer verifies only the factual claims
 in those commits. It doesn't restart the count. A claim it finds wrong is
 fixed and checked again; one that can't be settled is taken out, and it and
 any lessons that check itself teaches go into the next pull request, as
 [Nothing waits outside the repository](#tracking-work-todomd-and-changelogmd)
 says, so this one can close.
+
+The commit that then sets a spec's or ADR's status ([Specifying a
+change](#specifying-a-change)) changes nothing but status lines, comes after
+the final check of facts, and needs no check of its own.
 
 **Stop and ask a person** — don't start another round — when the rounds stop
 converging. Only blocking and should-fix findings count here; questions

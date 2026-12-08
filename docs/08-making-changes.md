@@ -52,7 +52,9 @@ make it one line with the date on hover" is a better instruction than "edit
 `src/js/content.js`". The session finds the file; you are the only one who
 knows what the site is supposed to look like.
 
-For anything more than a small fix, the session doesn't start on the code.
+For every change apart from a few kinds CLAUDE.md lists (a typo or wording
+fix that changes no meaning, a revert, a TODO.md-only update and a few
+more), the session doesn't start on the code.
 It first writes a **spec** — what the change must do, what it guards
 against, and what it leaves out — in `docs/specs/`, and asks you every
 question the draft leaves open. Fresh reviewers then check the spec in
@@ -173,6 +175,12 @@ it is met. One that needs no spec (a typo fix, a revert, a TODO.md update
 and the other exceptions CLAUDE.md lists) says instead what it is for, what
 it guards against and what it deliberately doesn't. Either way it ends with
 its follow-ups and the log of its review rounds.
+
+When a review finding may show the spec wrong rather than the code, you
+decide which. If the spec is wrong, work on the code stops until a pull
+request changing the spec merges. A finding outside what the spec covers
+becomes a TODO.md item, listed in the pull request's follow-ups, rather
+than a reason to hold the merge.
 
 ### 2.3 The commands
 
