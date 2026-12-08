@@ -106,15 +106,19 @@ working aids, not records.
 - **R3. Lessons an agent finds.** An agent that meets such a behaviour
   says so in its report, under a heading of its own ("Lessons"), and the
   main session records it as R1 says; the agent doesn't edit CLAUDE.md
-  itself. A fork also notes it in its state file. For a reviewer the
-  report is the only channel, as the author doesn't read a reviewer's
+  itself. A fork that finds one partway through its work notes it in its
+  state file at once and carries on; the main session, at its next check
+  of that file (R7) and before it starts its own next step, reproduces and
+  records it as R1 says; and the fork's report repeats it. For a reviewer
+  the report is the only channel, as the author doesn't read a reviewer's
   state file ("Keeping state on local disk"), so each brief template in
   `docs/reviewing/` asks for that heading. The "Lessons" list is separate
   from a round's cap of five findings, as the "Elsewhere in the
   repository" list is, and a check of facts, which has no cap, lists
   lessons too; `docs/reviewing/README.md`, where it says what a round
   reports, says the same.
-  - *Check:* CLAUDE.md says so, where it describes agents (R4); each of
+  - *Check:* CLAUDE.md says so, where it describes agents (R4), what
+    happens to a lesson a fork notes partway through included; each of
     `spec-review.md`, `adr-review.md`, `code-review.md` and
     `fact-check.md` asks for a "Lessons" heading in the report, and each
     template with a cap says the list is outside it; the README says
@@ -144,27 +148,32 @@ working aids, not records.
   request", step 1, rather than restating its rule.
   - *Check:* the part says so and points there; step 1 is unchanged.
 - **R7. How often to watch and report.** The same part says that the main
-  session checks running work (an agent's state file, a command's log,
-  CI's status) about every 15 seconds, and reports to the maintainer about
-  once a minute, with an estimate at the start. A report gives the time
-  so far as a clock reading (1:13) and an estimate in whole minutes. The
-  ground rule "Let the
-  maintainer watch anything long" points to it. The lessons that taught
-  these ("Don't leave the maintainer waiting blind", "Watch running work
-  more often than you report it") stay as lessons.
+  session checks running work (a fork's state file, a command's log, CI's
+  status) about every 15 seconds; for a fresh reviewer it checks only that
+  the reviewer is still running, the time so far and the length of its
+  state file, never what the file says ("Keeping state on local disk"),
+  and reports to the maintainer about once a minute, with an estimate at
+  the start. A report gives the time so far as a clock reading (1:13) and
+  an estimate in whole minutes. The ground rule "Let the maintainer watch
+  anything long" points to it. The lessons that taught these ("Don't leave
+  the maintainer waiting blind", "Watch running work more often than you
+  report it") stay as lessons, and where they name "a subagent's state
+  file" they are brought into line with this.
   - *Check:* the part says so, the time formats included; the ground
     rule points to it; no other place in CLAUDE.md gives a different
-    interval or format.
+    interval or format, or has the main session read a reviewer's state
+    file.
 - **R8. Forks keep state too.** "Keeping state on local disk", under
   "Agents do the same", says it covers forks: each fork's directive names
   its own state file, which it writes before it starts.
   - *Check:* the bullet names forks.
 - **R9. Why, and what came before.** Each new or changed rule says what
   was done before and why it changed ("Keeping the documents right"):
-  until the pull request that built spec 0004 (dated by its merge), the
+  until the pull request that built spec 0004 (dated the day the text is
+  written, as a changelog entry is), the
   rule said "as soon as possible" and named no trigger, and a session did
   most work itself, using agents mainly for review.
-  - *Check:* the text says so, dated by that pull request's merge.
+  - *Check:* the text says so, with that date.
 - **R10. Documents in step.** `docs/claude-code-setup.md`'s row for the
   `fork` agent points to the new part of CLAUDE.md instead of to T113.
   TODO.md loses T112 and T113. No other document describes either rule:
@@ -193,7 +202,8 @@ crash, a session that ends), not against anyone acting in bad faith.
 None of "How the website is run". In CLAUDE.md: the ground rules "Record
 every lesson learned" (R1) and "Let the maintainer watch anything long"
 (R7); "Keeping state on local disk" (R8); "Claude Code sessions" (R3–R7,
-R11); "Lessons learned", its opening (R2); "Reviewing a pull request",
+R11); "Lessons learned", its opening (R2) and its two lessons on watching
+long work (R7); "Reviewing a pull request",
 steps 5 and 8, brought into line with R1, and step 1, which is pointed to
 and not changed (R6).
 
