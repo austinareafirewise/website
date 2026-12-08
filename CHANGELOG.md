@@ -23,9 +23,10 @@ Work from before this file started is in the git history.
   made or what else was weighed, the ADR says so. Closes T90 and adds
   T120 (deploying the stacks from GitHub Actions). Also the lesson on
   `git grep -E` now says only `-E` loses `\b`, T119 asks for one watcher
-  for the whole stretch of work, T121 and T122 are added (the documents
-  disagree on how the site stack is deployed; the board deck describes
-  the publishing path wrongly), and two lessons in CLAUDE.md: a watcher
+  for the whole stretch of work, T121, T122 and T123 are added (the
+  documents disagree on how the site stack is deployed; the board deck
+  describes the publishing path wrongly; two places say the sign-in
+  page's look has no CloudFormation resource), and two lessons in CLAUDE.md: a watcher
   prints as soon as anything it watches changes, and time so far is
   reported as measured, as a clock reading.
 - **Build spec 0005: clear TODO.md items together; tidy specs and ADRs**
