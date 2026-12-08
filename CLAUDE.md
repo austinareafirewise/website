@@ -1295,6 +1295,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   that. Its alerts were then marked fixed on both the `.in` and the
   `.txt`. Read a dependency update's whole diff, not only the version it
   names.
+- GitHub's commits API with `sha=<branch>&until=<date>` lists every
+  commit reachable from the branch, through every parent, by its own
+  committer date: a commit made on a pull request branch before the date
+  and merged after it is listed as if it had been on the branch then
+  (semgrep-rules `51e53c11a0`, dated 2026-11-05, merged 2026-11-10, came
+  first for `until=2026-11-08`). For "what was on the branch at a date",
+  follow the first-parent history.
 
 ### Checking the live site
 
