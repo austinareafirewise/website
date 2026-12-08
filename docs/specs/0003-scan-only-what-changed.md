@@ -23,12 +23,14 @@ Every push runs every check in full. Most of today's pushes change only
 Markdown: specs, TODO.md, CHANGELOG.md, CLAUDE.md and the guides. Of the
 ten required checks (the ruleset on `main`), only the secrets checks
 (`gitleaks`, and `trufflehog (gate)`, which reads every commit) have
-anything new to read in such a push. The others install their tools and scan files no commit on
-the branch has touched: cfn-lint reads CloudFormation templates, bandit
-Python, shellcheck shell scripts, actionlint and zizmor workflows, Semgrep
-code, scripts, HTML and YAML, exiftool pictures, videos and documents with
-metadata, and the Accessibility check the site's pages. A pull request whose review asks for several pushes
-waits on all of them each time, and the maintainer waits with it.
+anything new to read in such a push. The others install their tools and
+scan files no commit on the branch has touched: cfn-lint reads
+CloudFormation templates, bandit Python, shellcheck shell scripts,
+actionlint and zizmor workflows, Semgrep code, scripts, HTML and YAML,
+exiftool pictures, videos and documents with metadata, and the
+Accessibility check the site's pages. A pull request whose review asks for
+several pushes waits on all of them each time, and the maintainer waits
+with it.
 
 `deploy.yml` already runs only when `src/` changes on `main`. Nothing else
 does.
@@ -195,8 +197,9 @@ decision, and `security-scan.sh` reading the shared definitions);
   run first against a decision broken on purpose to see it fail for the
   reason it tests.
 - R5, R6: a pull request changing only Markdown shows every check but
-  the secrets checks skipping, each with its line; a push changing one CloudFormation template shows cfn-lint
-  and Checkov scanning and the others not.
+  the secrets checks skipping, each with its line; a push changing one
+  CloudFormation template shows cfn-lint, Checkov, Semgrep (which reads
+  YAML) and the secrets checks scanning, and the others not.
 - R7: a run started by hand (treated like the weekly run) scans
   everything.
 - R1, R9: reading CLAUDE.md, ADR 0006 and the guides.
