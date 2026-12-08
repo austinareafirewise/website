@@ -1079,9 +1079,10 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 
 - `git grep -E` doesn't read `\b` as a word boundary (Apple Git 2.54.0):
   `git grep -E '\bT108\b'` matched nothing and exited 1, as if nothing
-  named the item, while `-w` and `-P` each found it. Write `-w`, or `-P`,
-  and try a pattern on a line known to match before trusting "nothing
-  found".
+  named the item, while `-w` and `-P` each found it. Only `-E` loses it:
+  plain `git grep '\bT108\b'` found it too, and `-E` with `\<` and `\>`
+  also matched nothing. Write `-w`, or `-P`, and try a pattern on a line
+  known to match before trusting "nothing found".
 
 ### Git hooks
 
