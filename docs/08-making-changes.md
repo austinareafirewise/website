@@ -560,7 +560,7 @@ brings something new that it reads (§4.1; spec 0003):
 
 | Scanner | Scans when the push changes |
 | --- | --- |
-| actionlint | a workflow, or a configuration file it would load by itself |
+| actionlint | a workflow, a local action's `action.yml` (it checks a workflow's inputs against it), or a configuration file it would load by itself |
 | shellcheck | a shell script (by name or by its first line), or a file one sources |
 | TruffleHog | anything: it reads every commit and every file |
 | cfn-lint, Checkov | a CloudFormation template, or a configuration file either would load |
@@ -576,8 +576,8 @@ there is anything new to scan", says which: `skip:` with the commits
 compared, and the job passes without installing anything; or `scan:` with
 what was new, or why it couldn't tell, and the scan runs in full. Before
 it can skip, the decision must see a scan for a sample of what its scanner
-reads; if it doesn't, it says "the decision said skip for a sample change
-it must scan", the scan runs in full anyway, and the job's last step fails
+reads; if it doesn't, it says "the decision didn't say scan for a sample
+change it must scan", the scan runs in full anyway, and the job's last step fails
 it: the decision is broken, which is not a finding (§5).
 
 Once a week, on Monday mornings, every scanner runs in full on `main`,

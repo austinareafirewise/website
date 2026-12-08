@@ -11,7 +11,7 @@ to read a skip (spec 0003).
 
 | Tool | Reads | Mode |
 | --- | --- | --- |
-| actionlint (with shellcheck) | workflows, including their `run:` blocks | gate |
+| actionlint (with shellcheck) | workflows, including their `run:` blocks, and the local actions they use | gate |
 | shellcheck | shell scripts (`.sh`, or a shell `#!` line) | gate |
 | TruffleHog | every commit in the history, and the files as they are in HEAD | gate |
 | cfn-lint | CloudFormation templates | gate |

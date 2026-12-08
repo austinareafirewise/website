@@ -24,6 +24,9 @@ is_known_check() {  # check
 
 # File names, matched without regard to case.
 actionlint_re='^\.github/workflows/[^/]+\.ya?ml$'
+# Not given to actionlint, but loaded by it: a local action a workflow uses,
+# whose inputs it checks the workflow's with: against.
+actionlint_loads_re='^\.github/actions/[^/]+/action\.ya?ml$'
 shellcheck_re='\.(sh|bash)$'
 template_re='\.(ya?ml|json|template)$'           # cfn-lint and Checkov
 bandit_re='\.py$'
@@ -81,7 +84,7 @@ sourced_files() {  # script files (readable copies)...
                 fi
             fi
             prev="$line"
-        done < "$f"
+        done < "$f" || rc=1   # a script that can't be read can't be told
     done
     return "$rc"
 }
@@ -128,7 +131,7 @@ check_reads() {  # check path [content-file]
     shopt -s nocasematch
     case "$check" in
         actionlint)
-            { [[ "$path" =~ $actionlint_re ]] || in_list "$path" "${actionlint_refused[@]}"; } && hit=0 ;;
+            { [[ "$path" =~ $actionlint_re || "$path" =~ $actionlint_loads_re ]] || in_list "$path" "${actionlint_refused[@]}"; } && hit=0 ;;
         shellcheck)
             { [[ "$path" =~ $shellcheck_re ]] || [ -n "${sourced_set[$path]:-}" ] || by_content "$content" is_shell; } && hit=0 ;;
         cfn-lint|checkov)

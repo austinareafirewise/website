@@ -10,27 +10,38 @@
 #         lets the job's later steps be skipped; they run on any other.
 #   scan  something it reads changed, or it can't tell (any doubt, error or
 #         run that isn't a push): prints why and exits 0, writing no skip.
-#   fail  its own self-test failed: it said "skip" for a sample change of a
-#         kind the check reads. Exits 1, writing no skip, so the check
-#         scans in full and the job fails.
+#   fail  its own self-test failed: for a sample change of a kind the check
+#         reads, it said "skip" or hit an error. Exits 1, writing no skip,
+#         so the check scans in full and the job fails.
 #
 # "New" is what the whole branch changes against main (its merge base with
 # origin/main), or on main what the push brings (the commit main pointed at
 # before it): any file that differs, or that appears in any commit between,
 # merges included. What each check reads is in check-reads.sh.
 set -Eeuo pipefail
+shopt -s inherit_errexit
 
 check="${1:-}"
 
-say() { printf '%s: %s\n' "${check:-?}" "$*"; }
+# The log, kept on a descriptor of its own: a message written while a
+# function's output is redirected (into $work/changed, say) still reaches it.
+exec 3>&1
+say() { printf '%s: %s\n' "${check:-?}" "$*" >&3; }
 summary() { [ -z "${GITHUB_STEP_SUMMARY:-}" ] || printf '%s\n' "$*" >> "$GITHUB_STEP_SUMMARY"; }
 scan() {  # reason: scan in full, and say why
+    # In a subshell (a pipeline, $(...), the self-test), exiting 0 would
+    # only end the subshell, and its caller would carry on as if nothing had
+    # failed. Fail it instead, so the failure reaches the top, which scans.
+    if [ "$BASHPID" != "$$" ]; then
+        printf '%s: %s\n' "${check:-?}" "failed in a subshell: $1" >&2
+        exit 1
+    fi
     say "scan: $1"
     summary "**${check:-?}** scans: $1"
     exit 0
 }
 # Anything unexpected is a reason to scan, never to skip: set before the
-# first command that can fail.
+# first command that can fail. -E carries it into functions and subshells.
 trap 'scan "the decision hit an error (line $LINENO), so it scans in full"' ERR
 
 cd "$(git rev-parse --show-toplevel)"
@@ -78,32 +89,33 @@ content_of() {  # path commit...
 
 # For shellcheck: the files the shell scripts of each commit source. Each
 # commit's files are written out once (from git's own index, which, unlike
-# git archive, leaves out nothing), and searched in one pass. Returns 1 when
-# a source can't be told.
+# git archive, leaves out nothing), and searched in one pass. Sets
+# $sources_unresolved when a source can't be told. Called on its own, never
+# in a condition, so that a failure in it stops the decision.
 declare -A sourced_set=()
+sources_unresolved=""
 find_sourced() {  # commit...
-    local c dir path scripts rc=0
+    local c dir path scripts
     for c in "$@"; do
         dir="$work/tree-$c"
         mkdir -p "$dir"
         GIT_INDEX_FILE="$work/index-$c" git read-tree "$c"
         GIT_INDEX_FILE="$work/index-$c" git checkout-index -a -f --prefix="$dir/"
+        # Names a shell script has, and text files whose content starts a
+        # shell somewhere (is_shell then reads only their first line).
+        # Written to a file first: a failure inside <(...) would go unseen.
+        find "$dir" -type f \( -iname '*.sh' -o -iname '*.bash' \) -print0 > "$work/candidates-$c"
+        { grep -rlIE --null '^#!.*[/ ](ba|da|k)?sh( |$)' -- "$dir" || [ "$?" -eq 1 ]; } >> "$work/candidates-$c"
         scripts=()
         while IFS= read -r -d '' path; do
             path="${path#"$dir"/}"
             if [ ! -f "$dir/$path" ] || ! is_text_file "$dir/$path"; then continue; fi
             if [[ "$path" =~ $shellcheck_re ]] || is_shell "$dir/$path"; then scripts+=("$dir/$path"); fi
-        done < <(
-            # Names a shell script has, and text files whose content starts a
-            # shell somewhere (is_shell then reads only their first line).
-            find "$dir" -type f \( -iname '*.sh' -o -iname '*.bash' \) -print0
-            grep -rlIE --null '^#!.*[/ ](ba|da|k)?sh( |$)' -- "$dir" || [ "$?" -eq 1 ]
-        )
+        done < "$work/candidates-$c"
         [ "${#scripts[@]}" -gt 0 ] || continue
-        while IFS= read -r path; do sourced_set[$path]=1; done < <(sourced_files "${scripts[@]}" || echo "?unresolved")
+        if ! sourced_files "${scripts[@]}" > "$work/sourced-$c"; then sources_unresolved=1; fi
+        while IFS= read -r path; do sourced_set[$path]=1; done < "$work/sourced-$c"
     done
-    [ -z "${sourced_set['?unresolved']:-}" ] || rc=1
-    return "$rc"
 }
 
 set_verdict() {  # verdict why
@@ -120,8 +132,15 @@ decide() {  # base head
     fi
     if [ "$check" = shellcheck ]; then
         sourced_set=()
-        find_sourced "$base" "$head" || { set_verdict scan "a script sources a file that can't be told from the script"; return; }
+        sources_unresolved=""
+        find_sourced "$base" "$head"
+        if [ -n "$sources_unresolved" ]; then
+            set_verdict scan "a script sources a file that can't be told from the script"
+            return
+        fi
     fi
+    # Written to a file first: a failure inside <(...) would go unseen.
+    changed_paths "$base" "$head" > "$work/changed"
     while IFS= read -r -d '' path; do
         if is_own_file "$check" "$path"; then
             set_verdict scan "$path changed (one of the check's own files)"; return
@@ -130,7 +149,7 @@ decide() {  # base head
         if check_reads "$check" "$path" "$copy"; then
             set_verdict scan "$path changed"; return
         fi
-    done < <(changed_paths "$base" "$head")
+    done < "$work/changed"
     set_verdict skip "nothing it reads changed between ${base:0:12} and ${head:0:12}"
 }
 
@@ -157,7 +176,7 @@ self_test() {
         git -c user.name=sample -c user.email=sample@example.invalid commit -q -m sample
         decide HEAD~1 HEAD
         [ "$verdict" = scan ]
-    ) || { echo "::error title=$check::the decision said skip for a sample change it must scan ($sample): it isn't working"; exit 1; }
+    ) || { echo "::error title=$check::the decision didn't say scan for a sample change it must scan ($sample): it isn't working"; exit 1; }
     say "ok   the decision scans its known sample ($sample)"
 }
 

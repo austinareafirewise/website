@@ -222,6 +222,12 @@ class DecisionTest(unittest.TestCase):
                 r.commit({path: text})
                 self.assertScans(r.run(check), f"{path} changed")
 
+    def test_a_local_action_scans_actionlint(self):
+        r = self.repo({".github/actions/x/action.yml": "name: x\nruns:\n  using: composite\n  steps: []\n"})
+        r.branch()
+        r.commit({".github/actions/x/action.yml": "name: x2\nruns:\n  using: composite\n  steps: []\n"})
+        self.assertScans(r.run("actionlint"), ".github/actions/x/action.yml changed")
+
     def test_the_accessibility_check_reads_all_of_src(self):
         for path in ("src/site.css", "src/admin/training/lesson.md"):
             with self.subTest(path=path):
@@ -303,21 +309,42 @@ class DecisionTest(unittest.TestCase):
 
     # --- what the history holds, and odd names ---
 
-    def test_a_file_added_and_removed_within_the_branch_scans(self):
-        r = self.repo()
-        r.branch()
-        r.commit({"extra.js": "1\n"})
-        r.commit({"extra.js": None})
-        self.assertScans(r.run("semgrep"), "extra.js changed")
+    # A path each check reads, under a name with an accent and a space.
+    ODD_NAMES = {
+        "actionlint": ".github/workflows/Señor café.yml",
+        "shellcheck": "scripts/Señor café.sh",
+        "cfn-lint": "infra/Señor café.yaml",
+        "checkov": "infra/Señor café.yaml",
+        "bandit": "Señor café.py",
+        "zizmor": ".github/workflows/Señor café.yml",
+        "semgrep": "Señor café.js",
+        "exiftool": "photos/Señor café.jpg",
+        "accessibility": "src/Señor café.css",
+        "trufflehog": "Señor café.txt",
+        "gitleaks": "Señor café.txt",
+    }
 
-    def test_a_name_with_an_accent_or_a_space_scans(self):
-        for check, path in (("accessibility", "src/Señor café.css"), ("exiftool", "photos/Señor café.jpg")):
+    def test_a_file_added_and_removed_within_the_branch_scans(self):
+        self.assertEqual(sorted(self.ODD_NAMES), sorted(CHECKS))
+        for check, path in self.ODD_NAMES.items():
+            path = path.replace("Señor café", "extra")
             with self.subTest(check=check):
                 tmp = self.tmp / check
                 tmp.mkdir()
                 r = Repo(tmp)
                 r.branch()
-                r.commit({path: "x\n"})
+                r.commit({path: TEMPLATE})
+                r.commit({path: None})
+                self.assertScans(r.run(check), f"{path} changed")
+
+    def test_a_name_with_an_accent_or_a_space_scans(self):
+        for check, path in self.ODD_NAMES.items():
+            with self.subTest(check=check):
+                tmp = self.tmp / check
+                tmp.mkdir()
+                r = Repo(tmp)
+                r.branch()
+                r.commit({path: TEMPLATE})
                 self.assertScans(r.run(check), f"{path} changed")
 
     # --- runs on main ---
@@ -335,35 +362,41 @@ class DecisionTest(unittest.TestCase):
     def test_a_run_that_isnt_a_push_scans(self):
         r = self.repo()
         r.branch()
-        for event in ("schedule", "workflow_dispatch", ""):
-            with self.subTest(event=event):
-                self.assertScans(r.run("semgrep", event=event), "not a push")
+        for check in CHECKS:
+            for event in ("schedule", "workflow_dispatch", ""):
+                with self.subTest(check=check, event=event):
+                    self.assertScans(r.run(check, event=event), "not a push")
 
     def test_no_origin_main_scans(self):
         r = self.repo()
         r.branch()
         r.commit({"docs/guide.md": "changed\n"})
         git(r.clone, "update-ref", "-d", "refs/remotes/origin/main")
-        self.assertScans(r.run("semgrep"), "origin/main isn't in the checkout")
+        for check in CHECKS:
+            with self.subTest(check=check):
+                self.assertScans(r.run(check), "origin/main isn't in the checkout")
 
     def test_a_shallow_checkout_scans(self):
         r = self.repo()
         shallow = self.tmp / "shallow"
         git(self.tmp, "clone", "-q", "--depth", "1", f"file://{r.main}", str(shallow))
         git(shallow, "checkout", "-q", "-b", "feature")
-        self.assertScans(r.run("semgrep", cwd=shallow), "shallow")
+        for check in CHECKS:
+            with self.subTest(check=check):
+                self.assertScans(r.run(check, cwd=shallow), "shallow")
 
     def test_on_main_a_push_without_a_usable_earlier_commit_scans(self):
         r = self.repo()
         r.commit({"docs/guide.md": "changed\n"})
         cases = {
-            "no earlier commit": None,
-            "all zeros": "0" * 40,
-            "not in the checkout": "1" * 40,
+            "no earlier commit": (None, "names no earlier commit"),
+            "all zeros": ("0" * 40, "names no earlier commit"),
+            "not in the checkout": ("1" * 40, "isn't in the checkout"),
         }
-        for name, before in cases.items():
-            with self.subTest(name=name):
-                self.assertScans(r.run("semgrep", ref="refs/heads/main", before=before))
+        for check in CHECKS:
+            for name, (before, why) in cases.items():
+                with self.subTest(check=check, name=name):
+                    self.assertScans(r.run(check, ref="refs/heads/main", before=before), why)
 
     def test_on_main_a_rewritten_history_scans(self):
         r = self.repo()
@@ -371,11 +404,15 @@ class DecisionTest(unittest.TestCase):
         old = r.commit({"docs/guide.md": "other\n"})
         git(r.clone, "checkout", "-q", "main")
         r.commit({"docs/guide.md": "changed\n"})
-        self.assertScans(r.run("semgrep", ref="refs/heads/main", before=old), "rewritten")
+        for check in CHECKS:
+            with self.subTest(check=check):
+                self.assertScans(r.run(check, ref="refs/heads/main", before=old), "rewritten")
 
     def test_a_ref_that_isnt_a_branch_scans(self):
         r = self.repo()
-        self.assertScans(r.run("semgrep", ref="refs/tags/v1"), "not a branch")
+        for check in CHECKS:
+            with self.subTest(check=check):
+                self.assertScans(r.run(check, ref="refs/tags/v1"), "not a branch")
 
     def test_a_check_without_a_definition_scans(self):
         r = self.repo()
@@ -401,6 +438,64 @@ class DecisionTest(unittest.TestCase):
         self.assertEqual(p.returncode, 0, out)
         self.assertIn(": scan: ", out)
         self.assertFalse((self.tmp / "o").exists() and "skip" in (self.tmp / "o").read_text(), out)
+
+
+# The whole line the decision prints when it hits an error: an error message
+# read back as a changed path would end in " changed" instead.
+ERROR_SCAN = r"(?m)^{check}: scan: the decision hit an error \(line \d+\), so it scans in full$"
+
+
+class PartialFailureTest(unittest.TestCase):
+    """A git command that fails part-way through the decision means a scan."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def run_with_failing_git(self, r: Repo, check: str, fails_on: str):
+        # Fails only in the clone, so the self-test, in a repository of its
+        # own, still works and the failure is the decision's own.
+        real = shutil.which("git")
+        fake = self.tmp / "bin"
+        fake.mkdir(exist_ok=True)
+        (fake / "git").write_text(
+            "#!/bin/sh\n"
+            f'case "$PWD" in "{r.clone.resolve()}"*) case " $* " in *" {fails_on} "*) exit 128 ;; esac ;; esac\n'
+            f'exec "{real}" "$@"\n')
+        (fake / "git").chmod(0o755)
+        out_file = self.tmp / "output"
+        out_file.write_text("")
+        env = {**os.environ, **GIT_ENV, "PATH": f"{fake}:{os.environ['PATH']}",
+               "GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/heads/feature",
+               "GITHUB_OUTPUT": str(out_file)}
+        p = subprocess.run([BASH, str(r.clone / ".github/scripts/scan-needed.sh"), check],
+                           cwd=r.clone, capture_output=True, text=True, env=env)
+        return p.returncode, p.stdout + p.stderr, "skip=true" in out_file.read_text()
+
+    def test_a_failure_listing_the_changes_scans(self):
+        r = Repo(self.tmp)
+        r.branch()
+        r.commit({"docs/guide.md": "changed\n"})
+        for check in CHECKS:
+            with self.subTest(check=check):
+                code, out, skipped = self.run_with_failing_git(r, check, "--name-only")
+                self.assertEqual(code, 0, out)
+                self.assertFalse(skipped, out)
+                self.assertRegex(out, ERROR_SCAN.format(check=re.escape(check)))
+
+    def test_a_failure_writing_out_a_tree_scans_shellcheck(self):
+        r = Repo(self.tmp)
+        r.branch()
+        r.commit({"docs/guide.md": "changed\n"})
+        for step in ("read-tree", "checkout-index"):
+            with self.subTest(step=step):
+                code, out, skipped = self.run_with_failing_git(r, "shellcheck", step)
+                self.assertEqual(code, 0, out)
+                self.assertFalse(skipped, out)
+                self.assertRegex(out, ERROR_SCAN.format(check="shellcheck"))
 
 
 class WiringTest(unittest.TestCase):
