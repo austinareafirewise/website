@@ -8,6 +8,19 @@ Work from before this file started is in the git history.
 
 ## 2026-12-08
 
+- **Correct docs/08, README.md and docs/03 (T87, T91, T92)**
+  ([#22](https://github.com/austinareafirewise/website/pull/22)). The first
+  corrections under spec 0001's R4, checked as facts rather than in review
+  rounds. docs/08 §2.4 lists "Restrict creations" and "Require branches to
+  be up to date before merging", which the ruleset has had since
+  2026-12-07. docs/08 §2.3 and README.md's "How a change goes live" add the
+  review and the maintainer's approval in the conversation that CLAUDE.md
+  asks for before a merge. docs/03 lists every top-level folder and file
+  the repository tracks, where it named six. Closes T87, T91 and T92; T101
+  no longer waits on T87. Also adds T103 and T104 (the Dependabot alerts on
+  the scanners' dependencies) and T106 (running the Accessibility check in
+  full only when what it checks has changed), brought in under "Nothing
+  waits outside the repository".
 - **Build spec 0001's corrections exception**
   ([#21](https://github.com/austinareafirewise/website/pull/21)). Builds
   spec 0001's R4 as changed in #20: CLAUDE.md's "Specifying a change" now
