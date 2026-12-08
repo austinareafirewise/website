@@ -721,6 +721,10 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   duplicate the record can't express, or "couldn't look" over one bad
   line kept for good) leaves the check failing on every run, and people
   learn to ignore it. Test the clearing step, not only the report.
+- **Error messages leak too.** A check that kept the user name out of its
+  normal output printed it in a "couldn't look" message, through a path
+  whose folder name spells out the checkout's path. Mask every message on
+  the way out, failures included, and test the failure paths for it.
 - **Masking a value can merge what it told apart.** Writing every id as
   `<id>` hid the ids, and also made two different things one key. When a
   value is masked or normalised, keep something else that tells them
