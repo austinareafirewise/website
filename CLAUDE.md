@@ -1052,12 +1052,14 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   Run `.github/scripts/scan-locally.sh semgrep` before planning a move of
   its pin, not after.
 - A package being imported and its code being run are different
-  claims: `semgrep scan` imports the whole `mcp` SDK at start-up (88
-  modules) and runs none of it. To see what it imports, set
+  claims: `semgrep scan` imports 84 of the `mcp` SDK's modules at
+  start-up and runs none of it. To see what it imports, set
   `PYTHONPROFILEIMPORTTIME=1` in the environment: `semgrep` hands over
   to `semgrep-core`, which starts Python again as a new process, so
   `python -X importtime` on the `semgrep` command sees only the wrapper
-  (none of the 88; Semgrep 1.182.1, 2026-12-08).
+  (none of them; Semgrep 1.182.1, 2026-12-08). Count distinct module
+  names: the output printed some of them twice (89 lines for 84
+  modules).
 - Checkov's `--skip-download` is about data from Prisma Cloud (its
   help: links, severities, custom policies), not external checks; those
   are verified, with `ecdsa`, only when `--external-checks-public-key`
