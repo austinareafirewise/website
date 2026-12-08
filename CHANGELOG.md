@@ -19,8 +19,10 @@ Work from before this file started is in the git history.
   to miss (R3). A script that sources a file of a listed kind is an
   accepted limit. The spec also records that TruffleHog keeps scanning
   every push with a commit, as it reads commit messages too; the change
-  T109 asked for is dropped. Also adds a lesson to CLAUDE.md: check what
-  a tool does before stating it.
+  T109 asked for is dropped. Also adds lessons to CLAUDE.md (TruffleHog
+  reads commit messages; check what a tool does before stating it), and
+  T112 (sharpening the rule on recording lessons), at the maintainer's
+  request.
 - **Spec 0003: scan only what changed**
   ([#23](https://github.com/austinareafirewise/website/pull/23)). Specifies
   T106: no CI check scans when there is nothing new for it to scan, as the
