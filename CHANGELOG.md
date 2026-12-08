@@ -8,6 +8,28 @@ Work from before this file started is in the git history.
 
 ## 2026-12-08
 
+- **Record why the scanners' dependency alerts don't reach our scans**
+  ([#NN](https://github.com/austinareafirewise/website/pull/NN)). An urgent
+  fix, at the maintainer's say-so, without a spec (T128 is the spec and ADR
+  it owes). The Dependabot alerts on Semgrep's and Checkov's Python
+  dependencies can't be cleared by updating: the newest releases past the
+  seven-day wait pin the affected packages themselves, and one has no
+  fixed release. Forcing newer
+  versions past those pins was tried and scanned identically, but isn't
+  done, as it runs the tools on versions their makers don't declare.
+  `.github/scan/README.md` now records, for each package, why our scans
+  don't reach its affected code, the reason to dismiss its alert with, and
+  what would clear it; and that moving a Python tool's pin needs uv. T103
+  becomes moving Semgrep to 1.188.0 or later once past the wait, with the
+  rework that needs; T104 becomes dismissing the alerts on GitHub with the
+  recorded reasons; T128 added. Also T124 (ESLint in our own checks), T125
+  (GitHub's code scanning and code quality, revisited later), T126 (the
+  Alliance's 501(c)(3) status) and T127 (a benchmark of the Fable model)
+  added, with T5, T43 and T89 updated to match; and five lessons in
+  CLAUDE.md: `gh` adds its scope hint to a real 404 too; read a tool's
+  licence before running it on our code; take times from the clock; a
+  tool that pins its own dependencies can make an alert unfixable by
+  updating; and Semgrep's parser changes between minor releases.
 - **ADRs 0010–0016: record the decisions made before spec 0001**
   ([#30](https://github.com/austinareafirewise/website/pull/30)). Seven
   ADRs record, from what the repository shows, decisions made before
