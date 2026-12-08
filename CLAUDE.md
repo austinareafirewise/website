@@ -1085,6 +1085,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   `mcp==1.29.0`, so a constraint `mcp>=1.30.0` in our `.in` file had no
   solution. Read the tool's own requirements (PyPI's `requires_dist`)
   before planning an update to clear an alert.
+- CPAN's `CHECKSUMS` for an author lists only the releases still on
+  CPAN, while `cpan.metacpan.org` still serves older ones (marked
+  `backpan`): on 2026-12-08 Image-ExifTool 13.44 downloaded, but only
+  13.50, 13.55, 13.65 and 13.66 were in `CHECKSUMS`. "Downloadable" and
+  "checkable against CPAN's checksums" are different claims.
 - zizmor `--offline` silently skips the audits that check a pinned SHA
   against its repository; they need a token (`contents: read` is enough).
 - shellcheck's GitHub releases carry no checksums file (v0.7.2 to v0.12.0,
@@ -1277,6 +1282,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   for our scanners, on `<tool>.in` and on `<tool>.txt`. The 22 alerts
   dismissed on 2026-12-08 were 11 advisories, each counted twice. A count
   of alerts isn't a count of advisories; group by GHSA ID.
+- A Dependabot security update on a requirements file we compile with
+  uv arrives as a `pip` ecosystem pull request and is regenerated with
+  pip-compile: #16 (2026-12-07) dropped `checkov.txt`'s platform markers
+  and rewrote its `# via` paths, and it was merged without anyone seeing
+  that. Its alerts were then marked fixed on both the `.in` and the
+  `.txt`. Read a dependency update's whole diff, not only the version it
+  names.
 
 ### Checking the live site
 
