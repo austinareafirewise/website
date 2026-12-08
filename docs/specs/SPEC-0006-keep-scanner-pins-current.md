@@ -3,9 +3,10 @@
 - **Status:** draft
 - **Asked for by:** the maintainer, 2026-12-08 ("Start T50"; earlier
   that day, T50 was to be done "soon", after #31). Clears TODO.md's T50,
-  T103 and T130.
-- **Decisions** (all by the maintainer, 2026-12-08, answering the
-  questions the draft left open):
+  T103, T130 and T132.
+- **Decisions** (all by the maintainer, 2026-12-08; the first five
+  answer the questions the draft left open, the last two were made
+  after review round 3 of #32, at about 15:28):
   - T103, moving Semgrep to 1.188.0 or later, is cleared here, as the
     first move made with the new script (R7), rather than on its own.
   - The report reaches the maintainer by failing its scheduled run, so
@@ -18,6 +19,13 @@
   - The accessibility check's container image is left out: it isn't a
     scanner, and it moves by hand with Playwright.
   - The report runs monthly, as Dependabot's updates do (R2).
+  - `checkov.txt`, which Dependabot's security update #16 regenerated
+    with pip-compile, is regenerated with uv at Checkov's current pin,
+    in this spec's build (R8, T132).
+  - A pin may be held back on purpose, with its reason and the TODO.md
+    item that clears it; the report says "held" rather than "behind"
+    for it while that item is in TODO.md, and a hold whose item is gone
+    is "couldn't look", so removing the item ends the hold (R1, R2).
 
 ## Problem
 
@@ -34,7 +42,7 @@ one. On 2026-12-08 most pins were still at the versions chosen on
 - the five Python tools in `.github/scan/requirements/` (Bandit,
   cfn-lint, Checkov, Semgrep, zizmor), each a one-line `<tool>.in` and a
   hash-locked `<tool>.txt` that uv regenerates with every dependency
-  released at least seven days earlier (`--exclude-newer`);
+  past the seven-day wait (`--exclude-newer`; R1 defines the cutoff);
 - Semgrep's rules, a commit of `semgrep/semgrep-rules` named in
   `.github/workflows/security-scan.yml`.
 
@@ -50,7 +58,12 @@ records it, which ours, written with `--no-header`, don't. So neither
 can hold the dependencies to the seven-day wait (`cooldown` covers only
 the tool being updated), nor be relied on to resolve for every
 platform. Neither can read `tools.env`, the gitleaks action or the
-rules commit at all.
+rules commit at all. This has been seen, not only read: Dependabot's
+security update #16 (`b640d54`, merged 2026-12-07) regenerated
+`.github/scan/requirements/checkov.txt` with pip-compile, which dropped
+`pywin32==312 ; sys_platform == 'win32'`, made `pycparser==3.12`
+unconditional, and rewrote `# via -r .github/scan/requirements/checkov.in`
+as `# via -r checkov.in` (T132).
 
 ## Goals
 
@@ -98,22 +111,31 @@ rules commit at all.
     pins here. It checks both ways: every pin it expects is found, and
     every pin those places hold is expected. A pin it can't read, a source it can't reach, or an
     unexpected pin is "couldn't look", never "current".
-  - It exits 0 when every pin is current, with a status of its own when
-    one is behind, and with another when it couldn't look, and says
+  - *Holds:* a pin can be held back on purpose by a line in
+    `.github/scan/pin-holds.txt` naming the pin, its reason and the
+    TODO.md item that clears it. While that item is a row of TODO.md's
+    table, the report says "held", with the reason and the item, for a
+    pin that would otherwise be behind. A hold whose item is no longer
+    in TODO.md, or that names no pin the report knows, is "couldn't
+    look", and the report says to remove the line, which clears it.
+  - It exits 0 when every pin is current or held, with a status of its
+    own when one is behind, and with another when it couldn't look, and says
     which in its output. Any error it doesn't expect is "couldn't look"
     (CLAUDE.md, "Any failure in a check is 'couldn't look'").
   - It prints tool names, versions, dates and commit SHAs only.
   - *Check:* its tests show each outcome, by exit status and by output:
-    all current; one behind; a release younger than seven days ignored;
+    all current; one behind; a release not past the wait ignored;
     a release on the cutoff's day, after 00:00 UTC, ignored, and one
     just before it counted; a pre-release, a draft and a yanked release
     each ignored; a pin missing from a file; an extra pin in a file; a
-    source that fails. Seen in the repository as the pull request leaves it.
+    source that fails; a held pin reported "held", with exit 0; a hold
+    whose TODO.md item is gone, and one naming an unknown pin, each
+    "couldn't look", passing once its line is removed. Seen in the repository as the pull request leaves it.
 - **R2. Told without looking.** A workflow runs the report once a month
   on a schedule, as `.github/dependabot.yml`'s updates run, and on
   demand. The run fails when the report finds a pin behind or couldn't
   look, so that GitHub's notice of a failed run reaches the maintainer,
-  and passes only when every pin is current. It opens no issue, and its
+  and passes only when every pin is current or held (R1). It opens no issue, and its
   token can only read. It follows CLAUDE.md's rules for GitHub Actions: actions pinned by
   SHA, least `permissions`, no `${{ }}` in `run:`, a timeout, and
   `persist-credentials: false`.
@@ -121,7 +143,8 @@ rules commit at all.
     request's own run, and its `permissions` grant nothing beyond
     reading. A run on demand, after the merge, shows the report's output,
     and fails if and only if the report found a pin behind or couldn't
-    look; its link is recorded in CHANGELOG.md's entry for the next pull
+    look; the report's own tests (R1) show the exit status the workflow
+    acts on for a held pin (pass) and a stale hold (fail); its link is recorded in CHANGELOG.md's entry for the next pull
     request (seen only after the merge: `workflow_dispatch` runs only
     from the default branch). A run on demand notifies the person who
     started it, not as a scheduled run does, so the first scheduled run
@@ -147,12 +170,17 @@ rules commit at all.
     - exiftool, not released on GitHub: CPAN's `CHECKSUMS` file and our
       own download.
   - *Semgrep's rules:* it writes the full SHA of the newest commit on
-    the rules' default branch that is at least seven days old.
+    the rules' default branch past the wait (R1).
   - It ends by naming what is left to do by hand (R5).
   - *Check:* its tests show, by exit status and output, each kind of
     move (gitleaks and shellcheck included), a refusal of a release too
     new (one on the cutoff's day, after 00:00 UTC, included), a refusal
-    of a pre-release and of a yanked release, and a checksum mismatch leaving every file unchanged. Seen in the repository as the pull
+    of a pre-release and of a yanked release, and a checksum mismatch leaving every file unchanged;
+    a Python move whose uv run fails (no solution, say), exiting
+    non-zero with `<tool>.in` and `<tool>.txt` left byte for byte as
+    they were; and a rules move whose source fails, exiting non-zero
+    with `security-scan.yml` left byte for byte as it was. Each is
+    judged by exit status and output. Seen in the repository as the pull
     request leaves it.
 - **R4. The documents name the scripts.** `.github/scan/README.md`'s
   "Moving a pin" names the scripts, says when to run each and what a
@@ -163,7 +191,9 @@ rules commit at all.
   a procedure checking one record) and §4.3 agree with it. The README
   and the header of `tools.env` say which two records each tool's
   checksum is checked against, as R3 lists them, shellcheck's being
-  one published record and our own download. TODO.md's T55, whose row
+  one published record and our own download. "Moving a pin" also says
+how a pin is held (R1) and that removing the hold's line clears it.
+TODO.md's T55, whose row
   names the README's command block, is updated to match.
   - *Check:* read each; `git grep` for "Dependabot isn't set up to move",
     "nothing updates that" and `uv pip compile`, limited to
@@ -202,6 +232,15 @@ rules commit at all.
     `opentelemetry-api` alerts show as fixed on GitHub, recorded in
     CHANGELOG.md's entry for the next pull request (seen only after the
     merge).
+- **R8. `checkov.txt` regenerated with uv (T132).** `.github/scan/requirements/checkov.txt`
+  is regenerated with R3's script, given Checkov's current version
+  (`checkov==3.3.30`), so that it is again what the README's procedure
+  makes, `pywin32`'s and `pycparser`'s markers and the `# via -r
+  .github/scan/requirements/checkov.in` lines included.
+  - *Check:* the cutoff the regeneration used is recorded in the pull
+    request; running uv as R3 does, with that cutoff, on `checkov.in`
+    produces a file byte for byte the same as the committed one. Seen in
+    the repository as the pull request leaves it.
 
 ## Threat model
 
@@ -227,7 +266,7 @@ None of the site's principles: nothing here reaches the site. CLAUDE.md:
   the new workflow runs only on its schedule and on demand, not on
   pushes, so it isn't a check the ruleset requires, and has nothing to
   skip (R2).
-- "Clear items together" (ADR 0008): T50, T103 and T130 share these files.
+- "Clear items together" (ADR 0008): T50, T103, T130 and T132 share these files.
 
 ## Design
 
@@ -273,7 +312,9 @@ and a workflow in `.github/workflows/`. Changed:
 `.github/scan/README.md`, `.github/scan/tools.env` (header),
 `.github/actions/install-gitleaks/action.yml` (comment, and its pin
 when gitleaks moves), `docs/08-making-changes.md` (§4.2 and §4.3),
-TODO.md (T50, T103 and T130 removed; T55 updated), CHANGELOG.md. For R7: `.github/scan/requirements/semgrep.in` and
+TODO.md (T50, T103, T130 and T132 removed; T55 updated), CHANGELOG.md;
+`.github/scan/pin-holds.txt` (new, R1); `.github/scan/requirements/checkov.txt`
+(R8). For R7: `.github/scan/requirements/semgrep.in` and
 `.txt`, `.github/scan/semgrep-allowed.txt`, the files Semgrep can't
 parse or flags if they are fixed, and the alerts table in the README.
 

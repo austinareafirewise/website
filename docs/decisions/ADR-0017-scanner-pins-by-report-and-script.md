@@ -13,7 +13,8 @@ informed: anyone working on the repository
 The scanners are pinned by version and checksum: four release files in
 `.github/scan/tools.env`, gitleaks in its install action, five Python
 tools in hash-locked requirements regenerated with uv so that every
-package is at least seven days old, and Semgrep's rules by commit
+package is past the seven-day wait (spec 0006, R1), and Semgrep's rules
+by commit
 (spec 0006). Nothing says when a pin falls behind, and moving one is a
 procedure a person follows from `.github/scan/README.md`. Dependabot
 already moves our actions and npm packages, and the question of pointing
@@ -59,7 +60,7 @@ notifications for Actions switched on (spec 0006, Design).
 - Good, because one report covers all eleven pins, from each one's
   source of record.
 - Good, because a move can't skip a step, or take a release or a
-  dependency younger than seven days.
+  dependency that isn't past the wait.
 - Bad, because a person still opens each move's pull request, where
   Dependabot would open it for the Python tools.
 - Bad, because we write, test and keep up two scripts and a workflow.
@@ -82,7 +83,9 @@ script.
 
 Read in Dependabot's source (`dependabot/dependabot-core`, `python/`, at
 commit `788a977`) and GitHub's documentation (`github/docs` at
-`732b1d0`), 2026-12-08:
+`732b1d0`), 2026-12-08, and seen in Dependabot's security update #16
+(`b640d54`, merged 2026-12-07), which regenerated
+`.github/scan/requirements/checkov.txt` with pip-compile:
 
 - Good, because it pairs each `<tool>.txt` with its `<tool>.in` by name,
   keeps `--generate-hashes` and `--no-header`, and opens the pull
@@ -94,7 +97,9 @@ commit `788a977`) and GitHub's documentation (`github/docs` at
   release, so the tool's dependencies can be released the same day.
 - Bad, because pip-compile has no `--universal`: it resolves for one
   Python version and platform, so lines for other platforms change
-  under every update.
+  under every update. #16 did this: it dropped
+  `pywin32==312 ; sys_platform == 'win32'`, made `pycparser==3.12`
+  unconditional, and rewrote the `# via` lines that name `checkov.in`.
 - Bad, because it can't read `tools.env`, the gitleaks action or the
   rules commit, so it covers five pins of eleven.
 
