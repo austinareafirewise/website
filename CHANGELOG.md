@@ -38,11 +38,12 @@ Work from before this file started is in the git history.
   `docs/claude-code-setup.md`, which the setup check found used but not
   recorded, adds T116 (the wording of the weekly full run) from the last
   check of facts on #24, and adds a lesson to CLAUDE.md from its review
-  (point to a rule where it is set rather than restating it). Its last
-  push, changing only Markdown, was the first such push after #24 and
-  showed spec 0003's R5: nine checks logged `skip:` (nothing they read
-  had changed), while gitleaks and TruffleHog scanned the push's commits,
-  as R6 and R8 intend, and all eleven passed in 34 seconds.
+  (point to a rule where it is set rather than restating it). Its
+  pushes, each changing only Markdown, were the first after #24, and
+  each showed spec 0003's R5: nine checks logged `skip:` (nothing they
+  read had changed), while gitleaks and TruffleHog scanned the push's
+  commits, as R6 and R8 intend; on its last push all eleven passed in 34
+  seconds.
 - **Scan only what changed (spec 0003)**
   ([#24](https://github.com/austinareafirewise/website/pull/24)). Builds
   spec 0003, closing T106: every CI check still runs on every push, but
