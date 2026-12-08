@@ -27,7 +27,8 @@ Work from before this file started is in the git history.
   work's real state) at the maintainer's request and T118 (leaving a
   reviewer's checkout alone during its round) from its review, and
   lessons to CLAUDE.md (keying a watcher's heartbeat on the last one
-  printed; not changing the checkout while a reviewer reads it).
+  printed; not changing the checkout while a reviewer reads it; naming
+  the repository when running `gh` outside a checkout).
 - **Spec 0004 and ADR 0007: record lessons at once; work through forks**
   ([#26](https://github.com/austinareafirewise/website/pull/26)). Adds
   spec 0004, which specifies T112 (anything a tool, script or service
