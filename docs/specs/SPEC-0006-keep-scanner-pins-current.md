@@ -96,7 +96,11 @@ as `# via -r checkov.in` (T132).
     `--exclude-newer` is given; a version's release time is the earliest
     upload of its files (on PyPI), its `published_at` (on GitHub), its
     date on CPAN, or a commit's committer date. On 2026-12-08 the cutoff
-    is 2026-12-01T00:00:00Z.
+    is 2026-12-01T00:00:00Z. For Semgrep's rules, the newest commit past
+    the wait is the newest on the default branch's first-parent history
+    whose committer date is before the cutoff (on GitHub, a merge or
+    squash commit's committer date is when it landed), so a commit made
+    on a branch before the cutoff and merged after it isn't taken.
   - Pre-releases are skipped (PEP 440 pre-releases and development
     releases on PyPI; releases marked `prerelease` or `draft` on GitHub),
     and so are yanked releases.
@@ -145,7 +149,8 @@ as `# via -r checkov.in` (T132).
     a release on the cutoff's day, after 00:00 UTC, ignored, and one
     just before it counted; a pre-release, a draft and a yanked release
     each ignored; a higher version uploaded before a lower one, the
-    higher reported; a pin that is yanked, a pre-release, missing from
+    higher reported; a rules commit on a merged branch, dated before the
+    cutoff but merged after it, not taken; a pin that is yanked, a pre-release, missing from
     its source, or not past the wait, each "couldn't look"; a pin
     missing from a file; a `<tool>.in` the record names missing; an
     extra pin in a file; a source that fails; a held pin reported "held", with exit 0; a hold
@@ -192,13 +197,15 @@ as `# via -r checkov.in` (T132).
     - exiftool, not released on GitHub: CPAN's `CHECKSUMS` file and our
       own download.
   - *Semgrep's rules:* it writes the full SHA of the newest commit on
-    the rules' default branch past the wait (R1).
+    the rules' default branch past the wait, as R1 defines it for the
+    rules (first-parent history).
   - It ends by naming what is left to do by hand (R5).
   - *Check:* its tests show, by exit status and output, each kind of
     move (gitleaks and shellcheck included), a refusal of a release too
     new (one on the cutoff's day, after 00:00 UTC, included), a refusal
     of a pre-release and of a yanked release, a higher version uploaded
-    before a lower one, the higher chosen, a refusal of a release file
+    before a lower one, the higher chosen, a rules commit on a merged
+    branch, dated before the cutoff but merged after it, not chosen, a refusal of a release file
     with no `digest`, and a checksum mismatch leaving every file unchanged;
     a Python move whose uv run fails (no solution, say), exiting
     non-zero with `<tool>.in` and `<tool>.txt` left byte for byte as
