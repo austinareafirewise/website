@@ -1202,6 +1202,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   where they are set made the spec shorter and closed those gaps.
   Prefer one place for each rule, and the simpler rule, even at the
   cost of detail.
+- **Test a search against what it must let pass, not only what it
+  must catch.** A pattern written to find spec files still under their
+  old names (`NNNN-<slug>`) also matched the new form
+  (`SPEC-NNNN-<slug>`), so it would have reported every renamed file as
+  missed. Only running it against both forms showed it.
 - **A mutation must break only what its test is about.** To show the
   scan tests failed for their reason, a "never skips" mutation also
   replaced the reason the decision gave, so tests that check the reason
