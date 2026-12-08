@@ -15,8 +15,8 @@ the repository: `infra/site-stack.yaml` (the Amplify app, the deploy role and
 the domain), `infra/cms-stack.yaml` (board content) and
 `infra/comms-stack.yaml` (members, email and texts). A few things are
 not: the bucket the Lambda deploys upload their code to
-(`infra/README.md`), the look of the board's sign-in page, which has no
-CloudFormation resource, and the hosted zone and domain registration
+(`infra/README.md`), the look of the board's sign-in page, applied by hand
+with its logo, and the hosted zone and domain registration
 (`docs/05-runbook.md`). The first of the templates,
 with the guide that deploys it, was added on 2026-09-12 (f92ad5c) so that
 the setup "can be repeated by someone who is not a developer and reused
