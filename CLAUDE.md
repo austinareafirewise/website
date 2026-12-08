@@ -740,6 +740,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   silently ignores — each produced "no leaks found" and exit 0. Verify the
   input before scanning, and treat "scanned nothing" as a failure, never as
   clean.
+- **Follow what a tool reads as far as the tool does.** A decision that
+  collected the files scripts source, one level deep, skipped a change
+  two levels down, which shellcheck follows. And where the decision and
+  the scan share a definition, they must agree on every case: the scan
+  refused a template-named file that wasn't text, while the decision,
+  unable to read it, called it no template and skipped.
 - **Every file is either read or refused.** If a scanner can't read a file
   type, refuse that type outright rather than letting it pass unread.
 - **Tell a finding apart from the tool failing.** When both share an exit
@@ -960,6 +966,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   after `then` or `|` matched jq programs (`then .[] else . end`). Try
   such a pattern on every script in the repository before trusting it,
   and decide what a match inside quotes means.
+- A function called in a condition (`f || x`, `if f`, `while f`) runs
+  with `set -e` and the ERR trap off, all the way through: a failed
+  command inside it carries on unnoticed. Call it on its own and have it
+  set a variable for the answer.
+- A failure inside `<(...)` is never seen: the loop reading from it just
+  gets less input, and nothing reports the exit status. Write the output
+  to a file as a checked command first, then read the file.
 - `set -e` doesn't catch a failure inside `for x in $(cmd)`.
 - `set -e` is off inside `$(...)`, so a function that checks something
   carries on past a failed check when called as `x=$(check ...)`. Call it
