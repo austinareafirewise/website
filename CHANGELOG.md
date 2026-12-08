@@ -14,8 +14,8 @@ Work from before this file started is in the git history.
   is, run monthly by a workflow that fails when one is, and a script that
   moves a pin within the seven-day wait, with Semgrep's move to 1.188.0 as
   its first; it will clear T50, T103 and T130 when built. ADR 0017 chooses that
-  over Dependabot's `pip` updates, which resolve with pip-compile outside
-  the seven-day wait and can't read the other pins; a Dependabot pull
+  over Dependabot's `pip` or `uv` updates, which can't hold the tools' own
+  dependencies to the seven-day wait and can't read the other pins; a Dependabot pull
   request on `.github/scan/requirements/` is closed and the move made with
   the script. Spec 0007, status *implemented*, and ADR 0018 record what
   #31 built as an urgent fix: a scanner's own dependency pins aren't
@@ -25,7 +25,10 @@ Work from before this file started is in the git history.
   reasons. T130 added (what `tools.env` and the scan README say of
   shellcheck's checksum), and two lessons in CLAUDE.md: shellcheck
   publishes no checksums file, and Dependabot raises an alert on each
-  manifest, so a count of alerts isn't a count of advisories.
+  manifest, so a count of alerts isn't a count of advisories. T50's row is
+  brought up to date, and two more lessons: "seven days old" needs one
+  definition, shared by every script; and Dependabot's `uv` ecosystem keeps
+  `uv pip compile`'s options only when the compiled file records them.
 - **Record why the scanners' dependency alerts don't reach our scans**
   ([#31](https://github.com/austinareafirewise/website/pull/31)). An urgent
   fix, at the maintainer's say-so, without a spec (T128 is the spec and ADR
