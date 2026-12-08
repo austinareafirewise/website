@@ -11,3 +11,4 @@ starts from [TEMPLATE.md](TEMPLATE.md), which isn't a spec itself.
 | [0002](0002-record-and-copy-what-claude-code-uses.md) | Record, and keep copies of, what Claude Code uses in our work | approved |
 | [0003](0003-scan-only-what-changed.md) | Scan only what changed | implemented |
 | [0004](0004-record-lessons-and-work-through-forks.md) | Record every surprise as a lesson, and do the work in forked agents | implemented |
+| [0005](0005-clear-todo-items-together.md) | Clear TODO.md items together, and tidy how specs and ADRs are kept | draft |

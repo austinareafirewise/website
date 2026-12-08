@@ -76,6 +76,19 @@
     chose to fix its two findings (the rows and lessons a correction's
     pull request may also hold, and that a reported overreach is taken
     out before merging) and have the fixes checked as facts.
+  - 2026-12-08, in the pull request of spec 0005 (ADR 0008), each
+    change getting review rounds, as R8 asks of one that alters a
+    requirement: spec and ADR files are named `SPEC-NNNN-<slug>.md` and
+    `ADR-NNNN-<title>.md` (R1, R14; TODO.md, T108); each acceptance check
+    says whether it can only be seen after the merge (R3; T115); when a
+    change a correction's check reports as doing more than correct is
+    taken out, the pull request's changelog entry and TODO.md rows are
+    checked as facts again (R4; T105); and specs and ADRs may merge
+    several to a pull request, never with the code they specify, so the
+    rule that a spec merges in a pull request of its own now means one
+    without its code (R4, R8, R17, R18, R19). This spec's status goes
+    back to *approved* when that change merges, and to *implemented* when
+    the pull request that builds spec 0005 merges.
 
 ## Problem
 
@@ -127,7 +140,7 @@ check: how a reviewer tells it is met.
 ### Specs
 
 - **R1. Where specs live, and that all are kept.** Each spec is one file,
-  `docs/specs/NNNN-<slug>.md`, numbered in order from 0001; a number is
+  `docs/specs/SPEC-NNNN-<slug>.md`, numbered in order from 0001; a number is
   never reused, and the slug is neutral, since it is public once pushed.
   A number is taken when its spec merges: before merging, it is checked
   against `main`, and renumbered if another spec took it first.
@@ -157,8 +170,11 @@ check: how a reviewer tells it is met.
   negative tests included; Rollout and rollback (whether it publishes the
   site, needs AWS access or a setting changed); Open questions; Follow-ups
   known when it was written. A section that doesn't apply says "None".
-  - *Check:* the template exists with that header and those sections; this
-    spec follows it.
+  Each acceptance check says whether it can be seen in the repository as
+  the pull request leaves it, or only after the merge, and, for one seen
+  only after the merge, where its evidence will be recorded.
+  - *Check:* the template exists with that header and those sections, and
+    asks each acceptance check when it can be seen; this spec follows it.
 - **R4. When a spec is needed.** Every change needs an approved spec before
   its code is written, except: a typo or wording fix that changes no meaning;
   a revert of a merged change (docs/08 §2.5); a commit brought in under
@@ -206,12 +222,14 @@ check: how a reviewer tells it is met.
   practice that has since changed without saying so, notes a retired
   practice without a recorded reason, or is outside the prose this
   exception covers. Such a change comes out of the pull request and is
-  handled as a change of its own. An
+  handled as a change of its own; the pull request's CHANGELOG.md entry
+  and TODO.md rows are then checked as facts again, so neither names
+  what was taken out. An
   urgent fix (a live weakness or outage) may also skip the spec with the
   maintainer's say-so in the conversation; the urgent pull request adds
   a TODO.md item for the spec it owes, and that spec, recording what was
-  built, follows in a pull request of its own, with status
-  *implemented*, checked as facts. A pull request without a spec states its
+  built, follows in a pull request that only adds or changes specs or
+  ADRs, with status *implemented*, checked as facts. A pull request without a spec states its
   scope and threat model in its description, as before, and that is its
   reviewers' yardstick. Work that turns out to fit none of these exceptions
   stops until it has a spec.
@@ -222,7 +240,8 @@ check: how a reviewer tells it is met.
     listed above, and never a dated record; what its source is; how it
     notes a retired practice; what its pull request names; that it is
     checked as facts; what else its pull request may hold; and what
-    happens to a change that does more than correct.
+    happens to a change that does more than correct, including that the
+    changelog entry and TODO.md rows are checked again once it is out.
     `docs/reviewing/fact-check.md` gives the checker of a correction both
     duties above, with every kind of change it reports, in words a
     filled-in brief keeps. README.md's "How a change goes live", docs/08
@@ -275,7 +294,9 @@ check: how a reviewer tells it is met.
     severity rule.
 - **R8. Approval and changes.** A spec is approved by merging its pull
   request with the maintainer's approval, as for any pull request; its
-  code comes in later pull requests, however small the change. A change
+  code comes in later pull requests, however small the change. Several
+  specs, changes to specs and ADRs may merge in one pull request; none
+  merges with code it specifies. A change
   to an approved spec that adds, removes or alters a requirement gets
   review rounds; one that only corrects wording or facts, or adds the
   details R5 held back, gets a check of its factual claims. A pull request
@@ -383,7 +404,7 @@ check: how a reviewer tells it is met.
 ### Architectural decisions
 
 - **R14. Where ADRs live, and that all are kept.** Each ADR is one file,
-  `docs/decisions/NNNN-<title-with-dashes>.md`, numbered in order from
+  `docs/decisions/ADR-NNNN-<title-with-dashes>.md`, numbered in order from
   0001, never reused, with a neutral title; a number is taken as R1 says
   for specs. Every ADR written is kept for
   good, whatever its status. `docs/decisions/README.md` lists every ADR
@@ -412,7 +433,8 @@ check: how a reviewer tells it is met.
   it relies on or creates.
   - *Check:* CLAUDE.md gives this test.
 - **R17. How an ADR is reviewed and accepted.** A new ADR comes in the spec
-  pull request that needs it, or in a pull request of its own, and is
+  pull request that needs it, or in a pull request that only adds or
+  changes specs or ADRs, and is
   reviewed in the same rounds by the same reviewer, whose brief (R11)
   adds: the
   options were real and fairly described, the consequences name the bad
@@ -428,7 +450,8 @@ check: how a reviewer tells it is met.
   CLAUDE.md tells Claude to read, before changing anything, the accepted
   ADRs (listed in `docs/decisions/README.md`) that bear on it, and to propose an ADR when a change makes a decision R16
   covers; when that happens during an implementation pull request, work on
-  that part stops until the ADR merges in a pull request of its own (R17).
+  that part stops until the ADR merges in a pull request without that
+  implementation (R17).
   A change that contradicts an accepted ADR, without one
   superseding it, is a should-fix or blocking finding. CLAUDE.md also says
   that wherever SeniorGate's skills differ from it, in a change or a
@@ -440,8 +463,9 @@ check: how a reviewer tells it is met.
   decisions made before this spec that need ADRs (among them: a static site
   on Amplify; Lambdas deployed by hand; nothing loaded from others'
   servers; the checks every push must pass; squash-only merges through
-  pull requests; independent review rounds), each to be written in a pull
-  request of its own.
+  pull requests; independent review rounds), to be written in pull
+  requests that only add or change specs or ADRs, several to one where
+  they can share a review.
   - *Check:* the TODO.md item exists with that list.
 
 ### Documents

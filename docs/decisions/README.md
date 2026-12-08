@@ -16,3 +16,5 @@ an accepted one is never rewritten, only superseded. A new ADR starts from
 | [0005](0005-record-and-copy-what-claude-code-uses.md) | Record what Claude Code uses in our work, keep pinned reference copies, and switch nothing off | accepted |
 | [0006](0006-scan-only-what-changed.md) | No CI check scans when there is nothing new for it to scan | accepted |
 | [0007](0007-do-the-work-in-forked-agents.md) | Do the work in forked agents, with the main session watching | accepted |
+| [0008](0008-clear-todo-items-together.md) | Clear TODO.md items together, as many to a pull request as share its files or rules | proposed |
+| [0009](0009-no-hosted-code-quality-services.md) | Use pinned tools in our own Actions, not hosted code-quality or coverage services | proposed |

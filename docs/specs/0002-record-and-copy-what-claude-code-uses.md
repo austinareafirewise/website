@@ -32,6 +32,17 @@
   - two earlier drafts were turned down after the maintainer read their
     consequences: one only documented what loads from outside; the next
     switched off every plugin not copied in (ADR 0005).
+- **Later decisions:**
+  - A skill a user starts by typing its name isn't counted in R5's usage
+    listing (the maintainer, 2026-12-07, in review of #19); counting them
+    is TODO.md, T98.
+  - 2026-12-08, in the pull request of spec 0005, with review rounds, as
+    spec 0001's R8 asks of a change that alters requirements: R5 and R6
+    are brought in step with what the check already reports and how
+    `docs/claude-code-setup.md` already has each kind handled (TODO.md,
+    T97), R5 says what its usage listing leaves out, and R8 adds the
+    models, Claude Code versions and effort levels sessions used (T94, at
+    the maintainer's request in #18). The status stays *approved*.
 
 ## Problem
 
@@ -262,7 +273,13 @@ used whenever one might apply and that they override default behaviour.
     version moved. A used skill whose name is found in more than one of
     these places (the desktop app's `anthropic-skills:pdf` and a synced
     copy of the same name, say) is a difference too, since which one a
-    session loaded can't be told from the transcript;
+    session loaded can't be told from the transcript; so are a used skill
+    found in none of them, and one with no folder hash recorded;
+  - a plugin installed more than once in one place, as a difference, for
+    the same reason;
+  - each table of the document against itself: a row it lists twice (a
+    new row pasted under the old one, say) is a difference, since the
+    later would otherwise hide the earlier;
   - the desktop app's version (`CFBundleShortVersionString` in
     `/Applications/Claude.app/Contents/Info.plist`) and Claude Code's (the
     version folder under `~/Library/Application Support/Claude/claude-code/`)
@@ -279,7 +296,11 @@ used whenever one might apply and that they override default behaviour.
     checkout and for each of its git worktrees (`git worktree list`),
     subagents' transcripts included (in each session's `subagents/`
     folder), and prints which folders it read; transcripts from paths no
-    longer in use aren't read, and the document says so. It also says how
+    longer in use aren't read, and the document says so. A skill a user
+    starts by typing its name, rather than one a session calls, isn't
+    counted, and the document says so too (Later decisions); a skill call
+    that names no skill is counted by the names of its input's fields, so
+    a call of a new shape shows as a difference. It also says how
     far back the history goes, as Anthropic's documentation gives it
     (code.claude.com, `.claude` directory, read 2026-12-07): Claude Code
     deletes a session's transcript, its subagents' with it, once it is
@@ -341,8 +362,11 @@ used whenever one might apply and that they override default behaviour.
   the same step in `docs/08-making-changes.md` §2.3, add running the
   script on the maintainer's computer. Each kind of difference is handled
   its own way:
-  - a plugin installed, removed or changed, a used skill changed, a
-    built-in plugin id not listed, or something used but not recorded: the document is updated
+  - a plugin installed, removed or changed; a used skill changed, found
+    in none of R5's places, or with no folder hash recorded; a skill in
+    `~/.claude/skills/` added, changed or removed; a built-in plugin id
+    not listed; or something used but not recorded (R8's included): the
+    document is updated
     in that pull request's first commit, as a carry-over. Something newly
     used that can be copied also gets a TODO.md item in the same commit,
     and its reference copy comes in a pull request of its own, read and
@@ -357,6 +381,13 @@ used whenever one might apply and that they override default behaviour.
     repository](../../CLAUDE.md#tracking-work-todomd-and-changelogmd)
     says of anything found below the standard; a deliberate change to a
     copy is a new pin, in a pull request of its own;
+  - a used skill found in more than one place, or a plugin installed
+    more than once in one place: updating the document can't clear it,
+    so the session tells the maintainer, who decides which copy stays
+    and removes the other from their own computer; the check reports it
+    until only one is left;
+  - a row the document lists twice: the stale row is taken out in the
+    carry-over;
   - the memory setting missing or wrong: `scripts/setup-claude-memory.py`
     is run again; nothing is committed;
   - the desktop app's or Claude Code's version changed: the document is
@@ -386,6 +417,24 @@ used whenever one might apply and that they override default behaviour.
   `docs/README.md` link the document, and it names the record files.
   CHANGELOG.md has the building pull request's entry.
   - *Check:* read each file.
+- **R8. Models, versions and effort levels used.** The document lists
+  each model, Claude Code version and effort level that this
+  repository's sessions used, as R5 reads their transcripts: the model
+  an assistant entry names (leaving out `<synthetic>`, which Claude Code
+  writes for entries no model made), the `version` an entry names, and
+  the `effort` it names. The script's usage listing (`--list`) prints
+  them in the document's own format, and one used but not recorded is a
+  difference, handled as R6 says for something used but not recorded.
+  An entry without the field is left out of that count, not an error.
+  R5's tests gain: a model, a version and an effort level each used but
+  not recorded (1 each); `<synthetic>` not counted (0); an entry missing
+  the fields (0).
+  - *Check:* the document has the list; the tests pass, each failing
+    case failing with its own message; the script on the maintainer's
+    computer exits 0 once the document is updated. Seen in the
+    repository as the building pull request leaves it, except the run on
+    the maintainer's computer, recorded in that pull request's
+    description.
 
 ## Threat model
 
@@ -485,6 +534,9 @@ the untracked local settings file.
   copies' exceptions, as the maintainer decides them),
   `docs/README.md`, CHANGELOG.md, and this spec's status line and
   `docs/specs/README.md` (to *implemented*).
+- For the later changes (R5, R6, R8): `scripts/check-claude-setup.py`
+  and its tests, and `docs/claude-code-setup.md`, built in the pull
+  request that builds spec 0005.
 - Searched, changed only if they describe Claude Code sessions or what
   the security scan reads: README.md, `.claude/skills/SENIORGATE.md`
   (ours, not a copy), `docs/reviewing/`, `.github/scan/README.md`.
