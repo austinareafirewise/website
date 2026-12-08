@@ -8,6 +8,27 @@ Work from before this file started is in the git history.
 
 ## 2026-12-08
 
+- **ADRs 0010–0016: record the decisions made before spec 0001**
+  ([#30](https://github.com/austinareafirewise/website/pull/30)). Seven
+  ADRs record, from what the repository shows, decisions made before
+  ADRs were kept (spec 0001, R19): the site as static files with no build
+  step on AWS Amplify Hosting, published by a workflow's upload (0010);
+  the Lambdas and their stacks deployed by hand (0011); nothing a page
+  needs loaded from others' servers (0012); the checks every push must
+  pass (0013); every change through a pull request, squash-merged once
+  the maintainer approves (0014); rounds of independent review (0015);
+  and the infrastructure as CloudFormation templates, rather than CDK or
+  Terraform (0016). Reasons the maintainer gave on 2026-12-08 are recorded as
+  theirs (0010, 0011, 0014); where the record is silent on why a choice was
+  made or what else was weighed, the ADR says so. Closes T90 and adds
+  T120 (deploying the stacks from GitHub Actions). Also the lesson on
+  `git grep -E` now says only `-E` loses `\b`, T119 asks for one watcher
+  for the whole stretch of work, T121, T122 and T123 are added (the
+  documents disagree on how the site stack is deployed; the board deck
+  describes the publishing path wrongly; two places say the sign-in
+  page's look has no CloudFormation resource), and two lessons in CLAUDE.md: a watcher
+  prints as soon as anything it watches changes, and time so far is
+  reported as measured, as a clock reading.
 - **Build spec 0005: clear TODO.md items together; tidy specs and ADRs**
   ([#29](https://github.com/austinareafirewise/website/pull/29)). Builds
   spec 0005 and the requirements #28 amended or added in specs 0001

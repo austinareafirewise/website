@@ -1079,9 +1079,10 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 
 - `git grep -E` doesn't read `\b` as a word boundary (Apple Git 2.54.0):
   `git grep -E '\bT108\b'` matched nothing and exited 1, as if nothing
-  named the item, while `-w` and `-P` each found it. Write `-w`, or `-P`,
-  and try a pattern on a line known to match before trusting "nothing
-  found".
+  named the item, while `-w` and `-P` each found it. Only `-E` loses it:
+  plain `git grep '\bT108\b'` found it too, and `-E` with `\<` and `\>`
+  also matched nothing. Write `-w`, or `-P`, and try a pattern on a line
+  known to match before trusting "nothing found".
 
 ### Git hooks
 
@@ -1372,12 +1373,26 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   from earlier runs of the same kind; then, as it goes, pass on where it
   is as [Dividing the work](#dividing-the-work) says, and say when it is
   done.
+- **Report time so far as measured, as a clock reading, every time.**
+  [Dividing the work](#dividing-the-work) sets the format (1:13), but in
+  #29 and #30 reports drifted into prose ("about 3½ minutes"), and one
+  gave a guess: "0:30" for a round about ten seconds old, read from a
+  watcher that counted from its own start, not the round's. The
+  maintainer had to ask twice. Take the time from a recorded start, such
+  as a watcher printing each running agent's time since its state file
+  was created; and when several pieces of work run at once, give each its
+  own clock rather than one number.
 - **Watch running work more often than you report it.** Reporting to the
   maintainer about once a minute is enough, but the work itself is
   checked about every 15 seconds, as [Dividing the
   work](#dividing-the-work) says, so that when it ends, or stalls, the
   next step starts at once rather than up to a minute later. The
-  maintainer asked for this on 2026-12-08.
+  maintainer asked for this on 2026-12-08. Checking that often is not
+  enough on its own: a watcher that checked every 15 seconds but printed
+  only once a minute (#29, #30) still left a change, such as CI passing,
+  unseen for up to a minute, and the maintainer had to ask again. A
+  watcher prints a line as soon as anything it watches changes, as well
+  as its line each minute when nothing has.
 - **Clear as many TODO.md items in one pull request as it can carry.**
   Taking one item a pull request, each with its own review, let TODO.md
   grow faster than it was cleared: by 2026-12-08 it held 103 items, a

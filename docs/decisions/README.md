@@ -18,3 +18,10 @@ an accepted one is never rewritten, only superseded. A new ADR starts from
 | [0007](ADR-0007-do-the-work-in-forked-agents.md) | Do the work in forked agents, with the main session watching | accepted |
 | [0008](ADR-0008-clear-todo-items-together.md) | Clear TODO.md items together, as many to a pull request as share its files or rules | accepted |
 | [0009](ADR-0009-no-hosted-code-quality-services.md) | Use pinned tools in our own Actions, not hosted code-quality or coverage services | accepted |
+| [0010](ADR-0010-static-site-on-amplify.md) | Serve the site as static files, with no build step, from AWS Amplify Hosting, published by a workflow's upload | accepted |
+| [0011](ADR-0011-lambdas-deployed-by-hand.md) | Deploy the Lambdas and their CloudFormation stacks by hand, from a maintainer's computer | accepted |
+| [0012](ADR-0012-nothing-loaded-from-others-servers.md) | Load nothing a page needs from anyone else's servers | accepted |
+| [0013](ADR-0013-checks-every-push-must-pass.md) | Check every push in GitHub Actions, failing closed, and require the checks to pass before a merge | accepted |
+| [0014](ADR-0014-squash-merges-through-pull-requests.md) | Every change reaches `main` through a pull request, merged by squashing, once the maintainer approves | accepted |
+| [0015](ADR-0015-independent-review-rounds.md) | Review each pull request in rounds by fresh, independent reviewers, until a round finds nothing material | accepted |
+| [0016](ADR-0016-infrastructure-as-cloudformation.md) | Describe the site's AWS infrastructure as CloudFormation templates, rather than CDK or Terraform | accepted |
