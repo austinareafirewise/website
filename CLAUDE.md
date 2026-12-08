@@ -1373,6 +1373,15 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   from earlier runs of the same kind; then, as it goes, pass on where it
   is as [Dividing the work](#dividing-the-work) says, and say when it is
   done.
+- **Report time so far as measured, as a clock reading, every time.**
+  [Dividing the work](#dividing-the-work) sets the format (1:13), but in
+  #29 and #30 reports drifted into prose ("about 3½ minutes"), and one
+  gave a guess: "0:30" for a round about ten seconds old, read from a
+  watcher that counted from its own start, not the round's. The
+  maintainer had to ask twice. Take the time from a recorded start, such
+  as a watcher printing each running agent's time since its state file
+  was created; and when several pieces of work run at once, give each its
+  own clock rather than one number.
 - **Watch running work more often than you report it.** Reporting to the
   maintainer about once a minute is enough, but the work itself is
   checked about every 15 seconds, as [Dividing the
