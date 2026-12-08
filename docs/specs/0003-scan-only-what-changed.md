@@ -174,7 +174,8 @@ check: how a reviewer tells it is met.
   for each check: a change only to files it doesn't read skips; a change
   to a file it reads scans; a change to one of its own files scans; a file
   added and removed again within the branch scans (it is in the history);
-  and each can't-tell case of R4 scans. Each negative test fails for the
+  a file whose name has an accent or a space, in a path the check reads,
+  scans; and each can't-tell case of R4 scans. Each negative test fails for the
   reason it tests. A job whose decision step gives no answer, or one under
   another name, scans: its steps are skipped only on an explicit `skip`.
   In CI, the decision proves itself before it is trusted: given a sample
@@ -220,8 +221,10 @@ checks"), and this change gives no new way to do so.
 - A script, `.github/scripts/scan-needed.sh` (name to be settled in the
   build), takes a check's name and the event, finds the base (R2), lists
   the files changed and those in every commit between (with
-  `--no-renames`, and `--remerge-diff` for merges), and prints `scan` or
-  `skip`, with the reason. Any error prints `scan` (R4).
+  `--no-renames`, `--remerge-diff` for merges, and names read
+  NUL-separated with `core.quotePath=false`, so a name with an accent
+  isn't quoted and missed), and prints `scan` or `skip`, with the
+  reason. Any error prints `scan` (R4).
 - The definitions of what each check reads move into one file the scan
   script and the decision both read (R3), extending what
   `.github/scripts/security-scan.sh`'s `pick` patterns and
