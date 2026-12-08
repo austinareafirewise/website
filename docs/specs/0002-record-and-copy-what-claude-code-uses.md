@@ -354,7 +354,10 @@ used whenever one might apply and that they override default behaviour.
   - *Check:* run the tests: each passes, and each failing case fails with
     its own message and exit code; run the script on the maintainer's
     computer once R1, R2 and R4 are in place: exit 0, and its output holds
-    no absolute path, user name or email address.
+    no absolute path, user name or email address. Seen in the repository
+    as the pull request that builds the later changes leaves it, except
+    the run on the maintainer's computer, recorded in that pull request's
+    description.
 
 - **R6. Running the check, and recording what it finds.** CLAUDE.md's step
   at the start of every pull request ([Nothing waits outside the
@@ -411,7 +414,8 @@ used whenever one might apply and that they override default behaviour.
   - *Check:* read CLAUDE.md, docs/08 §2.3 and the document for these
     steps, one for each kind of difference, one for the script being
     unable to look, and for how a pull request adding or re-pinning a copy
-    names spec 0002 and R2.
+    names spec 0002 and R2. Seen in the repository as the pull request
+    that builds the later changes leaves it.
 
 - **R7. Links and records.** `docs/08-making-changes.md` §1 and
   `docs/README.md` link the document, and it names the record files.

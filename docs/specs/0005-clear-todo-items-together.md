@@ -124,7 +124,7 @@ ADRs are kept or how pull requests are written:
     request", step 2 ("proposed as pull requests of their own"); the
     lesson "Clear as many TODO.md items in one pull request as it can
     carry", which says the rules are being changed, to say they were;
-    TODO.md's T46 and T90; the comments in `.github/scan/README.md`,
+    TODO.md's T46, T55 and T90; the comments in `.github/scan/README.md`,
     `.github/scripts/security-scan.sh` and
     `.github/workflows/security-scan.yml` that say a scanner moves to
     gate in a pull request of its own.
@@ -134,10 +134,13 @@ ADRs are kept or how pull requests are written:
     in a pull request of specs and ADRs) and "Recording decisions" (an
     ADR comes in the spec pull request that needs it or in a pull
     request of specs and ADRs; work stops until it merges in a pull
-    request without the implementation).
+    request without the implementation); README.md's "How a change goes
+    live" ("agreed and reviewed in its own pull request before the code
+    is written"), to say a pull request without the code.
   - *Kept, with the reason they already give:* a new reference copy or
     pin (CLAUDE.md, "Recording decisions"; `docs/claude-code-setup.md`;
-    spec 0002, R2 and R6; TODO.md, T95), since its third-party text is
+    spec 0001, R12; spec 0002, R2 and R6; TODO.md, T88 and T95), since
+    its third-party text is
     read in full; a change a correction's check reports as doing more
     than correct (CLAUDE.md, "Specifying a change"), which leaves the
     correction route; docs/08 §1.3 (code in a pull request after its
@@ -145,13 +148,18 @@ ADRs are kept or how pull requests are written:
     `docs/reviewing/README.md`, which describe reviewing an ADR that
     comes without a spec, not a rule that it must.
   - *Not changed, as records of an earlier date:* CHANGELOG.md, ADR 0004,
-    spec 0001's 2026-12-07 decisions and its rollback of the 2026-12-07
-    change to R4, and "Until …" notes.
-  - *Check:* `git grep -n -i -E "of (its|their) own" -- ':!vendor'
-    ':!.claude/skills' ':!CHANGELOG.md'`, run and quoted, finds no rule
-    asking for a pull request of its own other than the kept and
-    unchanged places above. Seen in the repository as the pull request
-    leaves it.
+    spec 0001's 2026-12-07 decisions, its note on the later change to R4
+    and that change's rollback, and "Until …" notes.
+  - *Not a rule:* this spec and ADR 0008, which quote the old rule, and
+    a spec's "own pull request" that sets its status (spec 0001, R2).
+  - *Check:* a search of every tracked Markdown, shell and workflow file
+    outside `vendor/`, `.claude/skills/` and CHANGELOG.md, with each
+    file's lines joined first, as CLAUDE.md's lesson "A search for a
+    phrase in Markdown misses it wherever a line wraps" says, for "of its
+    own", "of their own" and "own pull request", in any case, run and
+    its hits quoted, finds each hit among the kept, unchanged and
+    not-a-rule places above, and none among the changed ones. Seen in
+    the repository as the pull request leaves it.
 - **R3. Spec and ADR file names.** Every spec is
   `docs/specs/SPEC-NNNN-<slug>.md` and every ADR
   `docs/decisions/ADR-NNNN-<title>.md`, as spec 0001's R1 and R14 now
@@ -160,11 +168,16 @@ ADRs are kept or how pull requests are written:
   "Where specs live" and "Where ADRs live", and the patterns in
   `docs/reviewing/` follow. A spec's details file is
   `.claude/state/specs/SPEC-NNNN-details.md`. `README.md` and
-  `TEMPLATE.md` in each folder keep their names.
+  `TEMPLATE.md` in each folder keep their names. The bodies of ADRs
+  already accepted (0001 to 0007) are left as they are, since only an
+  accepted ADR's status line is ever edited (CLAUDE.md, "Recording
+  decisions"): the paths they name are a record of what was true when
+  they were accepted, written as code, not links, so none breaks.
   - *Check:* `ls docs/specs docs/decisions` shows only `SPEC-` and
     `ADR-` files besides `README.md` and `TEMPLATE.md`;
-    `git grep -n -E '(specs|decisions)/<?([0-9]{4}|NNNN)-|\]\([0-9]{4}-'`
-    finds nothing outside CHANGELOG.md; every relative link in the
+    `git grep -n -E '(specs|decisions)/<?([0-9]{4}|NNNN)-|\]\([0-9]{4}-'
+    -- ':!CHANGELOG.md' ':!docs/decisions/ADR-000[1-7]-*'` finds
+    nothing; every relative link in the
     repository's Markdown to a file in either folder resolves (a script
     run and its output quoted, exit 0, with the count of links checked);
     `git log --follow` on a renamed file shows its history before the
@@ -183,18 +196,29 @@ ADRs are kept or how pull requests are written:
   items it clears, by ID; follow-ups; and the review log; with a
   reminder that CHANGELOG.md and TODO.md are updated in the change
   itself, and that the text is public. It points to CLAUDE.md for each
-  rule rather than restating it.
-  - *Check:* the file has each section and pointer. That GitHub fills a
-    new pull request's description from it is seen only after the merge:
-    the next pull request opened records it in its description.
+  rule rather than restating it. Since `gh pr create` reads it only when
+  asked (CLAUDE.md's lesson on `gh pr create` and the template), each
+  process that opens a pull request names it: CLAUDE.md's "Keeping state
+  on local disk" says a session drafts a description's file from the
+  template, and docs/08 §2.3 gives `gh pr create --template
+  .github/pull_request_template.md` in place of `--fill`.
+  - *Check:* the file has each section and pointer, and CLAUDE.md and
+    docs/08 §2.3 name it, both seen in the repository as the pull
+    request leaves it. That it is used is seen only after the merge: the
+    next pull request opened has each of the template's headings in its
+    description, in order, which that pull request records in its
+    description.
 - **R6. Why each ruleset setting is on.** docs/08 §2.4 says, for each
   setting it lists, why it is on, with the reasons the maintainer gave
-  (Decisions), and how a branch that has
+  (Decisions). It also lists the setting the live ruleset has and §2.4
+  leaves out, an extra approval required for changes no one is
+  attributed with (`require_extra_approval_for_unattributed_changes`),
+  with its reason (Open questions). It says how a branch that has
   fallen behind `main` is brought up to date: by merging `main` into it,
   with no force-push, as CLAUDE.md's lesson "A push runs the workflows in
   the pushed commit" says.
-  - *Check:* each setting in §2.4 has its reason, matching Decisions,
-    and §2.4 says how a branch is brought up to date. Seen in the
+  - *Check:* each setting in §2.4, the one added included, has its
+    reason, matching Decisions, and §2.4 says how a branch is brought up to date. Seen in the
     repository as the pull request leaves it.
 - **R7. What came before.** Each rule R1 to R4 changes says what was done
   before and why it changed, as "Keeping the documents right" asks:
@@ -244,13 +268,14 @@ after it.
 
 - Renamed: every spec and ADR in `docs/specs/` and `docs/decisions/`
   (R3).
-- Changed: CLAUDE.md (R1–R3, R7); TODO.md (T46, T90, rows cleared);
+- Changed: CLAUDE.md (R1–R3, R5, R7); TODO.md (T46, T55, T90, rows
+  cleared);
   `docs/specs/README.md`, `docs/specs/TEMPLATE.md`,
   `docs/decisions/README.md`, `docs/decisions/TEMPLATE.md` (R3, R4);
   `docs/reviewing/spec-review.md`, `adr-review.md`, `code-review.md`,
   `fact-check.md` (R3's patterns, and spec 0001's R4 change);
-  `docs/08-making-changes.md` §2.4 (R6) and any part found out of step
-  (R8); `.github/scan/README.md`, `.github/scripts/security-scan.sh`,
+  `docs/08-making-changes.md` §2.3 (R5), §2.4 (R6) and any part found
+  out of step (R8); README.md's "How a change goes live" (R2); `.github/scan/README.md`, `.github/scripts/security-scan.sh`,
   `.github/workflows/security-scan.yml` (comments, R2); every Markdown
   file linking a spec or ADR (R3); CHANGELOG.md.
 - New: `.github/pull_request_template.md` (R5).
@@ -273,8 +298,11 @@ ADR 0008 with a new ADR.
 
 ## Open questions
 
-None. Every question the draft left open was answered by the maintainer
-on 2026-12-08 (Decisions).
+1. R6: why the ruleset requires an extra approval for changes no one is
+   attributed with (`require_extra_approval_for_unattributed_changes`),
+   a setting docs/08 §2.4 doesn't yet list. Asked of the maintainer on
+   2026-12-08, after review round 1. The other questions the draft left
+   open were answered by the maintainer on 2026-12-08 (Decisions).
 
 ## Follow-ups
 

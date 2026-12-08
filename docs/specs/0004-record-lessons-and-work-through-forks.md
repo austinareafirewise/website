@@ -107,7 +107,7 @@ working aids, not records.
     them; steps 5 and 8, "When to stop" and
     "Nothing waits outside the repository" agree with it; the words "as
     soon as possible" no longer appear in it or in the opening of
-    "Lessons learned"; the exception is still there.
+    "Lessons learned"; the exception is still there. Seen in the repository as the pull request that builds it leaves it.
 - **R2. One wording.** The opening of "Lessons learned" says the same as
   R1 in brief, pointing to the ground rule, rather than wording the rule a
   second way.
@@ -149,12 +149,14 @@ working aids, not records.
   stay with the main session too: a fork that needs one asks the main
   session to run it. A throwaway clone under the scratch folder, which no
   one else uses, is outside this rule. While a fresh reviewer reads the
-  checkout (a review round or a check of facts), nothing changes it: no
-  commit, and none of those git commands; a lesson or TODO.md item found
+  checkout (a review round or a check of facts), no one changes it: no
+  commit, no edit to a tracked file, and none of those git commands;
+  files under `.claude/state/`, which git ignores, are outside this. A
+  lesson or TODO.md item found
   meanwhile is noted in `.claude/state/session.md` and committed once
   the round ends, as under a fork's hold.
   - *Check:* the part says each of these, the git commands and the
-    reviewer's round included.
+    reviewer's round included. Seen in the repository as the pull request that builds it leaves it.
 - **R6. What fresh subagents keep.** The same part says that review
   rounds and checks of facts are not forked, pointing to "Reviewing a pull
   request", step 1, rather than restating its rule, and that reading a
@@ -185,7 +187,7 @@ working aids, not records.
   - *Check:* the part says so, each kind of work's list and the time
     formats included; the ground rule points to it; no other place in
     CLAUDE.md gives a different interval, format or list, or has the
-    main session read a reviewer's state file.
+    main session read a reviewer's state file. Seen in the repository as the pull request that builds it leaves it.
 - **R8. Forks keep state too.** "Keeping state on local disk", under
   "Agents do the same", says it covers forks: each fork's directive names
   its own state file, which it writes before it starts.

@@ -148,7 +148,7 @@ check: how a reviewer tells it is met.
   won't be built still merges, with its status set to *withdrawn* and the
   reason. `docs/specs/README.md` lists every spec with its status.
   - *Check:* this file and the index exist; CLAUDE.md says specs are never
-    deleted and withdrawn specs still merge.
+    deleted and withdrawn specs still merge. Seen in the repository as the pull request that builds it leaves it.
 - **R2. Status.** A spec's first lines give its status: *draft*;
   *approved*; *implemented*; *withdrawn* (with the reason); or *superseded
   by NNNN*. Its own pull request sets *approved*, in the spec and in the
@@ -170,11 +170,15 @@ check: how a reviewer tells it is met.
   negative tests included; Rollout and rollback (whether it publishes the
   site, needs AWS access or a setting changed); Open questions; Follow-ups
   known when it was written. A section that doesn't apply says "None".
-  Each acceptance check says whether it can be seen in the repository as
-  the pull request leaves it, or only after the merge, and, for one seen
-  only after the merge, where its evidence will be recorded.
+  Each acceptance check of a spec written, or of a requirement added or
+  amended, from the pull request of spec 0005 on, says whether it can be
+  seen in the repository as the pull request leaves it, or only after the
+  merge, and, for one seen only after the merge, where its evidence will
+  be recorded; checks written before then are left as they are.
   - *Check:* the template exists with that header and those sections, and
-    asks each acceptance check when it can be seen; this spec follows it.
+    asks each acceptance check when it can be seen; this spec follows it,
+    and each check added or amended in the pull request of spec 0005 says
+    when it can be seen. Seen in the repository as the pull request that builds it leaves it.
 - **R4. When a spec is needed.** Every change needs an approved spec before
   its code is written, except: a typo or wording fix that changes no meaning;
   a revert of a merged change (docs/08 §2.5); a commit brought in under
@@ -255,7 +259,7 @@ check: how a reviewer tells it is met.
     it reports as doing more than correct has been taken out;
     `docs/reviewing/fact-check.md` names corrections where it lists the
     pull requests that need only a check of facts; and "When to stop"
-    no longer uses "corrections" for anything but R4's.
+    no longer uses "corrections" for anything but R4's. Seen in the repository as the pull request that builds it leaves it.
 - **R5. A spec about a weakness that isn't fixed.** The spec names the
   area that needs work in general terms only, as TODO.md does; its
   requirements and checks are written so they don't describe the
@@ -303,7 +307,8 @@ check: how a reviewer tells it is met.
   that merges a spec as *withdrawn* needs the maintainer's approval and a
   check of its factual claims.
   - *Check:* CLAUDE.md states it; this spec merges before the pull request
-    that builds it.
+    that builds it. Seen in the repository as the pull request that
+    builds it leaves it, and in its history.
 - **R9. Building against a spec.** An implementation pull request names its
   spec and the requirement IDs it builds; its reviewers get the spec and
   the accepted ADRs it names as their yardstick. When a review finding may
@@ -410,7 +415,7 @@ check: how a reviewer tells it is met.
   good, whatever its status. `docs/decisions/README.md` lists every ADR
   with its status.
   - *Check:* the folder and its index exist; CLAUDE.md says ADRs are never
-    deleted.
+    deleted. Seen in the repository as the pull request that builds it leaves it.
 - **R15. What an ADR holds.** `docs/decisions/TEMPLATE.md` follows MADR
   4.0.0: front matter (status, date, decision-makers, consulted,
   informed); title; Context and Problem Statement; Decision Drivers;
@@ -445,7 +450,7 @@ check: how a reviewer tells it is met.
   a change of mind is a new ADR that supersedes it, and the old one's
   status line is the only edit made to it.
   - *Check:* CLAUDE.md states it; ADRs 0001 to 0004 come in this pull
-    request.
+    request. Seen in the repository as the pull request that builds it leaves it.
 - **R18. Claude and reviewers use ADRs, and CLAUDE.md comes first.**
   CLAUDE.md tells Claude to read, before changing anything, the accepted
   ADRs (listed in `docs/decisions/README.md`) that bear on it, and to propose an ADR when a change makes a decision R16
@@ -458,7 +463,7 @@ check: how a reviewer tells it is met.
   review, CLAUDE.md wins, except where an accepted ADR adopts SeniorGate's
   rule (ADR 0004: the review cap and leaving out of nits, R11), and that `seniorgate-core`'s optional gate step
   doesn't apply, since its script isn't copied.
-  - *Check:* CLAUDE.md and the code and spec briefs say so.
+  - *Check:* CLAUDE.md and the code and spec briefs say so. Seen in the repository as the pull request that builds it leaves it.
 - **R19. Decisions made before this spec.** A TODO.md item lists the
   decisions made before this spec that need ADRs (among them: a static site
   on Amplify; Lambdas deployed by hand; nothing loaded from others'
@@ -466,7 +471,7 @@ check: how a reviewer tells it is met.
   pull requests; independent review rounds), to be written in pull
   requests that only add or change specs or ADRs, several to one where
   they can share a review.
-  - *Check:* the TODO.md item exists with that list.
+  - *Check:* the TODO.md item exists with that list. Seen in the repository as the pull request that builds it leaves it.
 
 ### Documents
 
