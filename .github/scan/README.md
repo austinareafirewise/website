@@ -91,7 +91,9 @@ A pull request that moves a pin shows the new version's findings in its own
 run, so read that run before merging. Moving Semgrep or its rules can also
 make entries in `semgrep-allowed.txt` stale, or bring findings it doesn't
 list: run `.github/scripts/scan-locally.sh semgrep` to see each with its
-hash, and update the list in the same pull request.
+hash, and update the list in the same pull request. Then check each row of
+[Dependabot alerts on the scanners'
+dependencies](#dependabot-alerts-on-the-scanners-dependencies) again.
 
 ## Dependabot alerts on the scanners' dependencies
 
@@ -109,11 +111,11 @@ real when the tool moves the package itself.
 
 | Package | Comes with | What the tool uses it for | Why our scans don't reach the affected code | Dismissal reason | Cleared for real by |
 | --- | --- | --- | --- | --- | --- |
-| `mcp` | Semgrep | Its MCP server (`semgrep mcp`) | We run only `semgrep scan` (`.github/scripts/security-scan.sh`); nothing else imports it | `not_used` | A Semgrep release that moves `mcp` to 1.30.0 or later |
+| `mcp` | Semgrep | Its MCP server and client (`semgrep mcp`) | `semgrep scan` imports it at start-up but starts no MCP server or client, and we run only `semgrep scan` (`.github/scripts/security-scan.sh`) | `not_used` | A Semgrep release that moves `mcp` to 1.30.0 or later |
 | `opentelemetry-api` | Semgrep | Tracing | Tracing is only switched on by `--trace`, which we don't pass, and no trace context is handed to it | `not_used` | Semgrep 1.188.0 or later (T103) |
 | `wcmatch` | Semgrep | Matching file paths against include and exclude patterns | It is used, but only on our own repository's paths, against patterns from our command line and the pinned rules folders, none with more than two `*` in one part of a path | `tolerable_risk` | A Semgrep release that moves `wcmatch` to 11.2 or later |
 | `asteval` | Checkov | Working out Terraform variables | We run `--framework cloudformation` only | `not_used` | A Checkov release that moves `asteval` to 1.0.9 or later |
-| `ecdsa` | Checkov | Verifying external checks it downloads | We pass `--skip-download` and use no external checks | `not_used` | A fixed `ecdsa` release, which doesn't exist yet |
+| `ecdsa` | Checkov | Verifying the signatures of external checks (`--external-checks-public-key`) | We pass no external checks and no public key | `not_used` | A fixed `ecdsa` release, which doesn't exist yet |
 
 Each row holds only while the scan is run as it is now. Whenever a pin
 moves, or the scan's command line changes (a flag removed, a framework or
