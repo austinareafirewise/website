@@ -561,9 +561,9 @@ brings something new that it reads (§4.1; spec 0003):
 | Scanner | Scans when the push changes |
 | --- | --- |
 | actionlint | a workflow, a local action's `action.yml` (it checks a workflow's inputs against it), or a configuration file it would load by itself |
-| shellcheck | a shell script (by name or by its first line), or a file one sources; and always, when a source can't be placed (one later on its line, one written with a variable, one outside the checkout or not tracked) |
+| shellcheck | a shell script (by name or by its first line), or a file one sources, at any level; and always, when a source can't be placed (one later on its line, one written with a variable, one outside the checkout or not tracked) |
 | TruffleHog | anything: it reads every commit, even one that changes no file |
-| cfn-lint, Checkov | a CloudFormation template, or a configuration file either would load |
+| cfn-lint, Checkov | a CloudFormation template, a file named like one that isn't text (the scan refuses it), or a configuration file either would load |
 | Bandit | Python (by name or by its first line) |
 | zizmor | anything under `.github/`, or a configuration file it would load |
 | Semgrep | JavaScript, Python, shell, HTML or YAML, or a script known by its first line |

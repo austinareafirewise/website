@@ -259,6 +259,18 @@ class DecisionTest(unittest.TestCase):
                 r.commit({path: "changed\n"})
                 self.assertScans(r.run("accessibility"), f"{path} changed")
 
+    def test_a_template_named_file_that_isnt_text_scans_cfn_lint_and_checkov(self):
+        # The scan refuses it ("isn't text"), so the decision must not skip it.
+        r = self.repo()
+        r.branch()
+        p = r.clone / "infra/queue.json"
+        p.write_bytes('{"AWSTemplateFormatVersion": "2010-09-09"}\n'.encode("utf-16"))
+        git(r.clone, "add", "-A")
+        git(r.clone, "commit", "-q", "-m", "utf-16")
+        for check in ("cfn-lint", "checkov"):
+            with self.subTest(check=check):
+                self.assertScans(r.run(check), "infra/queue.json changed")
+
     def test_a_script_known_only_by_its_first_line_scans_shellcheck(self):
         r = self.repo()
         r.branch()
@@ -327,6 +339,14 @@ class DecisionTest(unittest.TestCase):
         r.branch()
         r.commit({"docs/guide.md": "changed\n"})
         self.assertScans(r.run("shellcheck"), "can't be told")
+
+    def test_a_file_sourced_at_a_second_level_scans_shellcheck(self):
+        # shellcheck follows a sourced file's own sources too.
+        r = self.repo({"scripts/two.sh": "#!/bin/bash\n. lib/first\necho \"$y\"\n",
+                       "lib/first": ". lib/second\n", "lib/second": "y=1\n"})
+        r.branch()
+        r.commit({"lib/second": "z=1\n"})
+        self.assertScans(r.run("shellcheck"), "lib/second changed")
 
     def test_a_source_later_on_its_line_scans_shellcheck(self):
         forms = {"after &&": "[ -f lib/x ] && . lib/x\n",
@@ -632,6 +652,15 @@ class ShellcheckRefusalTest(unittest.TestCase):
         self.assertNotIn("isn't a tracked text file", out)
         self.assertIn("searching every text file", out)
         self.assertIn("a shellcheck disable directive found", out)
+
+    def test_a_directive_in_a_file_sourced_at_a_second_level_fails(self):
+        write(self.repo, "lib/common", ". lib/deeper\nx=1\n")
+        write(self.repo, "lib/deeper", "# shellcheck disable=SC2034\ny=1\n")
+        code, out = self.scan()
+        self.assertEqual(code, 1, out)
+        self.assertIn("a shellcheck disable directive found", out)
+        self.assertIn("lib/deeper", out)
+        self.assertNotIn("searching every text file", out)
 
     def test_a_directive_in_markdown_is_not_searched(self):
         write(self.repo, "docs/guide.md", "# shellcheck disable=SC2034\n")

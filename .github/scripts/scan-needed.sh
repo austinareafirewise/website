@@ -110,15 +110,12 @@ find_sourced() {  # commit...
         while IFS= read -r -d '' path; do
             path="${path#"$dir"/}"
             if [ ! -f "$dir/$path" ] || ! is_text_file "$dir/$path"; then continue; fi
-            if [[ "$path" =~ $shellcheck_re ]] || is_shell "$dir/$path"; then scripts+=("$dir/$path"); fi
+            if [[ "$path" =~ $shellcheck_re ]] || is_shell "$dir/$path"; then scripts+=("$path"); fi
         done < "$work/candidates-$c"
         [ "${#scripts[@]}" -gt 0 ] || continue
-        if ! sourced_files "${scripts[@]}" > "$work/sourced-$c"; then sources_unresolved=1; fi
-        while IFS= read -r path; do
-            sourced_set[$path]=1
-            # A source the commit doesn't track can't be told either.
-            [ -f "$dir/$path" ] || sources_unresolved=1
-        done < "$work/sourced-$c"
+        # At every level; a source the commit doesn't track can't be told.
+        if ! sourced_closure "$dir" "${scripts[@]}" > "$work/sourced-$c"; then sources_unresolved=1; fi
+        while IFS= read -r path; do sourced_set[$path]=1; done < "$work/sourced-$c"
     done
 }
 

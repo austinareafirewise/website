@@ -22,14 +22,15 @@ Work from before this file started is in the git history.
   Accessibility check pulls its browser image in a step after the decision
   (`.github/a11y/run-in-container.sh`) instead of at job set-up.
   shellcheck's disable directive is now refused in the files shellcheck
-  reads and the files they source, not in every text file, unless a source
-  can't be placed. Tests in `scripts/tests/test_scan_needed.py`. CLAUDE.md
-  gains the rule, and docs/08, both READMEs, CLAUDE.md's row 1, T6 and T71
-  say when each check scans, actionlint included for the local actions it
-  loads. Spec 0003 is now *implemented*. Also records the Monitor and
-  TaskStop tools in `docs/claude-code-setup.md`, and adds T108 (name spec
-  and ADR files by their kind), as the maintainer asked, and brings T43's
-  estimate of Actions minutes up to date.
+  reads and the files they source, at every level, not in every text file,
+  unless a source can't be placed. Tests in
+  `scripts/tests/test_scan_needed.py`. CLAUDE.md gains the rule, and
+  docs/08, both READMEs, CLAUDE.md's row 1, T6 and T71 say when each check
+  scans, actionlint included for the local actions it loads. Spec 0003 is
+  now *implemented*. Also records the Monitor and TaskStop tools in
+  `docs/claude-code-setup.md`, and adds T108 (name spec and ADR files by
+  their kind), as the maintainer asked, and brings T43's estimate of
+  Actions minutes up to date.
 - **Spec 0003: scan only what changed**
   ([#23](https://github.com/austinareafirewise/website/pull/23)). Specifies
   T106: no CI check scans when there is nothing new for it to scan, as the

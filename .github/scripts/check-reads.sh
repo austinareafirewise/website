@@ -109,6 +109,31 @@ sourced_files() {  # script files (readable copies)...
     return "$rc"
 }
 
+# Every file the given scripts source, at every level: shellcheck follows a
+# sourced file's own sources too. Paths are relative to the folder given,
+# which holds the files as one commit has them, as are the scripts named.
+# Prints each sourced path once. Returns 1 when what is read can't be told:
+# sourced_files says so, or a source isn't a file in that folder.
+sourced_closure() {  # folder script...
+    local top="$1" path rc=0 out
+    shift
+    local -A seen=()
+    local -a todo=() next
+    for path in "$@"; do seen[$path]=1; todo+=("$top/$path"); done
+    while [ "${#todo[@]}" -gt 0 ]; do
+        out="$(sourced_files "${todo[@]}")" || rc=1
+        next=()
+        while IFS= read -r path; do
+            [ -n "$path" ] && [ -z "${seen[$path]:-}" ] || continue
+            seen[$path]=1
+            printf '%s\n' "$path"
+            if [ -f "$top/$path" ] && is_text_file "$top/$path"; then next+=("$top/$path"); else rc=1; fi
+        done <<< "$out"
+        todo=("${next[@]}")
+    done
+    return "$rc"
+}
+
 # A file of the check's own: its workflow, the scripts it runs, its
 # configuration, allow-lists, pinned versions, this file, and the decision.
 is_own_file() {  # check path
@@ -155,7 +180,12 @@ check_reads() {  # check path [content-file]
         shellcheck)
             { [[ "$path" =~ $shellcheck_re ]] || [ -n "${sourced_set[$path]:-}" ] || by_content "$content" is_shell; } && hit=0 ;;
         cfn-lint|checkov)
-            { in_list "$path" "${template_refused[@]}" || { [[ "$path" =~ $template_re ]] && by_content "$content" is_template; }; } && hit=0 ;;
+            # A template's name with content that isn't text is counted: the
+            # scan refuses such a file, so it must not be skipped.
+            if in_list "$path" "${template_refused[@]}"; then hit=0
+            elif [[ "$path" =~ $template_re ]]; then
+                if [ -z "$content" ] || ! is_text_file "$content" || is_template "$content"; then hit=0; fi
+            fi ;;
         bandit)
             { [[ "$path" =~ $bandit_re ]] || by_content "$content" is_python; } && hit=0 ;;
         zizmor)

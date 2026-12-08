@@ -465,11 +465,11 @@ EOF
   shellcheck)
     pick "$shellcheck_re" is_shell; targets=("${picked[@]}")
     # Its disable directive is refused in the files shellcheck reads: the
-    # scripts and the files they source, which it follows. When a source
-    # can't be told, or isn't a tracked text file, in every text file, as
-    # before spec 0003.
+    # scripts and the files they source, at every level, which it follows.
+    # When a source can't be told, or isn't a tracked text file, in every text
+    # file, as before spec 0003.
     told=""
-    if sourced_files "${targets[@]}" > "$work/sourced"; then told=1; fi
+    if sourced_closure . "${targets[@]}" > "$work/sourced"; then told=1; fi
     mapfile -t sourced < "$work/sourced"
     declare -A seen_text=()
     texts=()
