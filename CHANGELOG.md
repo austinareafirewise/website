@@ -20,7 +20,8 @@ Work from before this file started is in the git history.
   no longer waits on T87. Also adds T103 and T104 (the Dependabot alerts on
   the scanners' dependencies) and T106 (running the Accessibility check in
   full only when what it checks has changed), brought in under "Nothing
-  waits outside the repository".
+  waits outside the repository", and a lesson from its check of facts:
+  check what an update fixes against releases we may use now.
 - **Build spec 0001's corrections exception**
   ([#21](https://github.com/austinareafirewise/website/pull/21)). Builds
   spec 0001's R4 as changed in #20: CLAUDE.md's "Specifying a change" now
