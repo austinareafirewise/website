@@ -1120,6 +1120,14 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   failed too, and the run seemed to show the wrong tests failing. Change
   the one behaviour under test, and keep everything else, messages
   included.
+- **Close a Terminal tab once its run is done.** The app's Terminal
+  panel holds only so many tabs, and an agent can't close tabs it didn't
+  open: on 2026-12-08 a forked agent found no tab free, ran its long
+  command in the background instead, out of the maintainer's sight, and
+  its shell printed `child setpgid (...): Operation not permitted`, a
+  harmless notice that it couldn't give the command a process group of
+  its own (the command still ran). Close each tab when its run ends, so
+  the next one can run where it can be watched.
 - **Wait on what a command actually writes.** A background wait for a
   line its script never printed (an `EXIT` line, when the script ended
   on another) waited for ever, and showed as a task still running. Key a
