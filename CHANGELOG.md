@@ -8,6 +8,23 @@ Work from before this file started is in the git history.
 
 ## 2026-12-08
 
+- **Amend spec 0003: what shellcheck reads**
+  ([#25](https://github.com/austinareafirewise/website/pull/25)). As the
+  maintainer decided while #24 built spec 0003, the spec now has
+  shellcheck count as reading every file except those of a listed set of
+  kinds that can't be shell (Markdown, web pages, Python and PowerShell,
+  data and configuration, pictures, audio, video, fonts, documents,
+  archives, plain lists and git's own files), unless a file's first line
+  runs a shell, instead of the files the scripts source, which three
+  review rounds of #24 each found a way to miss (R3). A script that
+  sources a file of a listed kind is an accepted limit. The spec also
+  records that TruffleHog keeps scanning every push with a commit, as it
+  reads commit messages too; the change T109 asked for (added in #24: that
+  TruffleHog skip a push whose commits change no file) is dropped. Also
+  adds lessons to CLAUDE.md (TruffleHog reads commit messages; check what
+  a tool does before stating it), and T112 (sharpening the rule on
+  recording lessons), at the maintainer's request, and says that T101
+  needs a spec.
 - **Spec 0003: scan only what changed**
   ([#23](https://github.com/austinareafirewise/website/pull/23)). Specifies
   T106: no CI check scans when there is nothing new for it to scan, as the
