@@ -830,6 +830,9 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   and with `-G3:1` an embedded picture's tags get keys of their own
   (`Doc1:IFD0:Artist`) instead of overwriting the outer file's.
 - TruffleHog's `--exclude-paths` drops those paths from every commit it reads.
+- TruffleHog's git source scans each commit's message, author and
+  committer as well as its changes, even for a commit that changes no
+  file (3.99.7; its issue 2683).
 - Bandit applies its default excludes (`.tox`, `__pycache__` and others)
   even to files named on its command line; `-x ''` turns them off. Its
   report names a relative path with `./` in front.
@@ -1004,6 +1007,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 
 ### Writing and reviewing
 
+- **Check what a tool does before a decision rests on it.** The
+  maintainer was told, from memory, that TruffleHog reads only what
+  commits change; a spec amendment was drafted on that, and its first
+  review found in TruffleHog's source that it reads commit messages too.
+  Read the pinned version's source or run it, and say which, before
+  stating what a tool reads.
 - **Comments and docs drift from the code**, and this repository has had
   several confident, wrong ones ("can't be skipped", "looks inside .docx",
   "the hooks don't run for merge", "the repository is private"). Test each
