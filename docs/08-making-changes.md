@@ -472,14 +472,23 @@ The checks run in three places:
 | Where | When | Checks |
 | --- | --- | --- |
 | Your computer (`.githooks/`) | each `git commit`, once turned on | staged files, documents, the commit message |
-| GitHub (**Check for secrets**) | each push of any branch | the pushed commits including merges, their messages, documents |
-| GitHub (**Security scan**) | each push of any branch | nine scanners over the workflows, scripts, templates, code, history and media (§4.3) |
-| GitHub (**Accessibility check**) | each push of any branch | every page under `src/`, in a browser (§4.4) |
+| GitHub (**Check for secrets**) | each push of any branch that brings a commit | the pushed commits including merges, their messages, documents |
+| GitHub (**Security scan**) | each push of any branch, each scanner only when the push changes something it reads; all of them weekly on `main` | nine scanners over the workflows, scripts, templates, code, history and media (§4.3) |
+| GitHub (**Accessibility check**) | each push of any branch that changes something under `src/` or the check itself; weekly on `main` | every page under `src/`, in a browser (§4.4) |
 | The deploy (**Deploy to Amplify**) | before every publish of the site | everything under `src/`, as it is about to go live |
 
 The GitHub checks, **Check for secrets**, the `(gate)` jobs of **Security
 scan** and **Accessibility check**, are the ones a pull request must pass
-(§2.4), and they run whether or not anyone turned the hooks on. The hooks add
+(§2.4), and they run whether or not anyone turned the hooks on. Each
+runs on every push, as a pull request needs its result, but first decides
+whether the push brings anything new for it to read (spec 0003): on a
+branch, anything changed since it left `main`; on `main`, anything since
+the commit before the push. What each check reads is defined in
+`.github/scripts/check-reads.sh`, and a change to a check's own files (its
+workflow, scripts, configuration or pins) always counts. With nothing new,
+the job's first step logs `skip:` with the commits compared, and the job
+passes without scanning; when it can't tell, it logs `scan:` with the
+reason and scans in full. The hooks add
 catching a mistake before it leaves your computer at all. They don't run for
 everything: a `git merge` with no conflict runs only the commit-message hook,
 and a `cherry-pick`, `revert` or plain `rebase` with no conflict runs neither
@@ -529,7 +538,7 @@ hooks and the checks agree.
 
 ### 4.3 The security scan
 
-**Security scan** runs nine scanners on every push, one job each, so no one
+**Security scan** runs nine scanners, one job each, so no one
 needs them on their own computer to check a change (to list a new Semgrep
 finding as harmless, run Semgrep locally with
 `.github/scripts/scan-locally.sh semgrep`, which prints the hash the list
@@ -546,6 +555,39 @@ way too until 2026-11-02, while its findings were triaged; the ones judged
 harmless are now listed, each with its reason, in
 `.github/scan/semgrep-allowed.txt`, and anything else fails the job.
 
+Every job runs on every push, but each scanner scans only when the push
+brings something new that it reads (§4.1; spec 0003):
+
+| Scanner | Scans when the push changes |
+| --- | --- |
+| actionlint | a workflow, any `action.yml` or `action.yaml` in any folder (a workflow can use a local action from anywhere, and actionlint checks the workflow's inputs against it), or a configuration file it would load by itself |
+| shellcheck | any file except those of kinds that can't be shell (Markdown, web pages, styles and their scripts, Python, PowerShell, JSON, YAML, TOML, XML, pictures, audio, video, fonts, documents, archives, `.txt` and `.in` lists, and git's `.gitignore`, `.gitattributes` and `.gitkeep`; the full list is in spec 0003's R3 and in `.github/scripts/check-reads.sh`); a file of those kinds still counts when its first line runs a shell. A script can source a file of any name, which shellcheck follows; until 2026-12-08 the files sourced were found from the scripts' own lines, which review kept finding ways to miss (spec 0003, as amended in #25). |
+| TruffleHog | anything: it reads every commit, even one that changes no file |
+| cfn-lint, Checkov | a CloudFormation template, a file named like one that isn't text (the scan refuses it), or a configuration file either would load |
+| Bandit | Python (by name or by its first line) |
+| zizmor | anything under `.github/`, or a configuration file it would load |
+| Semgrep | JavaScript, Python, shell, HTML or YAML, or a script known by its first line |
+| exiftool | a picture, sound, video, document or archive |
+
+Each also scans when its own files change: its workflow, the scripts it
+runs (the decision's own, `scan-needed.sh` and `check-reads.sh`,
+included), `.github/scan/` and `.githooks/file-types`. The job's first step, "Decide whether
+there is anything new to scan", says which: `skip:` with the commits
+compared, and the job passes without installing anything; or `scan:` with
+what was new, or why it couldn't tell, and the scan runs in full. Before
+it can skip, the decision must see a scan for a sample of what its scanner
+reads; if it doesn't, it says "the decision didn't say scan for a sample
+change it must scan", the scan runs in full anyway, and the job's last step fails
+it: the decision is broken, which is not a finding (§5).
+
+Once a week, on Monday mornings, every scanner runs in full on `main`,
+whatever changed, as a safety net; a failure there shows on `main` like any
+other. GitHub turns off a public repository's scheduled workflows after
+60 days with no activity in it. The workflow's page under the **Actions**
+tab then shows it as disabled, and its **Enable workflow** button (or
+`gh workflow enable security-scan.yml`) turns it back on; the same goes
+for **Accessibility check** (§4.4).
+
 Every job first checks that its tool catches a known-bad sample, and fails
 if the tool errors or reads nothing. The ways the tools offer to silence a
 finding (inline comments, their own config files) are refused; the few
@@ -556,8 +598,8 @@ reads and how to move a pinned version.
 
 ### 4.4 The accessibility check
 
-**Accessibility check** opens every page under `src/` in a real browser, on
-every push, with requests to any other site blocked. axe's WCAG A and AA
+**Accessibility check** opens every page under `src/` in a real browser,
+with requests to any other site blocked. axe's WCAG A and AA
 rules are checked in four modes (normal, dark, a 320-pixel phone, and no
 JavaScript), and a keyboard check at desktop and phone widths makes sure Tab
 reaches every control without getting stuck, and that focus can be seen.
@@ -570,6 +612,16 @@ checks that it catches a known-bad sample.
 [`.github/a11y/README.md`](../.github/a11y/README.md) says what it covers,
 what it can't (a real screen reader, the admin pages behind sign-in), and
 how to run it on your own computer.
+
+It runs on every push, but checks only when the push changes something
+under `src/` (the pages load the rest of it: styles, scripts, pictures,
+the training lessons) or one of its own files: its workflow,
+`.github/a11y/` and the decision's scripts (§4.1; spec 0003). Its first
+step, "Decide whether there is anything new to check", says `skip:` or
+`scan:` as in §4.3, and it decides before the browser image is pulled, so
+a skip takes seconds. A broken decision is reported, and the check run in
+full, as in §4.3. It also runs in full once a week on `main`; §4.3 says
+what to do if GitHub has turned that schedule off.
 
 ---
 
@@ -587,6 +639,8 @@ how to run it on your own computer.
 | `git push` of a branch rejected | Somebody else pushed to it first. `git pull`, resolve, push again |
 | **Check for secrets** failed | Its log names the rule, file and line, or the commit. Fix it on the branch and push again (§4.1) |
 | **Accessibility check** failed | Its log names the check, the page and the rule, with an example element. Fix it on the branch and push again; if instead it says a check "didn't catch its known-bad sample", "axe ran no rules" or a page "didn't load", the check itself is broken (§4.4) |
+| A check passed in seconds | Nothing it reads changed, so it didn't scan: its first step's `skip:` line names the commits it compared. It isn't a failure (§4.1) |
+| A job failed at "Fail if the decision failed" | The decision whether to scan is broken (its self-test, or it couldn't run): its own step says which. The scan ran in full anyway, so any finding is in the log as usual; this failure is not one (§4.3) |
 | A **Security scan** `(gate)` job failed | Its log names the rule, file and line. Fix it on the branch and push again; if instead it says the tool failed, read nothing, had nothing to scan or "did not catch its known sample", the check itself is broken (§4.3). Semgrep also fails on a file it couldn't parse, on one it timed out on (run it again), and on an entry in `.github/scan/semgrep-allowed.txt` that no longer matches: remove the entry (unless Semgrep also timed out, which can make good entries look stale: run it again first), or, for a new finding judged harmless, add one with its reason (the file's header says how) |
 | Deploy stopped at "Check the site" | Something under `src/` looks like a secret or personal data, and nothing was published. Its log says what |
 | A page is blank in a browser | JavaScript may be off. Every page now says so rather than showing nothing |

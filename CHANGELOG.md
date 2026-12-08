@@ -8,6 +8,36 @@ Work from before this file started is in the git history.
 
 ## 2026-12-08
 
+- **Scan only what changed (spec 0003)**
+  ([#24](https://github.com/austinareafirewise/website/pull/24)). Builds
+  spec 0003, closing T106: every CI check still runs on every push, but
+  each first decides whether the push brings anything new that it reads
+  (`.github/scripts/scan-needed.sh`, from one definition per check in
+  `.github/scripts/check-reads.sh`, which the scans use too). With nothing
+  new it logs `skip:` and passes; when it can't tell, it scans in full.
+  The decision tests itself on a sample before it may skip, and a job
+  whose decision fails still scans and then fails. Security scan and the
+  Accessibility check run in full once a week on `main`; no run on `main`
+  is cancelled or replaced, in any of the three workflows. The
+  Accessibility check pulls its browser image in a step after the decision
+  (`.github/a11y/run-in-container.sh`) instead of at job set-up.
+  shellcheck counts as reading every file except those of the kinds that
+  can't be shell in spec 0003's R3, as amended in #25 (unless a file's
+  first line runs a shell), and its disable directive is refused in those
+  files and its own, not in every text file. Tests in
+  `scripts/tests/test_scan_needed.py`. CLAUDE.md gains the rule, and
+  docs/08, both READMEs, CLAUDE.md's row 1, T6 and T71 say when each check
+  scans, actionlint included for the local actions it loads. Spec 0003 is
+  now *implemented*. Also records the Monitor and TaskStop tools in
+  `docs/claude-code-setup.md`, and adds T108 (name spec and ADR files by
+  their kind), as the maintainer asked, brings T43's estimate of Actions
+  minutes up to date, adds T110, T111, T114 and T115 from its review and
+  T113 (work through forked agents) as the maintainer decided, and adds
+  lessons to CLAUDE.md from its review (safety checks, shell, Semgrep,
+  shellcheck, testing, and running long work where it can be watched).
+  T109 (TruffleHog to skip a push whose commits change no file), added
+  during its review, is removed: #25 found TruffleHog reads commit
+  messages too, so it keeps scanning every push with a commit.
 - **Amend spec 0003: what shellcheck reads**
   ([#25](https://github.com/austinareafirewise/website/pull/25)). As the
   maintainer decided while #24 built spec 0003, the spec now has

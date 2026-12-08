@@ -1,10 +1,16 @@
 name: Accessibility check
 
-# Every page under src/ checked on every push, in a browser, by
+# Every page under src/ checked in a browser, by
 # .github/a11y/check.mjs: axe's WCAG A and AA rules in four modes and a
 # keyboard check fail the job; reflow on a phone and axe's best-practice
 # rules are reported until the items that fix them (TODO.md) are done.
 # What it covers and how its pins move: .github/a11y/README.md.
+#
+# The job runs on every push, as the ruleset needs its result, but checks
+# only when the push brings something new under src/ or in the check itself
+# (spec 0003): scan-needed.sh decides that first, before the browser image
+# is pulled, and ends the job early, saying why, when there is nothing. The
+# whole check also runs once a week on main, and when started by hand.
 #
 # Push only, no pull_request trigger, as in the other checks: every change
 # arrives as a branch here, and both would run every check twice.
@@ -12,6 +18,8 @@ name: Accessibility check
 on:
   push:
     branches: ["**"]
+  schedule:
+    - cron: "41 7 * * 1"   # Mondays: the whole check, on main
   workflow_dispatch:
 
 permissions:
@@ -22,32 +30,40 @@ jobs:
     name: accessibility (gate)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    # Each run checks the whole site, so a newer push's run covers an
-    # older one's.
+    # On a branch, each run compares the whole branch with main, so a newer
+    # push's run covers an older one's and may cancel it. On main, each run
+    # reads only what its own push brought, so every run has a group of its
+    # own and nothing cancels or replaces it (spec 0003, R7).
     concurrency:
-      group: accessibility-${{ github.ref }}
-      cancel-in-progress: true
-    # Microsoft's Playwright image, pinned by digest: the browser it holds
-    # matches the pinned Playwright in .github/a11y/package-lock.json.
-    container:
-      image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
+      group: accessibility-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.run_id || 'branch' }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    env:
+      # Microsoft's Playwright image, pinned by digest: the browser it holds
+      # matches the pinned Playwright in .github/a11y/package-lock.json.
+      PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The whole history and main: the decision compares the push with main.
+          fetch-depth: 0
           persist-credentials: false
 
-      # In a container the checkout belongs to another user, so git refuses
-      # it ("dubious ownership") unless it is marked safe; checkout marks it
-      # only for its own step. The check lists pages with git ls-files.
-      - name: Let git read the checkout
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      # Before the image is pulled. Only an explicit skip=true skips the
+      # check, so a missing or misspelled answer means a check. If the
+      # decision fails (its self-test, or it can't run), the check still
+      # runs and the last step fails the job.
+      - name: Decide whether there is anything new to check
+        id: decide
+        continue-on-error: true
+        run: .github/scripts/scan-needed.sh accessibility
 
-      # Exactly the locked versions, each checked against its integrity
-      # hash; no install scripts run.
-      - name: Install the pinned tools
-        working-directory: .github/a11y
-        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check every page, in the pinned Playwright image
+        if: steps.decide.outputs.skip != 'true'
+        run: .github/a11y/run-in-container.sh
 
-      - name: Check every page
-        run: node .github/a11y/check.mjs
+      - name: Fail if the decision failed
+        if: steps.decide.outcome == 'failure'
+        run: |
+          echo "::error::scan-needed.sh failed: its self-test, or it couldn't run (see its step). The check ran in full"
+          exit 1

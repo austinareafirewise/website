@@ -77,7 +77,7 @@ either way. *Falls short*: a gap, described in its row.
 
 | # | Status | As found |
 | --- | --- | --- |
-| 1 | Falls short | Checked on every push since 2026-11-01 (`.github/a11y/`, docs/08 §4.4): axe's WCAG 2.2 A and AA rules pass on all 14 pages in normal and dark mode, on a 320-pixel phone, and without JavaScript, and Tab reaches every control at desktop and phone widths without a trap, with focus visible; content the pages fetch is checked only in its empty state so far. Short of the principle: four pages (about, evacuation, Firewise communities, prepare your home) scroll sideways on a phone (WCAG 1.4.10); on most pages the footer's headings skip levels; the emergency banner sits outside every landmark; the training page has no main landmark; and the three text-size buttons are each named only "A". Not yet checked: a real screen reader, and the admin pages behind sign-in. |
+| 1 | Falls short | Checked since 2026-11-01 (`.github/a11y/`, docs/08 §4.4) on every push that changes something under `src/` or the check itself, and in full once a week on `main`: axe's WCAG 2.2 A and AA rules pass on all 14 pages in normal and dark mode, on a 320-pixel phone, and without JavaScript, and Tab reaches every control at desktop and phone widths without a trap, with focus visible; content the pages fetch is checked only in its empty state so far. Short of the principle: four pages (about, evacuation, Firewise communities, prepare your home) scroll sideways on a phone (WCAG 1.4.10); on most pages the footer's headings skip levels; the emergency banner sits outside every landmark; the training page has no main landmark; and the three text-size buttons are each named only "A". Not yet checked: a real screen reader, and the admin pages behind sign-in. |
 | 2 | Falls short | The information pages work without JavaScript, and the pages that need it say so (though the home page's note leaves out the burn ban). News, the board, resources, and the home page's news headlines, notices, fire danger and burn ban need it, though they could be published as HTML; the sign-up and manage forms need it too. |
 | 3 | Believed met | No ad code and no ad hosts in `src/`. AdBlock found nothing to block, with a system-wide ad blocker also running; not yet checked with AdGuard on its own. |
 | 4 | Meets | No analytics or tracking code, and no cookies on the public pages. Local storage holds only the text-size choice, once a visitor makes one, and it never leaves the browser. The admin pages keep their own state in session storage. |
@@ -143,6 +143,18 @@ either way. *Falls short*: a gap, described in its row.
   panel — piped through `tee` into a log under `.claude/state/logs/`, which
   is what Claude reads afterwards. Don't cut its output down (`| tail`)
   before anyone has seen it.
+- **No check scans when there is nothing new for it to scan** (spec
+  0003, ADR 0006). Every CI check still runs on every push, as the
+  ruleset needs its result, but each decides first, from what it reads
+  (`.github/scripts/check-reads.sh`), whether the push brings anything
+  new: on a branch, anything since it left `main`; on `main`, anything
+  since the commit before the push. With nothing new it says why in its
+  log and passes; when it can't tell, it scans in full. A check added
+  later defines what it reads there before it is made required. Once a
+  week every check that can skip runs in full on `main`, whatever
+  changed, as the safety net. Until 2026-12-08 every check scanned in
+  full on every push, so a change to one document waited minutes for
+  scanners that had nothing of it to read.
 - **Force-pushing** a pull request branch needs the maintainer's explicit OK
   each time, and uses `--force-with-lease=<branch>:<expected-sha>`. Claude
   never force-pushes `main`; rewriting its history, if that is ever needed,
@@ -728,6 +740,22 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   silently ignores — each produced "no leaks found" and exit 0. Verify the
   input before scanning, and treat "scanned nothing" as a failure, never as
   clean.
+- **Follow what a tool reads as far as the tool does.** A decision that
+  collected the files scripts source, one level deep, skipped a change
+  two levels down, which shellcheck follows. And where the decision and
+  the scan share a definition, they must agree on every case: the scan
+  refused a template-named file that wasn't text, while the decision,
+  unable to read it, called it no template and skipped. The same goes for
+  where it reads from: a decision that counted local actions in one folder
+  (`.github/actions/<name>/`) missed those in others, which a workflow can
+  use and actionlint loads.
+- **Don't decide by parsing a language you can only guess at.** A
+  decision that found what shell scripts source by matching their lines
+  drew a new gap in each of three review rounds (a source after `&&`, a
+  source two levels down, an apostrophe inside double quotes that threw
+  off a count of single quotes). Where a rule that can't miss is
+  available, such as one keyed on which kinds of file can't be the thing
+  sought, prefer it, even if it scans more often.
 - **Every file is either read or refused.** If a scanner can't read a file
   type, refuse that type outright rather than letting it pass unread.
 - **Tell a finding apart from the tool failing.** When both share an exit
@@ -823,6 +851,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 
 ### Other scanners
 
+- shellcheck reads any comment that starts `# shellcheck ` as a
+  directive, so a prose comment such as "# shellcheck reads its scripts"
+  fails with SC1073 ("Couldn't parse this shellcheck directive"), and a
+  script that sources the file then fails with SC1094. Don't start a
+  comment with the word `shellcheck`.
 - exiftool given a list of tags leaves out its own `Error` tag, so a file it
   can't read looks clean: ask for `-ExifTool:Error` explicitly. Phone video
   keeps its location under QuickTime tags (`-GPS*` reads every group). It
@@ -855,6 +888,9 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   esac`); written over several lines, the same `case` parses. In a script
   Semgrep must read in full, write such checks out over several lines, or
   as an `if` with an `echo`.
+- Semgrep's bash parser also stops at two assignments on one line
+  followed by `;` (`a=1 b="x"; return`); one assignment, or the two on a
+  line of their own, parse.
 - Semgrep lists a file it gave up on (`"type": "Timeout"`) in the same
   `errors` as one it couldn't parse; tell them apart by `type`, and never
   excuse a time-out, which can come and go with the machine's load.
@@ -930,6 +966,31 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   file` prints the line, then exits 1 with `sed: --: No such file or
   directory`. Read the file through `<` instead, which also copes with a
   name that starts with `-`.
+- macOS's `grep -Z` decompresses its input; it doesn't end names with a
+  NUL as GNU's does. Write `--null`, which both read the same way.
+- A trap set after a command that can fail doesn't catch that command's
+  failure. Set an ERR trap, and whatever it calls, before the first
+  command that could fail, `cd` included.
+- An ERR trap carried into a subshell by `set -E` runs there: an `exit 0`
+  in it ends only the subshell (a pipeline's part, a `$(...)`, a
+  `<(...)`), and the caller carries on as if nothing failed. Have the
+  handler fail a subshell (`[ "$BASHPID" != "$$" ]`), and write what a
+  `<(...)` would produce to a file at the top level instead.
+- A trap's output goes wherever output is redirected when it fires: one
+  that fired inside `f > list` wrote its message into the list. Send a
+  handler's messages to a descriptor saved at the start (`exec 3>&1`).
+- A pattern that looks for shell syntax in shell scripts also meets the
+  other languages they hold in quotes: a search for `source` or `.`
+  after `then` or `|` matched jq programs (`then .[] else . end`). Try
+  such a pattern on every script in the repository before trusting it,
+  and decide what a match inside quotes means.
+- A function called in a condition (`f || x`, `if f`, `while f`) runs
+  with `set -e` and the ERR trap off, all the way through: a failed
+  command inside it carries on unnoticed. Call it on its own and have it
+  set a variable for the answer.
+- A failure inside `<(...)` is never seen: the loop reading from it just
+  gets less input, and nothing reports the exit status. Write the output
+  to a file as a checked command first, then read the file.
 - `set -e` doesn't catch a failure inside `for x in $(cmd)`.
 - `set -e` is off inside `$(...)`, so a function that checks something
   carries on past a failed check when called as `x=$(check ...)`. Call it
@@ -1032,6 +1093,22 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   reported. A sentence about which git hooks run was corrected for merges
   and found wrong again for rebases: list the cases (each command, with and
   without a conflict) and test each one.
+- **On macOS, a temporary folder has two names.** Python's temporary
+  folders are under `/var/…`, which is a link to `/private/var/…`; `cd`
+  to git's top level gives the second. A fake git that matched the first
+  never fired, and the tests built on it "failed" for an unrelated
+  reason. Compare resolved paths (`Path.resolve()`).
+- **A test that something didn't happen must also show the run
+  worked.** A test that a disable comment in Markdown isn't searched
+  checked only that "directive found" was missing from the output, so it
+  still passed when the scan itself failed (#24, round 5). Assert the
+  exit code and the line a good run prints, then the absence.
+- **Say in a spec when an acceptance check can only be seen after the
+  merge.** Spec 0003's R5 asks for a Markdown-only push that shows each
+  check skipping, but any branch is compared with `main`, so while the
+  pull request that builds the decision is open, its own changes make
+  every check scan. Name such a check, and where its evidence will be
+  recorded, when the spec is written.
 - **A negative test passes only if it fails for the reason it tests.**
   Two tests "passed" because a new check failed on every input, the clean
   repository included. Check the failure message, and run the clean case.
@@ -1048,10 +1125,36 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   rounds kept finding gaps until the fifth.
   Name what the exception covers, then read it against every rule it
   touches.
-- **Don't leave the maintainer waiting blind on a subagent.** A review
-  round or check of facts run by a subagent takes minutes, and waiting
-  with no word of where it is or how long is left wore on the maintainer
-  (2026-12-08). Say how long it is
-  likely to take when it starts, from earlier runs of the same kind;
-  then, as its state file records each step, pass the step on with the
-  time so far, and say when it is done.
+- **A mutation must break only what its test is about.** To show the
+  scan tests failed for their reason, a "never skips" mutation also
+  replaced the reason the decision gave, so tests that check the reason
+  failed too, and the run seemed to show the wrong tests failing. Change
+  the one behaviour under test, and keep everything else, messages
+  included.
+- **Close a Terminal tab once its run is done.** The app's Terminal
+  panel holds only so many tabs, and an agent can't close tabs it didn't
+  open: on 2026-12-08 a forked agent found no tab free, ran its long
+  command in the background instead, out of the maintainer's sight, and
+  its shell printed `child setpgid (...): Operation not permitted`, a
+  harmless notice that it couldn't give the command a process group of
+  its own (the command still ran). Close each tab when its run ends, so
+  the next one can run where it can be watched.
+- **Wait on what a command actually writes.** A background wait for a
+  line its script never printed (an `EXIT` line, when the script ended
+  on another) waited for ever, and showed as a task still running. Key a
+  wait on the command ending, or on a line the script is known to write.
+- **Don't leave the maintainer waiting blind** on anything that runs for
+  more than a minute or so: a subagent, a command, a test suite, a scan,
+  CI. A review round or check of facts run by a subagent takes minutes,
+  and waiting with no word of where it is or how long is left wore on
+  the maintainer (2026-12-08); the same day they asked for the same of
+  every long command. Say how long it is likely to take when it starts,
+  from earlier runs of the same kind; then, as it goes (a subagent's
+  state file recording each step, a command's log), pass on where it is
+  with the time so far, and say when it is done.
+- **Watch running work more often than you report it.** Reporting to the
+  maintainer about once a minute is enough, but the work itself is
+  checked about every 15 seconds (a subagent's state file, a command's
+  log, CI's status), so that when it ends, or stalls, the next step
+  starts at once rather than up to a minute later. The maintainer asked
+  for this on 2026-12-08.

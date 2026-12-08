@@ -1,6 +1,6 @@
 # Spec 0003: Scan only what changed
 
-- **Status:** approved
+- **Status:** implemented
 - **Asked for by:** the maintainer, 2026-12-08 (TODO.md, T106); amended
   at the maintainer's request the same day, for shellcheck (R3), after
   review round 4 of the pull request building this spec (#24)
