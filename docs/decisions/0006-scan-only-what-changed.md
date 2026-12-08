@@ -110,9 +110,10 @@ pass; a pull request changing only Markdown shows the skips.
 
 - Good, because every required result is reported, with the reason.
 - Good, because the decision and the scan read one definition.
-- Bad, because each skipped job still starts a runner, and the
-  Accessibility check, which runs in a container, still pulls its image
-  first, which takes tens of seconds.
+- Bad, because each skipped job still starts a runner, for a few seconds.
+- Bad, because a check that runs in a container can't declare it for its
+  job, which GitHub would pull before the decision: it runs its image in
+  a step instead (the Accessibility check, spec 0003).
 
 ## More Information
 

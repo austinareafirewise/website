@@ -16,23 +16,26 @@
   - On `main`, the same rule applies, against the commit before the push.
   - Every check also runs in full once a week on `main`, whatever
     changed, as a safety net against a mistake in the skipping.
+  - The Accessibility check decides before it pulls its container
+    image: its job runs on the runner itself, and runs the pinned image
+    in a step only when there is something to check (the maintainer,
+    after round 3).
 
 ## Problem
 
 Every push runs every check but `gitleaks` in full (`gitleaks` already
 scans only the commits the branch, or a push to `main`, brings). Most of
-today's pushes change only
-Markdown: specs, TODO.md, CHANGELOG.md, CLAUDE.md and the guides. Of the
-ten required checks (the ruleset on `main`), only the secrets checks
-(`gitleaks`, and `trufflehog (gate)`, which reads every commit) have
-anything new to read in such a push. The others install their tools and
-scan files no commit on the branch has touched: cfn-lint reads
-CloudFormation templates, bandit Python, shellcheck shell scripts,
-actionlint and zizmor workflows, Semgrep code, scripts, HTML and YAML,
-exiftool pictures, videos and documents with metadata, and the
-Accessibility check the site's pages. A pull request whose review asks for
-several pushes waits on all of them each time, and the maintainer waits
-with it.
+today's pushes change only Markdown: specs, TODO.md, CHANGELOG.md,
+CLAUDE.md and the guides. Of the ten required checks (the ruleset on
+`main`), only the secrets checks (`gitleaks`, and `trufflehog (gate)`,
+which reads every commit) have anything new to read in such a push. The
+others install their tools and scan files no commit on the branch has
+touched: cfn-lint reads CloudFormation templates, bandit Python,
+shellcheck shell scripts, actionlint and zizmor workflows, Semgrep code,
+scripts, HTML and YAML, exiftool pictures, videos and documents with
+metadata, and the Accessibility check the site's pages. A pull request
+whose review asks for several pushes waits on all of them each time, and
+the maintainer waits with it.
 
 `deploy.yml` already runs only when `src/` changes on `main`. Nothing else
 does.
@@ -116,15 +119,13 @@ check: how a reviewer tells it is met.
   decides in its first step after checkout, before any step that
   installs or runs a tool, writes one line naming the base commit, the
   commit checked and that nothing it reads changed, and passes. Its job
-  summary says the same. A check that scans says what was new. The
-  Accessibility check's job runs in a container, which GitHub pulls
-  before any step; the job stays as it is, and the pull is part of what
-  its skip costs.
+  summary says the same. A check that scans says what was new. No
+  check's job declares a container, which GitHub would pull before any
+  step: a check that needs one (the Accessibility check, today) runs its
+  pinned image in a step after the decision, so a skip pulls nothing.
   - *Check:* a run on a branch changing only Markdown outside `src/`
     shows each such check ending after its decision step, with that
-    line; a skipped job of **Security scan** takes under a minute, and a
-    skipped Accessibility check under a minute more than its container
-    pull.
+    line, and no image pulled; each skipped job takes under a minute.
 - **R6. Every check.** The rule covers each job of **Security scan**
   (required or not), the Accessibility check and **Check for secrets**.
   The secrets checks read every commit and every file, so any push with a
@@ -209,6 +210,11 @@ checks"), and this change gives no new way to do so.
 - Each workflow runs the decision as its first step after checkout,
   fetching `main` and enough history to find the base; later steps run
   only when it says `scan` (R5). The matrix in **Security scan** stays.
+- The Accessibility check's job loses its `container:` and runs on the
+  runner: after the decision, a step runs the Playwright image, still
+  pinned by digest, with the checkout mounted, and installs the pinned
+  tools and checks the pages inside it, as the job's steps do today
+  (R5). The pages are checked exactly as before.
 - On `main`, each workflow's runs stop sharing a concurrency group (R7).
 - **Security scan** and the Accessibility check gain `schedule:`
   (weekly; a scheduled run is always on `main`) (R8).
