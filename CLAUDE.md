@@ -855,6 +855,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - Semgrep lists a file it gave up on (`"type": "Timeout"`) in the same
   `errors` as one it couldn't parse; tell them apart by `type`, and never
   excuse a time-out, which can come and go with the machine's load.
+- A claim that updating a tool fixes something holds only for a release
+  we may use now. Check it against releases already past the seven-day
+  wait (`.github/scan/README.md`): on 2026-12-08 the newest such releases
+  of two scanners still pinned the affected packages, so T103's first
+  wording, that updating clears some alerts, was false that day.
 - zizmor `--offline` silently skips the audits that check a pinned SHA
   against its repository; they need a token (`contents: read` is enough).
 

@@ -20,8 +20,11 @@ Then, in Command Prompt, in a folder where you keep projects:
 git clone https://github.com/YOUR-ORG/YOUR-REPO.git
 ```
 
-If the repository is empty, copy the site files in now — the `src/` folder,
-`.github/`, `docs/`, `infra/`, `README.md` and `.gitignore`.
+If the repository is empty, copy the repository's files in now — the
+folders `src/`, `lambda/`, `infra/`, `scripts/`, `docs/`, `.github/`,
+`.githooks/`, `.claude/skills/` and `vendor/`, and the files `README.md`,
+`CLAUDE.md`, `TODO.md`, `CHANGELOG.md`, `.gitignore`, `.gitleaks.toml` and
+`.gitleaks-standard.toml`.
 
 > **Copy the files, not a whole other folder from another machine.** A copied
 > folder that still points at someone else's repository will look like it is
