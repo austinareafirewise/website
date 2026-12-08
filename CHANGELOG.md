@@ -24,7 +24,10 @@ Work from before this file started is in the git history.
   round's cap, which every brief template in `docs/reviewing/` now asks
   for. `docs/claude-code-setup.md`'s `fork` row points to the new part,
   and spec 0004 is now *implemented*. Adds T117 (watchers that show the
-  work's real state) at the maintainer's request.
+  work's real state) at the maintainer's request and T118 (leaving a
+  reviewer's checkout alone during its round) from its review, and
+  lessons to CLAUDE.md (keying a watcher's heartbeat on the last one
+  printed; not changing the checkout while a reviewer reads it).
 - **Spec 0004 and ADR 0007: record lessons at once; work through forks**
   ([#26](https://github.com/austinareafirewise/website/pull/26)). Adds
   spec 0004, which specifies T112 (anything a tool, script or service
