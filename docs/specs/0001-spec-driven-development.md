@@ -47,6 +47,13 @@
     to *approved* when the change merges, and to *implemented* when the
     pull request that builds it merges. T87, T91 and T92 then come as
     corrections in one pull request.
+  - 2026-12-07, after this change's review round 1: a GitHub setting as
+    applied and recorded in CHANGELOG.md is also something a document
+    may be corrected to match, but saying why a setting is on is new
+    guidance, not a correction (so T87's "why" goes the normal route);
+    and files under `src/` are left out of the exception, since a change
+    there publishes the site and can leave the board's recorded narration
+    out of step.
 
 ## Problem
 
@@ -136,22 +143,31 @@ check: how a reviewer tells it is met.
   "Nothing waits outside the repository"; a pull request that changes only
   TODO.md and its changelog entry; Dependabot's updates; a pull request that
   only adds or changes specs or ADRs (reviewed as R8 and R17 say); a new
-  pin of SeniorGate's skills (R12); and a correction of a document (as
-  CLAUDE.md's "Keeping the documents right" defines one: every `.md` file,
-  other pages written for people, and comments in code, but not code) that
-  brings it into line with the repository as it stands, an accepted ADR or
-  an approved spec, and adds, removes or alters no requirement or rule. A
-  correction's pull request names, for each change, what the document is
-  brought into line with; it gets a check of its factual claims (R11's
+  pin of SeniorGate's skills (R12); and a correction of a document. A
+  document is what CLAUDE.md's "Keeping the documents right" calls one
+  (every `.md` file, other pages written for people, and comments in
+  code, but not code), except files under `src/` (a change there
+  publishes the site), an accepted ADR (never rewritten, R17) and an
+  approved spec's Follow-ups section (R9). A correction brings a document
+  into line with its source, without changing the source: the repository
+  as it stands, an accepted ADR, an approved spec, or a GitHub setting as
+  applied and recorded in CHANGELOG.md. It may bring a document's
+  restatement of a rule into line with the rule where it is set (CLAUDE.md,
+  an accepted ADR or an approved spec); it adds no guidance, such as why
+  a setting is on; and when the sources disagree with each other, the
+  change is not a correction. A correction's pull request names, for each
+  change, its source; it gets a check of its factual claims (R11's
   fact-check template) instead of review rounds, and the maintainer's
-  approval like any other. When that check finds that a change does more
-  than correct (it alters what a rule, requirement or principle says, or
-  the document was right and the repository wrong), that change comes out
-  of the pull request and is handled as a change of its own. An urgent fix
-  (a live weakness or outage) may also skip the spec with the maintainer's
-  say-so in the conversation; the
-  urgent pull request adds a TODO.md item for the spec it owes, and that spec,
-  recording what was built, follows in a pull request of its own, with status
+  approval like any other. That check is told, for each change, both to
+  confirm that the source says what the corrected text now says, and to
+  report a change that does more than correct: one that changes a rule,
+  requirement or principle where it is set, adds guidance, or follows a
+  source that looks wrong rather than the document. Such a change comes
+  out of the pull request and is handled as a change of its own. An
+  urgent fix (a live weakness or outage) may also skip the spec with the
+  maintainer's say-so in the conversation; the urgent pull request adds
+  a TODO.md item for the spec it owes, and that spec, recording what was
+  built, follows in a pull request of its own, with status
   *implemented*, checked as facts. A pull request without a spec states its
   scope and threat model in its description, as before, and that is its
   reviewers' yardstick. Work that turns out to fit none of these exceptions
@@ -159,11 +175,15 @@ check: how a reviewer tells it is met.
   - *Check:* CLAUDE.md states the rule, each exception, the urgent path,
     the scope statement for a pull request without a spec, and what
     happens to work that grows. For a correction, CLAUDE.md also states
-    what its pull request names, that it is checked as facts, and what
-    happens to a change that does more than correct; README.md's "How a
-    change goes live", docs/08 §2.2 and `docs/reviewing/fact-check.md`
+    what a document and a source are, what is left out, what its pull
+    request names, that it is checked as facts, and what happens to a
+    change that does more than correct. `docs/reviewing/fact-check.md`
+    gives the checker of a correction both duties above, in words a
+    filled-in brief keeps. README.md's "How a change goes live", docs/08
+    §2.2, `docs/reviewing/README.md` and `docs/reviewing/code-review.md`
     name it where they list the changes that need no spec or only a check
-    of facts.
+    of facts; and CLAUDE.md's "Reviewing a pull request" and docs/08 §2.2
+    no longer say that every pull request has review rounds.
 - **R5. A spec about a weakness that isn't fixed.** The spec names the
   area that needs work in general terms only, as TODO.md does; its
   requirements and checks are written so they don't describe the
@@ -433,11 +453,13 @@ Claude's memory notes on how work is done.
 
 The later change to R4, for corrections, in its own pull request: this
 spec, `docs/specs/README.md` (its status) and CHANGELOG.md. In the pull
-request that builds it: CLAUDE.md ("Specifying a change"); README.md's
-"How a change goes live"; `docs/08-making-changes.md` §2.2;
-`docs/reviewing/fact-check.md`; CHANGELOG.md; this spec's status, back
-to *implemented*. T87, T91 and T92 then come as corrections, in one pull
-request.
+request that builds it: CLAUDE.md ("Specifying a change", and the
+opening of "Reviewing a pull request"); README.md's "How a change goes
+live"; `docs/08-making-changes.md` §2.2; `docs/reviewing/fact-check.md`,
+`docs/reviewing/README.md` and `docs/reviewing/code-review.md`;
+CHANGELOG.md; this spec's status, back to *implemented*. T87 (what is
+set), T91 and T92 then come as corrections, in one pull request; T87's
+"why each is on" goes the normal route (T101).
 
 ## Test plan
 
