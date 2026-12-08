@@ -117,7 +117,12 @@ real when the tool moves the package itself.
 | `asteval` | Checkov | Working out Terraform variables | We run `--framework cloudformation` only | `not_used` | A Checkov release that moves `asteval` to 1.0.9 or later |
 | `ecdsa` | Checkov | Verifying the signatures of external checks (`--external-checks-public-key`) | We pass no external checks and no public key | `not_used` | A fixed `ecdsa` release, which doesn't exist yet |
 
-Each row holds only while the scan is run as it is now. Whenever a pin
+Each row was judged on 2026-12-08 against the advisories then open on its
+package (`mcp` 5, `opentelemetry-api` 2, `wcmatch` 1, `asteval` 2, `ecdsa`
+1), and its reason covers only those. A new alert on a package listed here
+is judged on its own before it is dismissed, and its row updated to match.
+
+Each row also holds only while the scan is run as it is now. Whenever a pin
 moves, or the scan's command line changes (a flag removed, a framework or
 rules folder added), check every row again: one that's no longer true means
 its alert is reopened on GitHub and fixed.
