@@ -21,7 +21,7 @@ Work from before this file started is in the git history.
   §1.3 and §2.2, README.md and `docs/README.md` say how a change now starts
   and what its pull request carries. Spec 0001 is now *implemented*. Updates
   T15, T69 and T88, and adds T90 (ADRs for the decisions made before spec
-  0001).
+  0001), T91 (README's merge step) and T92 (docs/03's list of files).
 - **Spec 0001: specify a change, and record its decisions, before building
   it** ([#15](https://github.com/austinareafirewise/website/pull/15)). At the
   maintainer's request, the first spec, in a new folder `docs/specs/`, and the
