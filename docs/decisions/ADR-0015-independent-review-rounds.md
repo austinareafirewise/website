@@ -31,9 +31,10 @@ before it merges?
 
 ## Considered Options
 
-The record shows each of these in use: the author's own review as #3's
-first round, and one independent round for a Dependabot update (#7,
-CHANGELOG.md).
+The record shows only the first of these in use besides the one chosen:
+the author's own review, as #3's first round. A single independent review
+is listed as the other option that could have been chosen; the record
+doesn't show it in use.
 
 - Review by the author
 - One independent review

@@ -21,10 +21,8 @@ or a stack be deployed?
 
 ## Decision Drivers
 
-- The workflow that publishes the site holds a role that can do six
-  Amplify actions on one app and nothing else, so "the worst case if a
-  workflow is compromised is a bad version of this one site"
-  (`infra/site-stack.yaml`).
+- No reason was recorded for deploying by hand: the deploys were simply
+  never automated (the maintainer, 2026-12-08).
 - The templates should stay the truth about what exists in AWS: "Prefer
   updating the stack over changing anything by hand in the console"
   (`docs/08-making-changes.md` §3.2; `infra/README.md`).
@@ -48,8 +46,9 @@ reference, and `aws cloudformation deploy` applies the template
 only `lambda/`, `infra/` or `docs/` deploys nothing. They are deployed by
 hand because deploying them was never automated, not by a choice against
 a workflow (the maintainer, 2026-12-08). A workflow that deploys them
-would need a role beyond the deploy role's narrow scope, above; doing that
-is TODO.md, T120.
+would need a role beyond the site's deploy role, which can do six
+Amplify actions on one app and nothing else (`infra/site-stack.yaml`);
+doing that is TODO.md, T120.
 
 ### Consequences
 

@@ -63,8 +63,10 @@ the principle still stands and each gap is work to do.
 ### Confirmation
 
 CLAUDE.md's "Where the site stands" table, re-checked when a change could
-affect it. The accessibility check opens every page with requests to other
-sites blocked (`.github/a11y/`; CHANGELOG.md, #11). A change that adds a
+affect it. No CI check detects a request to another domain: the accessibility
+check blocks every such request so that it sees a page as a visitor with
+every blocker on would (principle 11), but it doesn't report one
+(`.github/a11y/check.mjs`). A change that adds a
 request to another domain is a finding against principle 5 in review.
 
 ## Pros and Cons of the Options
