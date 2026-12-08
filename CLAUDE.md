@@ -1092,6 +1092,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   --global --add safe.directory "$GITHUB_WORKSPACE"` before anything runs
   git.
 - `gh pr merge --delete-branch` deletes the local branch too.
+- `gh pr create` starts a description from
+  `.github/pull_request_template.md` only when it asks for the body
+  itself, or is given `--template`; with `--body` or `--body-file` it
+  never reads the template, and refuses `--template` alongside them
+  (gh 2.103.3's `pkg/cmd/pr/create/create.go`, read as text). A
+  template that a process should use must be named in that process.
 - `gh` finds its repository from the git checkout it runs in. Run outside
   one (from a scratch folder, say), `gh run view <id> --log` exits 1 with
   "failed to determine base repo" and prints no log, so a count taken
@@ -1207,6 +1213,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   old names (`NNNN-<slug>`) also matched the new form
   (`SPEC-NNNN-<slug>`), so it would have reported every renamed file as
   missed. Only running it against both forms showed it.
+- **A search for a phrase in Markdown misses it wherever a line wraps.**
+  `git grep` and `grep` match one line at a time, so a phrase split over
+  two lines isn't found: a search for "of its own" in CLAUDE.md missed
+  three of the rules it was meant to find, at the ends of lines. Join
+  the lines first (or search for each word pair across the break) when
+  a check relies on finding every use.
 - **A mutation must break only what its test is about.** To show the
   scan tests failed for their reason, a "never skips" mutation also
   replaced the reason the decision gave, so tests that check the reason
