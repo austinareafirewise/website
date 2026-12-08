@@ -34,7 +34,8 @@ Work from before this file started is in the git history.
   `docs/claude-code-setup.md` records them. Specs 0001, 0004 and 0005 are
   now implemented; spec 0002 stays approved until its `claude-api` copy
   (T95). Closes T69, T94, T97, T101, T105, T108, T115, T116, T117 and
-  T118.
+  T118. Also T99 no longer points to T94, T119 is added, and a lesson in
+  CLAUDE.md (`git grep -E` doesn't read `\b` as a word boundary).
 - **Spec 0005 and ADRs 0008 and 0009: clear TODO.md items together; tidy
   specs and ADRs** ([#28](https://github.com/austinareafirewise/website/pull/28)).
   Adds spec 0005: a pull request takes on as many TODO.md items as share
