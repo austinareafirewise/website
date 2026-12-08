@@ -1378,7 +1378,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   checked about every 15 seconds, as [Dividing the
   work](#dividing-the-work) says, so that when it ends, or stalls, the
   next step starts at once rather than up to a minute later. The
-  maintainer asked for this on 2026-12-08.
+  maintainer asked for this on 2026-12-08. Checking that often is not
+  enough on its own: a watcher that checked every 15 seconds but printed
+  only once a minute (#29, #30) still left a change, such as CI passing,
+  unseen for up to a minute, and the maintainer had to ask again. A
+  watcher prints a line as soon as anything it watches changes, as well
+  as its line each minute when nothing has.
 - **Clear as many TODO.md items in one pull request as it can carry.**
   Taking one item a pull request, each with its own review, let TODO.md
   grow faster than it was cleared: by 2026-12-08 it held 103 items, a
