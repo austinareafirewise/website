@@ -26,7 +26,8 @@ Work from before this file started is in the git history.
   many TODO.md items in one pull request as it can carry; testing a
   search against what it must let pass, whole words included; when `gh
   pr create` uses the pull request template; a search for a phrase
-  missing it where a line wraps), and T118's source corrected to
+  missing it where a line wraps; `gh api` answering "Not Found" for a
+  scope it lacks), and T118's source corrected to
   name both rounds of #27's review that raised it.
 - **Build spec 0004: record lessons at once; work through forks**
   ([#27](https://github.com/austinareafirewise/website/pull/27)). Builds
