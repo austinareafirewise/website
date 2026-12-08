@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-07
 decision-makers: the maintainer
 consulted: Claude Code

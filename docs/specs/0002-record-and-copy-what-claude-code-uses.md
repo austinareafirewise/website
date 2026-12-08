@@ -1,6 +1,6 @@
 # Spec 0002: Record, and keep copies of, what Claude Code uses in our work
 
-- **Status:** draft
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-07
 - **Decisions** (all by the maintainer, 2026-12-07):
   - no plugin or skill a developer has loaded is switched off for this
