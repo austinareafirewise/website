@@ -22,7 +22,10 @@ or a pattern you're about to copy — don't copy it, and don't pass it by in
 silence: add it to TODO.md (for a weakness that isn't fixed, as [Tracking
 work](#tracking-work-todomd-and-changelogmd) says) and propose a pull request
 of its own for it. Don't fold it into an unrelated pull request; that hides it
-from the review it needs.
+from the review it needs. The one exception is the third-party text copied
+into `.claude/skills/`: a problem found there is recorded in TODO.md, for the
+next pin or for its author, and the copy isn't edited ([Recording
+decisions](#recording-decisions)).
 
 The standard and a pull request's scope — its spec (see [Specifying a
 change](#specifying-a-change)), or, for a pull request that needs none, its

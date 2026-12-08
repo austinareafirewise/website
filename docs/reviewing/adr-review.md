@@ -41,6 +41,9 @@ and the only file in `.claude/state/` you may read.
 Don't read the pull request's description or comments: what you need from
 them is in this brief.
 
+Its follow-up list (work already known and left for later; don't report
+it again): <TODO.md IDs, or "none">.
+
 ## Given as fact
 
 <The maintainer's decisions, and what they saw for themself, that the ADR
@@ -94,6 +97,10 @@ set:
   ranked by what a reader would do with it.
 - **Line numbers** are checked against the files on this branch at `<sha>`
   (SeniorGate's check against an `after/` file belongs to its benchmark).
+- **CLAUDE.md wins** wherever SeniorGate's skills differ from it, apart
+  from the cap and the leaving out of nits above (ADR 0004).
+  `seniorgate-core`'s optional gate step doesn't apply: its script isn't
+  copied.
 
 Each finding: the ADR's line (the line to change), what is wrong, as "when
 X, then Y instead of Z", why it matters (for someone new to the

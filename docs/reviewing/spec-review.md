@@ -40,6 +40,9 @@ out of public text (spec 0001, R5)>.
 Don't read the pull request's description or comments: what you need from
 them is in this brief.
 
+Its follow-up list (work already known and left for later; don't report
+it again): <TODO.md IDs, or "none">.
+
 ## Given as fact
 
 The decisions in the spec's header were made by the people it names; don't
@@ -92,6 +95,10 @@ set:
   ranked by what a builder would do with it.
 - **Line numbers** are checked against the files on this branch at `<sha>`
   (SeniorGate's check against an `after/` file belongs to its benchmark).
+- **CLAUDE.md wins** wherever SeniorGate's skills differ from it, apart
+  from the cap and the leaving out of nits above (ADR 0004).
+  `seniorgate-core`'s optional gate step doesn't apply: its script isn't
+  copied.
 
 Each finding: the spec's line (the line to change), its category, what is
 wrong, as "when X, then Y instead of Z", why it matters (for someone new to

@@ -93,6 +93,10 @@ set:
   of the code and follow CLAUDE.md's "Keeping the documents right".
 - **Line numbers** are checked against the files on this branch at `<sha>`
   (SeniorGate's check against an `after/` file belongs to its benchmark).
+- **CLAUDE.md wins** wherever SeniorGate's skills differ from it, apart
+  from the cap and the leaving out of nits above (ADR 0004).
+  `seniorgate-core`'s optional gate step doesn't apply: its script isn't
+  copied.
 
 Each finding: file and line (the line to change), what is wrong, as "when
 X, then Y instead of Z", why it matters (for someone new to the
