@@ -178,7 +178,9 @@ ADRs are kept or how pull requests are written:
     requests? of (its|their) own` and `own pull request`, in any case,
     run and its hits quoted, finds each hit among the kept, unchanged,
     not-a-rule and not-about-splitting places above, and none among the
-    changed ones. Seen in the repository as the pull request leaves it.
+    changed ones; and TODO.md's T111 row no longer says "of its own", and
+    says it needs a spec or scope statement that names it. Seen in the
+    repository as the pull request leaves it.
 - **R3. Spec and ADR file names.** Every spec is
   `docs/specs/SPEC-NNNN-<slug>.md` and every ADR
   `docs/decisions/ADR-NNNN-<title>.md`, as spec 0001's R1 and R14 now
