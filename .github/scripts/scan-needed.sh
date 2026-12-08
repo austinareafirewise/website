@@ -106,27 +106,32 @@ find_sourced() {  # commit...
     return "$rc"
 }
 
+set_verdict() {  # verdict why
+    verdict="$1"
+    why="$2"
+}
+
 # The verdict for the commits base..head of the repository in the current
 # directory: sets $verdict (scan or skip) and $why.
 decide() {  # base head
     local base="$1" head="$2" path copy
     if [ "$(git rev-list --count "$base..$head")" -eq 0 ]; then
-        verdict=skip why="no commits between ${base:0:12} and ${head:0:12}"; return
+        set_verdict skip "no commits between ${base:0:12} and ${head:0:12}"; return
     fi
     if [ "$check" = shellcheck ]; then
         sourced_set=()
-        find_sourced "$base" "$head" || { verdict=scan why="a script sources a file that can't be told from the script"; return; }
+        find_sourced "$base" "$head" || { set_verdict scan "a script sources a file that can't be told from the script"; return; }
     fi
     while IFS= read -r -d '' path; do
         if is_own_file "$check" "$path"; then
-            verdict=scan why="$path changed (one of the check's own files)"; return
+            set_verdict scan "$path changed (one of the check's own files)"; return
         fi
         copy=$(content_of "$path" "$head" "$base")
         if check_reads "$check" "$path" "$copy"; then
-            verdict=scan why="$path changed"; return
+            set_verdict scan "$path changed"; return
         fi
     done < <(changed_paths "$base" "$head")
-    verdict=skip why="nothing it reads changed between ${base:0:12} and ${head:0:12}"
+    set_verdict skip "nothing it reads changed between ${base:0:12} and ${head:0:12}"
 }
 
 # Self-test: a sample change of a kind the check reads must say "scan".
