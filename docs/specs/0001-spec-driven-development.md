@@ -32,6 +32,21 @@
     come as ADRs in this pull request;
   - after review round 5, the last CLAUDE.md allows, its findings are fixed
     and checked as facts, without a sixth round.
+- **Later decisions** (by the maintainer):
+  - 2026-12-07, after the pull requests for spec 0002: a correction that
+    brings a document into line with the repository, an accepted ADR or an
+    approved spec, and adds, removes or alters no requirement or rule,
+    needs no spec, and is checked as facts rather than in review rounds
+    (R4). Three such corrections (T87, T91, T92) had been waiting for a
+    spec each, though there was nothing to specify. This change to R4 gets
+    review rounds, as R8 asks of one that alters a requirement. A
+    document is what CLAUDE.md's "Keeping the documents right" calls one
+    (every `.md` file, other pages written for people, and comments in
+    code), never code itself. The change needs no ADR of its own: ADR 0002
+    leaves to R4 which changes need no spec. This spec's status goes back
+    to *approved* when the change merges, and to *implemented* when the
+    pull request that builds it merges. T87, T91 and T92 then come as
+    corrections in one pull request.
 
 ## Problem
 
@@ -120,9 +135,21 @@ check: how a reviewer tells it is met.
   a revert of a merged change (docs/08 §2.5); a commit brought in under
   "Nothing waits outside the repository"; a pull request that changes only
   TODO.md and its changelog entry; Dependabot's updates; a pull request that
-  only adds or changes specs or ADRs (reviewed as R8 and R17 say); and a new
-  pin of SeniorGate's skills (R12). An urgent fix (a live weakness or outage)
-  may also skip the spec with the maintainer's say-so in the conversation; the
+  only adds or changes specs or ADRs (reviewed as R8 and R17 say); a new
+  pin of SeniorGate's skills (R12); and a correction of a document (as
+  CLAUDE.md's "Keeping the documents right" defines one: every `.md` file,
+  other pages written for people, and comments in code, but not code) that
+  brings it into line with the repository as it stands, an accepted ADR or
+  an approved spec, and adds, removes or alters no requirement or rule. A
+  correction's pull request names, for each change, what the document is
+  brought into line with; it gets a check of its factual claims (R11's
+  fact-check template) instead of review rounds, and the maintainer's
+  approval like any other. When that check finds that a change does more
+  than correct (it alters what a rule, requirement or principle says, or
+  the document was right and the repository wrong), that change comes out
+  of the pull request and is handled as a change of its own. An urgent fix
+  (a live weakness or outage) may also skip the spec with the maintainer's
+  say-so in the conversation; the
   urgent pull request adds a TODO.md item for the spec it owes, and that spec,
   recording what was built, follows in a pull request of its own, with status
   *implemented*, checked as facts. A pull request without a spec states its
@@ -131,7 +158,12 @@ check: how a reviewer tells it is met.
   stops until it has a spec.
   - *Check:* CLAUDE.md states the rule, each exception, the urgent path,
     the scope statement for a pull request without a spec, and what
-    happens to work that grows.
+    happens to work that grows. For a correction, CLAUDE.md also states
+    what its pull request names, that it is checked as facts, and what
+    happens to a change that does more than correct; README.md's "How a
+    change goes live", docs/08 §2.2 and `docs/reviewing/fact-check.md`
+    name it where they list the changes that need no spec or only a check
+    of facts.
 - **R5. A spec about a weakness that isn't fixed.** The spec names the
   area that needs work in general terms only, as TODO.md does; its
   requirements and checks are written so they don't describe the
@@ -399,6 +431,14 @@ CLAUDE.md; `docs/08-making-changes.md` §1.3 and §2.2; README.md;
 `docs/README.md`; TODO.md (T15, T69, R19's item); CHANGELOG.md. Local:
 Claude's memory notes on how work is done.
 
+The later change to R4, for corrections, in its own pull request: this
+spec, `docs/specs/README.md` (its status) and CHANGELOG.md. In the pull
+request that builds it: CLAUDE.md ("Specifying a change"); README.md's
+"How a change goes live"; `docs/08-making-changes.md` §2.2;
+`docs/reviewing/fact-check.md`; CHANGELOG.md; this spec's status, back
+to *implemented*. T87, T91 and T92 then come as corrections, in one pull
+request.
+
 ## Test plan
 
 - R12: `git hash-object` on each of the five copied files against
@@ -423,10 +463,14 @@ this spec and the ADRs come in this pull request and stay, as R1 and R14
 require; ADRs 0001, 0002 and 0004 are set to *deprecated*, and ADR 0003,
 which keeps them, stays accepted.
 
+The later change to R4 applies once the pull request that builds it
+merges; until then a correction still needs a spec. Rollback: revert that
+pull request, and change R4 back in a pull request of its own.
+
 ## Open questions
 
 None. Every question raised so far was answered by the maintainer on
-2026-12-07 (Decisions).
+2026-12-07 (Decisions, Later decisions).
 
 ## Follow-ups
 

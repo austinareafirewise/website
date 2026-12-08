@@ -8,6 +8,13 @@ Work from before this file started is in the git history.
 
 ## 2026-12-07
 
+- **Spec 0001: corrections of documents need no spec**
+  ([#20](https://github.com/austinareafirewise/website/pull/20)). Changes
+  spec 0001's R4: a correction that brings a document into line with the
+  repository, an accepted ADR or an approved spec, and adds, removes or
+  alters no requirement or rule, needs no spec and is checked as facts
+  rather than in review rounds. Spec 0001 goes back to *approved* until
+  the pull request that builds the change.
 - **Build spec 0002: record what Claude Code uses, and copy the pdf skill**
   ([#19](https://github.com/austinareafirewise/website/pull/19)). Builds
   spec 0002's requirements except the `claude-api` copy (T95, left for a
