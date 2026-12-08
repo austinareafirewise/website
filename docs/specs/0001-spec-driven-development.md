@@ -1,6 +1,6 @@
 # Spec 0001: Specify a change, and record its decisions, before building it
 
-- **Status:** implemented
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-07
 - **Decisions** (all by the maintainer, 2026-12-07):
   - an in-repo process of our own, not GitHub Spec Kit;

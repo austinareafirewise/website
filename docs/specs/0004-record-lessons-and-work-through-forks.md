@@ -1,6 +1,6 @@
 # Spec 0004: Record every surprise as a lesson, and do the work in forked agents
 
-- **Status:** implemented
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-08 (TODO.md, T112 during #25,
   T113 during #24)
 - **Decisions** (each with who made it and when):

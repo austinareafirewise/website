@@ -1,6 +1,6 @@
 # Spec 0005: Clear TODO.md items together, and tidy how specs and ADRs are kept
 
-- **Status:** draft
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-08 (after #27 merged: finish
   the work on specs and ADRs before anything else, and clear as many
   TODO.md items in one pull request as possible); TODO.md, T69, T101,
