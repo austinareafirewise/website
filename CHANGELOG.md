@@ -38,6 +38,9 @@ Work from before this file started is in the git history.
   with pip-compile; CPAN's `CHECKSUMS` lists only the releases still on
   CPAN; and PyPI's upload order isn't its version order. The shellcheck
   lesson also says GitHub's record of its files exists only from v0.11.0.
+  T133 added (whether Dependabot's npm cooldown holds the packages a
+  grouped update re-resolves to the seven-day wait), and a lesson: GitHub's
+  commits API lists commits through every parent by their own dates.
 - **Record why the scanners' dependency alerts don't reach our scans**
   ([#31](https://github.com/austinareafirewise/website/pull/31)). An urgent
   fix, at the maintainer's say-so, without a spec (T128 is the spec and ADR
