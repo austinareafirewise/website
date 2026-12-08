@@ -1100,6 +1100,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   refuses `--template` with only `--title`: it wants a body or `--fill`
   (gh 2.103.3's `pkg/cmd/pr/create/create.go`, read as text). A session
   drafts the body from the template and passes it with `--body-file`.
+  `--template` takes the template's file name, not its path
+  (`pull_request_template.md`, as GitHub lists the templates on the
+  default branch); given `.github/pull_request_template.md` it stops
+  with "template not found" (`pkg/cmd/pr/shared/templates.go`,
+  `Select`). So a new template can be named this way only after it
+  merges.
 - `gh api` without a scope an endpoint needs can answer "Not Found (HTTP
   404)" rather than 403: `orgs/<org>/installations` does without
   `admin:org`, adding a hint about the scope. Read as-is, that looks like
