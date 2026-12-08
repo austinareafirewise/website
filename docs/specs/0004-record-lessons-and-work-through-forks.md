@@ -85,10 +85,12 @@ working aids, not records.
   session as R3 says. One that someone else reports (a reviewer, an
   agent) is reproduced first, as every finding is (step 5). It goes by
   the routes the ground rule, "Nothing waits outside the repository" and
-  "When to stop" already give, which this spec doesn't change. The
+  "When to stop" already give, which this spec doesn't change, except
+  while a fork holds CLAUDE.md, when R5 says where it waits. The
   exception for a weakness that isn't fixed stays.
   - *Check:* the ground rule says the new parts and points to those
-    routes rather than restating them; steps 5 and 8, "When to stop" and
+    routes, and to R5's part for a fork's hold, rather than restating
+    them; steps 5 and 8, "When to stop" and
     "Nothing waits outside the repository" agree with it; the words "as
     soon as possible" no longer appear in it or in the opening of
     "Lessons learned"; the exception is still there.
