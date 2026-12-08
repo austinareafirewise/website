@@ -100,5 +100,5 @@ the rule (spec 0005, R1).
 Spec 0005 builds this. It doesn't change how review rounds run, that a
 spec merges before its code (spec 0001, R8), or that a third-party copy
 or pin is read in full in a pull request without other work (spec 0002,
-R2). Look at it again if pull requests that clear several items stop
+R6). Look at it again if pull requests that clear several items stop
 converging more often than those that cleared one.

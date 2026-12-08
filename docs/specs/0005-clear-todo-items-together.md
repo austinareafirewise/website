@@ -111,11 +111,10 @@ ADRs are kept or how pull requests are written:
 - **R1. Clear items together.** CLAUDE.md's "Tracking work" says that a
   pull request takes on as many TODO.md items as share its files or
   rules, and that its spec or scope statement names each one it clears,
-  where an item shares them when its change falls within the pull
+  by ID. An item shares them when its change falls within the pull
   request's spec or scope, or touches the same passage or rule (not
-  merely the same file); an item that needs a spec of its own waits for
-  it,
-  by ID; an item is never folded into a pull request whose spec or
+  merely the same file). An item that needs a spec waits until a spec
+  names it, and one spec may name several. An item is never folded into a pull request whose spec or
   scope doesn't name it, as the standard already says, since that hides
   it from its review. Its bullet on choosing what to do next says that,
   having chosen the item at the top, the session gathers the items that
@@ -264,7 +263,7 @@ ADRs are kept or how pull requests are written:
   and its CHANGELOG.md entry names them. T55, T100 and T110 stay out,
   though the build touches their files: T55 (commands moved into
   scripts) and T110 (a fix in the exiftool job's code) each need a spec
-  of their own, and T100 changes a passage of `docs/claude-code-setup.md`
+  that names them, which none here does, and T100 changes a passage of `docs/claude-code-setup.md`
   that none of these requirements change. docs/08 §2.2 and §2.3,
   and `docs/reviewing/README.md`, say nothing out of step with R1 or R2.
   - *Check:* the rows are gone; the entry names them; the two documents
@@ -276,7 +275,11 @@ ADRs are kept or how pull requests are written:
   rule is set: every check that can skip runs in full once a week on
   `main`, while the secrets checks, which never skip a push with a
   commit (spec 0003, R6), are left as they are, so `gitleaks` (**Check
-  for secrets**) has no weekly run. It points to spec 0003.
+  for secrets**) has no weekly run. It points to spec 0003. ADR 0006's
+  Decision Outcome says "every check that can skip runs in full once a
+  week on `main`", summarising the rule without the secrets checks'
+  exception; spec 0003's R8 is where the rule is set, and the accepted
+  ADR isn't edited.
   - *Check:* the ground rule says so and points to spec 0003; it agrees
     with spec 0003's R6 and R8, and with the workflows' schedules
     (`.github/workflows/secrets-scan.yml` has none;

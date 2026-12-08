@@ -22,9 +22,10 @@ use a hosted service for code quality or coverage?
 
 ## Decision Drivers
 
-- Our code, and the repository's access, stay with us and GitHub: a
-  service that reads the code holds a copy on its own servers, and a
-  GitHub App asks for access to the repository.
+- Our code, and the repository's access, stay with us and GitHub: each
+  such service has the code, or reports built from it, uploaded to or
+  read by its own servers, through broad access to the repository, and
+  some keep copies (More Information).
 - A check must be pinned, and shown to have looked (CLAUDE.md, "A check
   that reports success must have looked").
 - No duplicate checks: the security scan already runs linters and
@@ -74,8 +75,9 @@ that as a should-fix finding (CLAUDE.md, "Recording decisions").
 
 - Good, because they are quick to start and come with dashboards,
   trends and pull request comments.
-- Bad, because the code is sent to, and held on, another company's
-  servers, and a GitHub App wants broad access to the repository.
+- Bad, because the code, or reports built from it, is uploaded to or
+  read by another company's servers, through broad access to the
+  repository, and some keep copies.
 - Bad, because the analysis runs on the service's own versions and
   rules, which can't be pinned or shown to have looked at a given
   change.
@@ -92,7 +94,11 @@ that as a should-fix finding (CLAUDE.md, "Recording decisions").
 
 ## More Information
 
-From TODO.md, T102, at the maintainer's request on 2026-12-08. Code
+From TODO.md, T102, at the maintainer's request on 2026-12-08. Codecov,
+for one, says it doesn't store source code, except that archived raw
+coverage uploads may contain some (archiving can be turned off), and
+that code shown in its interface is fetched from the provider when
+needed (about.codecov.io/security, read 2026-12-08). Code
 scanning that GitHub itself runs, where the code already is, is outside
 this decision. Look at it again if a service can be run from a pinned
 release inside our own Actions, keeping the code and access with us.
