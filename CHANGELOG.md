@@ -8,6 +8,23 @@ Work from before this file started is in the git history.
 
 ## 2026-12-08
 
+- **Build spec 0004: record lessons at once; work through forks**
+  ([#27](https://github.com/austinareafirewise/website/pull/27)). Builds
+  spec 0004, closing T112 and T113. CLAUDE.md's ground rule on lessons
+  now says that anything a tool, script or service does that we didn't
+  expect is a lesson, recorded before the main session's next step
+  without waiting to be asked, by the routes CLAUDE.md already gives. A
+  new part of "Claude Code sessions", "Dividing the work", says forks do
+  the work while the main session watches about every 15 seconds and
+  reports about once a minute; review rounds, checks of facts and
+  reading a large copy in full keep fresh subagents; commits, pushes,
+  shared files and git commands that change the checkout stay with one
+  agent; and a fork's claimed results are confirmed before they are
+  reported or committed. Review step 4 puts a "Lessons" list outside a
+  round's cap, which every brief template in `docs/reviewing/` now asks
+  for. `docs/claude-code-setup.md`'s `fork` row points to the new part,
+  and spec 0004 is now *implemented*. Adds T117 (watchers that show the
+  work's real state) at the maintainer's request.
 - **Spec 0004 and ADR 0007: record lessons at once; work through forks**
   ([#26](https://github.com/austinareafirewise/website/pull/26)). Adds
   spec 0004, which specifies T112 (anything a tool, script or service
