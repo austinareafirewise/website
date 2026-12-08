@@ -864,6 +864,9 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   esac`); written over several lines, the same `case` parses. In a script
   Semgrep must read in full, write such checks out over several lines, or
   as an `if` with an `echo`.
+- Semgrep's bash parser also stops at two assignments on one line
+  followed by `;` (`a=1 b="x"; return`); one assignment, or the two on a
+  line of their own, parse.
 - Semgrep lists a file it gave up on (`"type": "Timeout"`) in the same
   `errors` as one it couldn't parse; tell them apart by `type`, and never
   excuse a time-out, which can come and go with the machine's load.
