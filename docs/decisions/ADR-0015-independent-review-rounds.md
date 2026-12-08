@@ -46,7 +46,8 @@ doesn't show it in use.
 
 Chosen option: "Rounds of fresh, independent review against a stated
 scope, until a round finds nothing material, with conditions for stopping
-to ask a person". Each round has a fresh reviewer, given the pull request's
+to ask a person". Each round has a fresh reviewer (a new subagent, not a
+fork carrying the author's conversation, as #4 set it), given the pull request's
 scope and threat model (or its spec) but not the earlier rounds' findings;
 claims are tested, not asserted; the author reproduces each finding before
 fixing it, and fixes only what was found. The rounds stop when one finds
@@ -101,7 +102,7 @@ counts by rank, what reproduced, and what was fixed or declined
 
 Set in pull requests #3 and #4 (2026-10-31). Later decisions built on it:
 the yardstick a spec gives each round (ADR 0002), a cap of five findings a
-round and no nits (ADR 0004), and fresh subagents, not forks, as reviewers
-(ADR 0007). Look at this again if rounds regularly fail to converge, or if
+round and no nits (ADR 0004); and ADR 0007 kept fresh subagents, not
+forks, as reviewers when forks took over the rest of the work. Look at this again if rounds regularly fail to converge, or if
 the benchmark in TODO.md, T89, shows the briefs missing what they should
 find.
