@@ -705,6 +705,17 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - **An exclusion applies to every commit, not only today's tree.** Checking
   that an excluded file is harmless now says nothing about what it held
   before. Prefer dropping the specific false result over excluding a path.
+- **Compare from both sides, and key on what tells things apart.** A check
+  that walks only the record's rows passes whatever it found that has no
+  row; one that files what it found under a field two things can share
+  (a plugin's name, say) lets the later hide the earlier. Walk what was
+  found against the record as well as the record against it, and report
+  a clash of keys rather than overwriting.
+- **Any failure in a check is "couldn't look".** An uncaught error exits
+  1 with a traceback: the same status as "found something", and a
+  traceback can print paths holding the user name. Catch everything at
+  the top and exit with the "couldn't look" status, naming only the
+  error's type.
 - **A branch runs its own copy of the checks** that judge it. Read any
   change to a check's rules or scripts line by line.
 
