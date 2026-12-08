@@ -52,6 +52,21 @@ make it one line with the date on hover" is a better instruction than "edit
 `src/js/content.js`". The session finds the file; you are the only one who
 knows what the site is supposed to look like.
 
+For anything more than a small fix, the session doesn't start on the code.
+It first writes a **spec** — what the change must do, what it guards
+against, and what it leaves out — in `docs/specs/`, and asks you every
+question the draft leaves open. Fresh reviewers then check the spec in
+rounds, as they check code, and you approve it by approving its pull
+request. Only then is the code written, in a pull request of its own that
+shows each requirement met. A decision that shapes the site or how we work
+is recorded alongside it as an ADR in `docs/decisions/`. Which changes need
+a spec, and how it all works, is in CLAUDE.md ("Specifying a change",
+"Recording decisions"). Until 2026-12-07 a change started straight away
+from the request, with its scope written into the pull request beside the
+code, so what the change had to do was first reviewed at the same time as
+the code; agreeing it first means review checks the code against something
+already settled.
+
 Two phrases worth using often:
 
 - **"show me a preview first"** — the change is made and shown to you before
@@ -150,6 +165,14 @@ bknowles/ci/2026-10-30-repo-hardening
 description plain and neutral: on a public repository a branch name is
 public the moment it is pushed, so `fix/2026-11-02-signup-limits` rather than
 a name that describes a weakness before it is fixed.
+
+What the pull request's description carries depends on the change. One
+that builds a spec names the spec and the requirement IDs it builds, and
+before you are asked to approve it, lists each requirement with the evidence
+it is met. One that needs no spec (a typo fix, a revert, a TODO.md update
+and the other exceptions CLAUDE.md lists) says instead what it is for, what
+it guards against and what it deliberately doesn't. Either way it ends with
+its follow-ups and the log of its review rounds.
 
 ### 2.3 The commands
 

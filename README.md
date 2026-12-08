@@ -9,6 +9,11 @@ written.
 
 ## How a change goes live
 
+Anything more than a small fix starts with a spec in `docs/specs/`: what
+the change must do, agreed and reviewed in its own pull request before the
+code is written ([docs/08-making-changes.md](docs/08-making-changes.md)
+§1.3).
+
 1. Edit files under `src/`, on a branch of their own.
 2. Push the branch and open a pull request; merge it once **Check for
    secrets**, **Security scan** and **Accessibility check** pass and you've

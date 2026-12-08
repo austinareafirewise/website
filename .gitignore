@@ -44,9 +44,16 @@ signup-form.png
 # Office lock files left behind while a document is open
 ~$*
 
-# Local preview: the static server config, and the placeholder photo used to
-# check the hero layout without putting a real picture in the repository.
-.claude/
+# Claude Code's folder holds local preview settings and Claude's state files
+# (.claude/state/, .claude/tools/), which never leave this computer. Only
+# .claude/skills/ is tracked: SeniorGate's skills, pinned (spec 0001, R12,
+# R13). The rule ignores what is inside .claude/ rather than the folder
+# itself, because git can't un-ignore a folder inside an ignored one.
+.claude/*
+!.claude/skills/
+
+# Local preview: the placeholder photo used to check the hero layout without
+# putting a real picture in the repository.
 src/img/_preview-*
 
 # Local preview: the stand-in for the content files the CMS publishes to S3,

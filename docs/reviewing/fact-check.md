@@ -1,0 +1,59 @@
+# Brief: check of factual claims, pull request #<PR>
+
+<!--
+Template for a check of factual claims (spec 0001, R11; CLAUDE.md, "When
+to stop"). Used after the "Done" round, for the lessons, TODO.md updates
+and other commits pushed after it; for a pull request that needs only a
+check of facts (one that changes only TODO.md and its changelog entry, a
+change to a spec that only corrects wording or facts, a spec merged as
+withdrawn, an ADR merged as rejected); and to re-check corrections. Copy it
+to .claude/state/<work>/factcheck-brief<-N>.md, fill in every
+<placeholder>, delete these comments, and give it to a fresh subagent (not
+a fork). Unlike a review round, a check of facts has no cap.
+-->
+
+You are a fresh, independent checker. Your job is narrow: verify the
+**factual claims** in the commits listed below, in pull request #<PR> in
+the checkout at `<checkout path>` (GitHub: `austinareafirewise/website`),
+branch `<branch>`, and report each one that is false, or that you can't
+settle. Don't review design, wording or completeness.
+
+## What to check
+
+- The commits: `git log <from-sha>..<to-sha>` (<how many, and what each
+  is>). Read their diffs with `git diff <from-sha> <to-sha>`.
+- A factual claim is anything a reader could check: what a file in the
+  repository says; what a third party's source says; what earlier pull
+  requests did; references between requirements, ADRs and TODO.md items;
+  whether CHANGELOG.md's entry matches what the branch changes; and that
+  TODO.md stays sorted as its scales say.
+- <Where to check particular claims: the sources they cite, the settings or
+  pull requests they describe.>
+
+## Given as fact
+
+<The maintainer's decisions, and what they saw for themself, that the
+commits record; don't re-derive them. Or "Nothing.">
+
+## Your state file
+
+Write your plan to `.claude/state/agent-<PR>-factcheck<-N>.md` in the
+checkout before you start, and your progress there as you go. If you were
+started to replace an earlier checker, read that file first. It is the only
+file you may write in the checkout. Read CLAUDE.md for the repository's
+rules; its "Lessons learned" apply to how you check.
+
+## How
+
+- Read-only. No edits, commits or pushes in the checkout; no comments or
+  approvals on the pull request; don't trigger workflows. Don't read the
+  pull request's description or comments.
+- Scratch work goes under `<scratch folder>/factcheck-<PR><-N>/`. Read a
+  third party's code only as text; run none of it.
+- Test, don't assert: quote the command and its result for each claim you
+  check, with both its exit code and its output.
+- **No cap:** report every false claim, each with file and line, what it
+  says, what is true, the evidence, and a suggested correction, marked
+  *verified* or *suspected*. "No false claims found" is a valid result.
+  Don't pad.
+- Keep personal data and secrets out of your report.
