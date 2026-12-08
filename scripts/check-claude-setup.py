@@ -450,6 +450,23 @@ def transcript_folder(path: Path) -> str:
     return re.sub(r"[^A-Za-z0-9]", "-", str(path))
 
 
+def transcript_shown(path: Path, context: Context) -> str:
+    """A transcript, named without its folder: that name spells out the user name."""
+    try:
+        inside = path.relative_to(context.claude_dir / "projects").parts[1:]
+    except ValueError:
+        inside = (path.name,)
+    return "~/.claude/projects/<this checkout's folder>/" + UUID.sub("<id>", "/".join(inside))
+
+
+def scrub(message: str, context: Context) -> str:
+    """Mask the home folder, in either spelling, and any id, wherever they are."""
+    message = message.replace(str(context.home), "~")
+    message = message.replace(transcript_folder(context.home), "<home>")
+    message = UUID.sub("<id>", message)
+    return re.sub(r"plugin_[A-Za-z0-9]+", "plugin_<id>", message)
+
+
 def worktrees(context: Context) -> list[Path]:
     result = subprocess.run(
         ["git", "worktree", "list", "--porcelain"],
@@ -496,7 +513,7 @@ def read_transcript(path: Path, used: set[tuple[str, str]], id_servers: dict[str
     try:
         data = path.read_bytes()
     except OSError as error:
-        raise CantLook(f"can't read a transcript ({shown(path, context)})") from error
+        raise CantLook(f"can't read a transcript ({transcript_shown(path, context)})") from error
     lines = data.split(b"\n")
     # The last piece is empty when the file ends in a line break; otherwise
     # it is a line still being written, maybe cut mid-character: skip it.
@@ -505,13 +522,13 @@ def read_transcript(path: Path, used: set[tuple[str, str]], id_servers: dict[str
         try:
             line = raw.decode("utf-8")
         except UnicodeDecodeError as error:
-            raise CantLook(f"a transcript line isn't UTF-8 ({shown(path, context)}, line {number})") from error
+            raise CantLook(f"a transcript line isn't UTF-8 ({transcript_shown(path, context)}, line {number})") from error
         if not line.strip():
             continue
         try:
             entry = json.loads(line)
         except json.JSONDecodeError as error:
-            raise CantLook(f"a transcript line isn't JSON ({shown(path, context)}, line {number})") from error
+            raise CantLook(f"a transcript line isn't JSON ({transcript_shown(path, context)}, line {number})") from error
         names_in(entry, used, id_servers)
 
 
@@ -789,7 +806,8 @@ def run(context: Context, list_only: bool = False) -> tuple[int, list[str]]:
         check_memory(context, differences)
         compare(found, tables(context.checkout / DOCUMENT, context), differences)
     except CantLook as error:
-        return 2, [f"can't look: {error}"]
+        # Every message names its paths safely; this is a second guard.
+        return 2, [scrub(f"can't look: {error}", context)]
     out = [f"read transcripts in {folder}" for folder in found.folders_read]
     out += [f"difference: {line}" for line in differences]
     out.append(f"{len(differences)} difference(s)" if differences else "no differences")

@@ -577,7 +577,21 @@ class CheckClaudeSetupTest(unittest.TestCase):
 
     def test_transcript_line_not_json(self) -> None:
         write(self.f.projects(self.f.checkout) / "bad.jsonl", "{not json\n{}\n")
-        self.assertCantLook("a transcript line isn't JSON")
+        self.assertCantLook("a transcript line isn't JSON (~/.claude/projects/<this checkout's folder>/bad.jsonl, line 1)")
+
+    def test_cant_look_message_holds_no_transcript_folder_name(self) -> None:
+        # The folder's name spells out the checkout's path, user name and all.
+        write(self.f.projects(self.f.checkout) / "bad.jsonl", "{not json\n")
+        status, output = self.run_check()
+        self.assertEqual(status, 2, output)
+        self.assertNotIn(check.transcript_folder(self.f.home), output)
+        self.assertNotIn(str(self.f.home), output)
+
+    def test_cant_look_message_masks_the_home_folder_anywhere(self) -> None:
+        message = f"x {self.f.home}/y {check.transcript_folder(self.f.home)}-src z"
+        cleaned = check.scrub(message, self.f.context)
+        self.assertNotIn(str(self.f.home), cleaned)
+        self.assertNotIn(check.transcript_folder(self.f.home), cleaned)
 
     def test_last_line_still_being_written_is_skipped(self) -> None:
         write(self.f.projects(self.f.checkout) / "live.jsonl", '{"type": "user"}\n{"type": "assi')
