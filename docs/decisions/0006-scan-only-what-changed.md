@@ -49,10 +49,10 @@ spares the wait and still reports every required result, and it keeps the
 decision next to the scan, reading the same definition of what the check
 reads. "New" means what the whole branch changes against `main` (on
 `main`, what the push changes), counting the check's own files; when the
-decision can't tell, the check scans in full; a check that scans runs
-its whole scan, as today; no run on `main` is cancelled by a newer push;
-and every check that can skip runs in full once a week on `main` as a
-safety net. A check with no definition of
+decision can't tell, the check scans in full; a check that scans runs its
+whole scan, as today; every push to `main` gets a run of its own that
+nothing cancels, running or waiting; and every check that can skip runs in
+full once a week on `main` as a safety net. A check with no definition of
 what it reads scans every time. CLAUDE.md carries the rule (spec 0003,
 R1).
 

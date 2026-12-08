@@ -122,12 +122,15 @@ check: how a reviewer tells it is met.
   check with no definition (R3) scans every time.
   - *Check:* reading the workflows shows the decision in front of every
     check, and a check without a definition takes the full-scan path.
-- **R7. No run on `main` is cancelled.** A newer push to `main` doesn't
-  cancel a check still running for an earlier one, since each run on
-  `main` reads only what its own push brought (R2); on other branches a
-  newer run still cancels an older one, as it compares the whole branch.
-  - *Check:* each workflow's `concurrency` cancels in progress only when
-    the ref isn't `refs/heads/main`, as `secrets-scan.yml` does today.
+- **R7. No run on `main` is cancelled.** Each run on `main` reads only
+  what its own push brought (R2), so every push to `main` gets a run of
+  every check of its own, which no later push or scheduled run cancels,
+  whether it is running or still waiting. This holds for **Check for
+  secrets** too. On other branches a newer run may still replace an older
+  one, as each compares the whole branch.
+  - *Check:* in each workflow, a run on `main` is in a concurrency group
+    no other run shares (one holding the commit's SHA, say), or in none;
+    reading the three workflows shows it.
 - **R8. A weekly full run.** Once a week, every check that can skip
   runs in full on `main` (a scheduled run), whatever changed. Its
   failure shows on `main` like any other. The secrets checks, which
@@ -149,12 +152,14 @@ check: how a reviewer tells it is met.
   it must say "scan", or the check scans in full and fails.
   - *Check:* the tests pass, with their output; the CI self-test is seen
     to fail when the decision is broken on purpose.
-- **R10. Documents.** docs/08 §4.3 and §4.4, `.github/scan/README.md`
-  and `.github/a11y/README.md` say when each check scans and how to read
-  a skip. Every other place that says a check runs in full on every push
-  says what is true once this is built: CLAUDE.md's table under "Where
-  the site stands" (row 1), TODO.md's rows that say so (T6 and T71
-  today), and the comments in the workflows.
+- **R10. Documents.** docs/08 §4.3 and §4.4, `.github/scan/README.md` and
+  `.github/a11y/README.md` say when each check scans and how to read a
+  skip, and docs/08 §4.1's table and §5's troubleshooting say what each
+  check reads and how to tell a skip, and a failed self-test of the
+  decision (R9), from a finding. Every other place that says a check runs
+  in full on every push says what is true once this is built: CLAUDE.md's
+  table under "Where the site stands" (row 1), TODO.md's rows that say so
+  (T6 and T71 today), and the comments in the workflows.
   - *Check:* each says so, and agrees with the workflows.
 
 ## Threat model
@@ -194,7 +199,7 @@ checks"), and this change gives no new way to do so.
 - Each workflow runs the decision as its first step after checkout,
   fetching `main` and enough history to find the base; later steps run
   only when it says `scan` (R5). The matrix in **Security scan** stays.
-- Each workflow's `concurrency` stops cancelling on `main` (R7).
+- On `main`, each workflow's runs stop sharing a concurrency group (R7).
 - **Security scan** and the Accessibility check gain `schedule:`
   (weekly; a scheduled run is always on `main`) (R8).
 - ADR 0006 (created with this spec) records the rule and the options
@@ -213,7 +218,7 @@ In the pull request that builds it: `.github/workflows/security-scan.yml`,
 decision, and `security-scan.sh` reading the shared definitions);
 `.githooks/file-types` if the definitions move; tests in
 `scripts/tests/`; CLAUDE.md (the rule, R1, and row 1 of "Where the site
-stands"); docs/08 §4.3 and §4.4; `.github/scan/README.md`;
+stands"); docs/08 §4.1, §4.3, §4.4 and §5; `.github/scan/README.md`;
 `.github/a11y/README.md`; CHANGELOG.md; TODO.md (T106 removed, and T6
 and T71 brought in line); this spec's status.
 
