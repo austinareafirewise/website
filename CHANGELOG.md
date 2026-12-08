@@ -24,7 +24,9 @@ Work from before this file started is in the git history.
   closing T102. The rest is not in CLAUDE.md or the repository yet: a
   later pull request builds it. Also lessons in CLAUDE.md (clearing as
   many TODO.md items in one pull request as it can carry; testing a
-  search against what it must let pass), and T118's source corrected to
+  search against what it must let pass, whole words included; when `gh
+  pr create` uses the pull request template; a search for a phrase
+  missing it where a line wraps), and T118's source corrected to
   name both rounds of #27's review that raised it.
 - **Build spec 0004: record lessons at once; work through forks**
   ([#27](https://github.com/austinareafirewise/website/pull/27)). Builds
