@@ -77,7 +77,8 @@ these (TODO.md, T50).
   check it against CPAN's `CHECKSUMS` file and a download of your own.
 - **Python tools** (`requirements/`): change the version in `<tool>.in`, then
   regenerate `<tool>.txt` with every package's hashes, using a date seven days
-  back:
+  back. This needs [uv](https://github.com/astral-sh/uv) (on a Mac,
+  `brew install uv`), which nothing else here uses:
 
   ```bash
   uv pip compile --universal --python-version 3.12 --generate-hashes --no-header --exclude-newer <YYYY-MM-DD>T00:00:00Z .github/scan/requirements/<tool>.in -o .github/scan/requirements/<tool>.txt
@@ -90,4 +91,38 @@ A pull request that moves a pin shows the new version's findings in its own
 run, so read that run before merging. Moving Semgrep or its rules can also
 make entries in `semgrep-allowed.txt` stale, or bring findings it doesn't
 list: run `.github/scripts/scan-locally.sh semgrep` to see each with its
-hash, and update the list in the same pull request.
+hash, and update the list in the same pull request. Then check each row of
+[Dependabot alerts on the scanners'
+dependencies](#dependabot-alerts-on-the-scanners-dependencies) again.
+
+## Dependabot alerts on the scanners' dependencies
+
+Some of the Python packages the scanners bring with them carry Dependabot
+alerts that updating can't clear. On 2026-12-08 the newest releases past the
+seven-day wait, Semgrep 1.187.0 and Checkov 3.4.12, still pinned the affected
+packages themselves (in their own requirements, such as `mcp==1.29.0`), and
+one package (`ecdsa`) has no fixed release at all, so no version we may use
+moves them. uv can force a newer version past a tool's own
+pin, and trials that day scanned identically with it; we don't do that,
+because it runs a tool on versions its makers don't declare (decided
+2026-12-08, TODO.md, T128). Instead, each alert whose affected code our scans
+don't reach is dismissed on GitHub with the reason below, and cleared for
+real when the tool moves the package itself.
+
+| Package | Comes with | What the tool uses it for | Why our scans don't reach the affected code | Dismissal reason | Cleared for real by |
+| --- | --- | --- | --- | --- | --- |
+| `mcp` | Semgrep | Its MCP server and client (`semgrep mcp`) | `semgrep scan` imports it at start-up but starts no MCP server or client, and we run only `semgrep scan` (`.github/scripts/security-scan.sh`) | `not_used` | A Semgrep release that moves `mcp` to 1.30.0 or later |
+| `opentelemetry-api` | Semgrep | Tracing | Tracing is only switched on by `--trace`, which we don't pass, and no trace context is handed to it | `not_used` | Semgrep 1.188.0 or later (T103) |
+| `wcmatch` | Semgrep | Matching file paths against include and exclude patterns | It is used, but only on our own repository's paths, against patterns from our command line and the pinned rules folders, none with more than two `*` in one part of a path | `tolerable_risk` | A Semgrep release that moves `wcmatch` to 11.2 or later |
+| `asteval` | Checkov | Working out Terraform variables | We run `--framework cloudformation` only | `not_used` | A Checkov release that moves `asteval` to 1.0.9 or later |
+| `ecdsa` | Checkov | Verifying the signatures of external checks (`--external-checks-public-key`) | We pass no external checks and no public key | `not_used` | A fixed `ecdsa` release, which doesn't exist yet |
+
+Each row was judged on 2026-12-08 against the advisories then open on its
+package (`mcp` 5, `opentelemetry-api` 2, `wcmatch` 1, `asteval` 2, `ecdsa`
+1), and its reason covers only those. A new alert on a package listed here
+is judged on its own before it is dismissed, and its row updated to match.
+
+Each row also holds only while the scan is run as it is now. Whenever a pin
+moves, or the scan's command line changes (a flag removed, a framework or
+rules folder added), check every row again: one that's no longer true means
+its alert is reopened on GitHub and fixed.

@@ -1045,11 +1045,35 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - Semgrep lists a file it gave up on (`"type": "Timeout"`) in the same
   `errors` as one it couldn't parse; tell them apart by `type`, and never
   excuse a time-out, which can come and go with the machine's load.
+- Semgrep's parser changes between minor releases: moving from the
+  pinned 1.182.1 to 1.188.0, two of our files that parsed became
+  failures and three entries in `semgrep-allowed.txt` stopped matching
+  (tried 2026-12-08).
+  Run `.github/scripts/scan-locally.sh semgrep` before planning a move of
+  its pin, not after.
+- A package being imported and its code being run are different
+  claims: `semgrep scan` imports 84 of the `mcp` SDK's modules at
+  start-up and runs none of it. To see what it imports, set
+  `PYTHONPROFILEIMPORTTIME=1` in the environment: `semgrep` hands over
+  to `semgrep-core`, which starts Python again as a new process, so
+  `python -X importtime` on the `semgrep` command sees only the wrapper
+  (none of them; Semgrep 1.182.1, 2026-12-08). Count distinct module
+  names: the output printed some of them twice (89 lines for 84
+  modules).
+- Checkov's `--skip-download` is about data from Prisma Cloud (its
+  help: links, severities, custom policies), not external checks; those
+  are verified, with `ecdsa`, only when `--external-checks-public-key`
+  is given (Checkov 3.3.30).
 - A claim that updating a tool fixes something holds only for a release
   we may use now. Check it against releases already past the seven-day
   wait (`.github/scan/README.md`): on 2026-12-08 the newest such releases
   of two scanners still pinned the affected packages, so T103's first
   wording, that updating clears some alerts, was false that day.
+- A tool that pins its own dependencies exactly can make an alert
+  unfixable both by updating it and by constraints of ours: Semgrep pins
+  `mcp==1.29.0`, so a constraint `mcp>=1.30.0` in our `.in` file had no
+  solution. Read the tool's own requirements (PyPI's `requires_dist`)
+  before planning an update to clear an alert.
 - zizmor `--offline` silently skips the audits that check a pinned SHA
   against its repository; they need a token (`contents: read` is enough).
 
@@ -1207,6 +1231,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   `admin:org`, adding a hint about the scope. Read as-is, that looks like
   "nothing there"; check the exit status and the message before
   concluding anything.
+- The reverse also happens: `gh` adds its scope hint to a 404 that is
+  real. On a repository that has never had code scanning,
+  `code-scanning/alerts` and `code-scanning/analyses` exit 1 with "no
+  analysis found (HTTP 404)" and a hint that `admin:repo_hook` is
+  needed. Read the API's own message as well as gh's hint before
+  deciding which it is.
 - `gh` finds its repository from the git checkout it runs in. Run outside
   one (from a scratch folder, say), `gh run view <id> --log` exits 1 with
   "failed to determine base repo" and prints no log, so a count taken
@@ -1257,6 +1287,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   review found in TruffleHog's source that it reads commit messages too.
   Read the pinned version's source or run it, and say which, before
   stating what a tool reads.
+- **Read a tool's licence before running it on our code.** "Free on
+  public repositories" isn't the same as free on every public
+  repository: CodeQL's CLI licence allows analysis only of code released
+  under an OSI-approved licence, or with a paid licence, and this
+  repository has no licence. That was found only after the CodeQL bundle
+  had been downloaded for a local trial (2026-12-08); it then analysed
+  nothing.
 - **Comments and docs drift from the code**, and this repository has had
   several confident, wrong ones ("can't be skipped", "looks inside .docx",
   "the hooks don't run for merge", "the repository is private"). Test each
@@ -1382,6 +1419,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   as a watcher printing each running agent's time since its state file
   was created; and when several pieces of work run at once, give each its
   own clock rather than one number.
+- **Take times from the clock, never from memory.** On 2026-12-08 a
+  forked agent stamped its state file 13:05, 13:10 and 13:18 while the
+  clock read 13:02 to 13:04, and the main session wrote a guessed 13:35
+  in `session.md` at 13:21. Stamp with `date`, and have each brief ask
+  agents to do the same.
 - **Watch running work more often than you report it.** Reporting to the
   maintainer about once a minute is enough, but the work itself is
   checked about every 15 seconds, as [Dividing the

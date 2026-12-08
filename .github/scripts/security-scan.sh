@@ -235,6 +235,10 @@ cfn_lint_scan() {  # templates...
 checkov_scan() {  # templates...
     local args=() f
     for f in "$@"; do args+=(-f "$f"); done
+    # A change to these flags means checking again the reasons the scan's
+    # README gives for dismissing alerts on Checkov's dependencies
+    # (.github/scan/README.md, "Dependabot alerts on the scanners'
+    # dependencies").
     checkov --framework cloudformation --quiet --compact --skip-download \
         --output json "${args[@]}" > "$work/out" 2> "$work/err" || true
     jq -e . "$work/out" > /dev/null 2>&1 || fail "checkov failed (no JSON report): $(tail -5 "$work/err")"
@@ -297,6 +301,10 @@ semgrep_scan() {  # files...
         [ -d "$SEMGREP_RULES/$r" ] || fail "Semgrep rules folder $r missing from $SEMGREP_RULES"
         configs+=(--config "$SEMGREP_RULES/$r")
     done
+    # A change to these flags or rules folders means checking again the
+    # reasons the scan's README gives for dismissing alerts on Semgrep's
+    # dependencies (.github/scan/README.md, "Dependabot alerts on the
+    # scanners' dependencies").
     semgrep scan --metrics=off --disable-version-check --disable-nosem \
         --json --quiet "${configs[@]}" -- "$@" > "$work/out" 2> "$work/err" || rc=$?
     [ "$rc" -eq 0 ] || fail "semgrep failed (exit $rc): $(tail -5 "$work/err")"
