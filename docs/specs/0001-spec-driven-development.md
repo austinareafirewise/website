@@ -66,6 +66,12 @@
     practice notes it with the reason a record gives, and without one is
     not a correction; the threat model covers the change; and "When to
     stop" is named among the places the build changes.
+  - 2026-12-08, after round 4, which the maintainer chose to fix and
+    follow with round 5: only a note already written as history is
+    protected, the check reports a changed practice rewritten without
+    being noted, and a correction's pull request may also hold its own
+    changelog entry, the TODO.md rows it closes and commits brought in
+    under "Nothing waits outside the repository".
 
 ## Problem
 
@@ -162,7 +168,8 @@ check: how a reviewer tells it is met.
   (which have routes of their own, R8 and R17). It never changes a record
   of what was true at an earlier date: a CHANGELOG.md entry (one that was
   wrong when written is corrected as "Nothing waits outside the
-  repository" says), or text that describes a retired practice. It brings
+  repository" says), or a note already written as history of a retired
+  practice (such as "Until <date> …"). It brings
   the prose into line with its source, without changing the source. The
   source is what the prose describes: the repository's code,
   configuration and files; a GitHub setting as applied and recorded in
@@ -176,18 +183,23 @@ check: how a reviewer tells it is met.
   ADR, an approved spec, or the CHANGELOG.md entry of the change that
   retired it); with no recorded reason, the change is not a correction.
   Where its sources disagree with each other, a change is not a
-  correction. A correction's pull request names, for
-  each change, its source; it gets a check of its factual claims (R11's
+  correction. Besides its corrections, a correction's pull request holds
+  only its own new CHANGELOG.md entry, the removal of the TODO.md rows it
+  closes, and any commit brought in under "Nothing waits outside the
+  repository"; these are checked as facts like any others, not as
+  corrections. A correction's pull request names, for each change, its
+  source; it gets a check of its factual claims (R11's
   fact-check template) instead of review rounds, and the maintainer's
   approval like any other. That check is told, for each change, both to
   confirm that the source says what the corrected text now says, and to
   report a change that does more than correct: one that changes a rule,
   requirement or principle where it is set, adds guidance, follows a
   source that looks wrong, rests on sources that disagree with each
-  other, changes a record of an earlier date, notes a retired practice
-  without a recorded reason, or is outside the prose this exception
-  covers. Such a change comes out of
-  the pull request and is handled as a change of its own. An
+  other, changes a record of an earlier date, replaces prose about a
+  practice that has since changed without saying so, notes a retired
+  practice without a recorded reason, or is outside the prose this
+  exception covers. Such a change comes out of the pull request and is
+  handled as a change of its own. An
   urgent fix (a live weakness or outage) may also skip the spec with the
   maintainer's say-so in the conversation; the urgent pull request adds
   a TODO.md item for the spec it owes, and that spec, recording what was
@@ -202,9 +214,10 @@ check: how a reviewer tells it is met.
     that it changes only the prose of a `.md` file outside the folders
     listed above, and never a dated record; what its source is; how it
     notes a retired practice; what its pull request names; that it is
-    checked as facts; and what happens to a change that does more than
-    correct. `docs/reviewing/fact-check.md`
-    gives the checker of a correction both duties above, in words a
+    checked as facts; what else its pull request may hold; and what
+    happens to a change that does more than correct.
+    `docs/reviewing/fact-check.md` gives the checker of a correction both
+    duties above, with every kind of change it reports, in words a
     filled-in brief keeps. README.md's "How a change goes live", docs/08
     §2.2, `docs/reviewing/README.md` and `docs/reviewing/code-review.md`
     name it where they list the changes that need no spec or only a check
@@ -531,7 +544,7 @@ pull request, and change R4 back in a pull request of its own.
 ## Open questions
 
 None. Every question raised so far was answered by the maintainer on
-2026-12-07 (Decisions, Later decisions).
+2026-12-07 and 2026-12-08 (Decisions, Later decisions).
 
 ## Follow-ups
 
