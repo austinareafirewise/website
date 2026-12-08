@@ -973,3 +973,10 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - **Fill each round's brief from its template**, never by editing the
   previous round's brief. In #17, a brief copied from round 2 missed text
   the template had gained since, and round 3 ran without it.
+- **Define an exception by what it covers, not by what it leaves out.**
+  An exception for "a correction of a document", resting on a broad
+  definition of a document, drew new findings in each of #20's first
+  three rounds, each a kind of file the definition reached that it
+  shouldn't (the site's pages, dated records, comments that tools read).
+  Name what the exception covers, then read it against every rule it
+  touches.
