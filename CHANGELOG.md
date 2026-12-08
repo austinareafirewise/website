@@ -19,7 +19,8 @@ Work from before this file started is in the git history.
   `docs/reviewing/` say the same, and `fact-check.md` gains the section a
   correction's checker is given. Spec 0001 is *implemented* again. Also
   adds T102, an ADR turning down hosted code-quality services, brought in
-  under "Nothing waits outside the repository".
+  under "Nothing waits outside the repository", and T105, from its review:
+  re-checking a correction's records when a change is taken out.
 
 ## 2026-12-07
 
