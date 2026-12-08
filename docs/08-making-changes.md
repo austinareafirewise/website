@@ -219,9 +219,9 @@ On the pull request, wait for **Check for secrets**, **Security scan** and
 **Accessibility check** to
 pass (§4) and read the **Files changed** tab. GitHub doesn't let you approve
 your own pull request; merging after reading it is the approval. Before
-that, it goes through rounds of independent review, or, for a correction or
-a TODO.md-only update, a check of its factual claims, as CLAUDE.md's
-"Reviewing a pull request" says. If a Claude Code session is to merge it,
+that, it goes through rounds of independent review, or, for the few kinds
+CLAUDE.md's "Reviewing a pull request" lists (a correction and a
+TODO.md-only update among them), a check of its factual claims. If a Claude Code session is to merge it,
 tell the session in the conversation that this pull request, by number, is
 approved, after the last push to it (CLAUDE.md, "Ground rules").
 
