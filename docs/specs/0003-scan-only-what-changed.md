@@ -24,6 +24,9 @@
     its own job, through a script that wraps it; no job reads another
     job's decision, and nothing depends on reading the matrix (the
     maintainer, during round 4).
+  - shellcheck searches for its disable directive only in the files it
+    reads, so it skips when no shell script has changed (the maintainer,
+    during round 5).
 
 ## Problem
 
@@ -32,9 +35,9 @@ scans only the commits the branch, or a push to `main`, brings). Most of
 today's pushes change only Markdown: specs, TODO.md, CHANGELOG.md,
 CLAUDE.md and the guides. Of the ten required checks (the ruleset on
 `main`), only the secrets checks (`gitleaks`, and `trufflehog (gate)`,
-which reads every commit), shellcheck (which searches every text file for
-a way of silencing it) and, for a file under `.github/`, zizmor have
-anything new to read in such a push. The others install their tools and
+which reads every commit), shellcheck (which today searches every text
+file for a way of silencing it) and, for a file under `.github/`, zizmor
+have anything new to read in such a push. The others install their tools and
 scan files no commit on the branch has touched: cfn-lint reads
 CloudFormation templates, bandit Python, shellcheck shell scripts,
 actionlint and zizmor workflows, Semgrep code, scripts, HTML and YAML,
@@ -60,7 +63,8 @@ does.
 - Making a scan that does run faster (a smaller install, caching). Not
   tracked; a TODO.md item if wanted.
 - Changing what any check looks for, its rules, its allow-lists or its
-  pinned versions (T50, T103).
+  pinned versions (T50, T103), apart from where shellcheck searches for
+  its disable directive (R3).
 - The deploy workflow: it already runs only when `src/` changes on
   `main`, and the secrets check it makes before publishing is unchanged.
 - Running the tests of `scripts/` in CI (T93).
@@ -99,10 +103,14 @@ check: how a reviewer tells it is met.
   refuses or searches for a way of silencing it: a configuration file the
   tool would load by itself (`refuse_file` in
   `.github/scripts/security-scan.sh`) and every file a `refuse` reads.
-  As the scripts stand, shellcheck searches every tracked text file for
-  its disable directive, so it scans whenever any text file changes, a
-  Markdown file included; zizmor does the same for text files under
-  `.github/`. A check reads every file its scan can load, not only those
+  shellcheck's search for its disable directive covers only the files
+  shellcheck reads: shell scripts (by extension or first line) and the
+  files they source, which it follows (`--external-sources`; it reads no
+  settings file, `--norc`), such as `.githooks/file-types`. Today it
+  covers every tracked text file, so it would scan whenever any text
+  file changed, a Markdown file included. zizmor searches text files
+  under `.github/` for its ignore comment, so it scans when one changes.
+  A check reads every file its scan can load, not only those
   it lists: the Accessibility check lists the pages (`.html` under
   `src/`), but the pages load the rest of `src/` (styles, scripts,
   pictures, and the training lessons in `src/admin/training/`), so it
@@ -113,7 +121,9 @@ check: how a reviewer tells it is met.
     per check, used by both; a test changes a file of each kind, one of
     each check's own files, and each file a check refuses, and sees the
     check scan; for the Accessibility check, a change to a style sheet
-    under `src/` and one to a training lesson each scan.
+    under `src/` and one to a training lesson each scan; for shellcheck,
+    a disable directive in a file a script sources, without an extension,
+    still fails it, and a change to that file scans.
 - **R4. When it can't tell, it scans.** Any failure to establish the base
   or the files between it and the commit (the base can't be fetched or
   found, the history is shallow, `main` was rewritten so the old commit
@@ -259,8 +269,7 @@ and T71 brought in line); this spec's status.
   run first against a decision broken on purpose to see it fail for the
   reason it tests.
 - R5, R6: a pull request changing only Markdown outside `src/` shows
-  every check but
-  the secrets checks, shellcheck, and zizmor when the file is under
+  every check but the secrets checks, and zizmor when the file is under
   `.github/`, skipping, each with its line; a push changing one
   CloudFormation template shows cfn-lint, Checkov, Semgrep (which reads
   YAML) and the secrets checks scanning, and the others not.
