@@ -139,10 +139,17 @@ used whenever one might apply and that they override default behaviour.
   `pdf` (`skills/pdf/`) and `claude-api` (`skills/claude-api/`). Where the
   copy a session loads differs from the public one, the document says so,
   and that the public one is what is copied.
-  Copied files are scanned by **Security scan** like any other; if a
-  scanner flags one, the finding is put to the maintainer before the
-  building pull request asks for approval, and the decision is recorded in
-  its description. The document says how to bring a reference copy into a
+  Copied files are checked by **Check for secrets** (gitleaks, with the
+  pre-commit hook) and **Security scan** like any other. A finding in a
+  copy is never settled by editing it: it is put to the maintainer before
+  the building pull request asks for approval, and, if it is a false
+  result, settled by an exception keyed to that copy's file and the value
+  matched, where that check keeps its exceptions (an allowlist entry in
+  `.gitleaks.toml`, as docs/08 §4.1 says; `.github/scan/` for Security
+  scan), read line by line in review; the decision is recorded in the pull
+  request's description. Upstream's `pdf` skill draws two such findings
+  from `.gitleaks.toml`'s `cli-password-argument` rule (2026-12-07): `qpdf
+  --password=` examples in `SKILL.md` and `REFERENCE.md`. The document says how to bring a reference copy into a
   session that lacks it (installing the plugin from its source, or copying
   the reference copy into the developer's own `~/.claude/skills/`).
   - *Check:* each copied file's `git hash-object` equals the blob SHA its
@@ -221,9 +228,18 @@ used whenever one might apply and that they override default behaviour.
     (superpowers' adds a skill file from outside `hooks/`), together with
     the command each hook runs. No install record, and no `synced/`
     folder, mean none is installed that way;
-  - each skill used here that loads from an installed plugin, by a
-    SHA-256 hash of its own folder against the one R1 records: a change is
-    a difference, whether or not its plugin's version moved;
+  - each skill in the developer's own `~/.claude/skills/`, including
+    those Claude Code syncs from the account into `~/.claude/skills/synced/`
+    (Design), with R1's fields, against the document: one added, removed
+    or changed (by a SHA-256 hash of its folder) is a difference. No such
+    folder means none is there;
+  - each skill used here that loads from an installed plugin or from
+    `~/.claude/skills/`, by a SHA-256 hash of its own folder against the
+    one R1 records: a change is a difference, whether or not its plugin's
+    version moved. A used skill whose name is found in more than one of
+    these places (the desktop app's `anthropic-skills:pdf` and a synced
+    copy of the same name, say) is a difference too, since which one a
+    session loaded can't be told from the transcript;
   - the desktop app's version (`CFBundleShortVersionString` in
     `/Applications/Claude.app/Contents/Info.plist`) and Claude Code's (the
     version folder under `~/Library/Application Support/Claude/claude-code/`)
@@ -275,7 +291,10 @@ used whenever one might apply and that they override default behaviour.
   parsed (2); a synced plugin not in the document (1), and one whose
   manifest can't be parsed (2); the app's or Claude Code's version changed
   (1 each); two `<id>/<id>/` folders in one plugin place (2); the made-up
-  app folder's `<id>` names absent from the output; run in a
+  app folder's `<id>` names absent from the output; a skill in
+  `~/.claude/skills/` and one in its `synced/` folder, each not in the
+  document (1 each); a used skill found both in a plugin and in
+  `synced/` (1); run in a
   worktree, the main checkout's setting read (0 when it is right, 1 when
   it isn't);
   a built-in plugin id not in the document (1); transcripts in a
@@ -402,7 +421,12 @@ listed in its `installed_plugins.json`; on the maintainer's computer
 synced from the Claude account to Claude Code in a terminal load from its
 `synced/` folder, as `<name>@synced`, with no install record (code.claude.com,
 plugins/loading, read 2026-12-07); there is none on the maintainer's
-computer today. The desktop app's version is in its `Info.plist`, and
+computer today. Likewise, from Claude Code v2.1.273, a terminal session
+signed in to the account downloads the account's skills into
+`~/.claude/skills/synced/`, named as the desktop app names them
+(`anthropic-skills:<name>`) (code.claude.com, skills, read 2026-12-07);
+`~/.claude/skills/` doesn't exist on the maintainer's computer today. The
+desktop app's version is in its `Info.plist`, and
 the Claude Code it runs is in a folder named by its version under
 `~/Library/Application Support/Claude/claude-code/` (18.35363.2 and
 2.1.335 on 2026-12-07). Each desktop app plugin place holds one
@@ -433,6 +457,8 @@ the untracked local settings file.
   `scripts/check-claude-setup.py` and its tests,
   `scripts/setup-claude-memory.py`.
 - Changed: CLAUDE.md (R3, R6), `docs/08-making-changes.md` §1 and §2.3,
+  `.gitleaks.toml` (R2, the `pdf` copy's two exceptions, if the maintainer
+  agrees they are false results),
   `docs/README.md`, CHANGELOG.md, and this spec's status line and
   `docs/specs/README.md` (to *implemented*).
 - Searched, changed only if they describe Claude Code sessions or what
