@@ -1248,3 +1248,10 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   work](#dividing-the-work) says, so that when it ends, or stalls, the
   next step starts at once rather than up to a minute later. The
   maintainer asked for this on 2026-12-08.
+- **Clear as many TODO.md items in one pull request as it can carry.**
+  Taking one item a pull request, each with its own review, let TODO.md
+  grow faster than it was cleared: by 2026-12-08 it held 103 items, a
+  debt that kept the work from the site itself. Group the items that
+  touch the same files or rules, and clear them together; the rules
+  that still ask for "a pull request of its own" are being changed to
+  match (2026-12-08, at the maintainer's request).
