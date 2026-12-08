@@ -200,6 +200,7 @@ name the check counts.
 | tool | AskUserQuestion |
 | tool | Bash |
 | tool | Edit |
+| tool | Monitor |
 | tool | Read |
 | tool | SearchPlugins |
 | tool | SendMessage |
@@ -207,6 +208,7 @@ name the check counts.
 | tool | Skill |
 | tool | SubagentHandback |
 | tool | SuggestPluginInstall |
+| tool | TaskStop |
 | tool | ToolSearch |
 | tool | WebFetch |
 | tool | WebSearch |
