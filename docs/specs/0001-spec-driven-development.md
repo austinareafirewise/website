@@ -83,10 +83,12 @@
     says whether it can only be seen after the merge (R3; T115); when a
     change a correction's check reports as doing more than correct is
     taken out, the pull request's changelog entry and TODO.md rows are
-    checked as facts again (R4; T105); and specs and ADRs may merge
-    several to a pull request, never with the code they specify, so the
+    checked as facts again (R4; T105); specs and ADRs may merge several
+    to a pull request, which changes nothing but specs and ADRs, so the
     rule that a spec merges in a pull request of its own now means one
-    without its code (R4, R8, R17, R18, R19). This spec's status goes
+    without other changes (R8, set there, and R4, R17, R18, R19 pointing
+    to it); and a spec's details file is named `SPEC-NNNN-details.md`
+    (R5). This spec's status goes
     back to *approved* when that change merges, and to *implemented* when
     the pull request that builds spec 0005 merges.
 
@@ -184,7 +186,8 @@ check: how a reviewer tells it is met.
   a revert of a merged change (docs/08 §2.5); a commit brought in under
   "Nothing waits outside the repository"; a pull request that changes only
   TODO.md and its changelog entry; Dependabot's updates; a pull request that
-  only adds or changes specs or ADRs (reviewed as R8 and R17 say); a new
+  only adds or changes specs or ADRs (as R8 defines one, reviewed as R8
+  and R17 say); a new
   pin of SeniorGate's skills (R12); and a correction of a document. A
   correction changes only the prose of a `.md` file, and not one in
   `src/` (a change there publishes the site), `.github/`, `.githooks/`,
@@ -232,8 +235,8 @@ check: how a reviewer tells it is met.
   urgent fix (a live weakness or outage) may also skip the spec with the
   maintainer's say-so in the conversation; the urgent pull request adds
   a TODO.md item for the spec it owes, and that spec, recording what was
-  built, follows in a pull request that only adds or changes specs or
-  ADRs, with status *implemented*, checked as facts. A pull request without a spec states its
+  built, follows in a pull request of specs and ADRs (R8), with status
+  *implemented*, checked as facts. A pull request without a spec states its
   scope and threat model in its description, as before, and that is its
   reviewers' yardstick. Work that turns out to fit none of these exceptions
   stops until it has a spec.
@@ -263,13 +266,15 @@ check: how a reviewer tells it is met.
 - **R5. A spec about a weakness that isn't fixed.** The spec names the
   area that needs work in general terms only, as TODO.md does; its
   requirements and checks are written so they don't describe the
-  weakness. The details live in `.claude/state/specs/NNNN-details.md`
+  weakness. The details live in `.claude/state/specs/SPEC-NNNN-details.md`
   until the fix merges, and the reviewers read them there (the brief names
   the file, R11). Once it merges,
   the details are added to the spec in a pull request checked as facts
   (R8). No ADR describes a weakness that isn't fixed: an ADR for such a
   decision is written after the fix merges.
-  - *Check:* CLAUDE.md states it, beside "A weakness that isn't fixed".
+  - *Check:* CLAUDE.md states it, beside "A weakness that isn't fixed",
+    with the details file's name. Seen in the repository as the pull
+    request that builds it leaves it.
 - **R6. How a spec is written.** Claude drafts it from what the maintainer
   asked for, then asks the maintainer every question the draft leaves open
   before the first review round. A question that comes up during review is
@@ -298,9 +303,12 @@ check: how a reviewer tells it is met.
     severity rule.
 - **R8. Approval and changes.** A spec is approved by merging its pull
   request with the maintainer's approval, as for any pull request; its
-  code comes in later pull requests, however small the change. Several
-  specs, changes to specs and ADRs may merge in one pull request; none
-  merges with code it specifies. A change
+  code comes in later pull requests, however small the change. A spec,
+  an ADR, or a change to one, merges only in a pull request that changes
+  nothing but specs and ADRs, apart from the commits CLAUDE.md lets any
+  pull request carry (its own TODO.md and CHANGELOG.md changes, lessons,
+  and commits brought in under "Nothing waits outside the repository");
+  several may merge in one such pull request. A change
   to an approved spec that adds, removes or alters a requirement gets
   review rounds; one that only corrects wording or facts, or adds the
   details R5 held back, gets a check of its factual claims. A pull request
@@ -438,8 +446,8 @@ check: how a reviewer tells it is met.
   it relies on or creates.
   - *Check:* CLAUDE.md gives this test.
 - **R17. How an ADR is reviewed and accepted.** A new ADR comes in the spec
-  pull request that needs it, or in a pull request that only adds or
-  changes specs or ADRs, and is
+  pull request that needs it, or in another pull request of specs and
+  ADRs (R8), and is
   reviewed in the same rounds by the same reviewer, whose brief (R11)
   adds: the
   options were real and fairly described, the consequences name the bad
@@ -455,8 +463,8 @@ check: how a reviewer tells it is met.
   CLAUDE.md tells Claude to read, before changing anything, the accepted
   ADRs (listed in `docs/decisions/README.md`) that bear on it, and to propose an ADR when a change makes a decision R16
   covers; when that happens during an implementation pull request, work on
-  that part stops until the ADR merges in a pull request without that
-  implementation (R17).
+  that part stops until the ADR merges in a pull request of specs and
+  ADRs (R8, R17).
   A change that contradicts an accepted ADR, without one
   superseding it, is a should-fix or blocking finding. CLAUDE.md also says
   that wherever SeniorGate's skills differ from it, in a change or a
@@ -469,8 +477,8 @@ check: how a reviewer tells it is met.
   on Amplify; Lambdas deployed by hand; nothing loaded from others'
   servers; the checks every push must pass; squash-only merges through
   pull requests; independent review rounds), to be written in pull
-  requests that only add or change specs or ADRs, several to one where
-  they can share a review.
+  requests of specs and ADRs (R8), several to one where they can share a
+  review.
   - *Check:* the TODO.md item exists with that list. Seen in the repository as the pull request that builds it leaves it.
 
 ### Documents

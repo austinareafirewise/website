@@ -43,9 +43,9 @@ use a hosted service for code quality or coverage?
 Chosen option: "Pinned tools run in our own GitHub Actions", because it
 keeps the code and the repository's access with us and GitHub, lets each
 tool be pinned and its run be checked for having looked, keeps every
-exception in the repository, and adds nothing the security scan doesn't
-already cover; coverage, when there are tests to measure, comes the same
-way (T93).
+exception in the repository, and avoids a service that repeats much of
+what the security scan runs; coverage, when there are tests to measure,
+comes the same way (T93).
 
 ### Consequences
 
@@ -57,6 +57,8 @@ way (T93).
   coverage, reporting it, and any trend over time.
 - Bad, because a service's dashboards and pull request comments aren't
   available.
+- Bad, because we have no complexity or duplication metrics, and no
+  linting of JavaScript, unless we add pinned tools for them.
 
 ### Confirmation
 
@@ -76,8 +78,8 @@ that as a should-fix finding (CLAUDE.md, "Recording decisions").
 - Bad, because the analysis runs on the service's own versions and
   rules, which can't be pinned or shown to have looked at a given
   change.
-- Bad, because their linters and analysis repeat what the security scan
-  already runs, and their exceptions live outside the repository.
+- Bad, because their linters and analysis repeat much of what the
+  security scan runs, and their exceptions live outside the repository.
 
 ### Pinned tools run in our own GitHub Actions
 

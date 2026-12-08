@@ -130,19 +130,22 @@ ADRs are kept or how pull requests are written:
     request", step 2 ("proposed as pull requests of their own"); the
     lesson "Clear as many TODO.md items in one pull request as it can
     carry", which says the rules are being changed, to say they were;
-    TODO.md's T46, T55 and T90; the comments in `.github/scan/README.md`,
+    TODO.md's T46, T55 and T90; a copy that differs from its record in
+    what is committed, restored from its pinned commit
+    (`docs/claude-code-setup.md`, and spec 0002's R6 as this pull request
+    leaves it), since a restore is neither a new copy nor a pin; the
+    comments in `.github/scan/README.md`,
     `.github/scripts/security-scan.sh` and
     `.github/workflows/security-scan.yml` that say a scanner moves to
     gate in a pull request of its own.
-  - *Changed to match spec 0001 as this pull request leaves it:*
-    "Specifying a change" (a spec merges in a pull request without its
-    code, and several may merge together; an urgent fix's spec follows
-    in a pull request of specs and ADRs) and "Recording decisions" (an
-    ADR comes in the spec pull request that needs it or in a pull
-    request of specs and ADRs; work stops until it merges in a pull
-    request without the implementation); README.md's "How a change goes
-    live" ("agreed and reviewed in its own pull request before the code
-    is written"), to say a pull request without the code.
+  - *Changed to point to spec 0001's R8 as this pull request leaves it,*
+    which sets the one rule for what a pull request of specs and ADRs
+    may hold: "Specifying a change" ("it always merges in a pull request
+    of its own", and an urgent fix's spec "follows in a pull request of
+    its own"), "Recording decisions" (an ADR "in a pull request of its
+    own", and work stopping "until the ADR merges in a pull request of
+    its own"), and README.md's "How a change goes live" ("agreed and
+    reviewed in its own pull request before the code is written").
   - *Kept, with the reason they already give:* a new reference copy or
     pin (CLAUDE.md, "Recording decisions"; `docs/claude-code-setup.md`;
     spec 0001, R12; spec 0002, R2 and R6; TODO.md, T88 and T95), since
@@ -154,18 +157,21 @@ ADRs are kept or how pull requests are written:
     `docs/reviewing/README.md`, which describe reviewing an ADR that
     comes without a spec, not a rule that it must.
   - *Not changed, as records of an earlier date:* CHANGELOG.md, ADR 0004,
-    spec 0001's 2026-12-07 decisions, its note on the later change to R4
-    and that change's rollback, and "Until …" notes.
-  - *Not a rule:* this spec and ADR 0008, which quote the old rule, and
-    a spec's "own pull request" that sets its status (spec 0001, R2).
+    spec 0001's 2026-12-07 decisions, its 2026-12-08 decision for this
+    pull request, its note on the later change to R4 and that change's
+    rollback, and "Until …" notes.
+  - *Not a rule:* this spec and ADR 0008, which quote the old rule.
+  - *Not about how work is split into pull requests:* uses such as a
+    spec's "own pull request" that sets its status (spec 0001, R2) and
+    docs/08's "approve your own pull request".
   - *Check:* a search of every tracked Markdown, shell and workflow file
     outside `vendor/`, `.claude/skills/` and CHANGELOG.md, with each
     file's lines joined first, as CLAUDE.md's lesson "A search for a
-    phrase in Markdown misses it wherever a line wraps" says, for "of its
-    own", "of their own" and "own pull request", in any case, run and
-    its hits quoted, finds each hit among the kept, unchanged and
-    not-a-rule places above, and none among the changed ones. Seen in
-    the repository as the pull request leaves it.
+    phrase in Markdown misses it wherever a line wraps" says, for `pull
+    requests? of (its|their) own` and `own pull request`, in any case,
+    run and its hits quoted, finds each hit among the kept, unchanged,
+    not-a-rule and not-about-splitting places above, and none among the
+    changed ones. Seen in the repository as the pull request leaves it.
 - **R3. Spec and ADR file names.** Every spec is
   `docs/specs/SPEC-NNNN-<slug>.md` and every ADR
   `docs/decisions/ADR-NNNN-<title>.md`, as spec 0001's R1 and R14 now

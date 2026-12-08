@@ -40,7 +40,9 @@
     spec 0001's R8 asks of a change that alters requirements: R5 and R6
     are brought in step with what the check already reports and how
     `docs/claude-code-setup.md` already has each kind handled (TODO.md,
-    T97), R5 says what its usage listing leaves out, and R8 adds the
+    T97), R5 says what its usage listing leaves out, R6 has a copy
+    restored in a pull request whose scope names it rather than one of
+    its own (spec 0005, R1 and R2), and R8 adds the
     models, Claude Code versions and effort levels sessions used (T94, at
     the maintainer's request in #18). The status stays *approved*.
 
@@ -379,10 +381,10 @@ used whenever one might apply and that they override default behaviour.
     request's own work starts, and nothing is committed;
   - a copied file that differs from its record in what is committed (on
     `main` or on the branch): the carry-over records it in TODO.md, and
-    the copy is restored from its pinned commit in a pull request of its
-    own, as [Nothing waits outside the
+    the copy is restored from its pinned commit in a pull request whose
+    scope names that item, as [Nothing waits outside the
     repository](../../CLAUDE.md#tracking-work-todomd-and-changelogmd)
-    says of anything found below the standard; a deliberate change to a
+    says of anything found below the standard (spec 0005, R1); a deliberate change to a
     copy is a new pin, in a pull request of its own;
   - a used skill found in more than one place, or a plugin installed
     more than once in one place: updating the document can't clear it,
