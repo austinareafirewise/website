@@ -84,7 +84,7 @@
     change a correction's check reports as doing more than correct is
     taken out, the pull request's changelog entry and TODO.md rows are
     checked as facts again (R4; T105); specs and ADRs may merge several
-    to a pull request, which changes nothing but specs and ADRs, so the
+    to a pull request, which changes nothing but specs, ADRs and their indexes, so the
     rule that a spec merges in a pull request of its own now means one
     without other changes (R8, set there, and R4, R17, R18, R19 pointing
     to it); and a spec's details file is named `SPEC-NNNN-details.md`
@@ -305,7 +305,7 @@ check: how a reviewer tells it is met.
   request with the maintainer's approval, as for any pull request; its
   code comes in later pull requests, however small the change. Adding a
   spec or ADR, or changing a spec's requirements or an ADR's content,
-  merges only in a pull request that changes nothing but specs and ADRs,
+  merges only in a pull request that changes nothing but specs, ADRs and their indexes,
   apart from the commits CLAUDE.md lets any pull request carry (its own
   TODO.md and CHANGELOG.md changes, lessons, and commits brought in under
   "Nothing waits outside the repository"); several may merge in one such

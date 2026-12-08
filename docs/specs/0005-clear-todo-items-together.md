@@ -195,7 +195,8 @@ ADRs are kept or how pull requests are written:
     `ADR-` files besides `README.md` and `TEMPLATE.md`;
     `git grep -n -E '(specs|decisions)/<?([0-9]{4}|NNNN)-|\]\([0-9]{4}-'
     -- ':!CHANGELOG.md' ':!docs/decisions/ADR-000[1-7]-*'` finds
-    nothing; every relative link in the
+    nothing but R7's notes, which quote the old names as history; every
+    relative link in the
     repository's Markdown to a file in either folder resolves (a script
     run and its output quoted, exit 0, with the count of links checked);
     `git log --follow` on a renamed file shows its history before the
@@ -219,13 +220,17 @@ ADRs are kept or how pull requests are written:
   process that opens a pull request names it: CLAUDE.md's "Keeping state
   on local disk" says a session drafts a description's file from the
   template, and docs/08 §2.3 gives `gh pr create --template
-  .github/pull_request_template.md` in place of `--fill`.
+  pull_request_template.md` (the bare file name, which gh looks up on
+  the default branch) in place of `--fill`, saying it works at a
+  terminal once the template is on `main`.
   The template's alternative sections (a spec and its requirements; a
   scope and threat model; a correction's sources) each say that a
   description removes the ones that don't apply.
   - *Check:* the file has each section and pointer, and CLAUDE.md and
     docs/08 §2.3 name it, both seen in the repository as the pull
-    request leaves it. That it is used is seen only after the merge: the
+    request leaves it; §2.3's command agrees with how `gh pr create`
+    reads a template, as CLAUDE.md's lessons on it say (the bare file
+    name, at a terminal, from the default branch). That it is used is seen only after the merge: the
     next pull request we open (not one Dependabot opens) has, in its
     description and in order, each of the template's headings that
     applies to it, which that pull request records in its description.
@@ -353,7 +358,11 @@ setting is needed. A change to `.github/workflows/security-scan.yml` or
 `.github/scripts/` makes the building pull request's checks scan in
 full, and the Python change gives Bandit and Semgrep something new to
 scan (spec 0003). The rules take
-effect for work started after the building pull request merges. To undo
+effect for work started after the building pull request merges. The
+status-only commit of this spec's pull request (spec 0001, R2) sets this
+spec to *approved* and ADRs 0008 and 0009 to *accepted*, and specs 0001
+and 0004 back to *approved*, as their headers say, each in its file and
+its index. To undo
 it, revert that pull request (the renames revert with it), and supersede
 ADR 0008 with a new ADR.
 
