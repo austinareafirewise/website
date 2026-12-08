@@ -8,14 +8,15 @@ Work from before this file started is in the git history.
 
 ## 2026-12-08
 
-- **Spec 0003: scan only what changed** (#PR). Specifies T106: no CI
-  check scans when there is nothing new for it to scan, as the maintainer
-  asked. A check with nothing new ends early, says why and passes; "new"
-  is what the whole branch changes against `main`, counting the check's
-  own files; a check that can't tell scans in full; and the checks that
-  can skip run in full once a week on `main`. ADR 0006 records the rule
-  and the options weighed. T106 is widened to every CI check, as its
-  first commit.
+- **Spec 0003: scan only what changed**
+  ([#23](https://github.com/austinareafirewise/website/pull/23)). Specifies
+  T106: no CI check scans when there is nothing new for it to scan, as the
+  maintainer asked. A check with nothing new ends early, says why and
+  passes; "new" is what the whole branch changes against `main`, counting
+  the check's own files; a check that can't tell scans in full; and the
+  checks that can skip run in full once a week on `main`. ADR 0006 records
+  the rule and the options weighed. T106 is widened to every CI check, as
+  its first commit.
 - **Correct docs/08, README.md and docs/03 (T87, T91, T92)**
   ([#22](https://github.com/austinareafirewise/website/pull/22)). The first
   corrections under spec 0001's R4, checked as facts rather than in review
