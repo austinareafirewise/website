@@ -19,8 +19,9 @@ Work from before this file started is in the git history.
   choice of forks. Neither rule is in CLAUDE.md yet: a later pull request
   builds the spec. Also records the `fork` agent in
   `docs/claude-code-setup.md`, which the setup check found used but not
-  recorded, and adds T116 (the wording of the weekly full run) from the
-  last check of facts on #24.
+  recorded, adds T116 (the wording of the weekly full run) from the last
+  check of facts on #24, and adds a lesson to CLAUDE.md from its review
+  (point to a rule where it is set rather than restating it).
 - **Scan only what changed (spec 0003)**
   ([#24](https://github.com/austinareafirewise/website/pull/24)). Builds
   spec 0003, closing T106: every CI check still runs on every push, but
