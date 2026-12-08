@@ -183,7 +183,9 @@ working aids, not records.
   anything long" points to it. The lessons that taught these ("Don't leave
   the maintainer waiting blind", "Watch running work more often than you
   report it") stay as lessons, and where they name "a subagent's state
-  file" they are brought into line with this.
+  file" they are brought into line with this; where "Don't leave the
+  maintainer waiting blind" lists what is passed on while work runs, the
+  list gives way to a pointer to "Dividing the work".
   - *Check:* the part says so, each kind of work's list and the time
     formats included; the ground rule points to it; no other place in
     CLAUDE.md gives a different interval, format or list, or has the

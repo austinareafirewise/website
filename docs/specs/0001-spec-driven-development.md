@@ -303,12 +303,15 @@ check: how a reviewer tells it is met.
     severity rule.
 - **R8. Approval and changes.** A spec is approved by merging its pull
   request with the maintainer's approval, as for any pull request; its
-  code comes in later pull requests, however small the change. A spec,
-  an ADR, or a change to one, merges only in a pull request that changes
-  nothing but specs and ADRs, apart from the commits CLAUDE.md lets any
-  pull request carry (its own TODO.md and CHANGELOG.md changes, lessons,
-  and commits brought in under "Nothing waits outside the repository");
-  several may merge in one such pull request. A change
+  code comes in later pull requests, however small the change. Adding a
+  spec or ADR, or changing a spec's requirements or an ADR's content,
+  merges only in a pull request that changes nothing but specs and ADRs,
+  apart from the commits CLAUDE.md lets any pull request carry (its own
+  TODO.md and CHANGELOG.md changes, lessons, and commits brought in under
+  "Nothing waits outside the repository"); several may merge in one such
+  pull request. Any pull request may change a status line as R2 says,
+  rename spec and ADR files as spec 0005's R3 says, and change the index
+  rows that go with either. A change
   to an approved spec that adds, removes or alters a requirement gets
   review rounds; one that only corrects wording or facts, or adds the
   details R5 held back, gets a check of its factual claims. A pull request

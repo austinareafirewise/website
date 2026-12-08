@@ -214,12 +214,15 @@ ADRs are kept or how pull requests are written:
   on local disk" says a session drafts a description's file from the
   template, and docs/08 §2.3 gives `gh pr create --template
   .github/pull_request_template.md` in place of `--fill`.
+  The template's alternative sections (a spec and its requirements; a
+  scope and threat model; a correction's sources) each say that a
+  description removes the ones that don't apply.
   - *Check:* the file has each section and pointer, and CLAUDE.md and
     docs/08 §2.3 name it, both seen in the repository as the pull
     request leaves it. That it is used is seen only after the merge: the
-    next pull request opened has each of the template's headings in its
-    description, in order, which that pull request records in its
-    description.
+    next pull request we open (not one Dependabot opens) has, in its
+    description and in order, each of the template's headings that
+    applies to it, which that pull request records in its description.
 - **R6. Why each ruleset setting is on.** docs/08 §2.4 says, for each
   setting it lists, why it is on, with the reasons the maintainer gave
   (Decisions). It also lists the setting the live ruleset has and §2.4
@@ -240,7 +243,8 @@ ADRs are kept or how pull requests are written:
   - *Check:* the text says so, with that date. Seen in the repository as
     the pull request leaves it.
 - **R8. Records.** TODO.md loses each item the building pull request
-  clears, and its CHANGELOG.md entry names them; docs/08 §2.2 and §2.3,
+  clears (T69, T94, T97, T101, T105, T108, T115, T116, T117 and T118),
+  and its CHANGELOG.md entry names them; docs/08 §2.2 and §2.3,
   and `docs/reviewing/README.md`, say nothing out of step with R1 or R2.
   - *Check:* the rows are gone; the entry names them; the two documents
     read in step. Seen in the repository as the pull request leaves it.
@@ -259,7 +263,8 @@ None of the principles' own terms; "How the website is run" changes only
 in how a gap is closed (R2). In CLAUDE.md: the standard (R2); "Tracking
 work" (R1); "Nothing waits outside the repository" (R2); "Specifying a
 change" and "Recording decisions" (R2, R3); "Reviewing a pull request",
-step 2 (R2); "Keeping the documents right" (R3, R7); the lessons "Clear
+step 2 (R2); "Keeping state on local disk" (R5); "Keeping the documents
+right" (R3, R7); the lessons "Clear
 as many TODO.md items in one pull request as it can carry" (R2) and "Say
 in a spec when an acceptance check can only be seen after the merge"
 (R4).
@@ -271,6 +276,11 @@ R1 and R2 are a rule for how we work, chosen from real alternatives: ADR
 R14 as this pull request changes them. ADR 0009, in the same pull
 request, turns down hosted code-quality services (T102); this spec
 doesn't rely on it.
+
+The pull request that builds this spec also builds the requirements this
+pull request amends or adds in other specs: spec 0001's R1, R3, R4,
+R5, R8, R14, R17, R18 and R19; spec 0002's R5, R6 and R8; and spec 0004's R1, R5
+and R7. Its reviewers get those specs as their yardstick too.
 
 The renames are one commit that only moves files, so git's rename
 detection keeps each file's history; links are updated in the commits
@@ -287,9 +297,12 @@ after it.
   `docs/reviewing/spec-review.md`, `adr-review.md`, `code-review.md`,
   `fact-check.md` (R3's patterns, and spec 0001's R4 change);
   `docs/08-making-changes.md` §2.3 (R5), §2.4 (R6) and any part found
-  out of step (R8); README.md's "How a change goes live" (R2); `.github/scan/README.md`, `.github/scripts/security-scan.sh`,
+  out of step (R8); README.md's "How a change goes live" (R2);
+  `.github/scan/README.md`, `.github/scripts/security-scan.sh`,
   `.github/workflows/security-scan.yml` (comments, R2); every Markdown
   file linking a spec or ADR (R3); CHANGELOG.md.
+- Changed for spec 0002's R5, R6 and R8: `scripts/check-claude-setup.py`,
+  its tests, and `docs/claude-code-setup.md`.
 - New: `.github/pull_request_template.md` (R5).
 
 ## Test plan
@@ -300,10 +313,12 @@ script that is first seen to fail on a broken link.
 
 ## Rollout and rollback
 
-Changes only documents, comments and a template: nothing is published,
-and no AWS access or setting is needed. A change to
-`.github/workflows/security-scan.yml` or `.github/scripts/` makes the
-building pull request's checks scan in full (spec 0003). The rules take
+Changes documents, comments, a template, and a Python script and its
+tests (spec 0002's R8): nothing is published, and no AWS access or
+setting is needed. A change to `.github/workflows/security-scan.yml` or
+`.github/scripts/` makes the building pull request's checks scan in
+full, and the Python change gives Bandit and Semgrep something new to
+scan (spec 0003). The rules take
 effect for work started after the building pull request merges. To undo
 it, revert that pull request (the renames revert with it), and supersede
 ADR 0008 with a new ADR.
