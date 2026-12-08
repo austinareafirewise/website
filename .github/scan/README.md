@@ -12,7 +12,7 @@ to read a skip (spec 0003).
 | Tool | Reads | Mode |
 | --- | --- | --- |
 | actionlint (with shellcheck) | workflows, including their `run:` blocks, and the local actions they use | gate |
-| shellcheck | shell scripts (`.sh`, or a shell `#!` line) | gate |
+| shellcheck | shell scripts (`.sh`, or a shell `#!` line) and whatever they source; a push is new for it unless every file it changes is of a kind that can't be shell ([docs/08 §4.1](../../docs/08-making-changes.md)) | gate |
 | TruffleHog | every commit in the history, and the files as they are in HEAD | gate |
 | cfn-lint | CloudFormation templates | gate |
 | Bandit | Python | gate |
