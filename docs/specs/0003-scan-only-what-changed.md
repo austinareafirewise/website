@@ -1,7 +1,9 @@
 # Spec 0003: Scan only what changed
 
 - **Status:** implemented
-- **Asked for by:** the maintainer, 2026-12-08 (TODO.md, T106)
+- **Asked for by:** the maintainer, 2026-12-08 (TODO.md, T106); amended
+  at the maintainer's request the same day, for shellcheck (R3), after
+  review round 4 of the pull request building this spec (#24)
 - **Decisions** (all by the maintainer, 2026-12-08):
   - No CI check scans when there is nothing new for it to scan. This
     applies to every check, today's and any added later, and the rule
@@ -26,7 +28,31 @@
     maintainer, during round 4).
   - shellcheck searches for its disable directive only in the files it
     reads, so it skips when no shell script has changed (the maintainer,
-    during round 5).
+    during round 5). The amendment below replaces "when no shell script
+    has changed": shellcheck now skips only when every changed file is of
+    a listed kind (R3), so a change to a file such as `LICENSE`, with no
+    extension, scans.
+  - Which files shellcheck reads is decided by kind, not by reading the
+    scripts: it skips only when every changed file is of a listed kind
+    that can't be shell, and any other file counts (the maintainer, after
+    review round 4 of #24). The list is the broad one R3 gives, with
+    video, fonts, the other document, data and archive kinds
+    `.githooks/file-types` knows, `.txt`, `.in` and git's own files
+    added at the maintainer's request on reading the draft. Until
+    this amendment, the files a script sources were found from its
+    `source` and `.` lines; each of three review rounds of #24 found a
+    way that missed one (a source after `&&`, one two levels down, an
+    apostrophe inside double quotes), so the rule now rests on what can't
+    be shell instead.
+  - A script that sources a file of a listed kind is an accepted limit
+    (the maintainer, 2026-12-08; see Threat model).
+  - TruffleHog keeps scanning every push with a commit, as R6 says (the
+    maintainer, after review round 1 of #25). The maintainer had asked
+    that it skip a push whose commits change no file, on the
+    understanding that it read only what commits change (T109, added in
+    #24); it also reads each commit's message, author and committer,
+    even a commit that changes no file, so every new commit gives it
+    something to read.
 
 ## Problem
 
@@ -105,17 +131,50 @@ check: how a reviewer tells it is met.
   refuses or searches for a way of silencing it: a configuration file the
   tool would load by itself (`refuse_file` in
   `.github/scripts/security-scan.sh`) and every file a `refuse` reads.
-  shellcheck's search for its disable directive covers only the files
-  shellcheck reads: shell scripts (by extension or first line) and the
+  shellcheck reads shell scripts (by extension or first line) and the
   files they source, which it follows (`--external-sources`; it reads no
-  settings file, `--norc`). The sourced files are found on each run from
-  the scripts themselves (their `source` and `.` lines, and their
-  `# shellcheck source=` directives), never kept as a list; a source
-  that can't be resolved to a tracked file is a can't-tell case (R4).
-  Today these are `.githooks/file-types` and `.github/scan/tools.env`.
-  Today it
-  covers every tracked text file, so it would scan whenever any text
-  file changed, a Markdown file included. zizmor searches text files
+  settings file, `--norc`); a script can source a file of any name
+  (today `.githooks/file-types` and `.github/scan/tools.env`). So
+  shellcheck counts as reading every file except those of a fixed list
+  of kinds that can't be shell, named by extension with case ignored:
+  - Markdown: `.md`;
+  - web pages, styles and their scripts: `.html`, `.htm`, `.css`,
+    `.js`, `.mjs`, `.cjs`;
+  - other languages: `.py`, `.ps1`;
+  - data and configuration: `.json`, `.yml`, `.yaml`, `.toml`, `.xml`;
+  - pictures: `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.avif`,
+    `.ico`, `.svg`, `.heic`, `.heif`, `.tif`, `.tiff`, `.bmp`;
+  - audio: `.mp3`, `.m4a`, `.wav`, `.ogg`, `.aac`, `.flac`;
+  - video: `.mp4`, `.webm`, `.mov`, `.m4v`, `.3gp`;
+  - fonts: `.woff`, `.woff2`, `.ttf`, `.otf`;
+  - PDFs and office documents: `.pdf`, `.rtf`, `.doc`, `.docx`,
+    `.docm`, `.xls`, `.xlsx`, `.xlsm`, `.xlsb`, `.xltx`, `.ppt`,
+    `.pptx`, `.pptm`, `.odt`, `.ods`, `.odp`, `.pages`, `.numbers`,
+    `.key`;
+  - other data and mail: `.csv`, `.tsv`, `.eml`, `.msg`;
+  - archives: `.zip`, `.7z`, `.rar`, `.tar`, `.gz`, `.tgz`, `.xz`,
+    `.bz2`;
+  - plain lists: `.txt` (the scanners' allow-lists and requirements)
+    and `.in` (the requirements' inputs);
+  - git's own files, by name: `.gitignore`, `.gitattributes` and
+    `.gitkeep`.
+
+  A file with no extension, or with any extension not listed (`.sh`,
+  `.bash` and `.env` among them), counts as one shellcheck reads, and so does each of shellcheck's own files (its
+  workflow, scripts and pinned versions, above), whatever its kind. A
+  file of a listed kind still counts when its first line runs a shell
+  (`#!/bin/sh` and the like), as shellcheck's scan picks it as a script
+  by that line. Its
+  search for its disable directive covers every tracked text file it
+  reads in this sense, so the search and the decision share one
+  definition. Until this amendment (2026-12-08), the
+  files a script sources were found on each run from the scripts'
+  `source` and `.` lines and `# shellcheck source=` directives, and a
+  source that couldn't be resolved was a can't-tell case (R4); the
+  first decision bullets above say why that changed. Before this spec,
+  the search covered every tracked text file, so shellcheck would have
+  scanned whenever any text file changed, a Markdown file included.
+  zizmor searches text files
   under `.github/` for its ignore comment, so it scans when one changes.
   A check reads every file its scan can load, not only those
   it lists: the Accessibility check lists the pages (`.html` under
@@ -129,9 +188,15 @@ check: how a reviewer tells it is met.
     each check's own files, and each file a check refuses, and sees the
     check scan; for the Accessibility check, a change to a style sheet
     under `src/` and one to a training lesson each scan; for shellcheck,
-    a disable directive in a file a script sources, without an extension,
-    still fails it, and a change to that file scans; so does a change to
-    a file that a script newly starts to source, alone, in a later push.
+    a change only to files of the listed kinds, other than its own
+    files, skips, whatever their case (`README.MD` included); a change
+    only to `.github/workflows/security-scan.yml`, its own workflow and
+    of a listed kind, scans; a change to a file with no extension,
+    or with an extension not listed, scans; so does a change to a file
+    of a listed kind whose first line runs a shell (a `.txt` starting
+    `#!/bin/sh`), and a disable directive in it fails shellcheck; and a
+    disable directive in a file without an extension that a script
+    sources still fails it.
 - **R4. When it can't tell, it scans.** Any failure to establish the base
   or the files between it and the commit (the base can't be fetched or
   found, the history is shallow, `main` was rewritten so the old commit
@@ -211,6 +276,15 @@ deliberate attacker is out of scope: a branch can already change the
 checks that judge it (CLAUDE.md, "A branch runs its own copy of the
 checks"), and this change gives no new way to do so.
 
+One limit is accepted (the maintainer, 2026-12-08): a shell script that
+sources a file of a kind on shellcheck's list (R3), such as `. config.yml`.
+shellcheck follows that file when it scans, but a push that changes only
+that file skips shellcheck, and the search for the disable directive
+leaves it out. No script here does so, and sourcing Markdown, YAML or
+Python from a shell script isn't an honest mistake anyone here is
+likely to make. Guarding against it would mean reading the scripts'
+sources again, the approach this amendment gives up (R3).
+
 ## Principles and rules touched
 
 - CLAUDE.md's lessons "A check that reports success must have looked" and
@@ -273,6 +347,14 @@ decision, and `security-scan.sh` reading the shared definitions);
 stands"); docs/08 §4.1, §4.3, §4.4 and §5; `.github/scan/README.md`;
 `.github/a11y/README.md`; CHANGELOG.md; TODO.md (T106 removed, and T6
 and T71 brought in line); this spec's status.
+
+In the pull request that amends it (2026-12-08): this spec and
+CHANGELOG.md. The building pull request (#24) then also changes, for the
+amendment: `.github/scripts/check-reads.sh` and `scan-needed.sh` (what
+shellcheck reads), `.github/scripts/security-scan.sh` (the search for
+shellcheck's disable directive), the tests in `scripts/tests/`, docs/08
+§4.1 and §4.3, `.github/scan/README.md`, and TODO.md (T109 removed, as
+the maintainer decided TruffleHog keeps scanning).
 
 ## Test plan
 
