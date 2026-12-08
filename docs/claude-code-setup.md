@@ -20,7 +20,8 @@ sessions").
 
 This document holds no personal data: no account details, no user name,
 none of the desktop app's account identifiers (its folders are written
-`<id>` and `plugin_<id>`, and each plugin is named by its name), and no
+`<id>` and `plugin_<id>`, each plugin is named by its name, and an MCP
+server named by an id, as a connector can be, is written `<id>`), and no
 home-folder path except as `~/...`. Authors are named only.
 
 ## Keeping this record right
@@ -34,8 +35,9 @@ copies with their records. **Exit 0** means it looked at everything and found
 no difference. **Exit 1** lists each difference; handle each by its kind:
 
 - **A plugin installed, removed or changed, or installed more than once in
-  one place; a used skill changed, or with no folder hash recorded; a
-  version changed; a built-in plugin not listed; something used but not
+  one place; a used skill changed, no longer installed, or with no folder
+  hash recorded; a skill in `~/.claude/skills/` added, changed or removed;
+  a version changed; a built-in plugin not listed; something used but not
   recorded.**
   Update this document in the pull request's first commit, as a carry-over
   (CLAUDE.md, "Nothing waits outside the repository"). `--list` prints what
@@ -49,6 +51,12 @@ no difference. **Exit 1** lists each difference; handle each by its kind:
 - **A copied file that differs from its record in what is committed.** The
   carry-over records it in TODO.md, and the copy is restored from its pinned
   commit in a pull request of its own.
+- **A used skill found in more than one place**, such as the desktop
+  app's `anthropic-skills:pdf` and a copy a signed-in terminal session
+  downloaded into `~/.claude/skills/synced/`. Which one a session loaded
+  can't be told, so updating this document doesn't clear it: the check
+  reports it until only one is left. The session tells the maintainer, who
+  decides which copy stays and removes the other from their own computer.
 - **The memory setting missing or wrong.** Run
   `python3 scripts/setup-claude-memory.py` again; nothing is committed.
 

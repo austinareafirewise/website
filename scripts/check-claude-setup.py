@@ -344,6 +344,10 @@ def claude_code_plugins(context: Context, found: Found) -> None:
                     raise CantLook(f"can't parse Claude Code's install record: {plugin_id} has no installPath")
                 plugin = read_plugin(Path(path), "Claude Code install record", plugin_id.split("@", 1)[-1], context)
                 found.add_plugin(plugin)
+                for skill in sorted((Path(path) / "skills").glob("*/SKILL.md")):
+                    found.plugin_skills.setdefault(f"{plugin.name}:{skill.parent.name}", []).append(
+                        ("Claude Code plugin", skill.parent, NONE_GIVEN)
+                    )
     # Claude Code's docs put synced plugins in ~/.claude/plugins/synced/
     # whatever CLAUDE_CODE_PLUGIN_CACHE_DIR says; spec 0002 puts them under
     # that folder when it is set. Both places are read, so either is seen.
@@ -424,7 +428,8 @@ def names_in(entry: object, used: set[tuple[str, str]]) -> None:
         name = str(block.get("name", ""))
         tool_input = block.get("input") if isinstance(block.get("input"), dict) else {}
         if name.startswith("mcp__"):
-            used.add(("MCP server", name.split("__")[1]))
+            # A connector can be named by an account's id: keep it out.
+            used.add(("MCP server", UUID.sub("<id>", name.split("__")[1])))
             continue
         used.add(("tool", name))
         if name == "Skill" and isinstance(tool_input.get("skill"), str):
@@ -518,22 +523,39 @@ def record_rows(record: Path, context: Context) -> dict[str, str]:
     return dict(rows)
 
 
-def check_copies(context: Context, differences: list[str]) -> None:
-    groups: list[tuple[Path, list[Path]]] = []
-    skills = context.checkout / ".claude" / "skills"
-    if skills.is_dir():
-        groups.append((skills, [context.checkout / SENIORGATE_RECORD]))
+def vendor_records(context: Context) -> list[Path]:
+    """Every pin record in vendor/claude/: those git tracks, and any others there.
+
+    Taken from the records rather than the folders found, so a deleted
+    folder can't take its own record out of the check.
+    """
     vendor = context.checkout / VENDOR
-    if vendor.is_dir():
-        sources = sorted(p for p in vendor.iterdir() if p.is_dir())
-        groups.append((vendor, [vendor / f"{s.name.upper()}.md" for s in sources]))
+    result = subprocess.run(
+        ["git", "ls-files", "-z", "--", f"{VENDOR}/*.md"],
+        cwd=context.checkout, capture_output=True, text=True, check=False,
+    )
+    if result.returncode != 0:
+        raise CantLook("git couldn't list the pin records")
+    tracked = {context.checkout / name for name in result.stdout.split("\0") if name}
+    present = set(vendor.glob("*.md")) if vendor.is_dir() else set()
+    records = sorted(path for path in tracked | present if path.parent == vendor)
+    if not records:
+        raise CantLook(f"no record files in {VENDOR}")
+    return records
+
+
+def check_copies(context: Context, differences: list[str]) -> None:
+    groups: list[tuple[Path, list[Path]]] = [
+        (context.checkout / ".claude" / "skills", [context.checkout / SENIORGATE_RECORD]),
+        (context.checkout / VENDOR, vendor_records(context)),
+    ]
     for folder, records in groups:
         recorded: dict[str, str] = {}
         for record in records:
             recorded.update(record_rows(record, context))
         present = {
             p.relative_to(folder).as_posix()
-            for p in folder.rglob("*")
+            for p in (folder.rglob("*") if folder.is_dir() else [])
             if p.is_file() and p.name not in IGNORED_NAMES and p not in records
         }
         place = shown(folder, context)
@@ -595,14 +617,16 @@ def compare(found: Found, recorded: dict[str, list[list[str]]], differences: lis
     for kind, name in sorted(found.used):
         if kind == "skill" and name in found.plugin_skills and name not in hashed:
             differences.append(f"used skill has no folder hash recorded: {name}")
-    for row in used_skill_rows:
-        name, _where, stamp, digest = row[:4]
+    for name in sorted(hashed):
         places = found.plugin_skills.get(name, [])
         if not places:
             differences.append(f"used skill not found installed: {name}")
-            continue
-        if len(places) > 1:
+        elif len(places) > 1:
             differences.append(f"used skill found in {len(places)} places: {name}")
+    for row in used_skill_rows:
+        name, _where, stamp, digest = row[:4]
+        places = found.plugin_skills.get(name, [])
+        if len(places) != 1:
             continue
         if folder_hash(places[0][1]) != digest or places[0][2] != stamp:
             differences.append(f"used skill changed: {name}")

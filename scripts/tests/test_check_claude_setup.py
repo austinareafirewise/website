@@ -248,6 +248,28 @@ class CheckClaudeSetupTest(unittest.TestCase):
         (self.f.checkout / "vendor" / "claude" / "ANTHROPIC-SKILLS.md").unlink()
         self.assertCantLook("a record file is missing (vendor/claude/ANTHROPIC-SKILLS.md)")
 
+    def test_vendor_folder_deleted(self) -> None:
+        import shutil
+        shutil.rmtree(self.f.checkout / "vendor")
+        self.assertCantLook("a record file is missing (vendor/claude/ANTHROPIC-SKILLS.md)")
+
+    def test_vendor_folder_deleted_and_staged(self) -> None:
+        git("rm", "-r", "-q", "vendor", cwd=self.f.checkout)
+        self.assertCantLook("no record files in vendor/claude")
+
+    def test_skills_folder_deleted(self) -> None:
+        import shutil
+        shutil.rmtree(self.f.checkout / ".claude" / "skills")
+        self.assertCantLook("a record file is missing (.claude/skills/SENIORGATE.md)")
+
+    def test_one_source_folder_deleted(self) -> None:
+        import shutil
+        shutil.rmtree(self.f.checkout / "vendor" / "claude" / "anthropic-skills")
+        status, output = self.run_check()
+        self.assertEqual(status, 1, output)
+        self.assertIn("copy missing: vendor/claude/anthropic-skills/pdf/SKILL.md", output)
+        self.assertNotIn("ANTHROPIC-SKILLS.md", output)
+
     def test_record_table_unreadable(self) -> None:
         write(self.f.checkout / ".claude" / "skills" / "SENIORGATE.md", "no table here\n")
         self.assertCantLook("the table in .claude/skills/SENIORGATE.md can't be read")
@@ -305,6 +327,20 @@ class CheckClaudeSetupTest(unittest.TestCase):
         row = next(line for line in text.splitlines() if line.startswith("| anthropic-skills:pdf |"))
         document.write_text(text.replace(row, "| anthropic-skills:pdf | desktop app |"))
         self.assertCantLook("the used-skills table has a row with too few cells")
+
+    def test_used_skill_of_an_install_record_plugin_changed(self) -> None:
+        folder = self.f.root / "cache" / "mkt" / "cc" / "1.0.0"
+        self.f.plugin(folder, {"name": "cc", "version": "1.0.0"})
+        write(folder / "skills" / "helper" / "SKILL.md", "helper\n")
+        write(self.f.home / ".claude" / "plugins" / "installed_plugins.json", json.dumps(
+            {"plugins": {"cc@mkt": [{"scope": "user", "installPath": str(folder)}]}}))
+        self.f.transcript(self.f.projects(self.f.checkout), "two.jsonl", [
+            {"name": "Skill", "input": {"skill": "cc:helper"}}])
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        write(folder / "skills" / "helper" / "SKILL.md", "helper, edited\n")
+        self.assertDifference("used skill changed: cc:helper")
 
     def test_plugin_in_a_session_folder_is_ignored(self) -> None:
         _, lines = check.run(self.f.context, list_only=True)
@@ -417,6 +453,24 @@ class CheckClaudeSetupTest(unittest.TestCase):
     def test_used_skill_in_two_places(self) -> None:
         write(self.f.home / ".claude" / "skills" / "synced" / "pdf" / "SKILL.md", "pdf skill\n")
         self.assertDifference("used skill found in 2 places: anthropic-skills:pdf")
+
+    def test_skill_in_two_places_reported_once_after_recording(self) -> None:
+        write(self.f.home / ".claude" / "skills" / "synced" / "pdf" / "SKILL.md", "pdf skill\n")
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 1, output)
+        self.assertEqual(output.count("used skill found in 2 places: anthropic-skills:pdf"), 1, output)
+
+    def test_mcp_server_named_by_an_id_is_masked(self) -> None:
+        server = "1a59c906-04da-521d-bda7-7f71b9f9e01c"
+        self.f.transcript(self.f.projects(self.f.checkout), "two.jsonl", [
+            {"name": f"mcp__{server}__batch", "input": {}}])
+        status, output = self.run_check()
+        self.assertEqual(status, 1, output)
+        self.assertIn("used but not recorded: MCP server <id>", output)
+        self.assertNotIn(server, output)
+        _, lines = check.run(self.f.context, list_only=True)
+        self.assertNotIn(server, "\n".join(lines))
 
     # -- versions and built-in plugins
 
