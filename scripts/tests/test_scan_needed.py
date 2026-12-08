@@ -141,6 +141,15 @@ class Repo:
         return p.returncode, p.stdout + p.stderr, skipped, summary.read_text()
 
 
+SECRETS = ("trufflehog", "gitleaks")
+
+
+def why_for(check: str, why: str) -> str:
+    """The reason a check gives for scanning: the secrets checks scan any
+    commit, before looking at what it changed."""
+    return "reads every one" if check in SECRETS else why
+
+
 class DecisionTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -175,8 +184,8 @@ class DecisionTest(unittest.TestCase):
         r.commit({"docs/guide.md": "changed\n"})
         for check in CHECKS:
             with self.subTest(check=check):
-                if check in ("trufflehog", "gitleaks"):
-                    self.assertScans(r.run(check), "docs/guide.md changed")
+                if check in SECRETS:
+                    self.assertScans(r.run(check), "reads every one")
                 else:
                     self.assertSkips(r.run(check))
 
@@ -188,6 +197,18 @@ class DecisionTest(unittest.TestCase):
                 code, out, skipped, _ = r.run(check)
                 self.assertTrue(skipped, out)
                 self.assertIn("no commits between", out)
+
+    def test_a_commit_that_changes_no_file_scans_the_secrets_checks(self):
+        # Check for secrets reads each commit's message too.
+        r = self.repo()
+        r.branch()
+        r.commit({}, "a message only")
+        for check in CHECKS:
+            with self.subTest(check=check):
+                if check in SECRETS:
+                    self.assertScans(r.run(check), "reads every one")
+                else:
+                    self.assertSkips(r.run(check))
 
     def test_a_yaml_file_that_isnt_a_template_skips_cfn_lint(self):
         r = self.repo()
@@ -220,7 +241,7 @@ class DecisionTest(unittest.TestCase):
                 r.branch()
                 text = TEMPLATE + "# changed\n" if path.endswith("site.yaml") else "#!/bin/sh\n# changed\n" if path.endswith(".sh") else "changed\n"
                 r.commit({path: text})
-                self.assertScans(r.run(check), f"{path} changed")
+                self.assertScans(r.run(check), why_for(check, f"{path} changed"))
 
     def test_a_local_action_scans_actionlint(self):
         r = self.repo({".github/actions/x/action.yml": "name: x\nruns:\n  using: composite\n  steps: []\n"})
@@ -263,7 +284,7 @@ class DecisionTest(unittest.TestCase):
                 r = Repo(tmp)
                 r.branch()
                 r.commit({path: "changed\n"})
-                self.assertScans(r.run(check), f"{path} changed (one of the check's own files)")
+                self.assertScans(r.run(check), why_for(check, f"{path} changed (one of the check's own files)"))
 
     def test_a_change_to_the_decision_or_its_definitions_scans_every_check(self):
         r = self.repo()
@@ -272,7 +293,7 @@ class DecisionTest(unittest.TestCase):
         r.commit({path: (r.clone / path).read_text() + "\n# changed\n"})
         for check in CHECKS:
             with self.subTest(check=check):
-                self.assertScans(r.run(check), "one of the check's own files")
+                self.assertScans(r.run(check), why_for(check, "one of the check's own files"))
 
     def test_a_configuration_file_a_check_refuses_scans(self):
         refused = {"actionlint": ".github/actionlint.yaml", "cfn-lint": ".cfnlintrc",
@@ -284,7 +305,7 @@ class DecisionTest(unittest.TestCase):
                 r = Repo(tmp)
                 r.branch()
                 r.commit({path: "x: 1\n"})
-                self.assertScans(r.run(check), f"{path} changed")
+                self.assertScans(r.run(check), why_for(check, f"{path} changed"))
 
     # --- files shellcheck reads because a script sources them ---
 
@@ -306,6 +327,35 @@ class DecisionTest(unittest.TestCase):
         r.branch()
         r.commit({"docs/guide.md": "changed\n"})
         self.assertScans(r.run("shellcheck"), "can't be told")
+
+    def test_a_source_later_on_its_line_scans_shellcheck(self):
+        forms = {"after &&": "[ -f lib/x ] && . lib/x\n",
+                 "after then": "if [ -f lib/x ]; then . lib/x; fi\n",
+                 "source after ;": "true; source lib/x\n"}
+        for name, line in forms.items():
+            with self.subTest(form=name):
+                tmp = self.tmp / name.replace(" ", "_").replace(";", "semi").replace("&", "and")
+                tmp.mkdir()
+                r = Repo(tmp, {"scripts/later.sh": "#!/bin/bash\n" + line, "lib/x": "foo=1\n"})
+                r.branch()
+                r.commit({"lib/x": "bar=1\n"})
+                self.assertScans(r.run("shellcheck"), "can't be told")
+
+    def test_a_source_written_with_dot_slash_scans_shellcheck(self):
+        r = self.repo({"scripts/dot.sh": "#!/bin/bash\n. ./lib/dotted\n", "lib/dotted": "foo=1\n"})
+        r.branch()
+        r.commit({"lib/dotted": "bar=1\n"})
+        self.assertScans(r.run("shellcheck"), "lib/dotted changed")
+
+    def test_a_source_that_isnt_a_tracked_file_scans_shellcheck(self):
+        for name, path in (("outside", "/etc/profile"), ("missing", "lib/not-there"), ("parent", "../elsewhere")):
+            with self.subTest(source=name):
+                tmp = self.tmp / name
+                tmp.mkdir()
+                r = Repo(tmp, {"scripts/odd2.sh": f"#!/bin/bash\n. {path}\n"})
+                r.branch()
+                r.commit({"docs/guide.md": "changed\n"})
+                self.assertScans(r.run("shellcheck"), "can't be told")
 
     # --- what the history holds, and odd names ---
 
@@ -335,7 +385,7 @@ class DecisionTest(unittest.TestCase):
                 r.branch()
                 r.commit({path: TEMPLATE})
                 r.commit({path: None})
-                self.assertScans(r.run(check), f"{path} changed")
+                self.assertScans(r.run(check), why_for(check, f"{path} changed"))
 
     def test_a_name_with_an_accent_or_a_space_scans(self):
         for check, path in self.ODD_NAMES.items():
@@ -345,7 +395,7 @@ class DecisionTest(unittest.TestCase):
                 r = Repo(tmp)
                 r.branch()
                 r.commit({path: TEMPLATE})
-                self.assertScans(r.run(check), f"{path} changed")
+                self.assertScans(r.run(check), why_for(check, f"{path} changed"))
 
     # --- runs on main ---
 
@@ -484,7 +534,10 @@ class PartialFailureTest(unittest.TestCase):
                 code, out, skipped = self.run_with_failing_git(r, check, "--name-only")
                 self.assertEqual(code, 0, out)
                 self.assertFalse(skipped, out)
-                self.assertRegex(out, ERROR_SCAN.format(check=re.escape(check)))
+                if check in SECRETS:   # they scan before listing anything
+                    self.assertIn(f"{check}: scan: the push brings commits", out)
+                else:
+                    self.assertRegex(out, ERROR_SCAN.format(check=re.escape(check)))
 
     def test_a_failure_writing_out_a_tree_scans_shellcheck(self):
         r = Repo(self.tmp)
@@ -571,6 +624,14 @@ class ShellcheckRefusalTest(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("a shellcheck disable directive found", out)
         self.assertIn("lib/common", out)
+
+    def test_a_source_that_isnt_a_tracked_file_searches_every_text_file(self):
+        write(self.repo, "scripts/odd2.sh", "#!/bin/bash\n. lib/not-there\n")
+        write(self.repo, "docs/guide.md", "# shellcheck disable=SC2034\n")
+        code, out = self.scan()
+        self.assertNotIn("isn't a tracked text file", out)
+        self.assertIn("searching every text file", out)
+        self.assertIn("a shellcheck disable directive found", out)
 
     def test_a_directive_in_markdown_is_not_searched(self):
         write(self.repo, "docs/guide.md", "# shellcheck disable=SC2034\n")

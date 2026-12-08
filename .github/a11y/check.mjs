@@ -5,7 +5,7 @@
 //
 // Run from anywhere: it checks the checkout it is in. It needs the pinned
 // tools installed (`npm ci` in .github/a11y/) and Playwright's Chromium
-// available (the workflow's container has it). It serves src/ itself, on
+// available (the pinned Playwright image the workflow runs it in has it). It serves src/ itself, on
 // 127.0.0.1 only, and blocks every request to any other host, so a page is
 // checked as a visitor with every blocker on would see it (principle 11).
 // Content the pages fetch (news, notices, fire danger, the board) isn't in the

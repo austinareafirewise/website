@@ -62,26 +62,46 @@ is_template() {
 # never by .gitattributes.
 is_text_file() { [ "$(LC_ALL=C tr -dc '\000' < "$1" | head -c1 | wc -c)" -eq 0 ]; }
 
+# A `source` or `.` command later on its line: after ; & | ( { ! or a
+# keyword such as then or do. Its path isn't read; the line can't be told,
+# unless the match is inside single quotes, as in a jq program.
+later_source_re='([;&|({!]|(^|[[:space:]])(then|do|else|if|elif|while|until))[[:space:]]*(source|\.)[[:space:]]'
+
 # The files the given shell scripts source, which shellcheck follows
 # (--external-sources): each `# shellcheck source=PATH` directive, and each
-# `source` or `.` line whose argument is a plain path. Paths are relative to
-# the top of the checkout, where the scan runs shellcheck. Prints one path a
-# line; returns 1 when a `source` or `.` line has neither, so what it reads
-# can't be told.
+# line starting with `source` or `.` whose argument is a plain path. Paths
+# are relative to the top of the checkout, where the scan runs shellcheck,
+# with any leading ./ taken off. Prints one path a line. Returns 1 when what
+# a script reads can't be told: a `source` or `.` line with neither, a
+# source later on its line, or a path outside the checkout (absolute, or
+# with ..). Whether a path printed is a file the commit tracks is for the
+# caller to check.
 sourced_files() {  # script files (readable copies)...
-    local f line prev path rc=0
+    local f line prev path quotes rc=0
     for f in "$@"; do
         prev=""
         while IFS= read -r line || [ -n "$line" ]; do
+            path=""
             if [[ "$line" =~ ^[[:space:]]*#[[:space:]]*shellcheck[[:space:]].*source=([^[:space:]]+) ]]; then
                 path="${BASH_REMATCH[1]}"
-                [ "$path" = /dev/null ] || printf '%s\n' "$path"
+                [ "$path" != /dev/null ] || path=""
             elif [[ "$line" =~ ^[[:space:]]*(source|\.)[[:space:]]+([^[:space:];&|]+) ]]; then
                 path="${BASH_REMATCH[2]}"
-                if [[ ! "$prev" =~ shellcheck[[:space:]].*source= ]]; then
-                    if [[ "$path" == *'$'* || "$path" == *'`'* ]]; then rc=1
-                    else printf '%s\n' "${path//[\"\']/}"; fi
-                fi
+                if [[ "$prev" =~ shellcheck[[:space:]].*source= ]]; then path=""
+                elif [[ "$path" == *'$'* || "$path" == *'`'* ]]; then path=""; rc=1; fi
+                path="${path//[\"\']/}"
+            elif [[ ! "$line" =~ ^[[:space:]]*# && "$line" =~ $later_source_re ]]; then
+                # A source later on its line, unless inside single quotes
+                # (a jq program's ". as", say): an odd count of ' before it.
+                quotes="${line%%"${BASH_REMATCH[0]}"*}"
+                quotes="${quotes//[^\']/}"
+                [ $(( ${#quotes} % 2 )) -eq 1 ] || rc=1
+            fi
+            if [ -n "$path" ]; then
+                while [[ "$path" == ./* ]]; do path="${path#./}"; done
+                # Outside the repository, or above it: not a file it tracks.
+                if [[ "$path" == /* || "$path" == ../* || "$path" == */../* ]]; then rc=1
+                else printf '%s\n' "$path"; fi
             fi
             prev="$line"
         done < "$f" || rc=1   # a script that can't be read can't be told

@@ -114,7 +114,11 @@ find_sourced() {  # commit...
         done < "$work/candidates-$c"
         [ "${#scripts[@]}" -gt 0 ] || continue
         if ! sourced_files "${scripts[@]}" > "$work/sourced-$c"; then sources_unresolved=1; fi
-        while IFS= read -r path; do sourced_set[$path]=1; done < "$work/sourced-$c"
+        while IFS= read -r path; do
+            sourced_set[$path]=1
+            # A source the commit doesn't track can't be told either.
+            [ -f "$dir/$path" ] || sources_unresolved=1
+        done < "$work/sourced-$c"
     done
 }
 
@@ -129,6 +133,12 @@ decide() {  # base head
     local base="$1" head="$2" path copy
     if [ "$(git rev-list --count "$base..$head")" -eq 0 ]; then
         set_verdict skip "no commits between ${base:0:12} and ${head:0:12}"; return
+    fi
+    # Every file of every commit, and Check for secrets each commit's
+    # message: any commit is new to them, even one that changes no file.
+    if [ "$check" = gitleaks ] || [ "$check" = trufflehog ]; then
+        set_verdict scan "the push brings commits, and $check reads every one"
+        return
     fi
     if [ "$check" = shellcheck ]; then
         sourced_set=()

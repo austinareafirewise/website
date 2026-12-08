@@ -41,7 +41,8 @@ done
 #
 # Any branch but main: everything on it that main doesn't have. That stays
 # right after a force-push, which is how a bad commit usually gets fixed, and
-# it's rescanned in full on every push, which is cheap.
+# it's rescanned in full on every push that brings a commit (scan-needed.sh
+# skips only one that brings none), which is cheap.
 #
 # main: everything since its last push. After a force-push to main -- a
 # history rewrite is one -- that last push no longer exists, so all of

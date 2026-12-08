@@ -466,17 +466,19 @@ EOF
     pick "$shellcheck_re" is_shell; targets=("${picked[@]}")
     # Its disable directive is refused in the files shellcheck reads: the
     # scripts and the files they source, which it follows. When a source
-    # can't be told, in every text file, as before spec 0003.
-    if mapfile -t sourced < <(sourced_files "${targets[@]}"; echo "rc=$?") && [ "${sourced[-1]}" = rc=0 ]; then
-        unset 'sourced[-1]'
-        declare -A seen_text=()
-        texts=()
-        for f in "${targets[@]}" "${sourced[@]}"; do
-            [ -n "${is_text[$f]:-}" ] || fail "$f is sourced by a script but isn't a tracked text file"
-            [ -n "${seen_text[$f]:-}" ] || texts+=("$f")
-            seen_text[$f]=1
-        done
-    else
+    # can't be told, or isn't a tracked text file, in every text file, as
+    # before spec 0003.
+    told=""
+    if sourced_files "${targets[@]}" > "$work/sourced"; then told=1; fi
+    mapfile -t sourced < "$work/sourced"
+    declare -A seen_text=()
+    texts=()
+    for f in "${targets[@]}" "${sourced[@]}"; do
+        [ -n "${is_text[$f]:-}" ] || told=""
+        [ -n "${seen_text[$f]:-}" ] || texts+=("$f")
+        seen_text[$f]=1
+    done
+    if [ -z "$told" ]; then
         echo "a script sources a file that can't be told from the script: searching every text file"
         texts=(); for f in "${all_files[@]}"; do [ -z "${is_text[$f]:-}" ] || texts+=("$f"); done
     fi
