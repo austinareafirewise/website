@@ -132,7 +132,9 @@ ADRs are kept or how pull requests are written:
     request", step 2 ("proposed as pull requests of their own"); the
     lesson "Clear as many TODO.md items in one pull request as it can
     carry", which says the rules are being changed, to say they were;
-    TODO.md's T46, T55 and T90; a copy that differs from its record in
+    TODO.md's T46, T55 and T90, and T111 ("so it needs a spec or a scope
+    statement of its own"), to say it needs a spec or scope statement
+    that names it; a copy that differs from its record in
     what is committed, restored from its pinned commit
     (`docs/claude-code-setup.md`, and spec 0002's R6 as this pull request
     leaves it), since a restore is neither a new copy nor a pin; the
@@ -332,7 +334,7 @@ after it.
 
 - Renamed: every spec and ADR in `docs/specs/` and `docs/decisions/`
   (R3).
-- Changed: CLAUDE.md (R1–R3, R5, R7); TODO.md (T46, T55, T90, rows
+- Changed: CLAUDE.md (R1–R3, R5, R7); TODO.md (T46, T55, T90, T111, rows
   cleared);
   `docs/specs/README.md`, `docs/specs/TEMPLATE.md`,
   `docs/decisions/README.md`, `docs/decisions/TEMPLATE.md` (R3, R4);
