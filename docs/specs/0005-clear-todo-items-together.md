@@ -42,6 +42,12 @@
       merged, so no stale branch lingers.
     - This spec's file is named under today's rule and renamed by the
       building pull request with the others.
+  - The ruleset's extra approval for changes no one is attributed with
+    (`require_extra_approval_for_unattributed_changes`) stays on (R6):
+    a tool such as Copilot can make and commit changes without human
+    review, and though we don't use Copilot, the setting guards against
+    any other source of unattributed changes (the maintainer, 2026-12-08,
+    after review round 1).
 
 ## Problem
 
@@ -213,7 +219,7 @@ ADRs are kept or how pull requests are written:
   (Decisions). It also lists the setting the live ruleset has and §2.4
   leaves out, an extra approval required for changes no one is
   attributed with (`require_extra_approval_for_unattributed_changes`),
-  with its reason (Open questions). It says how a branch that has
+  with its reason (Decisions). It says how a branch that has
   fallen behind `main` is brought up to date: by merging `main` into it,
   with no force-push, as CLAUDE.md's lesson "A push runs the workflows in
   the pushed commit" says.
@@ -298,11 +304,8 @@ ADR 0008 with a new ADR.
 
 ## Open questions
 
-1. R6: why the ruleset requires an extra approval for changes no one is
-   attributed with (`require_extra_approval_for_unattributed_changes`),
-   a setting docs/08 §2.4 doesn't yet list. Asked of the maintainer on
-   2026-12-08, after review round 1. The other questions the draft left
-   open were answered by the maintainer on 2026-12-08 (Decisions).
+None. Every question the draft left open was answered by the maintainer
+on 2026-12-08 (Decisions).
 
 ## Follow-ups
 
