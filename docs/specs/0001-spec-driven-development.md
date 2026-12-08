@@ -1,6 +1,6 @@
 # Spec 0001: Specify a change, and record its decisions, before building it
 
-- **Status:** implemented
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-07
 - **Decisions** (all by the maintainer, 2026-12-07):
   - an in-repo process of our own, not GitHub Spec Kit;
@@ -76,6 +76,21 @@
     chose to fix its two findings (the rows and lessons a correction's
     pull request may also hold, and that a reported overreach is taken
     out before merging) and have the fixes checked as facts.
+  - 2026-12-08, in the pull request of spec 0005 (ADR 0008), each
+    change getting review rounds, as R8 asks of one that alters a
+    requirement: spec and ADR files are named `SPEC-NNNN-<slug>.md` and
+    `ADR-NNNN-<title>.md` (R1, R14; TODO.md, T108); each acceptance check
+    says whether it can only be seen after the merge (R3; T115); when a
+    change a correction's check reports as doing more than correct is
+    taken out, the pull request's changelog entry and TODO.md rows are
+    checked as facts again (R4; T105); specs and ADRs may merge several
+    to a pull request, which changes nothing but specs, ADRs and their indexes, so the
+    rule that a spec merges in a pull request of its own now means one
+    without other changes (R8, set there, and R4, R17, R18, R19 pointing
+    to it); and a spec's details file is named `SPEC-NNNN-details.md`
+    (R5). This spec's status goes
+    back to *approved* when that change merges, and to *implemented* when
+    the pull request that builds spec 0005 merges.
 
 ## Problem
 
@@ -127,7 +142,7 @@ check: how a reviewer tells it is met.
 ### Specs
 
 - **R1. Where specs live, and that all are kept.** Each spec is one file,
-  `docs/specs/NNNN-<slug>.md`, numbered in order from 0001; a number is
+  `docs/specs/SPEC-NNNN-<slug>.md`, numbered in order from 0001; a number is
   never reused, and the slug is neutral, since it is public once pushed.
   A number is taken when its spec merges: before merging, it is checked
   against `main`, and renumbered if another spec took it first.
@@ -135,7 +150,7 @@ check: how a reviewer tells it is met.
   won't be built still merges, with its status set to *withdrawn* and the
   reason. `docs/specs/README.md` lists every spec with its status.
   - *Check:* this file and the index exist; CLAUDE.md says specs are never
-    deleted and withdrawn specs still merge.
+    deleted and withdrawn specs still merge. Seen in the repository as the pull request that builds it leaves it.
 - **R2. Status.** A spec's first lines give its status: *draft*;
   *approved*; *implemented*; *withdrawn* (with the reason); or *superseded
   by NNNN*. Its own pull request sets *approved*, in the spec and in the
@@ -157,14 +172,22 @@ check: how a reviewer tells it is met.
   negative tests included; Rollout and rollback (whether it publishes the
   site, needs AWS access or a setting changed); Open questions; Follow-ups
   known when it was written. A section that doesn't apply says "None".
-  - *Check:* the template exists with that header and those sections; this
-    spec follows it.
+  Each acceptance check of a spec written, or of a requirement added or
+  amended, from the pull request of spec 0005 on, says whether it can be
+  seen in the repository as the pull request leaves it, or only after the
+  merge, and, for one seen only after the merge, where its evidence will
+  be recorded; checks written before then are left as they are.
+  - *Check:* the template exists with that header and those sections, and
+    asks each acceptance check when it can be seen; this spec follows it,
+    and each check added or amended in the pull request of spec 0005 says
+    when it can be seen. Seen in the repository as the pull request that builds it leaves it.
 - **R4. When a spec is needed.** Every change needs an approved spec before
   its code is written, except: a typo or wording fix that changes no meaning;
   a revert of a merged change (docs/08 §2.5); a commit brought in under
   "Nothing waits outside the repository"; a pull request that changes only
   TODO.md and its changelog entry; Dependabot's updates; a pull request that
-  only adds or changes specs or ADRs (reviewed as R8 and R17 say); a new
+  only adds or changes specs or ADRs (as R8 defines one, reviewed as R8
+  and R17 say); a new
   pin of SeniorGate's skills (R12); and a correction of a document. A
   correction changes only the prose of a `.md` file, and not one in
   `src/` (a change there publishes the site), `.github/`, `.githooks/`,
@@ -206,11 +229,13 @@ check: how a reviewer tells it is met.
   practice that has since changed without saying so, notes a retired
   practice without a recorded reason, or is outside the prose this
   exception covers. Such a change comes out of the pull request and is
-  handled as a change of its own. An
+  handled as a change of its own; the pull request's CHANGELOG.md entry
+  and TODO.md rows are then checked as facts again, so neither names
+  what was taken out. An
   urgent fix (a live weakness or outage) may also skip the spec with the
   maintainer's say-so in the conversation; the urgent pull request adds
   a TODO.md item for the spec it owes, and that spec, recording what was
-  built, follows in a pull request of its own, with status
+  built, follows in a pull request of specs and ADRs (R8), with status
   *implemented*, checked as facts. A pull request without a spec states its
   scope and threat model in its description, as before, and that is its
   reviewers' yardstick. Work that turns out to fit none of these exceptions
@@ -222,7 +247,8 @@ check: how a reviewer tells it is met.
     listed above, and never a dated record; what its source is; how it
     notes a retired practice; what its pull request names; that it is
     checked as facts; what else its pull request may hold; and what
-    happens to a change that does more than correct.
+    happens to a change that does more than correct, including that the
+    changelog entry and TODO.md rows are checked again once it is out.
     `docs/reviewing/fact-check.md` gives the checker of a correction both
     duties above, with every kind of change it reports, in words a
     filled-in brief keeps. README.md's "How a change goes live", docs/08
@@ -236,17 +262,19 @@ check: how a reviewer tells it is met.
     it reports as doing more than correct has been taken out;
     `docs/reviewing/fact-check.md` names corrections where it lists the
     pull requests that need only a check of facts; and "When to stop"
-    no longer uses "corrections" for anything but R4's.
+    no longer uses "corrections" for anything but R4's. Seen in the repository as the pull request that builds it leaves it.
 - **R5. A spec about a weakness that isn't fixed.** The spec names the
   area that needs work in general terms only, as TODO.md does; its
   requirements and checks are written so they don't describe the
-  weakness. The details live in `.claude/state/specs/NNNN-details.md`
+  weakness. The details live in `.claude/state/specs/SPEC-NNNN-details.md`
   until the fix merges, and the reviewers read them there (the brief names
   the file, R11). Once it merges,
   the details are added to the spec in a pull request checked as facts
   (R8). No ADR describes a weakness that isn't fixed: an ADR for such a
   decision is written after the fix merges.
-  - *Check:* CLAUDE.md states it, beside "A weakness that isn't fixed".
+  - *Check:* CLAUDE.md states it, beside "A weakness that isn't fixed",
+    with the details file's name. Seen in the repository as the pull
+    request that builds it leaves it.
 - **R6. How a spec is written.** Claude drafts it from what the maintainer
   asked for, then asks the maintainer every question the draft leaves open
   before the first review round. A question that comes up during review is
@@ -275,14 +303,23 @@ check: how a reviewer tells it is met.
     severity rule.
 - **R8. Approval and changes.** A spec is approved by merging its pull
   request with the maintainer's approval, as for any pull request; its
-  code comes in later pull requests, however small the change. A change
+  code comes in later pull requests, however small the change. Adding a
+  spec or ADR, or changing a spec's requirements or an ADR's content,
+  merges only in a pull request that changes nothing but specs, ADRs and their indexes,
+  apart from the commits CLAUDE.md lets any pull request carry (its own
+  TODO.md and CHANGELOG.md changes, lessons, and commits brought in under
+  "Nothing waits outside the repository"); several may merge in one such
+  pull request. Any pull request may change a status line as R2 says,
+  rename spec and ADR files as spec 0005's R3 says, and change the index
+  rows that go with either. A change
   to an approved spec that adds, removes or alters a requirement gets
   review rounds; one that only corrects wording or facts, or adds the
   details R5 held back, gets a check of its factual claims. A pull request
   that merges a spec as *withdrawn* needs the maintainer's approval and a
   check of its factual claims.
   - *Check:* CLAUDE.md states it; this spec merges before the pull request
-    that builds it.
+    that builds it. Seen in the repository as the pull request that
+    builds it leaves it, and in its history.
 - **R9. Building against a spec.** An implementation pull request names its
   spec and the requirement IDs it builds; its reviewers get the spec and
   the accepted ADRs it names as their yardstick. When a review finding may
@@ -383,13 +420,13 @@ check: how a reviewer tells it is met.
 ### Architectural decisions
 
 - **R14. Where ADRs live, and that all are kept.** Each ADR is one file,
-  `docs/decisions/NNNN-<title-with-dashes>.md`, numbered in order from
+  `docs/decisions/ADR-NNNN-<title-with-dashes>.md`, numbered in order from
   0001, never reused, with a neutral title; a number is taken as R1 says
   for specs. Every ADR written is kept for
   good, whatever its status. `docs/decisions/README.md` lists every ADR
   with its status.
   - *Check:* the folder and its index exist; CLAUDE.md says ADRs are never
-    deleted.
+    deleted. Seen in the repository as the pull request that builds it leaves it.
 - **R15. What an ADR holds.** `docs/decisions/TEMPLATE.md` follows MADR
   4.0.0: front matter (status, date, decision-makers, consulted,
   informed); title; Context and Problem Statement; Decision Drivers;
@@ -412,7 +449,8 @@ check: how a reviewer tells it is met.
   it relies on or creates.
   - *Check:* CLAUDE.md gives this test.
 - **R17. How an ADR is reviewed and accepted.** A new ADR comes in the spec
-  pull request that needs it, or in a pull request of its own, and is
+  pull request that needs it, or in another pull request of specs and
+  ADRs (R8), and is
   reviewed in the same rounds by the same reviewer, whose brief (R11)
   adds: the
   options were real and fairly described, the consequences name the bad
@@ -423,26 +461,28 @@ check: how a reviewer tells it is met.
   a change of mind is a new ADR that supersedes it, and the old one's
   status line is the only edit made to it.
   - *Check:* CLAUDE.md states it; ADRs 0001 to 0004 come in this pull
-    request.
+    request. Seen in the repository as the pull request that builds it leaves it.
 - **R18. Claude and reviewers use ADRs, and CLAUDE.md comes first.**
   CLAUDE.md tells Claude to read, before changing anything, the accepted
   ADRs (listed in `docs/decisions/README.md`) that bear on it, and to propose an ADR when a change makes a decision R16
   covers; when that happens during an implementation pull request, work on
-  that part stops until the ADR merges in a pull request of its own (R17).
+  that part stops until the ADR merges in a pull request of specs and
+  ADRs (R8, R17).
   A change that contradicts an accepted ADR, without one
   superseding it, is a should-fix or blocking finding. CLAUDE.md also says
   that wherever SeniorGate's skills differ from it, in a change or a
   review, CLAUDE.md wins, except where an accepted ADR adopts SeniorGate's
   rule (ADR 0004: the review cap and leaving out of nits, R11), and that `seniorgate-core`'s optional gate step
   doesn't apply, since its script isn't copied.
-  - *Check:* CLAUDE.md and the code and spec briefs say so.
+  - *Check:* CLAUDE.md and the code and spec briefs say so. Seen in the repository as the pull request that builds it leaves it.
 - **R19. Decisions made before this spec.** A TODO.md item lists the
   decisions made before this spec that need ADRs (among them: a static site
   on Amplify; Lambdas deployed by hand; nothing loaded from others'
   servers; the checks every push must pass; squash-only merges through
-  pull requests; independent review rounds), each to be written in a pull
-  request of its own.
-  - *Check:* the TODO.md item exists with that list.
+  pull requests; independent review rounds), to be written in pull
+  requests of specs and ADRs (R8), several to one where they can share a
+  review.
+  - *Check:* the TODO.md item exists with that list. Seen in the repository as the pull request that builds it leaves it.
 
 ### Documents
 

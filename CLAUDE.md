@@ -1092,6 +1092,25 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   --global --add safe.directory "$GITHUB_WORKSPACE"` before anything runs
   git.
 - `gh pr merge --delete-branch` deletes the local branch too.
+- `gh pr create` starts a description from
+  `.github/pull_request_template.md` only when it asks for the body
+  itself, at a terminal, or is given `--template` there; with `--body`
+  or `--body-file` it never reads the template, and refuses `--template`
+  alongside them. Run without a terminal (as a session runs it), it also
+  refuses `--template` with only `--title`: it wants a body or `--fill`
+  (gh 2.103.3's `pkg/cmd/pr/create/create.go`, read as text). A session
+  drafts the body from the template and passes it with `--body-file`.
+  `--template` takes the template's file name, not its path
+  (`pull_request_template.md`, as GitHub lists the templates on the
+  default branch); given `.github/pull_request_template.md` it stops
+  with "template not found" (`pkg/cmd/pr/shared/templates.go`,
+  `Select`). So a new template can be named this way only after it
+  merges.
+- `gh api` without a scope an endpoint needs can answer "Not Found (HTTP
+  404)" rather than 403: `orgs/<org>/installations` does without
+  `admin:org`, adding a hint about the scope. Read as-is, that looks like
+  "nothing there"; check the exit status and the message before
+  concluding anything.
 - `gh` finds its repository from the git checkout it runs in. Run outside
   one (from a scratch folder, say), `gh run view <id> --log` exits 1 with
   "failed to determine base repo" and prints no log, so a count taken
@@ -1202,6 +1221,20 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   where they are set made the spec shorter and closed those gaps.
   Prefer one place for each rule, and the simpler rule, even at the
   cost of detail.
+- **Test a search against what it must let pass, not only what it
+  must catch.** A pattern written to find spec files still under their
+  old names (`NNNN-<slug>`) also matched the new form
+  (`SPEC-NNNN-<slug>`), so it would have reported every renamed file as
+  missed. Only running it against both forms showed it. A tool's name
+  can hide inside another's, too: `git grep -i ruff` matches
+  "trufflehog", so a search for a tool that "found" it proves nothing
+  until it matches whole words (`-w`).
+- **A search for a phrase in Markdown misses it wherever a line wraps.**
+  `git grep` and `grep` match one line at a time, so a phrase split over
+  two lines isn't found: a search for "of its own" in CLAUDE.md missed
+  three of the rules it was meant to find, at the ends of lines. Join
+  the lines first (or search for each word pair across the break) when
+  a check relies on finding every use.
 - **A mutation must break only what its test is about.** To show the
   scan tests failed for their reason, a "never skips" mutation also
   replaced the reason the decision gave, so tests that check the reason
@@ -1248,3 +1281,10 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   work](#dividing-the-work) says, so that when it ends, or stalls, the
   next step starts at once rather than up to a minute later. The
   maintainer asked for this on 2026-12-08.
+- **Clear as many TODO.md items in one pull request as it can carry.**
+  Taking one item a pull request, each with its own review, let TODO.md
+  grow faster than it was cleared: by 2026-12-08 it held 103 items, a
+  debt that kept the work from the site itself. Group the items that
+  touch the same files or rules, and clear them together; the rules
+  that still ask for "a pull request of its own" are being changed to
+  match (2026-12-08, at the maintainer's request).

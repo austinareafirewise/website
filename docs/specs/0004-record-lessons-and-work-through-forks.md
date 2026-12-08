@@ -1,6 +1,6 @@
 # Spec 0004: Record every surprise as a lesson, and do the work in forked agents
 
-- **Status:** implemented
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-08 (TODO.md, T112 during #25,
   T113 during #24)
 - **Decisions** (each with who made it and when):
@@ -37,6 +37,18 @@
     (1:13, minutes and seconds), and an estimate of how long it will run
     in whole minutes (the maintainer, 2026-12-08, during this pull
     request).
+- **Later decisions:**
+  - 2026-12-08, in the pull request of spec 0005, with review rounds, as
+    spec 0001's R8 asks of a change that alters requirements: what the
+    main session watches shows the work's real state (R7; TODO.md, T117,
+    the maintainer's request during #26), and the checkout isn't changed
+    while a reviewer reads it (R1, R5; T118, from review of #27). This
+    spec's status goes back to *approved* when that change merges, and to
+    *implemented* when the pull request that builds spec 0005 merges.
+  - While a fresh reviewer reads the checkout, any commit waits until
+    its round ends, rather than each reviewer getting a clone of its own
+    (the maintainer, 2026-12-08, before the first review round of that
+    change, as Claude recommended).
 
 ## Problem
 
@@ -86,14 +98,16 @@ working aids, not records.
   agent) is reproduced first, as every finding is (step 5). It goes by
   the routes the ground rule, "Nothing waits outside the repository" and
   "When to stop" already give, which this spec doesn't change, except
-  while a fork holds CLAUDE.md, when R5 says where it waits. The
+  while a fork holds CLAUDE.md or a reviewer reads the checkout, when R5
+  says where it waits. The
   exception for a weakness that isn't fixed stays.
   - *Check:* the ground rule says the new parts and points to those
-    routes, and to R5's part for a fork's hold, rather than restating
+    routes, and to R5's part for a fork's hold and a reviewer's round,
+    rather than restating
     them; steps 5 and 8, "When to stop" and
     "Nothing waits outside the repository" agree with it; the words "as
     soon as possible" no longer appear in it or in the opening of
-    "Lessons learned"; the exception is still there.
+    "Lessons learned"; the exception is still there. Seen in the repository as the pull request that builds it leaves it.
 - **R2. One wording.** The opening of "Lessons learned" says the same as
   R1 in brief, pointing to the ground rule, rather than wording the rule a
   second way.
@@ -134,8 +148,15 @@ working aids, not records.
   branch (switching branches, `stash`, `restore`, `reset` and the like)
   stay with the main session too: a fork that needs one asks the main
   session to run it. A throwaway clone under the scratch folder, which no
-  one else uses, is outside this rule.
-  - *Check:* the part says each of these, the git commands included.
+  one else uses, is outside this rule. While a fresh reviewer reads the
+  checkout (a review round or a check of facts), no one changes it: no
+  commit, no edit to a tracked file, and none of those git commands;
+  files under `.claude/state/`, which git ignores, are outside this. A
+  lesson or TODO.md item found
+  meanwhile is noted in `.claude/state/session.md` and committed once
+  the round ends, as under a fork's hold.
+  - *Check:* the part says each of these, the git commands and the
+    reviewer's round included. Seen in the repository as the pull request that builds it leaves it.
 - **R6. What fresh subagents keep.** The same part says that review
   rounds and checks of facts are not forked, pointing to "Reviewing a pull
   request", step 1, rather than restating its rule, and that reading a
@@ -143,22 +164,32 @@ working aids, not records.
   small, independent context is the point.
   - *Check:* the part says both and points to step 1; step 1 is
     unchanged.
-- **R7. How often to watch and report.** The same part says that the main
-  session checks running work (a fork's state file, a command's log, CI's
-  status) about every 15 seconds; for a fresh reviewer it checks only that
-  the reviewer is still running, the time so far and the length of its
-  state file, never what the file says ("Keeping state on local disk"),
-  and reports to the maintainer about once a minute, with an estimate at
+- **R7. How often to watch, what to show, and when to report.** The
+  same part says that the main session checks running work about every
+  15 seconds, and that what it reports shows the work's real state:
+  - a fork: its diff so far (files, lines added and removed) and the
+    last step its state file records;
+  - a fresh reviewer: that it is still running, the time so far, its
+    state file's length in lines and bytes and how long since it last
+    wrote, how many scratch files it has made, whether the checkout has
+    changed, and whether the pull request's head has moved; never what
+    its state file says ("Keeping state on local disk");
+  - a command: the last lines of its log;
+  - CI: each check's result as it finishes.
+
+  It reports to the maintainer about once a minute, with an estimate at
   the start. A report gives the time so far as a clock reading (1:13) and
   an estimate in whole minutes. The ground rule "Let the maintainer watch
   anything long" points to it. The lessons that taught these ("Don't leave
   the maintainer waiting blind", "Watch running work more often than you
   report it") stay as lessons, and where they name "a subagent's state
-  file" they are brought into line with this.
-  - *Check:* the part says so, the time formats included; the ground
-    rule points to it; no other place in CLAUDE.md gives a different
-    interval or format, or has the main session read a reviewer's state
-    file.
+  file" they are brought into line with this; where "Don't leave the
+  maintainer waiting blind" lists what is passed on while work runs, the
+  list gives way to a pointer to "Dividing the work".
+  - *Check:* the part says so, each kind of work's list and the time
+    formats included; the ground rule points to it; no other place in
+    CLAUDE.md gives a different interval, format or list, or has the
+    main session read a reviewer's state file. Seen in the repository as the pull request that builds it leaves it.
 - **R8. Forks keep state too.** "Keeping state on local disk", under
   "Agents do the same", says it covers forks: each fork's directive names
   its own state file, which it writes before it starts.
