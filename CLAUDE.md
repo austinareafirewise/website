@@ -1076,6 +1076,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   before planning an update to clear an alert.
 - zizmor `--offline` silently skips the audits that check a pinned SHA
   against its repository; they need a token (`contents: read` is enough).
+- shellcheck's GitHub releases carry no checksums file (v0.7.2 to v0.12.0,
+  checked 2026-12-08), unlike actionlint's, TruffleHog's and gitleaks'.
+  GitHub's own record of each file (the asset's `digest`) is the only
+  published one, so a rule asking for the project's own checksums can't
+  be met for it. Check that each record a rule names exists for every
+  tool it covers.
 
 ### git
 
@@ -1256,6 +1262,10 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   commit read back the same way.
 - Repository visibility, rulesets and merge settings are settings, not
   files: say exactly what to set, and who has to set it.
+- Dependabot raises an alert on each manifest that names a package:
+  for our scanners, on `<tool>.in` and on `<tool>.txt`. The 22 alerts
+  dismissed on 2026-12-08 were 11 advisories, each counted twice. A count
+  of alerts isn't a count of advisories; group by GHSA ID.
 
 ### Checking the live site
 
