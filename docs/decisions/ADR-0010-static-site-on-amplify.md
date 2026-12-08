@@ -23,7 +23,14 @@ pages be built and served, and how should a change reach them?
 - A static website, served from S3, by the easiest and fastest path that
   also left room for Lambda jobs the site was known to need on a
   schedule. This is the reason the maintainer recalls being given by the
-  previous maintainer (2026-12-08); the repository doesn't record it.
+  previous maintainer (2026-12-08); the repository doesn't record this
+  reason for choosing Amplify.
+- One pattern to remember: the repository's first commit (7da1690,
+  2026-09-11) says its structure and deploy path deliberately mirror
+  another site the previous maintainer ran, "so there is one pattern to
+  remember rather than two", and `.github/workflows/deploy.yml` still
+  says it is modeled on that site's deploy workflow. This is the earliest
+  recorded reason for the deploy path.
 - Volunteers who aren't developers edit the site and inherit it
   (`docs/README.md`: "Written to be followed by someone who is comfortable
   with a computer but is not a developer").
@@ -58,8 +65,10 @@ are off, because there is nothing to build (`EnableAutoBuild: false` in
 `infra/site-stack.yaml`). On a merge into `main` that touches `src/`,
 `.github/workflows/deploy.yml` checks the files, takes short-lived
 credentials from GitHub through OIDC, zips `src/` and uploads it to the
-Amplify app, as a deployment. The template's comments give the reason for
-the upload: connecting Amplify to GitHub "needs a GitHub token stored in AWS
+Amplify app, as a deployment. The deploy path was first chosen to match
+another site the previous maintainer ran (Decision Drivers). The
+template's comments, added the next day (f92ad5c, 2026-09-12), give a
+further reason for the upload: connecting Amplify to GitHub "needs a GitHub token stored in AWS
 and gives Amplify write access to the repository", while an upload keeps
 the permission flowing one way. The README gives the reason for having no
 build step: the shared header and footer are repeated in each page rather
@@ -125,7 +134,8 @@ needs an ADR that supersedes this one.
 The site was first built in commits of 2026-09-11 and 2026-09-12 and moved
 to the Alliance's own AWS account and domain on 2026-09-12. The guide is
 `docs/README.md` and its steps; the hosting details are `infra/README.md`.
-How a change reaches `src/` is ADR 0013 (the checks) and ADR 0014 (pull
+Why the site's infrastructure is written as CloudFormation templates is
+ADR 0016. How a change reaches `src/` is ADR 0013 (the checks) and ADR 0014 (pull
 requests and squash merges); how the Lambdas are deployed is ADR 0011.
 Look at this again if the site needs pages built from data, or if Amplify
 Hosting stops suiting the cost or the principles in CLAUDE.md.

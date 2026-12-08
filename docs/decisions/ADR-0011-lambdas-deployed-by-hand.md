@@ -21,17 +21,24 @@ or a stack be deployed?
 
 ## Decision Drivers
 
-- No reason was recorded for deploying by hand: the deploys were simply
-  never automated (the maintainer, 2026-12-08).
+- The site stack: the commit that added its template (f92ad5c,
+  2026-09-12) chose CloudFormation for an operator who is not technical,
+  with "nothing to install" because "it uploads through the console"
+  (ADR 0016).
+- The two Lambda stacks (`aafa-cms`, `aafa-comms`): no reason was recorded
+  for deploying them by hand; they were simply never automated (the
+  maintainer, 2026-12-08).
 - The templates should stay the truth about what exists in AWS: "Prefer
   updating the stack over changing anything by hand in the console"
   (`docs/08-making-changes.md` §3.2; `infra/README.md`).
 
 ## Considered Options
 
-The record shows the option chosen. Deploying the stacks from GitHub
-Actions wasn't weighed and turned down: as the maintainer said on
-2026-12-08, the deploys were simply never automated.
+The record shows the option chosen. For the two Lambda stacks, deploying
+from GitHub Actions wasn't weighed and turned down: as the maintainer said
+on 2026-12-08, those deploys were simply never automated. For the site
+stack, the record gives a console that needs nothing installed as the
+reason (f92ad5c); it doesn't say a workflow was weighed either.
 
 - Deploy each stack by hand, from a maintainer's computer
 
@@ -45,9 +52,12 @@ and the other two with the AWS CLI, from the repository's root:
 `aws cloudformation package` uploads each Lambda's code and rewrites its
 reference, and `aws cloudformation deploy` applies the template
 (`docs/08-making-changes.md` §3.2; `infra/README.md`). A push that touches
-only `lambda/`, `infra/` or `docs/` deploys nothing. They are deployed by
-hand because deploying them was never automated, not by a choice against
-a workflow (the maintainer, 2026-12-08). A workflow that deploys them
+only `lambda/`, `infra/` or `docs/` deploys nothing. The site stack is
+deployed through the console so that an operator who is not a developer
+has nothing to install (f92ad5c; ADR 0016). The two Lambda stacks are
+deployed by hand because deploying them was never automated, not by a
+choice against a workflow (the maintainer, 2026-12-08). A workflow that
+deploys them
 would need a role beyond the site's deploy role, which can do six
 Amplify actions on one app and nothing else (`infra/site-stack.yaml`);
 doing that is TODO.md, T120.

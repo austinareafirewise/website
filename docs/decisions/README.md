@@ -24,3 +24,4 @@ an accepted one is never rewritten, only superseded. A new ADR starts from
 | [0013](ADR-0013-checks-every-push-must-pass.md) | Check every push in GitHub Actions, failing closed, and require the checks to pass before a merge | proposed |
 | [0014](ADR-0014-squash-merges-through-pull-requests.md) | Every change reaches `main` through a pull request, merged by squashing, once the maintainer approves | proposed |
 | [0015](ADR-0015-independent-review-rounds.md) | Review each pull request in rounds by fresh, independent reviewers, until a round finds nothing material | proposed |
+| [0016](ADR-0016-infrastructure-as-cloudformation.md) | Describe the site's AWS infrastructure as CloudFormation templates, rather than CDK or Terraform | proposed |
