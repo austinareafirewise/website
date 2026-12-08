@@ -1098,6 +1098,17 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   to git's top level gives the second. A fake git that matched the first
   never fired, and the tests built on it "failed" for an unrelated
   reason. Compare resolved paths (`Path.resolve()`).
+- **A test that something didn't happen must also show the run
+  worked.** A test that a disable comment in Markdown isn't searched
+  checked only that "directive found" was missing from the output, so it
+  still passed when the scan itself failed (#24, round 5). Assert the
+  exit code and the line a good run prints, then the absence.
+- **Say in a spec when an acceptance check can only be seen after the
+  merge.** Spec 0003's R5 asks for a Markdown-only push that shows each
+  check skipping, but any branch is compared with `main`, so while the
+  pull request that builds the decision is open, its own changes make
+  every check scan. Name such a check, and where its evidence will be
+  recorded, when the spec is written.
 - **A negative test passes only if it fails for the reason it tests.**
   Two tests "passed" because a new check failed on every input, the clean
   repository included. Check the failure message, and run the clean case.
