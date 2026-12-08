@@ -218,7 +218,12 @@ commit log is read later by whoever inherits this site.
 On the pull request, wait for **Check for secrets**, **Security scan** and
 **Accessibility check** to
 pass (§4) and read the **Files changed** tab. GitHub doesn't let you approve
-your own pull request; merging after reading it is the approval.
+your own pull request; merging after reading it is the approval. Before
+that, it goes through rounds of independent review, or, for a correction or
+a TODO.md-only update, a check of its factual claims, as CLAUDE.md's
+"Reviewing a pull request" says. If a Claude Code session is to merge it,
+tell the session in the conversation that this pull request, by number, is
+approved, after the last push to it (CLAUDE.md, "Ground rules").
 
 Before it is merged, the pull request adds a short entry to
 [`CHANGELOG.md`](../CHANGELOG.md) at the repository root (Dependabot's
@@ -286,11 +291,12 @@ ruleset**. On GitHub's free plan a ruleset works only while the repository
 is public; a private one needs a paid plan (TODO.md, T5 and T43).
 
 - **Target:** the default branch (`main`); enforcement **Active**
-- **Restrict deletions** and **Block force pushes**
+- **Restrict creations**, **Restrict deletions** and **Block force pushes**
 - **Require a pull request before merging**, with **0** required approvals —
   more would leave a lone maintainer unable to merge anything — and
   **Allowed merge methods** set to **Squash** only
-- **Require status checks to pass:** `gitleaks` (the job in **Check for
+- **Require status checks to pass**, with **Require branches to be up to
+  date before merging** on: `gitleaks` (the job in **Check for
   secrets**), and the gate jobs of **Security scan**: `actionlint (gate)`,
   `shellcheck (gate)`, `trufflehog (gate)`, `cfn-lint (gate)`,
   `bandit (gate)`, `zizmor (gate)`, `exiftool (gate)` and `semgrep (gate)`

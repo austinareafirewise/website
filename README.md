@@ -21,9 +21,11 @@ do was first reviewed at the same time as the code; agreeing it first means
 the code is reviewed against something already settled.
 
 1. Edit files under `src/`, on a branch of their own.
-2. Push the branch and open a pull request; merge it once **Check for
-   secrets**, **Security scan** and **Accessibility check** pass and you've
-   read the changes.
+2. Push the branch and open a pull request; merge it once it has been
+   through review (CLAUDE.md, "Reviewing a pull request"), **Check for
+   secrets**, **Security scan** and **Accessibility check** pass, and
+   you've read the changes. A Claude Code session merges it only once the
+   maintainer has said in the conversation that it is approved.
 3. `.github/workflows/deploy.yml` checks `src/`, zips it and pushes it to AWS
    Amplify.
 
