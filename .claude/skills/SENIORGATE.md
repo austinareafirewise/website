@@ -43,6 +43,8 @@ third-party code from SeniorGate runs here.
   commit and SHAs in the same pull request. Spec 0001's table stays as the
   record of the first pin.
 - **Checking a copy:** each file's `git hash-object` must equal its SHA
-  above. A script that checks this in CI is TODO.md, T86; until it exists, a
-  change to these files is caught by reading its diff in review. Checking for
-  new upstream versions is T88.
+  above. `scripts/check-claude-setup.py` checks this on the maintainer's
+  computer at the start of every pull request (spec 0002, R5; see
+  `docs/claude-code-setup.md`). Checking it in CI is TODO.md, T86; until
+  then, a change to these files on a branch is also caught by reading its
+  diff in review. Checking for new upstream versions is T88.

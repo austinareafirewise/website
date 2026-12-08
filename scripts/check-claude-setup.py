@@ -432,7 +432,10 @@ def names_in(entry: object, used: set[tuple[str, str]]) -> None:
             used.add(("MCP server", UUID.sub("<id>", name.split("__")[1])))
             continue
         used.add(("tool", name))
-        if name == "Skill" and isinstance(tool_input.get("skill"), str):
+        if name == "Skill":
+            if not isinstance(tool_input.get("skill"), str):
+                # The call's shape has changed: what it loaded can't be told.
+                raise CantLook("a Skill call names no skill: the transcripts' format may have changed")
             used.add(("skill", tool_input["skill"]))
         if name in ("Agent", "Task"):
             used.add(("agent", str(tool_input.get("subagent_type") or "general-purpose")))
@@ -479,6 +482,10 @@ def usage(context: Context, found: Found) -> None:
         raise CantLook("no transcripts found for this checkout or its worktrees")
     for path in files:
         read_transcript(path, found.used, context)
+    if not found.used:
+        # Transcripts there, but nothing in them read as a tool use: their
+        # format has changed (ADR 0005), so nothing used could be counted.
+        raise CantLook("the transcripts hold no tool use the check recognises: their format may have changed")
 
 
 # ---------------------------------------------------------------- what is recorded
@@ -520,6 +527,8 @@ def record_rows(record: Path, context: Context) -> dict[str, str]:
     rows = re.findall(r"^\| `[^`]+` \| `([^`]+)` \| `([0-9a-f]{40})` \|$", text, re.M)
     if not rows:
         raise CantLook(f"the table in {shown(record, context)} can't be read")
+    if len({path for path, _ in rows}) != len(rows):
+        raise CantLook(f"{shown(record, context)} lists a file twice")
     return dict(rows)
 
 
@@ -598,6 +607,13 @@ def compare(found: Found, recorded: dict[str, list[list[str]]], differences: lis
         return recorded[name]
 
     differences.extend(found.duplicates)
+    # A row pasted under the one it should have replaced would otherwise
+    # pass unseen: the later one wins below.
+    for name, width in (("installed-plugins", 2), ("used-skills", 2), ("user-skills", 1),
+                        ("versions", 1), ("builtin-plugins", 1), ("used", 2)):
+        keys = [tuple(row[:width]) for row in table(name) if row]
+        for key in sorted({k for k in keys if keys.count(k) > 1}):
+            differences.append(f"the record lists one row twice in {name}: {' | '.join(key)}")
     listed = {(row[1], row[0]): row for row in table("installed-plugins") if len(row) >= 7}
     for key, plugin in sorted(found.plugins.items()):
         row = listed.get(key)

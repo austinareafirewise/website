@@ -26,8 +26,8 @@ Work from before this file started is in the git history.
   now ignores Python's `__pycache__/`. CLAUDE.md gains "Claude Code sessions"
   (this repository's rules come first), the check in its carry-over step,
   and the same exceptions for `vendor/claude/` as for `.claude/skills/`;
-  docs/08 §1 and §2.3 and `docs/README.md` link the record. Adds T95, T96
-  and T97.
+  docs/08 §1 and §2.3 and `docs/README.md` link the record, and `.claude/skills/SENIORGATE.md` names the check.
+  Adds T95 to T98.
 - **Spec 0002: record, and keep copies of, what Claude Code uses in our
   work** ([#18](https://github.com/austinareafirewise/website/pull/18)). At
   the maintainer's request, spec 0002 and ADR 0005: every plugin, skill,

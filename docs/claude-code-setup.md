@@ -57,13 +57,15 @@ no difference. **Exit 1** lists each difference; handle each by its kind:
   can't be told, so updating this document doesn't clear it: the check
   reports it until only one is left. The session tells the maintainer, who
   decides which copy stays and removes the other from their own computer.
+- **A row the record lists twice** (a new `--list` row pasted under the
+  old one, say): take out the stale row in the carry-over.
 - **The memory setting missing or wrong.** Run
   `python3 scripts/setup-claude-memory.py` again; nothing is committed.
 
 **Exit 2** means the script couldn't look, and says why (a plugin place
 empty or holding more than one account's folders, a file it can't read or
-parse, a record file missing, a version it can't read, no transcripts, not
-macOS, or the script itself failing, when it names only the kind of error).
+parse, a record file missing or listing a file twice, a version it can't
+read, no transcripts or none in a format it recognises, not macOS, or the script itself failing, when it names only the kind of error).
 The session stops before the pull request's own work and tells the
 maintainer; the work goes on only once it is fixed, or the maintainer says
 so in the conversation. A layout that has changed gets a TODO.md item, to

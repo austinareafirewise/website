@@ -270,6 +270,12 @@ class CheckClaudeSetupTest(unittest.TestCase):
         self.assertIn("copy missing: vendor/claude/anthropic-skills/pdf/SKILL.md", output)
         self.assertNotIn("ANTHROPIC-SKILLS.md", output)
 
+    def test_pin_record_lists_a_file_twice(self) -> None:
+        record = self.f.checkout / "vendor" / "claude" / "ANTHROPIC-SKILLS.md"
+        row = record.read_text().splitlines()[-1]
+        record.write_text(record.read_text() + row.replace("`skills/pdf", "`old/pdf") + "\n")
+        self.assertCantLook("lists a file twice")
+
     def test_record_table_unreadable(self) -> None:
         write(self.f.checkout / ".claude" / "skills" / "SENIORGATE.md", "no table here\n")
         self.assertCantLook("the table in .claude/skills/SENIORGATE.md can't be read")
@@ -341,6 +347,20 @@ class CheckClaudeSetupTest(unittest.TestCase):
         self.assertEqual(status, 0, output)
         write(folder / "skills" / "helper" / "SKILL.md", "helper, edited\n")
         self.assertDifference("used skill changed: cc:helper")
+
+    def test_record_row_repeated_with_a_stale_version(self) -> None:
+        document = self.f.checkout / "docs" / "claude-code-setup.md"
+        text = document.read_text()
+        row = next(line for line in text.splitlines() if line.startswith("| plain | desktop app |"))
+        document.write_text(text.replace(row, row.replace("| 1.0.0 |", "| 0.9.0 |") + "\n" + row))
+        self.assertDifference("the record lists one row twice in installed-plugins: plain | desktop app")
+
+    def test_version_row_repeated(self) -> None:
+        document = self.f.checkout / "docs" / "claude-code-setup.md"
+        text = document.read_text()
+        row = next(line for line in text.splitlines() if line.startswith("| Claude Code |"))
+        document.write_text(text.replace(row, "| Claude Code | 2.1.300 |\n" + row))
+        self.assertDifference("the record lists one row twice in versions: Claude Code")
 
     def test_plugin_in_a_session_folder_is_ignored(self) -> None:
         _, lines = check.run(self.f.context, list_only=True)
@@ -565,6 +585,19 @@ class CheckClaudeSetupTest(unittest.TestCase):
         self.assertEqual(status, 2)
         self.assertIn("can't look: the check failed unexpectedly (RuntimeError)", stderr.getvalue())
         self.assertNotIn("/Users/someone", stderr.getvalue())
+
+    def test_transcripts_with_no_tool_use_recognised(self) -> None:
+        folder = self.f.projects(self.f.checkout)
+        for path in folder.glob("*.jsonl"):
+            path.unlink()
+        write(folder / "reshaped.jsonl", json.dumps(
+            {"type": "assistant", "content": [{"type": "tool_use", "name": "Read"}]}) + "\n")
+        self.assertCantLook("no tool use the check recognises")
+
+    def test_skill_call_without_a_skill_name(self) -> None:
+        self.f.transcript(self.f.projects(self.f.checkout), "two.jsonl", [
+            {"name": "Skill", "input": {"name": "brand-new-skill"}}])
+        self.assertCantLook("a Skill call names no skill")
 
     def test_no_transcripts(self) -> None:
         import shutil
