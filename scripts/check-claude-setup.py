@@ -344,8 +344,13 @@ def claude_code_plugins(context: Context, found: Found) -> None:
                     raise CantLook(f"can't parse Claude Code's install record: {plugin_id} has no installPath")
                 plugin = read_plugin(Path(path), "Claude Code install record", plugin_id.split("@", 1)[-1], context)
                 found.add_plugin(plugin)
-    synced = context.claude_dir / "plugins" / "synced"
-    if synced.is_dir():
+    # Claude Code's docs put synced plugins in ~/.claude/plugins/synced/
+    # whatever CLAUDE_CODE_PLUGIN_CACHE_DIR says; spec 0002 puts them under
+    # that folder when it is set. Both places are read, so either is seen.
+    places = [context.claude_dir / "plugins" / "synced"]
+    if context.plugin_root and (context.plugin_root / "synced").resolve() != places[0].resolve():
+        places.append(context.plugin_root / "synced")
+    for synced in (place for place in places if place.is_dir()):
         for folder in sorted(p for p in synced.iterdir() if p.is_dir()):
             plugin = read_plugin(folder, "synced", "synced from the account", context)
             found.add_plugin(plugin)

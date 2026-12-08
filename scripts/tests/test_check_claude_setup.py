@@ -388,6 +388,18 @@ class CheckClaudeSetupTest(unittest.TestCase):
         self.f.plugin(self.f.home / ".claude" / "plugins" / "synced" / "team", {"name": "team"})
         self.assertDifference("plugin installed but not recorded: team (synced)")
 
+    def test_synced_plugin_under_the_cache_dir_setting(self) -> None:
+        root = self.f.root / "elsewhere"
+        self.f.plugin(root / "synced" / "team", {"name": "team"})
+        self.f.context.plugin_root = root
+        self.assertDifference("plugin installed but not recorded: team (synced)")
+
+    def test_synced_folder_read_once_when_the_setting_names_the_default(self) -> None:
+        self.f.context.plugin_root = self.f.home / ".claude" / "plugins"
+        self.f.plugin(self.f.home / ".claude" / "plugins" / "synced" / "team", {"name": "team"})
+        status, output = self.run_check()
+        self.assertNotIn("more than once", output)
+
     def test_synced_plugin_manifest_unparsable(self) -> None:
         write(self.f.home / ".claude" / "plugins" / "synced" / "team" / ".claude-plugin" / "plugin.json", "{")
         self.assertCantLook("can't parse a plugin manifest")

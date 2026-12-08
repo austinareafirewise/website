@@ -76,8 +76,10 @@ What the script reads, and what it can't see:
   document this layout; when it changes, the script says it can't look.
 - Claude Code's own plugins are listed in `~/.claude/plugins/installed_plugins.json`
   (under the folder `CLAUDE_CODE_PLUGIN_CACHE_DIR` names, when that is set),
-  and those synced from the account in `~/.claude/plugins/synced/` (which
-  stays there whatever that setting says). Skills of the developer's own,
+  and those synced from the account in `~/.claude/plugins/synced/`. Claude
+  Code's docs say that folder stays there whatever that setting says;
+  spec 0002 puts it under the setting's folder when it is set; so the
+  script reads both. Skills of the developer's own,
   and those synced from the account, are in `~/.claude/skills/`. None of
   these exists on the maintainer's computer today.
 - Usage comes from Claude Code's session transcripts, under
