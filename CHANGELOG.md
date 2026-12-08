@@ -9,7 +9,7 @@ Work from before this file started is in the git history.
 ## 2026-12-08
 
 - **Record why the scanners' dependency alerts don't reach our scans**
-  ([#NN](https://github.com/austinareafirewise/website/pull/NN)). An urgent
+  ([#31](https://github.com/austinareafirewise/website/pull/31)). An urgent
   fix, at the maintainer's say-so, without a spec (T128 is the spec and ADR
   it owes). The Dependabot alerts on Semgrep's and Checkov's Python
   dependencies can't be cleared by updating: the newest releases past the
