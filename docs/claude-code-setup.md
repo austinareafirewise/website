@@ -1,0 +1,335 @@
+# What Claude Code uses in our work
+
+As of **2026-12-07**, on the maintainer's computer (macOS, the Claude
+desktop app 18.35363.2, Claude Code 2.1.335).
+
+A Claude Code session in this repository loads more than the repository
+provides: plugins installed through the Claude account, plugins and tools
+built into the desktop app and Claude Code, and the skills, agents and MCP
+servers they bring. This document records which of them our work actually
+uses, where each comes from, and how to get it back if it goes missing;
+and it lists everything installed, so a change shows. Why we record it,
+and keep pinned copies, rather than switching anything off, is in
+[spec 0002](specs/0002-record-and-copy-what-claude-code-uses.md) and
+[ADR 0005](decisions/0005-record-and-copy-what-claude-code-uses.md).
+
+Nothing from outside the repository outranks it: where a skill, agent,
+command, hook's text or memory differs from [CLAUDE.md](../CLAUDE.md), an
+accepted ADR or an approved spec, those win (CLAUDE.md, "Claude Code
+sessions").
+
+This document holds no personal data: no account details, no user name,
+none of the desktop app's account identifiers (its folders are written
+`<id>` and `plugin_<id>`, each plugin is named by its name, and an MCP
+server named by an id, as a connector can be, is written `<id>` with the
+tools called on it, which tell two such servers apart unless both were
+called only by the same tools), and no
+home-folder path except as `~/...`. Authors are named only.
+
+## Keeping this record right
+
+At the start of every pull request, on the maintainer's computer, run:
+
+    python3 scripts/check-claude-setup.py
+
+It compares what is installed and used with the tables below, and the pinned
+copies with their records. **Exit 0** means it looked at everything and found
+no difference. **Exit 1** lists each difference; handle each by its kind:
+
+- **A plugin installed, removed or changed; a used skill changed, no longer installed, or with no folder
+  hash recorded; a skill in `~/.claude/skills/` added, changed or removed;
+  a version changed; a built-in plugin not listed; something used but not
+  recorded.**
+  Update this document in the pull request's first commit, as a carry-over
+  (CLAUDE.md, "Nothing waits outside the repository"). `--list` prints what
+  the script found in the tables' own format, to copy from. Something newly
+  used whose licence allows a copy also gets a TODO.md item in that commit;
+  its copy comes in a pull request of its own (see [Reference
+  copies](#reference-copies)).
+- **A copied file changed, missing or not recorded, in the working tree
+  only.** Restore it from what git has committed before the pull request's
+  own work starts; nothing is committed.
+- **A copied file that differs from its record in what is committed.** The
+  carry-over records it in TODO.md, and the copy is restored from its pinned
+  commit in a pull request of its own.
+- **A used skill found in more than one place**, such as the desktop
+  app's `anthropic-skills:pdf` and a copy a signed-in terminal session
+  downloaded into `~/.claude/skills/synced/`, **or a plugin installed more
+  than once in one place** (`--list` shows a row for each install). Which
+  one a session loaded can't be told, so updating this document doesn't
+  clear it: the check reports it until only one is left. The session tells
+  the maintainer, who decides which copy stays and removes the other from
+  their own computer.
+- **A row the record lists twice** (a new `--list` row pasted under the
+  old one, say): take out the stale row in the carry-over.
+- **The memory setting missing or wrong.** Run
+  `python3 scripts/setup-claude-memory.py` again; nothing is committed.
+
+**Exit 2** means the script couldn't look, and says why (a plugin place
+empty or holding more than one account's folders, a file it can't read or
+parse, a record file missing or listing a file twice, a version it can't
+read, no transcripts or none in a format it recognises, not macOS, or the script itself failing, when it names only the kind of error).
+The session stops before the pull request's own work and tells the
+maintainer; the work goes on only once it is fixed, or the maintainer says
+so in the conversation. A layout that has changed gets a TODO.md item, to
+change the script.
+
+On another developer's computer, run it the same way and report its
+differences to the maintainer rather than recording them. On a computer
+other than a Mac with the Claude desktop app it can't look; check by hand
+against this document instead.
+
+What the script reads, and what it can't see:
+
+- The desktop app keeps plugins in two places under
+  `~/Library/Application Support/Claude/local-agent-mode-sessions/`:
+  `skills-plugin/<id>/<id>/` (Anthropic's own skills) and
+  `<id>/<id>/rpm/plugin_<id>/` (every other plugin, with the app's
+  `rpm/manifest.json` saying where each came from). Anthropic doesn't
+  document this layout; when it changes, the script says it can't look.
+- Claude Code's own plugins are listed in `~/.claude/plugins/installed_plugins.json`
+  (under the folder `CLAUDE_CODE_PLUGIN_CACHE_DIR` names, when that is set),
+  and those synced from the account in `~/.claude/plugins/synced/`. Claude
+  Code's docs say that folder stays there whatever that setting says;
+  spec 0002 puts it under the setting's folder when it is set; so the
+  script reads both. Skills of the developer's own,
+  and those synced from the account, are in `~/.claude/skills/`. None of
+  these exists on the maintainer's computer today.
+- Usage comes from Claude Code's session transcripts, under
+  `~/.claude/projects/`, for this checkout and each of its worktrees,
+  subagents' transcripts included. Transcripts of checkouts no longer in
+  use aren't read. How far back they go: Claude Code deletes a session's
+  transcript, its subagents' with it, once it is older than
+  `cleanupPeriodDays` (30 days by default), but keeps one started or last
+  continued in the desktop app at any age (from Claude Code v2.1.248,
+  unless `desktopSessionCleanupPeriodDays` is set). A skill a user starts
+  by typing its name, rather than one a session calls, isn't counted. A
+  skill call that names no skill is counted by the names of its input's
+  fields, so a call of a new shape shows as a difference.
+- A plugin is *used here* when a skill or agent of its own was called, or
+  one of its MCP servers. Its hooks and MCP servers are read from its
+  manifest, its `hooks/hooks.json` and its `.mcp.json`.
+- A plugin with hooks or MCP servers is compared by a SHA-256 hash of its
+  whole folder, since a hook or a local server can run or read any file in
+  it; macOS's `.DS_Store` files are
+  left out. A hook can also reach outside its folder: research-superpowers'
+  `drift-check` runs `scripts/bib-search.py` from the session's working
+  folder when there is one (this repository has none), and reads its own
+  settings under `~/.config/research-superpowers/`. The hash can't see
+  those.
+
+## What our work uses
+
+### Skills
+
+| Skill | What we use it for | Where it comes from | Version or pin | Licence | Reference copy |
+| --- | --- | --- | --- | --- | --- |
+| SeniorGate's four skills (`seniorgate-core`, `-backend`, `-devops`, `-data-engineer`) | The working procedure for every change and review (ADR 0004) | <https://github.com/moelsaka01/seniorgate>, by Mohamed Elsaka | `acdba32`, skills version 0.4.0 | MIT | Loaded copies in `.claude/skills/`, recorded in [SENIORGATE.md](../.claude/skills/SENIORGATE.md) |
+| `anthropic-skills:pdf` | Reading and making PDFs | Anthropic's `anthropic-skills` plugin in the desktop app; published at <https://github.com/anthropics/skills> (`skills/pdf/`) | Plugin 1.0.0, skill updated 2026-12-01 | Apache 2.0 | [`vendor/claude/anthropic-skills/pdf/`](../vendor/claude/anthropic-skills/pdf/), pinned in [ANTHROPIC-SKILLS.md](../vendor/claude/ANTHROPIC-SKILLS.md) |
+| `claude-api` | Facts about Claude's API and models | Bundled with Claude Code; published at <https://github.com/anthropics/skills> (`skills/claude-api/`) | Claude Code 2.1.335 | Apache 2.0 | Not yet: its copy comes in a pull request of its own (TODO.md, T95) |
+| `anthropic-skills:built-in-browser` | How to use the desktop app's built-in browser pane | Anthropic's `anthropic-skills` plugin in the desktop app | Plugin 1.0.0, skill updated 2026-12-02 | Proprietary | None: its licence doesn't allow a copy, and it isn't published |
+
+The copy a session loads can differ from the public one. On 2026-12-07 the
+desktop app's `pdf` differed from Anthropic's repository in four of its
+eight scripts (`convert_pdf_to_images`, `extract_form_field_info`,
+`fill_fillable_fields`, `fill_pdf_form_with_annotations`); `claude-api` is
+versioned with Claude Code, not with the repository. The reference copies
+are the public ones, since anyone can check them against a commit.
+
+`built-in-browser` comes with the desktop app and loads in every desktop
+session; a session reads it before it first uses the browser pane. It
+explains that the pane is a separate browser with its own persistent
+sign-ins, how tabs and `preview_start` work, to read pages as text rather
+than screenshots, how site approvals work, and that the pane can't open
+`file://` addresses or servers the session starts itself. If it goes
+missing, it comes back with the desktop app; nothing in our work depends on
+it beyond those notes.
+
+### Agents
+
+| Agent | What we use it for | Where it comes from |
+| --- | --- | --- |
+| `general-purpose` | Independent review rounds, checks of facts, reading copies in full | Built into Claude Code |
+| `web-fetch` | Reading a web page when the session has no fetch tool of its own | Built into Claude Code |
+| `claude-code-guide` | Questions about Claude Code itself | Built into Claude Code |
+
+They are versioned with Claude Code, and licensed with it, under
+Anthropic's terms for Claude Code rather than an open licence, so no
+reference copy is kept: they exist only as part of Claude Code. If one goes
+missing, a newer or older Claude Code brings it back.
+
+### MCP servers
+
+| Server | What we use it for | Where it comes from |
+| --- | --- | --- |
+| `Claude_Browser` | The desktop app's browser pane | Built into the desktop app |
+| `terminal` | Running long commands where the maintainer can watch | Built into the desktop app |
+| `ccd_connectors`, `ccd_directory`, `ccd_pr`, `ccd_session`, `ccd_turn`, `ccd_view` | The desktop app's own controls: the task list, sessions, pull request status, its panes | Built into the desktop app |
+
+They come with the desktop app and are versioned and licensed with it,
+under Anthropic's terms for the app rather than an open licence, so no
+reference copy is kept: they exist only as part of the app. If one goes
+missing, reinstalling or updating the desktop app brings it back.
+
+### Tools
+
+Claude Code's own built-in tools (reading and editing files, running
+commands, searching, fetching web pages and the like) are versioned with
+Claude Code. Those used here are listed in the table below, with every other
+name the check counts.
+
+<!-- check: used -->
+| Kind | Name |
+| --- | --- |
+| MCP server | Claude_Browser |
+| MCP server | ccd_connectors |
+| MCP server | ccd_directory |
+| MCP server | ccd_pr |
+| MCP server | ccd_session |
+| MCP server | ccd_turn |
+| MCP server | ccd_view |
+| MCP server | terminal |
+| agent | claude-code-guide |
+| agent | general-purpose |
+| agent | web-fetch |
+| skill | anthropic-skills:built-in-browser |
+| skill | anthropic-skills:pdf |
+| skill | claude-api |
+| skill | seniorgate-core |
+| tool | Agent |
+| tool | AskUserQuestion |
+| tool | Bash |
+| tool | Edit |
+| tool | Read |
+| tool | SearchPlugins |
+| tool | SendMessage |
+| tool | SendUserFile |
+| tool | Skill |
+| tool | SubagentHandback |
+| tool | SuggestPluginInstall |
+| tool | ToolSearch |
+| tool | WebFetch |
+| tool | WebSearch |
+| tool | Write |
+
+## Reference copies
+
+A used plugin or skill whose licence allows it is copied into
+`vendor/claude/<source>/<name>/`, from its public source, at a commit
+recorded with each file's git blob SHA in `vendor/claude/<SOURCE>.md`
+(today, [ANTHROPIC-SKILLS.md](../vendor/claude/ANTHROPIC-SKILLS.md)). The
+copies are third-party text, kept exactly as published and never edited
+here; they are outside `.claude/`, so Claude Code doesn't load them. A
+finding the secrets check or Security scan makes in one is decided by the
+maintainer, never by editing the copy (spec 0002, R2).
+
+A pull request that brings in a new copy, or a new pin of one, builds
+against spec 0002's R2: it names spec 0002 and R2, reads the new or changed
+files in full, and updates the record's commit and SHAs. Its reviewers get
+R2 as their yardstick; it needs no spec of its own.
+
+To bring a reference copy into a session that lacks it, install the plugin
+from its source; or copy the skill's folder from `vendor/claude/` into your
+own `~/.claude/skills/`, where Claude Code loads it as a skill of your own
+(and the check then lists it).
+
+## Everything installed
+
+### Plugins installed through the Claude account
+
+The maintainer's own uploaded skills have no public home yet:
+`printable-form-design` (designing printable forms, logs and trackers to be
+filled in by hand), `editorial-standards` (editorial checks for formal
+documents meant for print) and `policy-commentary` (making policy
+commentary, briefings and testimony as Word documents).
+
+Two plugins run hooks at every session start, before a session can read
+anything: superpowers adds its `using-superpowers` skill's text, and
+research-superpowers adds its own session text and runs a drift check. That
+was accepted with the decision to switch nothing off (ADR 0005); the hash
+below shows when either changes.
+
+<!-- check: installed-plugins -->
+| Plugin | Where | Version | Source | Author | Used here | Hooks | MCP servers | Folder hash |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| anthropic-skills | desktop app | 1.0.0 | built into the app | none given | yes | none | none | — |
+| claude-md-management | desktop app | 1.0.0 | https://github.com/anthropics/claude-plugins-official | Anthropic | no | none | none | — |
+| cowork-plugin-management | desktop app | 0.2.2 | https://github.com/anthropics/knowledge-work-plugins | Anthropic | no | none | none | — |
+| design | desktop app | 1.2.0 | https://github.com/anthropics/knowledge-work-plugins | Anthropic | no | none | asana: https://mcp.asana.com/v2/mcp; atlassian: https://mcp.atlassian.com/v1/mcp; figma: https://mcp.figma.com/mcp; gmail: http; google calendar: http; intercom: https://mcp.intercom.com/mcp; linear: https://mcp.linear.app/mcp; notion: https://mcp.notion.com/mcp; slack: https://mcp.slack.com/mcp | f86a9a2f7405598826bd50246056f5406df04bde2585b01787cb250dc24698e2 |
+| editorial-standards | desktop app | none given | uploaded to the account | none given | no | none | none | — |
+| ghost-writer | desktop app | 1.0.0 | https://github.com/simonediroma/claude-ghost-writer | simone di roma | no | none | none | — |
+| policy-commentary | desktop app | none given | uploaded to the account | none given | no | none | none | — |
+| printable-form-design | desktop app | none given | uploaded to the account | none given | no | none | none | — |
+| research-desk | desktop app | 0.4.1 | https://github.com/najikay/claude-research-skills | Naji Kayal | no | none | reference-lookup-hosted: https://research-desk-checker.fly.dev/mcp; reference-lookup: python3 ${CLAUDE_PLUGIN_ROOT}/servers/reference_lookup/server.py | c333dc9816508452f4534fb07396e99ce61ec51fe77e8d8cf0fce477daae7936 |
+| research-integrity | desktop app | 1.5.0 | https://github.com/ChaseHendrick/Research-Integrity | Chase Hendrick | no | none | none | — |
+| research-superpowers | desktop app | 0.41.1 | https://github.com/leiverkus/research-superpowers | Patrick Leiverkus | no | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" drift-check; SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | none | 9a145eb28cfb65b77bbc0d06ff6b033cf2daa894610957a6196b2578887bcf19 |
+| superpowers | desktop app | 7.0.2 | https://github.com/obra/superpowers | Jesse Vincent | no | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | none | 7b445035c5a3e9a6de519d52fd0a8de2036e094ddbba5233ee7f84c84149cc09 |
+| writing-desk | desktop app | 0.1.0 | https://github.com/najikay/claude-writing-desk | Naji Kayal | no | none | none | — |
+
+Only `anthropic-skills` is used here (its `pdf` and `built-in-browser`
+skills). Two plugins bring MCP servers: design's connect to outside services
+(Asana, Atlassian and others), and research-desk's reference lookup runs a
+local Python server, or uses a hosted one. Neither is used in our work, and
+the hash below shows when either changes.
+
+### Skills used here that load from an installed plugin
+
+A plugin's version needn't move when one of its skills changes, so each
+used skill's own folder is compared too.
+
+<!-- check: used-skills -->
+| Skill | Loads from | Updated | Folder hash |
+| --- | --- | --- | --- |
+| anthropic-skills:built-in-browser | desktop app | 2026-12-02 | 27ab65f7bab87a9f4c4d2ec2ef2eb6db8d492b19370d69f7bf847505e8ad6fb1 |
+| anthropic-skills:pdf | desktop app | 2026-12-01 | 09f741b34c59a9659bcf81282d89ea7d7ce28f75e88205e65d81c71766813e9f |
+
+### Skills in `~/.claude/skills/`
+
+<!-- check: user-skills -->
+| Skill | Folder hash |
+| --- | --- |
+
+None today.
+
+### Plugins built into the desktop app
+
+Listed by id only: the app's record of them (`~/.claude.json`'s
+`pluginUsage`) keeps ids, not versions, so they are versioned with the
+desktop app below. A built-in plugin that is removed may not show.
+
+<!-- check: builtin-plugins -->
+| Id |
+| --- |
+| cc-plugin-agents-md@builtin |
+| cc-plugin-diff@builtin |
+| cc-plugin-easel@builtin |
+| cc-plugin-plugin-authoring@builtin |
+| cc-plugin-privacy@builtin |
+| cc-plugin-telemetry@builtin |
+| cc-plugin-verbs@builtin |
+
+### Versions
+
+<!-- check: versions -->
+| Program | Version |
+| --- | --- |
+| Claude Code | 2.1.335 |
+| Claude desktop app | 18.35363.2 |
+
+## The maintainer's own settings
+
+- **Auto-memory** is kept in the checkout, in `.claude/state/memory/`,
+  which git ignores. Run `python3 scripts/setup-claude-memory.py` once in
+  each clone: it writes that folder's absolute path into the main
+  checkout's untracked `.claude/settings.local.json`, since Claude Code
+  takes only an absolute path there. From Claude Code v2.1.211 every
+  worktree reads the main checkout's local settings, so one run covers them
+  all; an older Claude Code reads each worktree's own file, and a worktree
+  there keeps Claude Code's default memory folder. The memory folder is a
+  working aid, not a record: what should last goes into CLAUDE.md, TODO.md
+  or `.claude/state/`.
+- **A status line**, from the visualmode.dev article "Add a stylish and
+  info-dense status line to Claude Code", in `~/.claude/statusline.sh`
+  (read in full before it was installed, 2026-12-07; it makes no network
+  request) and `~/.claude/settings.json`'s `statusLine`. It changes what is
+  shown, not what a session does.

@@ -64,3 +64,7 @@ users.txt
 
 # The accessibility check's tools, installed by `npm ci` in .github/a11y/.
 .github/a11y/node_modules
+
+# Python's compiled bytecode, written when the tests in scripts/tests/ import
+# the scripts they test.
+__pycache__/

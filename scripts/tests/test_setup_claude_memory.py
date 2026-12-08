@@ -1,0 +1,160 @@
+"""Tests for scripts/setup-claude-memory.py.
+
+    python3 -m unittest discover -s scripts/tests
+
+Each test builds a throwaway git repository in a temporary folder and runs
+the script there as a user would, checking both its exit status and what it
+printed or wrote.
+"""
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parent.parent / "setup-claude-memory.py"
+
+
+def run_git(*args: str, cwd: Path, env: dict) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["git", *args], cwd=cwd, capture_output=True, text=True, check=False, env=env
+    )
+
+
+def run_script(cwd: Path, env: dict) -> subprocess.CompletedProcess:
+    """Run the script under test, with the interpreter running the tests."""
+    return subprocess.run(
+        [sys.executable, "-I", str(SCRIPT)],
+        cwd=cwd, capture_output=True, text=True, check=False, env=env,
+    )
+
+
+class SetupClaudeMemoryTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name).resolve()
+        self.home = self.root / "home"
+        self.home.mkdir()
+        self.env = {**os.environ, "HOME": str(self.home)}
+        for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"):
+            self.env.pop(name, None)
+        self.repo = self.home / "src" / "repo"
+        self.repo.mkdir(parents=True)
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.email", "test@example.org")
+        self.git("config", "user.name", "Test")
+        (self.repo / ".gitignore").write_text(".claude/*\n!.claude/skills/\n")
+        self.git("add", ".gitignore")
+        self.git("commit", "-q", "-m", "start")
+        self.settings = self.repo / ".claude" / "settings.local.json"
+        self.memory = self.repo / ".claude" / "state" / "memory"
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def git(self, *args: str, cwd: Path | None = None) -> None:
+        result = run_git(*args, cwd=cwd or self.repo, env=self.env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def setup_memory(self, cwd: Path | None = None) -> subprocess.CompletedProcess:
+        return run_script(cwd=cwd or self.repo, env=self.env)
+
+    def read_settings(self) -> dict:
+        return json.loads(self.settings.read_text(encoding="utf-8"))
+
+    def test_writes_the_setting_and_creates_the_folder(self) -> None:
+        result = self.setup_memory()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.read_settings(), {"autoMemoryDirectory": str(self.memory)})
+        self.assertTrue(self.memory.is_dir())
+        self.assertIn("set autoMemoryDirectory to ~/src/repo/.claude/state/memory", result.stdout)
+        self.assertNotIn(str(self.home), result.stdout)
+
+    def test_keeps_other_keys(self) -> None:
+        self.settings.parent.mkdir(parents=True)
+        self.settings.write_text(json.dumps({"permissions": {"allow": ["Bash(ls)"]}}))
+        result = self.setup_memory()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            self.read_settings(),
+            {"permissions": {"allow": ["Bash(ls)"]}, "autoMemoryDirectory": str(self.memory)},
+        )
+
+    def test_replaces_a_wrong_value(self) -> None:
+        self.settings.parent.mkdir(parents=True)
+        self.settings.write_text(json.dumps({"autoMemoryDirectory": "~/elsewhere"}))
+        result = self.setup_memory()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.read_settings(), {"autoMemoryDirectory": str(self.memory)})
+
+    def test_second_run_changes_nothing(self) -> None:
+        self.assertEqual(self.setup_memory().returncode, 0)
+        before = self.settings.read_bytes()
+        result = self.setup_memory()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("already set", result.stdout)
+        self.assertEqual(self.settings.read_bytes(), before)
+
+    def test_from_a_worktree_writes_the_main_checkout(self) -> None:
+        worktree = self.home / "src" / "repo-feature"
+        self.git("worktree", "add", "-q", "-b", "feature", str(worktree))
+        result = self.setup_memory(cwd=worktree)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.read_settings(), {"autoMemoryDirectory": str(self.memory)})
+        self.assertFalse((worktree / ".claude").exists())
+
+    def test_from_a_subfolder(self) -> None:
+        sub = self.repo / "docs"
+        sub.mkdir()
+        result = self.setup_memory(cwd=sub)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.read_settings(), {"autoMemoryDirectory": str(self.memory)})
+
+    def test_refuses_when_settings_file_is_not_ignored(self) -> None:
+        (self.repo / ".gitignore").write_text("")
+        result = self.setup_memory()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn(".claude/settings.local.json isn't ignored by git", result.stderr)
+        self.assertFalse(self.settings.exists())
+        self.assertFalse(self.memory.exists())
+
+    def test_refuses_when_memory_folder_is_not_ignored(self) -> None:
+        (self.repo / ".gitignore").write_text(
+            ".claude/*\n!.claude/state/\n.claude/state/*\n!.claude/state/memory/\n"
+        )
+        result = self.setup_memory()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn(".claude/state/memory/note.md isn't ignored by git", result.stderr)
+        self.assertFalse(self.settings.exists())
+
+    def test_refuses_a_settings_file_that_is_not_json(self) -> None:
+        self.settings.parent.mkdir(parents=True)
+        self.settings.write_text("{not json")
+        result = self.setup_memory()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("can't read settings.local.json", result.stderr)
+        self.assertEqual(self.settings.read_text(), "{not json")
+
+    def test_refuses_a_settings_file_that_is_not_an_object(self) -> None:
+        self.settings.parent.mkdir(parents=True)
+        self.settings.write_text("[]")
+        result = self.setup_memory()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("doesn't hold a JSON object", result.stderr)
+        self.assertEqual(self.settings.read_text(), "[]")
+
+    def test_refuses_outside_a_git_checkout(self) -> None:
+        outside = self.root / "not-a-repo"
+        outside.mkdir()
+        env = {**self.env, "GIT_CEILING_DIRECTORIES": str(self.root)}
+        result = run_script(cwd=outside, env=env)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("setup-claude-memory:", result.stderr)
+        self.assertIn("not a git repository", result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

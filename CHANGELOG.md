@@ -8,6 +8,26 @@ Work from before this file started is in the git history.
 
 ## 2026-12-07
 
+- **Build spec 0002: record what Claude Code uses, and copy the pdf skill**
+  ([#19](https://github.com/austinareafirewise/website/pull/19)). Builds
+  spec 0002's requirements except the `claude-api` copy (T95, left for a
+  pull request of its own for its size). Adds `docs/claude-code-setup.md`,
+  the record of what our work uses from outside the repository and of
+  everything installed; a pinned reference copy of Anthropic's `pdf` skill
+  in `vendor/claude/`, with its record `vendor/claude/ANTHROPIC-SKILLS.md`,
+  and keyed exceptions for its two made-up example passwords
+  (`.gitleaks.toml`) and six Semgrep findings in its scripts, which never
+  run here; `scripts/setup-claude-memory.py`, which keeps Claude Code's
+  auto-memory in the checkout's ignored `.claude/state/memory/`; and
+  `scripts/check-claude-setup.py`, run at the start of every pull request,
+  which compares what is installed and used with the record. Both scripts
+  have tests in `scripts/tests/`, and two keyed Semgrep exceptions for
+  the lines where those tests run the script under test; `.gitignore`
+  now ignores Python's `__pycache__/`. CLAUDE.md gains "Claude Code sessions"
+  (this repository's rules come first), the check in its carry-over step,
+  and the same exceptions for `vendor/claude/` as for `.claude/skills/`;
+  docs/08 §1 and §2.3 and `docs/README.md` link the record, and `.claude/skills/SENIORGATE.md` names the check.
+  Adds T95 to T100.
 - **Spec 0002: record, and keep copies of, what Claude Code uses in our
   work** ([#18](https://github.com/austinareafirewise/website/pull/18)). At
   the maintainer's request, spec 0002 and ADR 0005: every plugin, skill,

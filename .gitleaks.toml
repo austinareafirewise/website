@@ -40,6 +40,22 @@ keywords = ["password"]
     '''(?i)^your[-_]''',           # YOUR-TEMP-PASSWORD
   ]
 
+  # Made-up passwords in qpdf examples in Anthropic's pdf skill, a pinned
+  # reference copy that is never edited here (spec 0002, R2). False results,
+  # excepted by the maintainer 2026-12-07; each only in its own file, so
+  # anything else there is still caught.
+  [[rules.allowlists]]
+  condition = "AND"
+  paths = ['''^vendor/claude/anthropic-skills/pdf/SKILL\.md$''']
+  regexTarget = "secret"
+  regexes = ['''^mypassword$''']
+
+  [[rules.allowlists]]
+  condition = "AND"
+  paths = ['''^vendor/claude/anthropic-skills/pdf/REFERENCE\.md$''']
+  regexTarget = "secret"
+  regexes = ['''^secret123$''']
+
 # The same in double quotes, spaces and all: a passphrase like
 # "Fire wise 2024!" is one value, not the word before the first space. A
 # value starting with $ is still a variable here.

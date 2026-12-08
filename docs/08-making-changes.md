@@ -34,6 +34,13 @@ Each session keeps its own history. Starting a new one for an unrelated job is
 usually better than continuing a long one, because a fresh session is not
 carrying three hours of someone else's context.
 
+A session loads more than this repository provides: plugins installed
+through your Claude account, and what the desktop app and Claude Code bring
+with them. [claude-code-setup.md](claude-code-setup.md) records what our work
+uses, where each comes from and how to get it back, and how to set up the
+session's memory (`python3 scripts/setup-claude-memory.py`, once per clone).
+`CLAUDE.md`, "Claude Code sessions", says how its rules come first.
+
 ### 1.2 Get the latest code first
 
 Another person edits this repository. Before any work:
@@ -217,7 +224,11 @@ anything noted as waiting (the maintainer's Claude Code sessions keep that
 list in `.claude/state/session.md`, on the maintainer's computer), such as a
 TODO.md item finished by changing a setting, or a lesson learned after an
 approval. `CLAUDE.md` says how both files
-are kept.
+are kept. On the maintainer's computer it also starts by running
+`python3 scripts/check-claude-setup.py`, which compares what Claude Code has
+installed and used with [claude-code-setup.md](claude-code-setup.md);
+that document says what to do with each kind of difference, and that a
+session stops and asks when the check can't look.
 
 Merge with **Squash and merge**: the branch's commits become one commit on
 `main`, so `main` reads as one line per change. Check the subject and
