@@ -85,13 +85,18 @@ working aids, not records.
   an agent) is reproduced first, as "Reviewing a pull request", step 5,
   has every finding reproduced, and is recorded once it is; step 8 says
   the same. *Recorded* means a commit touching only CLAUDE.md on the pull
-  request the lesson came from, pushed with that pull request's next push;
-  where the ground rule says it can't go in yet (no pull request open, or
-  after approval), or while a fork holds CLAUDE.md (R5), a note in
-  `.claude/state/session.md` straight away. The exception for a weakness
-  that isn't fixed stays.
-  - *Check:* the ground rule says all of this; steps 5 and 8 agree with
-    it; the words "as soon as possible" no longer appear in it or in the
+  request the lesson came from, made before the next step and pushed to
+  that pull request before the maintainer is asked to approve it (one
+  pushed after the last review round gets the check of facts "When to
+  stop" requires). Where the ground rule says it can't go in yet (no pull
+  request open, or after approval), or while a fork holds CLAUDE.md (R5),
+  it is a note in `.claude/state/session.md` straight away, which goes in
+  once it can: on the same pull request, as above, once the fork is done;
+  otherwise as "Nothing waits outside the repository" says. The exception
+  for a weakness that isn't fixed stays.
+  - *Check:* the ground rule says all of this, that a lesson is pushed
+    before approval is asked for included; steps 5 and 8 agree with it;
+    the words "as soon as possible" no longer appear in it or in the
     opening of "Lessons learned"; the exception is still there.
 - **R2. One wording.** The opening of "Lessons learned" says the same as
   R1 in brief, pointing to the ground rule, rather than wording the rule a
@@ -104,10 +109,16 @@ working aids, not records.
   itself. A fork also notes it in its state file. For a reviewer the
   report is the only channel, as the author doesn't read a reviewer's
   state file ("Keeping state on local disk"), so each brief template in
-  `docs/reviewing/` asks for that heading.
+  `docs/reviewing/` asks for that heading. The "Lessons" list is separate
+  from a round's cap of five findings, as the "Elsewhere in the
+  repository" list is, and a check of facts, which has no cap, lists
+  lessons too; `docs/reviewing/README.md`, where it says what a round
+  reports, says the same.
   - *Check:* CLAUDE.md says so, where it describes agents (R4); each of
     `spec-review.md`, `adr-review.md`, `code-review.md` and
-    `fact-check.md` asks for a "Lessons" heading in the report.
+    `fact-check.md` asks for a "Lessons" heading in the report, and each
+    template with a cap says the list is outside it; the README says
+    so.
 - **R4. Forks do the work.** "Claude Code sessions" gains a part on
   dividing the work, saying: work of more than a few tool calls is done in
   agents forked with the session's full context; independent steps run in
@@ -121,8 +132,13 @@ working aids, not records.
   change is given to one of them, the main session counting as one: while
   a fork holds a file, the main session doesn't change it, and a lesson
   meant for CLAUDE.md while a fork holds it waits as R1 says, and is
-  committed once the fork is done.
-  - *Check:* the part says each of these.
+  committed once the fork is done. Git commands that change the
+  checkout's working tree, index or current branch (switching branches,
+  `stash`, `restore`, `reset` and the like) stay with the main session
+  too: a fork that needs one asks the main session to run it. A
+  throwaway clone under the scratch folder, which no one else uses, is
+  outside this rule.
+  - *Check:* the part says each of these, the git commands included.
 - **R6. Fresh reviewers stay fresh.** The same part says that review
   rounds and checks of facts are not forked, pointing to "Reviewing a pull
   request", step 1, rather than restating its rule.
@@ -193,7 +209,10 @@ creates.
 - `CLAUDE.md`: the sections named under Principles and rules touched.
 - `docs/claude-code-setup.md`: the `fork` row (R10).
 - `docs/reviewing/spec-review.md`, `adr-review.md`, `code-review.md`,
-  `fact-check.md`: the "Lessons" heading in the report (R3).
+  `fact-check.md`: the "Lessons" heading in the report, outside the cap
+  (R3).
+- `docs/reviewing/README.md`: what a round reports, lessons included
+  (R3).
 - `TODO.md`: T112 and T113 removed.
 - `CHANGELOG.md`: the building pull request's entry.
 - `docs/specs/README.md`, `docs/decisions/README.md`: this spec and ADR
