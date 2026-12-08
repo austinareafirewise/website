@@ -19,7 +19,9 @@
 
 ## Problem
 
-Every push runs every check in full. Most of today's pushes change only
+Every push runs every check but `gitleaks` in full (`gitleaks` already
+scans only the commits the branch, or a push to `main`, brings). Most of
+today's pushes change only
 Markdown: specs, TODO.md, CHANGELOG.md, CLAUDE.md and the guides. Of the
 ten required checks (the ruleset on `main`), only the secrets checks
 (`gitleaks`, and `trufflehog (gate)`, which reads every commit) have
@@ -37,8 +39,8 @@ does.
 
 ## Goals
 
-- **G1.** A push gives each check only what is new for it, and a check
-  with nothing new passes in seconds, saying why.
+- **G1.** A check with nothing new to scan passes in seconds, saying
+  why; a check with anything new runs its whole scan, as today.
 - **G2.** No change a check would read goes unscanned because of this:
   when a check can't tell what changed, it scans in full.
 - **G3.** The rule holds for every check, including ones added later, and
@@ -63,7 +65,7 @@ check: how a reviewer tells it is met.
   nothing new for it to scan; that "new" is what the requirements below
   define; that a check which can't tell scans in full; that every check
   added later defines what it reads (R3) before it is required; and that
-  a weekly full run (R7) is the safety net. ADR 0006 records the decision
+  a weekly full run (R8) is the safety net. ADR 0006 records the decision
   and the options weighed.
   - *Check:* CLAUDE.md says each of those; ADR 0006 exists, is listed in
     `docs/decisions/README.md`, and names this spec.
@@ -75,25 +77,35 @@ check: how a reviewer tells it is met.
     `main` as it is on GitHub when the run starts;
   - on `main`: the commit `main` pointed at before the push.
   A run that isn't a push (the weekly run, a run started by hand) has no
-  base: every check scans in full.
-  - *Check:* the tests of R8 show each case.
+  base: every check scans in full. Whenever a check scans, it runs its
+  whole existing scan, unchanged: this spec decides only whether it
+  scans, never what it reads once it does.
+  - *Check:* the tests of R9 show each case.
 - **R3. What each check reads, in one place.** Each check has one
   definition of the files it reads, used both by the scan and by the
   decision whether to scan, so the two can't drift apart. A check's own
   files are part of what it reads: its workflow, the scripts it runs,
   its configuration, allow-lists, pinned versions and requirement files,
-  and the code that makes the decision. A file whose kind is known only
-  from its content (a script without an extension, known by its first
-  line) counts as that kind when changed.
+  and the code that makes the decision. So are the files its scan
+  refuses or searches for a way of silencing it: a configuration file the
+  tool would load by itself (`refuse_file` in
+  `.github/scripts/security-scan.sh`) and every file a `refuse` reads.
+  As the scripts stand, shellcheck searches every tracked text file for
+  its disable directive, so it scans whenever any text file changes, a
+  Markdown file included; zizmor does the same for text files under
+  `.github/`. A file whose kind is known only from its content (a script
+  without an extension, known by its first line) counts as that kind
+  when changed.
   - *Check:* reading the workflows and scripts shows a single definition
-    per check, used by both; a test changes a file of each kind, and one
-    of each check's own files, and sees the check scan.
+    per check, used by both; a test changes a file of each kind, one of
+    each check's own files, and each file a check refuses, and sees the
+    check scan.
 - **R4. When it can't tell, it scans.** Any failure to establish the base
   or the files between it and the commit (the base can't be fetched or
   found, the history is shallow, `main` was rewritten so the old commit
   isn't an ancestor, a git command fails, an event the decision doesn't
   know) makes the check scan in full, and its log says why.
-  - *Check:* the tests of R8 show each case scanning, with the reason in
+  - *Check:* the tests of R9 show each case scanning, with the reason in
     the log.
 - **R5. A skip says why, and costs little.** A check with nothing new
   decides before it installs anything, writes one line naming the base
@@ -110,14 +122,23 @@ check: how a reviewer tells it is met.
   check with no definition (R3) scans every time.
   - *Check:* reading the workflows shows the decision in front of every
     check, and a check without a definition takes the full-scan path.
-- **R7. A weekly full run.** Once a week, every check that can skip
+- **R7. No run on `main` is cancelled.** A newer push to `main` doesn't
+  cancel a check still running for an earlier one, since each run on
+  `main` reads only what its own push brought (R2); on other branches a
+  newer run still cancels an older one, as it compares the whole branch.
+  - *Check:* each workflow's `concurrency` cancels in progress only when
+    the ref isn't `refs/heads/main`, as `secrets-scan.yml` does today.
+- **R8. A weekly full run.** Once a week, every check that can skip
   runs in full on `main` (a scheduled run), whatever changed. Its
   failure shows on `main` like any other. The secrets checks, which
-  never skip a push with a commit (R6), are left as they are.
+  never skip a push with a commit (R6), are left as they are. GitHub
+  turns off a public repository's scheduled workflows after 60 days with
+  no activity in it; docs/08 §4.3 says so, how to tell, and how to turn
+  them back on.
   - *Check:* **Security scan** and the Accessibility check each have a
     weekly schedule, and the decision treats a scheduled run as "scan in
     full" (R2).
-- **R8. Tests.** The decision has tests, run on the maintainer's computer
+- **R9. Tests.** The decision has tests, run on the maintainer's computer
   with the other tests of `scripts/`, in throwaway repositories, that
   show for each check: a change only to files it doesn't read skips; a
   change to a file it reads scans; a change to one of its own files
@@ -128,17 +149,20 @@ check: how a reviewer tells it is met.
   it must say "scan", or the check scans in full and fails.
   - *Check:* the tests pass, with their output; the CI self-test is seen
     to fail when the decision is broken on purpose.
-- **R9. Documents.** docs/08 §4.3 and §4.4, `.github/scan/README.md`
+- **R10. Documents.** docs/08 §4.3 and §4.4, `.github/scan/README.md`
   and `.github/a11y/README.md` say when each check scans and how to read
-  a skip.
+  a skip. Every other place that says a check runs in full on every push
+  says what is true once this is built: CLAUDE.md's table under "Where
+  the site stands" (row 1), TODO.md's rows that say so (T6 and T71
+  today), and the comments in the workflows.
   - *Check:* each says so, and agrees with the workflows.
 
 ## Threat model
 
 Honest mistakes by a maintainer or by Claude: a file kind left out of a
 check's definition, a check's own file left out, a run cancelled by a
-newer push, a base that can't be found, a decision that is wrong and
-passes. Each of these must end in a scan, not a skip (R2 to R8). A
+newer push (R7), a base that can't be found, a decision that is wrong and
+passes. Each of these must end in a scan, not a skip (R2 to R9). A
 deliberate attacker is out of scope: a branch can already change the
 checks that judge it (CLAUDE.md, "A branch runs its own copy of the
 checks"), and this change gives no new way to do so.
@@ -149,7 +173,7 @@ checks"), and this change gives no new way to do so.
   "Take what a check expects from the record, never from what is there":
   a skip is a success that hasn't looked, so it is allowed only when the
   decision has shown there is nothing to look at, and it says so (R4,
-  R5, R8). The rule in R1 makes that an explicit, recorded exception.
+  R5, R9). The rule in R1 makes that an explicit, recorded exception.
 - "cancel-in-progress on a branch scanned only since its last push leaves
   pushes unscanned": R2 compares the whole branch with `main`.
 - "Name configuration explicitly": R3's single definition per check.
@@ -170,8 +194,9 @@ checks"), and this change gives no new way to do so.
 - Each workflow runs the decision as its first step after checkout,
   fetching `main` and enough history to find the base; later steps run
   only when it says `scan` (R5). The matrix in **Security scan** stays.
+- Each workflow's `concurrency` stops cancelling on `main` (R7).
 - **Security scan** and the Accessibility check gain `schedule:`
-  (weekly; a scheduled run is always on `main`) (R7).
+  (weekly; a scheduled run is always on `main`) (R8).
 - ADR 0006 (created with this spec) records the rule and the options
   weighed: run everything always; GitHub's `paths:` filters (which leave
   required checks waiting for ever); a check per job skipped by a
@@ -187,22 +212,24 @@ In the pull request that builds it: `.github/workflows/security-scan.yml`,
 `accessibility.yml` and `secrets-scan.yml`; `.github/scripts/` (the
 decision, and `security-scan.sh` reading the shared definitions);
 `.githooks/file-types` if the definitions move; tests in
-`scripts/tests/`; CLAUDE.md (the rule, R1); docs/08 §4.3 and §4.4;
-`.github/scan/README.md`; `.github/a11y/README.md`; CHANGELOG.md; TODO.md
-(T106 removed); this spec's status.
+`scripts/tests/`; CLAUDE.md (the rule, R1, and row 1 of "Where the site
+stands"); docs/08 §4.3 and §4.4; `.github/scan/README.md`;
+`.github/a11y/README.md`; CHANGELOG.md; TODO.md (T106 removed, and T6
+and T71 brought in line); this spec's status.
 
 ## Test plan
 
-- R2, R3, R4, R8: the tests in throwaway repositories, one per case, each
+- R2, R3, R4, R9: the tests in throwaway repositories, one per case, each
   run first against a decision broken on purpose to see it fail for the
   reason it tests.
 - R5, R6: a pull request changing only Markdown shows every check but
-  the secrets checks skipping, each with its line; a push changing one
+  the secrets checks, shellcheck, and zizmor when the file is under
+  `.github/`, skipping, each with its line; a push changing one
   CloudFormation template shows cfn-lint, Checkov, Semgrep (which reads
   YAML) and the secrets checks scanning, and the others not.
-- R7: a run started by hand (treated like the weekly run) scans
+- R8: a run started by hand (treated like the weekly run) scans
   everything.
-- R1, R9: reading CLAUDE.md, ADR 0006 and the guides.
+- R1, R10: reading CLAUDE.md, ADR 0006 and the guides.
 
 ## Rollout and rollback
 
@@ -216,5 +243,5 @@ None.
 
 ## Follow-ups
 
-- T93: run the tests of `scripts/`, including R8's, in CI.
+- T93: run the tests of `scripts/`, including R9's, in CI.
 - T50 and T103: keeping the scanners' pins current.

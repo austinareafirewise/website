@@ -10,13 +10,14 @@ informed: anyone working on the repository
 
 ## Context and Problem Statement
 
-Every push runs every check in full: the ten checks the ruleset on `main`
-requires, and Checkov. Most pushes change only Markdown, which most of
-the checks don't read, yet each installs its tools and scans files no
-commit on the branch has touched. A pull request that needs several
-pushes waits on all of them each time (spec 0003, Problem). Should a
-check scan when nothing it reads has changed, and if not, how is it kept
-from scanning without weakening what the checks guarantee?
+Every push runs in full every check the ruleset on `main` requires, and
+Checkov, except `gitleaks`, which already scans only the new commits. Most
+pushes change only Markdown, which most of the checks don't read, yet each
+installs its tools and scans files no commit on the branch has touched. A
+pull request that needs several pushes waits on all of them each time
+(spec 0003, Problem). Should a check scan when nothing it reads has
+changed, and if not, how is it kept from scanning without weakening what
+the checks guarantee?
 
 ## Decision Drivers
 
@@ -48,8 +49,10 @@ spares the wait and still reports every required result, and it keeps the
 decision next to the scan, reading the same definition of what the check
 reads. "New" means what the whole branch changes against `main` (on
 `main`, what the push changes), counting the check's own files; when the
-decision can't tell, the check scans in full; and every check runs in
-full once a week on `main` as a safety net. A check with no definition of
+decision can't tell, the check scans in full; a check that scans runs
+its whole scan, as today; no run on `main` is cancelled by a newer push;
+and every check that can skip runs in full once a week on `main` as a
+safety net. A check with no definition of
 what it reads scans every time. CLAUDE.md carries the rule (spec 0003,
 R1).
 
@@ -65,8 +68,10 @@ R1).
 - Bad, because a check now depends on finding `main` and enough history;
   when it can't, it is no faster than today.
 - Bad, because a fault the scanners only start to report later (a new
-  rule, a new advisory) shows on `main` within a week rather than on the
-  next push.
+  rule, a new advisory) shows on `main` at the next weekly run rather
+  than on the next push; and GitHub turns the weekly run off after 60
+  days without activity in a public repository, until someone turns it
+  back on.
 
 ### Confirmation
 
