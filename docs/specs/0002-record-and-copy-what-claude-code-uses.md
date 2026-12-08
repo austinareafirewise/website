@@ -96,11 +96,16 @@ used whenever one might apply and that they override default behaviour.
   commands, fetching web pages and the like) are documented as a group,
   versioned with Claude Code, with the names of those used.
 
-  It also lists every plugin installed in the maintainer's Claude account,
-  as of its date, with its name, version, source, whether it is used here,
+  It also lists every plugin installed for Claude Code on the maintainer's
+  computer, through the Claude account or Claude Code's own plugin
+  commands, as of its date, with its name, version, source, whether it is used here,
   and whether it has hooks and, for each hook, when it runs and what it
   runs, and, for a plugin with hooks, the hash of its folder R5 compares,
-  so a change shows. Plugins built into the desktop app are
+  so a change shows. Each skill used here that loads from an installed
+  plugin also has the hash of its own folder R5 compares, and the date the
+  app's manifest gives for it (`updatedAt`) where there is one, since a
+  plugin's version needn't move when one of its skills changes
+  (`anthropic-skills` stayed at 1.0.0 while its `pdf` skill was updated). Plugins built into the desktop app are
   listed by id only, with the desktop app's version, since the app's
   record of them gives no version of their own; the document says that a
   removed one may not show. The source
@@ -148,7 +153,8 @@ used whenever one might apply and that they override default behaviour.
     is guidance at most: where it differs from CLAUDE.md, an accepted ADR
     or an approved spec, those win;
   - that a setting or hook Claude Code enforces, from any settings file
-    (managed, user, project or local), is never worked around: where it
+    (managed, user, project or local) or any installed plugin, is never
+    worked around: where it
     stops something CLAUDE.md asks for, the session tells the maintainer
     and waits;
   - that a session doesn't run code from outside the repository that a
@@ -199,13 +205,19 @@ used whenever one might apply and that they override default behaviour.
     and each `vendor/claude/<SOURCE>.md`: a file changed, missing or not
     recorded is a difference. The record files themselves aren't copies,
     and aren't counted as files not recorded;
-  - every plugin installed in the desktop app's two plugin places
-    (Design), with R1's fields, against the document's list: one added,
-    removed or at another version, or with a hook added, removed or
-    changed, is a difference. For a plugin with hooks, "changed" is
-    judged by a SHA-256 hash of the whole plugin folder, since a hook can
-    run or read any file in it (superpowers' adds a skill file from
-    outside `hooks/`), together with the command each hook runs;
+  - every plugin installed in the desktop app's two plugin places, and
+    every one in Claude Code's own install record,
+    `~/.claude/plugins/installed_plugins.json` (Design), with R1's fields,
+    against the document's list: one added, removed or at another version,
+    or with a hook added, removed or changed, is a difference. For a
+    plugin with hooks, "changed" is judged by a SHA-256 hash of the whole
+    plugin folder, since a hook can run or read any file in it
+    (superpowers' adds a skill file from outside `hooks/`), together with
+    the command each hook runs. No install record means none is installed
+    that way;
+  - each skill used here that loads from an installed plugin, by a
+    SHA-256 hash of its own folder against the one R1 records: a change is
+    a difference, whether or not its plugin's version moved;
   - the ids of plugins built into the app, from the app's own record
     (`~/.claude.json`'s `pluginUsage`, a usage count that keeps ids, not
     versions), against the document: one not listed is a difference;
@@ -216,9 +228,13 @@ used whenever one might apply and that they override default behaviour.
     checkout and for each of its git worktrees (`git worktree list`),
     subagents' transcripts included (in each session's `subagents/`
     folder), and prints which folders it read; transcripts from paths no
-    longer in use aren't read, and the document says so, and that Claude
-    Code deletes subagents' transcripts after 30 days by default, so their
-    usage is seen only that far back;
+    longer in use aren't read, and the document says so. It also says how
+    far back the history goes, as Anthropic's documentation gives it
+    (code.claude.com, `.claude` directory, read 2026-12-07): Claude Code
+    deletes a session's transcript, its subagents' with it, once it is
+    older than `cleanupPeriodDays` (30 days by default), but keeps one
+    started or last continued in the desktop app at any age (from Claude
+    Code v2.1.248, unless `desktopSessionCleanupPeriodDays` is set);
   - the main checkout's `.claude/settings.local.json` (as R4 finds it,
     whether the script runs in the main checkout or in a worktree): an
     `autoMemoryDirectory` missing, or other than the main checkout's
@@ -226,8 +242,8 @@ used whenever one might apply and that they override default behaviour.
 
   It exits 0 only when it has looked at all of the above and found no
   difference, 1 when it finds one, and 2, with its own message, when it
-  can't look (either plugin place empty, a manifest, transcript or record
-  file it can't parse, a record file missing, no transcripts found, not
+  can't look (either of the desktop app's plugin places empty, a manifest,
+  install record, transcript or record file it can't parse, a record file missing, no transcripts found, not
   macOS). Its output holds no
   absolute path, no user name, no email address and nothing from a
   transcript but the names it counts. It reads hooks and MCP servers only
@@ -237,7 +253,11 @@ used whenever one might apply and that they override default behaviour.
   matching (0); each kind of difference above (1, its own message); a
   changed, a missing and an extra copied file; a plugin in a session's
   working folder (ignored); a hook added to a plugin, one changed, and a
-  file outside `hooks/` changed in a plugin with hooks (1 each); run in a
+  file outside `hooks/` changed in a plugin with hooks (1 each); a file
+  changed in a used skill of a plugin without hooks whose version didn't
+  move (1); a plugin in Claude Code's install record not in the document
+  (1); no install record (none counted); an install record that can't be
+  parsed (2); run in a
   worktree, the main checkout's setting read (0 when it is right, 1 when
   it isn't);
   a built-in plugin id not in the document (1); transcripts in a
@@ -260,16 +280,22 @@ used whenever one might apply and that they override default behaviour.
   the same step in `docs/08-making-changes.md` §2.3, add running the
   script on the maintainer's computer. Each kind of difference is handled
   its own way:
-  - a plugin installed, removed or changed, a built-in plugin id not
-    listed, or something used but not recorded: the document is updated
+  - a plugin installed, removed or changed, a used skill changed, a
+    built-in plugin id not listed, or something used but not recorded: the document is updated
     in that pull request's first commit, as a carry-over. Something newly
     used that can be copied also gets a TODO.md item in the same commit,
     and its reference copy comes in a pull request of its own, read and
     pinned as R2 says;
-  - a copied file changed, missing or not recorded: the copy is restored
-    from its pinned commit, so it matches its record again, before the
-    pull request's own work starts; a deliberate change to a copy is a
-    new pin, in a pull request of its own;
+  - a copied file changed, missing or not recorded in the working tree
+    only: it is restored from what git has committed, before the pull
+    request's own work starts, and nothing is committed;
+  - a copied file that differs from its record in what is committed (on
+    `main` or on the branch): the carry-over records it in TODO.md, and
+    the copy is restored from its pinned commit in a pull request of its
+    own, as [Nothing waits outside the
+    repository](../../CLAUDE.md#tracking-work-todomd-and-changelogmd)
+    says of anything found below the standard; a deliberate change to a
+    copy is a new pin, in a pull request of its own;
   - the memory setting missing or wrong: `scripts/setup-claude-memory.py`
     is run again; nothing is committed.
 
@@ -342,9 +368,14 @@ the app have no files there; their ids (`<name>@builtin`) are in
 `~/.claude.json`'s `pluginUsage`. Claude Code keeps each checkout's
 session transcripts as `.jsonl` files under `~/.claude/projects/`, in a
 folder named from the checkout's path, with each session's subagents'
-transcripts one level down, in `<session>/subagents/`. None of these layouts is
-documented by Anthropic, so the script says it can't look, rather than
-reporting nothing, when one isn't as expected. The `claude` command isn't
+transcripts one level down, in `<session>/subagents/`. Plugins installed
+with Claude Code's own plugin commands are under `~/.claude/plugins/`,
+listed in its `installed_plugins.json`; on the maintainer's computer
+(2026-12-07) that folder exists but holds no install record. Claude Code's
+own folders are described in Anthropic's documentation (code.claude.com,
+`.claude` directory, read 2026-12-07); the desktop app's plugin places
+aren't, so the script says it can't look, rather than reporting nothing,
+when any of these isn't as expected. The `claude` command isn't
 installed on the maintainer's computer, so the script reads these files
 rather than asking Claude Code.
 
