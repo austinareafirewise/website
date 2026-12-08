@@ -18,7 +18,9 @@ Work from before this file started is in the git history.
   developer has loaded is switched off; this repository's rules come first;
   the auto-memory folder moves into an ignored folder in the checkout; and a
   check runs at the start of every development cycle. Adds T93 (running the
-  scripts' tests in GitHub Actions) and widens T86 and T88 to every copy.
+  scripts' tests in GitHub Actions) and T94 (recording the models, Claude
+  Code versions and effort levels used), and widens T86 and T88 to every
+  copy.
   Also adds a lesson to CLAUDE.md, carried over from #17: fill each review
   round's brief from its template.
 - **Build spec 0001: specify changes and record decisions before building
