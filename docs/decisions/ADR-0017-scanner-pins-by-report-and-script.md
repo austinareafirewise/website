@@ -35,8 +35,7 @@ current?
 ## Considered Options
 
 - Dependabot's `pip` ecosystem on the requirements folder
-- Dependabot's `uv` ecosystem, with each tool moved to a project and a
-  `uv.lock`
+- Dependabot's `uv` ecosystem on the existing requirements files
 - A scheduled report of every pin, and a script that moves one
 - A reminder in a calendar
 - Leave it as it is
@@ -99,15 +98,31 @@ commit `788a977`) and GitHub's documentation (`github/docs` at
 - Bad, because it can't read `tools.env`, the gitleaks action or the
   rules commit, so it covers five pins of eleven.
 
-### Dependabot's `uv` ecosystem, with each tool moved to a project and a `uv.lock`
+### Dependabot's `uv` ecosystem on the existing requirements files
 
-- Good, because uv would resolve the lock, universally.
-- Bad, because every tool's install would move from pip's hash-checked
-  requirements to a project and a lock file per tool, changing
-  `.github/scripts/install-scanner.sh` and the local scan.
-- Bad, because whether Dependabot's uv updates honour an `exclude-newer`
-  that moves with the date was not established.
-- Bad, because it still covers only the Python pins.
+Read in the same source (`uv/lib/dependabot/uv/`, at commit `788a977`),
+2026-12-08:
+
+- Good, because it works on our `.in` and `.txt` pairs as they are:
+  `file_fetcher.rb` accepts a `requirements.in`,
+  `requirements_file_matcher.rb` pairs `X.txt` with `X.in`, and
+  `file_updater/compile_file_updater.rb` regenerates the file with `uv
+  pip compile`, the tool the README uses, opening the pull request
+  itself.
+- Good, because it keeps `--generate-hashes` when the file holds hashes,
+  as ours do.
+- Bad, because it adds `--universal` (and a Python version) only when
+  the file's own content records them, and ours, written with
+  `--no-header`, record neither, so universal resolution would be lost
+  without a word.
+- Bad, because nothing under `uv/lib` sets `--exclude-newer`, and
+  `cooldown` holds back only the tool being updated, so the tool's
+  dependencies can be released the same day.
+- Bad, because it can't read `tools.env`, the gitleaks action or the
+  rules commit, so it covers five pins of eleven.
+- A variant, moving each tool to a project with a `uv.lock`, would
+  change every install (`.github/scripts/install-scanner.sh` and the
+  local scan) and still cover only the Python pins.
 
 ### A scheduled report of every pin, and a script that moves one
 

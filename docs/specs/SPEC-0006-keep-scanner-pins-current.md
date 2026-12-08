@@ -41,13 +41,16 @@ one. On 2026-12-08 most pins were still at the versions chosen on
 Dependabot already moves the workflows' actions and the accessibility
 check's npm packages (`.github/dependabot.yml`), and could be pointed at
 the requirements folder. On 2026-12-08 its source and GitHub's
-documentation showed what it would do there (Design; ADR 0017): it pairs
-each `<tool>.txt` with its `<tool>.in` and keeps the hashes, but
-regenerates the file with pip-compile rather than uv, so it can't hold
-the dependencies to the seven-day wait (its `cooldown` covers only the
-tool it is updating) or resolve for every platform as `--universal`
-does. It can't read `tools.env`, the gitleaks action or the rules
-commit at all.
+documentation showed what it would do there (Design; ADR 0017). Both
+its `pip` and its `uv` updates pair each `<tool>.txt` with its
+`<tool>.in` and keep the hashes. Its `pip` updates regenerate the file
+with pip-compile; its `uv` updates use `uv pip compile`, but without
+`--exclude-newer`, and keep `--universal` only if the file itself
+records it, which ours, written with `--no-header`, don't. So neither
+can hold the dependencies to the seven-day wait (`cooldown` covers only
+the tool being updated), nor be relied on to resolve for every
+platform. Neither can read `tools.env`, the gitleaks action or the
+rules commit at all.
 
 ## Goals
 
@@ -73,8 +76,17 @@ commit at all.
 
 - **R1. A report of every pin.** A script reports, for each pin listed
   in the Problem above, the version (or commit) pinned and the newest
-  release (or commit) at least seven days old, each from its source of
-  record, and whether the pin is current or behind.
+  release (or commit) past the wait, each from its source of record, and
+  whether the pin is current or behind.
+  - *Past the wait*, here and in R3, means released before 00:00 UTC at
+    the start of the day seven days back, the same cutoff uv's
+    `--exclude-newer` is given; a version's release time is the earliest
+    upload of its files (on PyPI), its `published_at` (on GitHub), its
+    date on CPAN, or a commit's committer date. On 2026-12-08 the cutoff
+    is 2026-12-01T00:00:00Z.
+  - Pre-releases are skipped (PEP 440 pre-releases and development
+    releases on PyPI; releases marked `prerelease` or `draft` on GitHub),
+    and so are yanked releases.
   - It finds the pins by reading the files named above, where a pin is:
     each `<NAME>_VERSION` and `<NAME>_SHA256` pair in `tools.env`;
     `GITLEAKS_VERSION` and `GITLEAKS_SHA256` in the gitleaks action; the
@@ -93,8 +105,10 @@ commit at all.
   - It prints tool names, versions, dates and commit SHAs only.
   - *Check:* its tests show each outcome, by exit status and by output:
     all current; one behind; a release younger than seven days ignored;
-    a pin missing from a file; an extra pin in a file; a source that
-    fails. Seen in the repository as the pull request leaves it.
+    a release on the cutoff's day, after 00:00 UTC, ignored, and one
+    just before it counted; a pre-release, a draft and a yanked release
+    each ignored; a pin missing from a file; an extra pin in a file; a
+    source that fails. Seen in the repository as the pull request leaves it.
 - **R2. Told without looking.** A workflow runs the report once a month
   on a schedule, as `.github/dependabot.yml`'s updates run, and on
   demand. The run fails when the report finds a pin behind or couldn't
@@ -114,12 +128,13 @@ commit at all.
     is also checked: its notice reached the maintainer, and its link is
     recorded the same way (seen only after that run).
 - **R3. One command moves a pin.** A script moves one named pin to the
-  newest release past the wait, or to a version given, and refuses one
-  younger than seven days. It changes only the pin's own files, commits
+  newest release past the wait (as R1 defines it, pre-releases and
+  yanked releases skipped), or to a version given, and refuses one not
+  past the wait, a pre-release or a yanked release. It changes only the pin's own files, commits
   nothing, and on any failure changes nothing.
   - *Python tools:* it sets `<tool>==<version>` in `<tool>.in` and
     regenerates `<tool>.txt` with uv as the README does today, with
-    `--exclude-newer` set to the start of the day seven days back (UTC).
+    `--exclude-newer` set to R1's cutoff.
   - *Release files and gitleaks:* it downloads the file, computes its
     SHA-256, and writes the version and checksum (to `tools.env`, or for
     gitleaks to `.github/actions/install-gitleaks/action.yml`) only when
@@ -136,7 +151,8 @@ commit at all.
   - It ends by naming what is left to do by hand (R5).
   - *Check:* its tests show, by exit status and output, each kind of
     move (gitleaks and shellcheck included), a refusal of a release too
-    new, and a checksum mismatch leaving every file unchanged. Seen in the repository as the pull
+    new (one on the cutoff's day, after 00:00 UTC, included), a refusal
+    of a pre-release and of a yanked release, and a checksum mismatch leaving every file unchanged. Seen in the repository as the pull
     request leaves it.
 - **R4. The documents name the scripts.** `.github/scan/README.md`'s
   "Moving a pin" names the scripts, says when to run each and what a
@@ -175,9 +191,17 @@ commit at all.
   or listed in `semgrep-allowed.txt` with its reason, no entry there is
   stale, and the `opentelemetry-api` row of the alerts table is updated
   to match.
+  - The `mcp` and `wcmatch` rows are judged again against the new
+    version's installed source, since 1.188.0 still pins `mcp==1.29.0`
+    and `wcmatch~=8.3`.
   - *Check:* the pull request's own **Security scan** run passes
-    `semgrep (gate)` with the new version, and its log names it. Seen in
-    the repository as the pull request leaves it.
+    `semgrep (gate)` with the new version, and its log names it; the
+    `opentelemetry-api` row is updated, and the `mcp` and `wcmatch` rows
+    say they were judged against the new version. Seen in the
+    repository as the pull request leaves it. After the merge, the
+    `opentelemetry-api` alerts show as fixed on GitHub, recorded in
+    CHANGELOG.md's entry for the next pull request (seen only after the
+    merge).
 
 ## Threat model
 
@@ -209,8 +233,8 @@ None of the site's principles: nothing here reaches the site. CLAUDE.md:
 
 Two scripts in `.github/scripts/`, or one with two commands, with tests
 beside the existing ones in `scripts/tests/`, and one workflow. ADR 0017
-records why a report and a script, rather than Dependabot's `pip`
-updates. The sources of record: GitHub's releases API for the release
+records why a report and a script, rather than Dependabot's `pip` or
+`uv` updates. The sources of record: GitHub's releases API for the release
 files and gitleaks, by `published_at`; PyPI's JSON API for the Python
 tools, by the upload time of the release's files; MetaCPAN for exiftool;
 and the commits API for Semgrep's rules. GitHub sends the notice of a
@@ -235,7 +259,12 @@ taken from our file, and has no `--universal` or `--exclude-newer`;
 `.python-version` file, or else the highest it has installed; and the
 options reference says `cooldown`, which the `pip` ecosystem supports,
 skips a dependency's new release within the period, and doesn't apply
-to security updates.
+to security updates. Its `uv` ecosystem, at the same commit:
+`uv/lib/dependabot/uv/file_fetcher.rb` accepts a `requirements.in`;
+`requirements_file_matcher.rb` pairs `X.txt` with `X.in`;
+`file_updater/compile_file_updater.rb` runs `uv pip compile`, adding
+`--generate-hashes` and `--universal` only when the file's own content
+holds them; and nothing under `uv/lib` sets `--exclude-newer`.
 
 ## Files and documents affected
 
