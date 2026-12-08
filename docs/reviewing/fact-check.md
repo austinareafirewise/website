@@ -87,4 +87,7 @@ rules; its "Lessons learned" apply to how you check.
   says, what is true, the evidence, and a suggested correction, marked
   *verified* or *suspected*. "No false claims found" is a valid result.
   Don't pad.
+- **Lessons:** end the report with a "Lessons" heading listing anything a
+  tool, script or service did that you didn't expect, or "None"; a lesson
+  is never a false claim (CLAUDE.md, "Reviewing a pull request", step 4).
 - Keep personal data and secrets out of your report.

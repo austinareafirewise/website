@@ -102,6 +102,10 @@ set:
   finding you report on this pull request, whatever its rank and whether or
   not it is in scope. The "Elsewhere in the repository" list is separate and
   has no cap.
+- **Lessons:** end the report with a "Lessons" heading listing anything a
+  tool, script or service did that you didn't expect, or "None". It is
+  separate from the findings and has no cap: a lesson is never a finding
+  against the pull request (CLAUDE.md, "Reviewing a pull request", step 4).
 - **No nits.**
 - **Our ranks**, not SeniorGate's: blocking, should fix, question. Each
   severity must match what the problem costs.
