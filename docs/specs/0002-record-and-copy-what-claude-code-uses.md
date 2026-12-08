@@ -91,9 +91,17 @@ used whenever one might apply and that they override default behaviour.
   bundled skills, agents and tools named in the Problem, which come with
   Claude Code and the desktop app and are versioned with them.
 
-  It also lists every plugin installed in the maintainer's Claude account
-  and built into the desktop app, as of its date, with its name, version,
-  source and whether it is used here, so a change shows (R5). The source
+  Claude Code's own built-in tools (reading and editing files, running
+  commands, fetching web pages and the like) are documented as a group,
+  versioned with Claude Code, with the names of those used.
+
+  It also lists every plugin installed in the maintainer's Claude account,
+  as of its date, with its name, version, source, whether it is used here,
+  and whether it has hooks and, for each hook, when it runs and what it
+  runs, so a change shows (R5). Plugins built into the desktop app are
+  listed by id only, with the desktop app's version, since the app's
+  record of them gives no version of their own; the document says that a
+  removed one may not show. The source
   is the manifest's `repository`; failing that, the repository the desktop
   app records for it; failing that, where the app says it came from
   (Anthropic's catalog, the plugin directory, uploaded to the account, or
@@ -156,7 +164,9 @@ used whenever one might apply and that they override default behaviour.
   absolute path or one starting `~/` for `autoMemoryDirectory`, so
   `scripts/setup-claude-memory.py` writes this checkout's absolute path
   into its untracked `.claude/settings.local.json`, leaving any other key
-  there as it is; the document says to run it once in each checkout. The
+  there as it is; the document says to run it once in each checkout and
+  each worktree, and that a worktree where it hasn't been run keeps
+  Claude Code's default memory folder. The
   notes in the old folder under `~/.claude/projects/` are copied to the new
   one, and the old folder's notes are removed only with the maintainer's
   OK.
@@ -173,14 +183,20 @@ used whenever one might apply and that they override default behaviour.
     record's blob SHAs: a file changed, missing or not recorded is a
     difference;
   - every plugin installed in the desktop app's two plugin places
-    (Design), with R1's fields, and every plugin built into the app (from
-    the app's own record of plugin ids, `~/.claude.json`'s `pluginUsage`),
-    against the document's list: one added, removed or at another version
-    is a difference;
-  - usage: the names of skills, agents and MCP servers used in this
-    checkout's sessions, from Claude Code's session transcripts for it
+    (Design), with R1's fields, against the document's list: one added,
+    removed or at another version, or with a hook added, removed or
+    changed (by a SHA-256 hash of its `hooks/` folder and the command each
+    hook runs), is a difference;
+  - the ids of plugins built into the app, from the app's own record
+    (`~/.claude.json`'s `pluginUsage`, a usage count that keeps ids, not
+    versions), against the document: one not listed is a difference;
+  - usage: the names of skills, agents, MCP servers and tools used in
+    this repository's sessions, from Claude Code's session transcripts
     under `~/.claude/projects/`, against the document: one used but not
-    recorded is a difference;
+    recorded is a difference. It reads the transcript folder for this
+    checkout and for each of its git worktrees (`git worktree list`), and
+    prints which folders it read; transcripts from paths no longer in use
+    aren't read, and the document says so;
   - `.claude/settings.local.json`: an `autoMemoryDirectory` missing, or
     other than this checkout's `.claude/state/memory/`, is a difference.
 
@@ -195,7 +211,10 @@ used whenever one might apply and that they override default behaviour.
   made-up home folder, app folder and transcripts, covering: everything
   matching (0); each kind of difference above (1, its own message); a
   changed, a missing and an extra copied file; a plugin in a session's
-  working folder (ignored); one plugin place empty (2); a manifest with no
+  working folder (ignored); a hook added to a plugin, and one changed (1);
+  a built-in plugin id not in the document (1); transcripts in a
+  worktree's folder (read, and named in the output); one plugin place
+  empty (2); a manifest with no
   version or author ("none given"); an author with an email address (not
   printed); an unparsable manifest (2); a transcript line that isn't JSON
   (2); no transcripts (2).
@@ -250,8 +269,12 @@ pinned and read, but what a developer's own plugins load isn't contained.
 - "Recording decisions": ADR 0005.
 - ADR 0004's drivers, that third-party text every session loads is pinned
   and read, and that no third-party code runs unread: met for the copies
-  (R2); for what developers load themselves, R3's rules apply, and ADR
-  0005 records that the rest is left to them.
+  (R2). Not met for what developers load themselves: installed plugins'
+  hooks run their own scripts at every session start, before a session
+  can read anything, and R3's rule on reading outside code can't reach
+  them. That was accepted with the decision to switch nothing off (ADR
+  0005); R1 and R5 record each hook and show when one is added or
+  changed.
 
 ## Design
 

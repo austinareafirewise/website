@@ -69,8 +69,13 @@ little gain where they aren't used.
 - Good, because a newly used plugin or skill shows at the start of the
   next development cycle.
 - Bad, because unused plugins still load, with whatever instructions they
-  carry; only the rule that this repository's rules come first, and the
-  rule on reading outside code before running it, stand against them.
+  carry; only the rule that this repository's rules come first stands
+  against them.
+- Bad, because installed plugins' hooks run their own scripts at every
+  session start, unread, before a session can apply any rule; ADR 0004's
+  driver that no third-party code runs unread isn't met for them. The
+  check records each hook and shows when one is added or changed, but
+  doesn't stop it running.
 - Bad, because the check reads the desktop app's folders and Claude Code's
   session transcripts, whose layouts Anthropic doesn't document; when they
   change, the check says it can't look rather than reporting nothing.
