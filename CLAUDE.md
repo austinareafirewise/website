@@ -1217,6 +1217,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   seconds, so the passes fell at 1:59 and 2:16 and neither was in the
   window. Print the heartbeat when the minute differs from the last one
   printed.
+- **Don't change the checkout while a reviewer reads it.** A reviewer
+  reads the files in the checkout, pinned to the commit its brief names;
+  a lesson committed there during its round (#27, round 1) changed
+  CLAUDE.md under it and moved the checkout's head past that commit. Hold
+  a commit until the round ends, or give the reviewer a clone of its own.
 - **Wait on what a command actually writes.** A background wait for a
   line its script never printed (an `EXIT` line, when the script ended
   on another) waited for ever, and showed as a task still running. Key a
