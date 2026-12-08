@@ -8,6 +8,15 @@ Work from before this file started is in the git history.
 
 ## 2026-12-07
 
+- **Spec 0002: record what Claude Code loads from outside the repository**
+  ([#18](https://github.com/austinareafirewise/website/pull/18)). At the
+  maintainer's request, spec 0002 and ADR 0005: a document listing the
+  plugins, tools and memory the maintainer's Claude Code sessions load that
+  the repository doesn't provide, a script that lists the plugins, the code
+  they run on the maintainer's computer read and described, and a rule in
+  CLAUDE.md that this repository's rules win where anything loaded from
+  outside it differs. Also adds a lesson to CLAUDE.md, carried over from
+  #17: fill each review round's brief from its template.
 - **Build spec 0001: specify changes and record decisions before building
   them** ([#17](https://github.com/austinareafirewise/website/pull/17)).
   Puts spec 0001's process into force: CLAUDE.md gains "Specifying a change"

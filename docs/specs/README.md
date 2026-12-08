@@ -8,3 +8,4 @@ starts from [TEMPLATE.md](TEMPLATE.md), which isn't a spec itself.
 | Spec | Title | Status |
 | --- | --- | --- |
 | [0001](0001-spec-driven-development.md) | Specify a change, and record its decisions, before building it | implemented |
+| [0002](0002-claude-code-setup-outside-the-repository.md) | Record what Claude Code loads from outside the repository, and put this repository's rules first | draft |
