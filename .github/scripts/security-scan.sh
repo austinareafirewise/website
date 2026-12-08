@@ -71,9 +71,11 @@ refuse_file() {  # path...: config files the tool would pick up by itself
 # first or after other directives on the line, such as a source= one.
 shellcheck_disable='#[[:space:]]*shellcheck[[:space:]]([^#]*[[:space:]])?disable='
 
-# A file whose first line runs a shell, or Python (a CRLF line ending too).
-is_shell()  { head -n1 -- "$1" | tr -d '\r' | grep -qE '^#!.*[/ ](ba|da|k)?sh( |$)'; }
-is_python() { head -n1 -- "$1" | tr -d '\r' | grep -qE '^#!.*[/ ]python[0-9.]*( |$)'; }
+# What each tool reads (its file names and tests, the configuration files
+# it refuses, the files shell scripts source), shared with scan-needed.sh,
+# which decides whether a push has anything new for it (spec 0003, R3).
+# shellcheck source=.github/scripts/check-reads.sh
+. "$root/.github/scripts/check-reads.sh"
 
 # Every tracked file, and which of them are text. Decided by content (a NUL
 # byte means binary, as git's own test), never by .gitattributes, which
@@ -82,7 +84,7 @@ mapfile -d '' all_files < <(tracked)
 declare -A is_text=()
 for f in "${all_files[@]}"; do
     [ -f "$f" ] || continue
-    [ "$(LC_ALL=C tr -dc '\000' < "$f" | head -c1 | wc -c)" -eq 0 ] && is_text[$f]=1
+    is_text_file "$f" && is_text[$f]=1
 done
 
 # Tracked files whose names match the regex (any case), or that pass the
@@ -383,17 +385,8 @@ semgrep_allowed() {
     done
 }
 
-# What exiftool reads: every document and media type .githooks/check-documents
-# knows ($documents and $media, from the one list both use), SVG, and other
-# picture, sound and video types a phone or camera writes. Not fonts, which
-# carry no names or places of the kind looked for here, nor CSV, TSV or
-# email, which are text that the secrets checks read. An archive is refused:
-# exiftool can't see inside it.
-# shellcheck source=.githooks/file-types
-. "$root/.githooks/file-types"
-extra_re='\.(svg|heic|heif|tiff?|bmp|jfif|dng|cr2|cr3|nef|arw|mov|m4v|3gp|aac|flac)$'
-skip_re='\.(woff2?|ttf|otf|csv|tsv|eml)$'
-archive_re='\.(zip|7z|rar|tar|gz|tgz|xz|bz2)$'
+# What exiftool reads ($documents, $media, $exiftool_extra_re, less
+# $exiftool_skip_re; archives refused) is in check-reads.sh.
 
 declare -A label=()                # extracted copy -> "path (blob <id>)"
 declare -A origin=()               # extracted copy -> path in the repository
@@ -450,8 +443,8 @@ mkdir -p "$sample"
 
 case "$tool" in
   actionlint)
-    refuse_file .github/actionlint.yaml .github/actionlint.yml
-    pick '^\.github/workflows/[^/]+\.ya?ml$'; targets=("${picked[@]}")
+    refuse_file "${actionlint_refused[@]}"
+    pick "$actionlint_re"; targets=("${picked[@]}")
     refuse "a shellcheck disable directive" "$shellcheck_disable" "${targets[@]}"
     need "${targets[@]}"
     cat > "$sample/t.yml" <<'EOF'
@@ -470,8 +463,23 @@ EOF
     actionlint_scan "${targets[@]}" ;;
 
   shellcheck)
-    pick '\.(sh|bash)$' is_shell; targets=("${picked[@]}")
-    texts=(); for f in "${all_files[@]}"; do [ -z "${is_text[$f]:-}" ] || texts+=("$f"); done
+    pick "$shellcheck_re" is_shell; targets=("${picked[@]}")
+    # Its disable directive is refused in the files shellcheck reads: the
+    # scripts and the files they source, which it follows. When a source
+    # can't be told, in every text file, as before spec 0003.
+    if mapfile -t sourced < <(sourced_files "${targets[@]}"; echo "rc=$?") && [ "${sourced[-1]}" = rc=0 ]; then
+        unset 'sourced[-1]'
+        declare -A seen_text=()
+        texts=()
+        for f in "${targets[@]}" "${sourced[@]}"; do
+            [ -n "${is_text[$f]:-}" ] || fail "$f is sourced by a script but isn't a tracked text file"
+            [ -n "${seen_text[$f]:-}" ] || texts+=("$f")
+            seen_text[$f]=1
+        done
+    else
+        echo "a script sources a file that can't be told from the script: searching every text file"
+        texts=(); for f in "${all_files[@]}"; do [ -z "${is_text[$f]:-}" ] || texts+=("$f"); done
+    fi
     refuse "a shellcheck disable directive" "$shellcheck_disable" "${texts[@]}"
     need "${targets[@]}"
     cat > "$sample/t.sh" <<'EOF'
@@ -507,17 +515,10 @@ EOF
     trufflehog_files_scan "$head" ;;
 
   cfn-lint|checkov)
-    refuse_file .cfnlintrc .cfnlintrc.yaml .cfnlintrc.yml .checkov.yaml .checkov.yml
-    pick '\.(ya?ml|json|template)$'; templates=("${picked[@]}")
+    refuse_file "${template_refused[@]}"
+    pick "$template_re"; templates=("${picked[@]}")
     targets=()
-    # AWSTemplateFormatVersion is optional, so also any file with a top-level
-    # Resources section of AWS:: types.
-    for f in "${templates[@]}"; do
-        if grep -q AWSTemplateFormatVersion -- "$f" \
-            || { grep -qE '^"?Resources"?[[:space:]]*:|"Resources"[[:space:]]*:' -- "$f" && grep -q 'AWS::' -- "$f"; }; then
-            targets+=("$f")
-        fi
-    done
+    for f in "${templates[@]}"; do is_template "$f" && targets+=("$f"); done
     need "${targets[@]}"
     refuse "a cfn-lint or Checkov setting inside a template" 'cfn-lint|checkov|bridgecrew|cortex' "${targets[@]}"
     printf 'AWSTemplateFormatVersion: "2010-09-09"\nResources:\n  Bucket:\n    Type: AWS::S3::Bucket\n    Properties:\n      NoSuchProperty: 1\n' > "$sample/t.yaml"
@@ -531,15 +532,15 @@ EOF
     fi ;;
 
   bandit)
-    pick '\.py$' is_python; targets=("${picked[@]}")
+    pick "$bandit_re" is_python; targets=("${picked[@]}")
     need "${targets[@]}"
     printf 'import subprocess\nimport sys\nsubprocess.call(sys.argv[1], shell=True)\n' > "$sample/t.py"
     expect_caught "a shell command built from input" bandit_scan "$sample/t.py"
     bandit_scan "${targets[@]}" ;;
 
   zizmor)
-    refuse_file zizmor.yml .github/zizmor.yml
-    pick '^\.github/(workflows/[^/]+|actions/[^/]+/action|dependabot)\.ya?ml$'; targets=("${picked[@]}")
+    refuse_file "${zizmor_refused[@]}"
+    pick "$zizmor_re"; targets=("${picked[@]}")
     texts=(); for f in "${all_files[@]}"; do [[ "$f" != .github/* ]] || [ -z "${is_text[$f]:-}" ] || texts+=("$f"); done
     refuse "a zizmor ignore comment" '#[[:space:]]*zizmor:[[:space:]]*ignore\[' "${texts[@]}"
     need "${targets[@]}"
@@ -576,8 +577,7 @@ EOF
   semgrep)
     : "${SEMGREP_RULES:?set SEMGREP_RULES to the pinned semgrep-rules checkout}"
     export SEMGREP_SEND_METRICS=off
-    is_script() { is_shell "$1" || is_python "$1"; }
-    pick '\.(js|mjs|cjs|py|sh|bash|html?|ya?ml)$' is_script; targets=("${picked[@]}")
+    pick "$semgrep_re" is_script; targets=("${picked[@]}")
     need "${targets[@]}"
     printf 'const input = location.hash;\neval(input);\n' > "$sample/t.js"
     expect_caught "eval() of text from the address bar" semgrep_scan "$sample/t.js"
@@ -603,8 +603,8 @@ EOF
             [ "$type" = blob ] && [ -z "${seen[$oid]:-}" ] || continue
             shopt -s nocasematch
             m=0
-            { [[ "$path" =~ $documents ]] || [[ "$path" =~ $media ]] || [[ "$path" =~ $extra_re ]]; } && m=1
-            [[ ! "$path" =~ $skip_re ]] || m=0
+            { [[ "$path" =~ $documents ]] || [[ "$path" =~ $media ]] || [[ "$path" =~ $exiftool_extra_re ]]; } && m=1
+            [[ ! "$path" =~ $exiftool_skip_re ]] || m=0
             [[ ! "$path" =~ $archive_re ]] || { shopt -u nocasematch; fail "$path (in ${c:0:12}) is an archive, which exiftool can't look inside"; }
             shopt -u nocasematch
             [ "$m" -eq 1 ] || continue

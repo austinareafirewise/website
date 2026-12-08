@@ -1,7 +1,12 @@
 name: Security scan
 
-# Static checks on every push, one job per scanner, so no one needs these
-# tools on their own computer. What each reads, the known-bad sample it must
+# Static checks, one job per scanner, so no one needs these tools on their
+# own computer. Each job runs on every push, as the ruleset needs its
+# result, but scans only when the push brings something new for its own
+# scanner (spec 0003): scan-needed.sh decides that first, from what
+# check-reads.sh says the scanner reads, and ends the job early, saying
+# why, when there is nothing. Every scanner also runs in full once a week
+# on main, and when started by hand. What each reads, the known-bad sample it must
 # catch, and how it fails closed are in .github/scripts/security-scan.sh;
 # the pinned versions are in .github/scan/.
 #
@@ -16,6 +21,8 @@ name: Security scan
 on:
   push:
     branches: ["**"]
+  schedule:
+    - cron: "23 7 * * 1"   # Mondays: every scanner in full, on main
   workflow_dispatch:
 
 permissions:
@@ -27,14 +34,16 @@ jobs:
     # A fixed image, like every other pin here: ubuntu-latest moves.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    # Every run reads the whole tree (TruffleHog and exiftool the whole
-    # history), so a newer push's run covers an older one's. The exception is
-    # a commit force-pushed away while its run is cancelled: it is still
+    # On a branch, each run compares the whole branch with main, so a newer
+    # push's run covers an older one's and may cancel it. The exception is a
+    # commit force-pushed away while its run is cancelled: it is still
     # reachable on GitHub by its SHA, unscanned. Force-pushes need the
-    # maintainer's OK each time (CLAUDE.md).
+    # maintainer's OK each time (CLAUDE.md). On main, each run reads only
+    # what its own push brought, so every run has a group of its own and
+    # nothing cancels or replaces it, running or waiting (spec 0003, R7).
     concurrency:
-      group: security-scan-${{ github.ref }}-${{ matrix.tool }}
-      cancel-in-progress: true
+      group: security-scan-${{ github.ref }}-${{ matrix.tool }}-${{ github.ref == 'refs/heads/main' && github.run_id || 'branch' }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     strategy:
       fail-fast: false
       matrix:
@@ -52,14 +61,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # TruffleHog and exiftool read every commit; the others the tree.
-          fetch-depth: ${{ contains(fromJSON('["trufflehog", "exiftool"]'), matrix.tool) && '0' || '1' }}
+          # The whole history and main: the decision compares the push with
+          # main, and TruffleHog and exiftool read every commit.
+          fetch-depth: 0
           persist-credentials: false
+
+      # Before anything is installed. Only an explicit skip=true skips the
+      # steps below, so a missing or misspelled answer means a scan. If the
+      # decision's self-test fails, the scan still runs and the last step
+      # fails the job.
+      - name: Decide whether there is anything new to scan
+        id: decide
+        continue-on-error: true
+        env:
+          TOOL: ${{ matrix.tool }}
+        run: .github/scripts/scan-needed.sh "$TOOL"
 
       # Semgrep's rules, pinned to a commit. Fetched, not copied into this
       # repository: their licence allows using them, not redistributing them.
       - name: Check out Semgrep's rules
-        if: matrix.tool == 'semgrep'
+        if: steps.decide.outputs.skip != 'true' && matrix.tool == 'semgrep'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: semgrep/semgrep-rules
@@ -68,12 +89,13 @@ jobs:
           persist-credentials: false
 
       - name: Set up Python
-        if: contains(fromJSON('["semgrep", "checkov", "cfn-lint", "bandit", "zizmor"]'), matrix.tool)
+        if: steps.decide.outputs.skip != 'true' && contains(fromJSON('["semgrep", "checkov", "cfn-lint", "bandit", "zizmor"]'), matrix.tool)
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
       - name: Install ${{ matrix.tool }}
+        if: steps.decide.outputs.skip != 'true'
         env:
           TOOL: ${{ matrix.tool }}
         run: |
@@ -84,6 +106,7 @@ jobs:
           echo "$RUNNER_TEMP/scanners/bin" >> "$GITHUB_PATH"
 
       - name: Scan
+        if: steps.decide.outputs.skip != 'true'
         env:
           TOOL: ${{ matrix.tool }}
           MODE: ${{ matrix.mode }}
@@ -92,3 +115,9 @@ jobs:
           # This job's token can only read.
           GH_TOKEN: ${{ matrix.tool == 'zizmor' && github.token || '' }}
         run: .github/scripts/security-scan.sh "$TOOL" "$MODE"
+
+      - name: Fail if the decision's self-test failed
+        if: steps.decide.outcome == 'failure'
+        run: |
+          echo "::error::scan-needed.sh failed its self-test (see its step); the scan ran in full"
+          exit 1
