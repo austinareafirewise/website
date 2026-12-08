@@ -87,38 +87,6 @@ content_of() {  # path commit...
     done
 }
 
-# For shellcheck: the files the shell scripts of each commit source. Each
-# commit's files are written out once (from git's own index, which, unlike
-# git archive, leaves out nothing), and searched in one pass. Sets
-# $sources_unresolved when a source can't be told. Called on its own, never
-# in a condition, so that a failure in it stops the decision.
-declare -A sourced_set=()
-sources_unresolved=""
-find_sourced() {  # commit...
-    local c dir path scripts
-    for c in "$@"; do
-        dir="$work/tree-$c"
-        mkdir -p "$dir"
-        GIT_INDEX_FILE="$work/index-$c" git read-tree "$c"
-        GIT_INDEX_FILE="$work/index-$c" git checkout-index -a -f --prefix="$dir/"
-        # Names a shell script has, and text files whose content starts a
-        # shell somewhere (is_shell then reads only their first line).
-        # Written to a file first: a failure inside <(...) would go unseen.
-        find "$dir" -type f \( -iname '*.sh' -o -iname '*.bash' \) -print0 > "$work/candidates-$c"
-        { grep -rlIE --null '^#!.*[/ ](ba|da|k)?sh( |$)' -- "$dir" || [ "$?" -eq 1 ]; } >> "$work/candidates-$c"
-        scripts=()
-        while IFS= read -r -d '' path; do
-            path="${path#"$dir"/}"
-            if [ ! -f "$dir/$path" ] || ! is_text_file "$dir/$path"; then continue; fi
-            if [[ "$path" =~ $shellcheck_re ]] || is_shell "$dir/$path"; then scripts+=("$path"); fi
-        done < "$work/candidates-$c"
-        [ "${#scripts[@]}" -gt 0 ] || continue
-        # At every level; a source the commit doesn't track can't be told.
-        if ! sourced_closure "$dir" "${scripts[@]}" > "$work/sourced-$c"; then sources_unresolved=1; fi
-        while IFS= read -r path; do sourced_set[$path]=1; done < "$work/sourced-$c"
-    done
-}
-
 set_verdict() {  # verdict why
     verdict="$1"
     why="$2"
@@ -136,15 +104,6 @@ decide() {  # base head
     if [ "$check" = gitleaks ] || [ "$check" = trufflehog ]; then
         set_verdict scan "the push brings commits, and $check reads every one"
         return
-    fi
-    if [ "$check" = shellcheck ]; then
-        sourced_set=()
-        sources_unresolved=""
-        find_sourced "$base" "$head"
-        if [ -n "$sources_unresolved" ]; then
-            set_verdict scan "a script sources a file that can't be told from the script"
-            return
-        fi
     fi
     # Written to a file first: a failure inside <(...) would go unseen.
     changed_paths "$base" "$head" > "$work/changed"

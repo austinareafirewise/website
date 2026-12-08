@@ -328,63 +328,58 @@ class DecisionTest(unittest.TestCase):
                 r.commit({path: "x: 1\n"})
                 self.assertScans(r.run(check), why_for(check, f"{path} changed"))
 
-    # --- files shellcheck reads because a script sources them ---
+    # --- what shellcheck reads: every file but kinds that can't be shell ---
 
-    def test_a_file_a_script_sources_scans_shellcheck(self):
+    # One file of each kind spec 0003's R3 lists, some in capitals.
+    NOT_SHELL = ["README.MD", "page.HTML", "page.htm", "style.css", "app.js", "mod.mjs",
+                 "mod.cjs", "tool.py", "tool.ps1", "data.json", "config/plain.yaml", "w.YML",
+                 "cfg.toml", "feed.xml", "pic.png", "pic.JPG", "pic.jpeg", "anim.gif",
+                 "pic.webp", "pic.avif", "favicon.ico", "logo.svg", "photo.heic", "photo.heif",
+                 "scan.tif", "scan.tiff", "pic.bmp", "song.mp3", "song.m4a", "song.wav",
+                 "song.ogg", "song.aac", "song.flac", "clip.mp4", "clip.webm", "clip.mov",
+                 "clip.m4v", "clip.3gp", "font.woff", "font.woff2", "font.ttf", "font.otf",
+                 "doc.pdf", "doc.rtf", "doc.doc", "doc.docx", "doc.docm", "sheet.xls",
+                 "sheet.xlsx", "sheet.xlsm", "sheet.xlsb", "sheet.xltx", "deck.ppt",
+                 "deck.pptx", "deck.pptm", "doc.odt", "sheet.ods", "deck.odp", "doc.pages",
+                 "sheet.numbers", "deck.key", "data.csv", "data.tsv", "mail.eml", "mail.msg",
+                 "pack.zip", "pack.7z", "pack.rar", "pack.tar", "pack.gz", "pack.tgz",
+                 "pack.xz", "pack.bz2", "notes.txt", "reqs.in", ".gitignore",
+                 "sub/.gitignore", ".gitattributes", "sub/.gitkeep"]
+
+    def test_a_change_only_to_kinds_that_cant_be_shell_skips_shellcheck(self):
         r = self.repo()
         r.branch()
-        r.commit({"lib/common": "x=2\n"})
-        self.assertScans(r.run("shellcheck"), "lib/common changed")
+        r.commit({path: "changed\n" for path in self.NOT_SHELL})
+        self.assertSkips(r.run("shellcheck"))
 
-    def test_a_file_newly_sourced_scans_shellcheck_when_it_alone_changes(self):
-        r = self.repo({"scripts/new.sh": "#!/bin/sh\n# shellcheck source=lib/added\n. lib/added\n",
-                       "lib/added": "y=1\n"})
-        r.branch()
-        r.commit({"lib/added": "y=2\n"})
-        self.assertScans(r.run("shellcheck"), "lib/added changed")
-
-    def test_a_source_that_cant_be_told_scans_shellcheck(self):
-        r = self.repo({"scripts/odd.sh": '#!/bin/sh\n. "$dir/thing"\n'})
-        r.branch()
-        r.commit({"docs/guide.md": "changed\n"})
-        self.assertScans(r.run("shellcheck"), "can't be told")
-
-    def test_a_file_sourced_at_a_second_level_scans_shellcheck(self):
-        # shellcheck follows a sourced file's own sources too.
-        r = self.repo({"scripts/two.sh": "#!/bin/bash\n. lib/first\necho \"$y\"\n",
-                       "lib/first": ". lib/second\n", "lib/second": "y=1\n"})
-        r.branch()
-        r.commit({"lib/second": "z=1\n"})
-        self.assertScans(r.run("shellcheck"), "lib/second changed")
-
-    def test_a_source_later_on_its_line_scans_shellcheck(self):
-        forms = {"after &&": "[ -f lib/x ] && . lib/x\n",
-                 "after then": "if [ -f lib/x ]; then . lib/x; fi\n",
-                 "source after ;": "true; source lib/x\n"}
-        for name, line in forms.items():
-            with self.subTest(form=name):
-                tmp = self.tmp / name.replace(" ", "_").replace(";", "semi").replace("&", "and")
+    def test_a_file_of_any_other_kind_scans_shellcheck(self):
+        for path in ("LICENSE", "lib/common", "cfg.env", "app.conf", "x.gitignore.bak", "notes.txt.sh"):
+            with self.subTest(path=path):
+                tmp = self.tmp / path.replace("/", "_")
                 tmp.mkdir()
-                r = Repo(tmp, {"scripts/later.sh": "#!/bin/bash\n" + line, "lib/x": "foo=1\n"})
+                r = Repo(tmp)
                 r.branch()
-                r.commit({"lib/x": "bar=1\n"})
-                self.assertScans(r.run("shellcheck"), "can't be told")
+                r.commit({path: "changed\n"})
+                self.assertScans(r.run("shellcheck"), f"{path} changed")
 
-    def test_a_source_written_with_dot_slash_scans_shellcheck(self):
-        r = self.repo({"scripts/dot.sh": "#!/bin/bash\n. ./lib/dotted\n", "lib/dotted": "foo=1\n"})
+    def test_a_listed_kind_whose_first_line_runs_a_shell_scans_shellcheck(self):
+        r = self.repo()
         r.branch()
-        r.commit({"lib/dotted": "bar=1\n"})
-        self.assertScans(r.run("shellcheck"), "lib/dotted changed")
+        r.commit({"notes.txt": "#!/bin/sh\necho $1\n"})
+        self.assertScans(r.run("shellcheck"), "notes.txt changed")
 
-    def test_a_source_that_isnt_a_tracked_file_scans_shellcheck(self):
-        for name, path in (("outside", "/etc/profile"), ("missing", "lib/not-there"), ("parent", "../elsewhere")):
-            with self.subTest(source=name):
-                tmp = self.tmp / name
-                tmp.mkdir()
-                r = Repo(tmp, {"scripts/odd2.sh": f"#!/bin/bash\n. {path}\n"})
-                r.branch()
-                r.commit({"docs/guide.md": "changed\n"})
-                self.assertScans(r.run("shellcheck"), "can't be told")
+    def test_a_listed_kind_deleted_skips_shellcheck(self):
+        r = self.repo({"old.md": "gone soon\n"})
+        r.branch()
+        git(r.clone, "rm", "-q", "old.md")
+        git(r.clone, "commit", "-q", "-m", "remove")
+        self.assertSkips(r.run("shellcheck"))
+
+    def test_shellchecks_own_workflow_scans_shellcheck(self):
+        r = self.repo()
+        r.branch()
+        r.commit({".github/workflows/security-scan.yml": "on: push\n"})
+        self.assertScans(r.run("shellcheck"), "one of the check's own files")
 
     # --- what the history holds, and odd names ---
 
@@ -568,17 +563,6 @@ class PartialFailureTest(unittest.TestCase):
                 else:
                     self.assertRegex(out, ERROR_SCAN.format(check=re.escape(check)))
 
-    def test_a_failure_writing_out_a_tree_scans_shellcheck(self):
-        r = Repo(self.tmp)
-        r.branch()
-        r.commit({"docs/guide.md": "changed\n"})
-        for step in ("read-tree", "checkout-index"):
-            with self.subTest(step=step):
-                code, out, skipped = self.run_with_failing_git(r, "shellcheck", step)
-                self.assertEqual(code, 0, out)
-                self.assertFalse(skipped, out)
-                self.assertRegex(out, ERROR_SCAN.format(check="shellcheck"))
-
 
 class WiringTest(unittest.TestCase):
     """Each job skips its steps only on an explicit skip=true (spec 0003, R5, R9)."""
@@ -654,13 +638,26 @@ class ShellcheckRefusalTest(unittest.TestCase):
         self.assertIn("a shellcheck disable directive found", out)
         self.assertIn("lib/common", out)
 
-    def test_a_source_that_isnt_a_tracked_file_searches_every_text_file(self):
-        write(self.repo, "scripts/odd2.sh", "#!/bin/bash\n. lib/not-there\n")
-        write(self.repo, "docs/guide.md", "# shellcheck disable=SC2034\n")
+    def test_a_directive_in_a_file_of_an_unlisted_kind_fails(self):
+        write(self.repo, "app.conf", "# shellcheck disable=SC2034\n")
         code, out = self.scan()
-        self.assertNotIn("isn't a tracked text file", out)
-        self.assertIn("searching every text file", out)
+        self.assertEqual(code, 1, out)
         self.assertIn("a shellcheck disable directive found", out)
+        self.assertIn("app.conf", out)
+
+    def test_a_directive_in_a_listed_kind_with_a_shell_first_line_fails(self):
+        write(self.repo, "notes.txt", "#!/bin/sh\n# shellcheck disable=SC2034\nx=1\n")
+        code, out = self.scan()
+        self.assertEqual(code, 1, out)
+        self.assertIn("a shellcheck disable directive found", out)
+        self.assertIn("notes.txt", out)
+
+    def test_a_directive_in_shellchecks_own_workflow_fails(self):
+        write(self.repo, ".github/workflows/security-scan.yml", "# shellcheck disable=SC2034\non: push\n")
+        code, out = self.scan()
+        self.assertEqual(code, 1, out)
+        self.assertIn("a shellcheck disable directive found", out)
+        self.assertIn("security-scan.yml", out)
 
     def test_a_directive_in_a_file_sourced_at_a_second_level_fails(self):
         write(self.repo, "lib/common", ". lib/deeper\nx=1\n")
@@ -669,12 +666,14 @@ class ShellcheckRefusalTest(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("a shellcheck disable directive found", out)
         self.assertIn("lib/deeper", out)
-        self.assertNotIn("searching every text file", out)
 
-    def test_a_directive_in_markdown_is_not_searched(self):
-        write(self.repo, "docs/guide.md", "# shellcheck disable=SC2034\n")
-        code, out = self.scan()
-        self.assertNotIn("disable directive found", out)
+    def test_a_directive_in_a_listed_kind_is_not_searched(self):
+        for path in ("docs/guide.md", "notes.TXT", "config/plain.yaml"):
+            with self.subTest(path=path):
+                write(self.repo, path, "# shellcheck disable=SC2034\n")
+                code, out = self.scan()
+                self.assertNotIn("disable directive found", out)
+                (self.repo / path).unlink()
 
 
 if __name__ == "__main__":

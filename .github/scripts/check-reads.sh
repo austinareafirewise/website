@@ -29,6 +29,11 @@ actionlint_re='^\.github/workflows/[^/]+\.ya?ml$'
 # one from any folder (uses: ./path), so every action.yml counts.
 actionlint_loads_re='(^|/)action\.ya?ml$'
 shellcheck_re='\.(sh|bash)$'
+# Scripts can source a file of any name, which shellcheck follows, so it
+# counts as reading every file except these kinds, which can't be shell
+# (spec 0003, R3), unless the file's first line runs a shell. A script
+# that sources one of them is an accepted limit (spec 0003, Threat model).
+shellcheck_skip_re='\.(md|html?|css|m?js|cjs|py|ps1|json|ya?ml|toml|xml|png|jpe?g|gif|webp|avif|ico|svg|heic|heif|tiff?|bmp|mp3|m4a|wav|ogg|aac|flac|mp4|webm|mov|m4v|3gp|woff2?|ttf|otf|pdf|rtf|docx?|docm|xlsx?|xlsm|xlsb|xltx|pptx?|pptm|odt|ods|odp|pages|numbers|key|csv|tsv|eml|msg|zip|7z|rar|tar|gz|tgz|xz|bz2|txt|in)$|(^|/)\.git(ignore|attributes|keep)$'
 template_re='\.(ya?ml|json|template)$'           # cfn-lint and Checkov
 bandit_re='\.py$'
 zizmor_re='^\.github/(workflows/[^/]+|actions/[^/]+/action|dependabot)\.ya?ml$'
@@ -62,78 +67,6 @@ is_template() {
 # Text, decided by content (a NUL byte means binary, as git's own test),
 # never by .gitattributes.
 is_text_file() { [ "$(LC_ALL=C tr -dc '\000' < "$1" | head -c1 | wc -c)" -eq 0 ]; }
-
-# A `source` or `.` command later on its line: after ; & | ( { ! or a
-# keyword such as then or do. Its path isn't read; the line can't be told,
-# unless the match is inside single quotes, as in a jq program.
-later_source_re='([;&|({!]|(^|[[:space:]])(then|do|else|if|elif|while|until))[[:space:]]*(source|\.)[[:space:]]'
-
-# The files the given shell scripts source, which shellcheck follows
-# (--external-sources): each `# shellcheck source=PATH` directive, and each
-# line starting with `source` or `.` whose argument is a plain path. Paths
-# are relative to the top of the checkout, where the scan runs shellcheck,
-# with any leading ./ taken off. Prints one path a line. Returns 1 when what
-# a script reads can't be told: a `source` or `.` line with neither, a
-# source later on its line, or a path outside the checkout (absolute, or
-# with ..). Whether a path printed is a file the commit tracks is for the
-# caller to check.
-sourced_files() {  # script files (readable copies)...
-    local f line prev path quotes rc=0
-    for f in "$@"; do
-        prev=""
-        while IFS= read -r line || [ -n "$line" ]; do
-            path=""
-            if [[ "$line" =~ ^[[:space:]]*#[[:space:]]*shellcheck[[:space:]].*source=([^[:space:]]+) ]]; then
-                path="${BASH_REMATCH[1]}"
-                [ "$path" != /dev/null ] || path=""
-            elif [[ "$line" =~ ^[[:space:]]*(source|\.)[[:space:]]+([^[:space:];&|]+) ]]; then
-                path="${BASH_REMATCH[2]}"
-                if [[ "$prev" =~ shellcheck[[:space:]].*source= ]]; then path=""
-                elif [[ "$path" == *'$'* || "$path" == *'`'* ]]; then path=""; rc=1; fi
-                path="${path//[\"\']/}"
-            elif [[ ! "$line" =~ ^[[:space:]]*# && "$line" =~ $later_source_re ]]; then
-                # A source later on its line, unless inside single quotes
-                # (a jq program's ". as", say): an odd count of ' before it.
-                quotes="${line%%"${BASH_REMATCH[0]}"*}"
-                quotes="${quotes//[^\']/}"
-                [ $(( ${#quotes} % 2 )) -eq 1 ] || rc=1
-            fi
-            if [ -n "$path" ]; then
-                while [[ "$path" == ./* ]]; do path="${path#./}"; done
-                # Outside the repository, or above it: not a file it tracks.
-                if [[ "$path" == /* || "$path" == ../* || "$path" == */../* ]]; then rc=1
-                else printf '%s\n' "$path"; fi
-            fi
-            prev="$line"
-        done < "$f" || rc=1   # a script that can't be read can't be told
-    done
-    return "$rc"
-}
-
-# Every file the given scripts source, at every level: shellcheck follows a
-# sourced file's own sources too. Paths are relative to the folder given,
-# which holds the files as one commit has them, as are the scripts named.
-# Prints each sourced path once. Returns 1 when what is read can't be told:
-# sourced_files says so, or a source isn't a file in that folder.
-sourced_closure() {  # folder script...
-    local top="$1" path rc=0 out
-    shift
-    local -A seen=()
-    local -a todo=() next
-    for path in "$@"; do seen[$path]=1; todo+=("$top/$path"); done
-    while [ "${#todo[@]}" -gt 0 ]; do
-        out="$(sourced_files "${todo[@]}")" || rc=1
-        next=()
-        while IFS= read -r path; do
-            [ -n "$path" ] && [ -z "${seen[$path]:-}" ] || continue
-            seen[$path]=1
-            printf '%s\n' "$path"
-            if [ -f "$top/$path" ] && is_text_file "$top/$path"; then next+=("$top/$path"); else rc=1; fi
-        done <<< "$out"
-        todo=("${next[@]}")
-    done
-    return "$rc"
-}
 
 # A file of the check's own: its workflow, the scripts it runs, its
 # configuration, allow-lists, pinned versions, this file, and the decision.
@@ -169,9 +102,9 @@ in_list() {  # needle, list...
 
 # Whether the check reads this path. $2 is a readable copy of the file's
 # content, or empty when there is none to read (then a test by content
-# counts as true, so the answer errs toward scanning). For shellcheck, the
-# caller sets $sourced_set (an associative array) to the files scripts
-# source.
+# counts as true, so the answer errs toward scanning). The exception is a
+# file of a kind that can't be shell, which counts for shellcheck only
+# when its content is there to show a shell first line.
 check_reads() {  # check path [content-file]
     local check="$1" path="$2" content="${3:-}" hit=1
     shopt -s nocasematch
@@ -179,7 +112,10 @@ check_reads() {  # check path [content-file]
         actionlint)
             { [[ "$path" =~ $actionlint_re || "$path" =~ $actionlint_loads_re ]] || in_list "$path" "${actionlint_refused[@]}"; } && hit=0 ;;
         shellcheck)
-            { [[ "$path" =~ $shellcheck_re ]] || [ -n "${sourced_set[$path]:-}" ] || by_content "$content" is_shell; } && hit=0 ;;
+            # A script's name is never a skipped kind; said here so the scan's
+            # and the decision's names for a script stay one definition.
+            if [[ "$path" =~ $shellcheck_re || ! "$path" =~ $shellcheck_skip_re ]]; then hit=0
+            elif [ -n "$content" ] && is_text_file "$content" && is_shell "$content"; then hit=0; fi ;;
         cfn-lint|checkov)
             # A template's name with content that isn't text is counted: the
             # scan refuses such a file, so it must not be skipped.

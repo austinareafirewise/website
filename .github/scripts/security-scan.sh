@@ -72,7 +72,7 @@ refuse_file() {  # path...: config files the tool would pick up by itself
 shellcheck_disable='#[[:space:]]*shellcheck[[:space:]]([^#]*[[:space:]])?disable='
 
 # What each tool reads (its file names and tests, the configuration files
-# it refuses, the files shell scripts source), shared with scan-needed.sh,
+# it refuses, the kinds shellcheck skips), shared with scan-needed.sh,
 # which decides whether a push has anything new for it (spec 0003, R3).
 # shellcheck source=.github/scripts/check-reads.sh
 . "$root/.github/scripts/check-reads.sh"
@@ -464,24 +464,14 @@ EOF
 
   shellcheck)
     pick "$shellcheck_re" is_shell; targets=("${picked[@]}")
-    # Its disable directive is refused in the files shellcheck reads: the
-    # scripts and the files they source, at every level, which it follows.
-    # When a source can't be told, or isn't a tracked text file, in every text
-    # file, as before spec 0003.
-    told=""
-    if sourced_closure . "${targets[@]}" > "$work/sourced"; then told=1; fi
-    mapfile -t sourced < "$work/sourced"
-    declare -A seen_text=()
+    # Its disable directive is refused in every text file shellcheck reads
+    # (check-reads.sh: every file but kinds that can't be shell, unless its
+    # first line runs a shell) and in each of its own files.
     texts=()
-    for f in "${targets[@]}" "${sourced[@]}"; do
-        [ -n "${is_text[$f]:-}" ] || told=""
-        [ -n "${seen_text[$f]:-}" ] || texts+=("$f")
-        seen_text[$f]=1
+    for f in "${all_files[@]}"; do
+        [ -n "${is_text[$f]:-}" ] || continue
+        if check_reads shellcheck "$f" "$f" || is_own_file shellcheck "$f"; then texts+=("$f"); fi
     done
-    if [ -z "$told" ]; then
-        echo "a script sources a file that can't be told from the script: searching every text file"
-        texts=(); for f in "${all_files[@]}"; do [ -z "${is_text[$f]:-}" ] || texts+=("$f"); done
-    fi
     refuse "a shellcheck disable directive" "$shellcheck_disable" "${texts[@]}"
     need "${targets[@]}"
     cat > "$sample/t.sh" <<'EOF'

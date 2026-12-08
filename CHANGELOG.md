@@ -21,9 +21,10 @@ Work from before this file started is in the git history.
   is cancelled or replaced, in any of the three workflows. The
   Accessibility check pulls its browser image in a step after the decision
   (`.github/a11y/run-in-container.sh`) instead of at job set-up.
-  shellcheck's disable directive is now refused in the files shellcheck
-  reads and the files they source, at every level, not in every text file,
-  unless a source can't be placed. Tests in
+  shellcheck counts as reading every file except those of the kinds that
+  can't be shell in spec 0003's R3, as amended in #25 (unless a file's
+  first line runs a shell), and its disable directive is refused in those
+  files and its own, not in every text file. Tests in
   `scripts/tests/test_scan_needed.py`. CLAUDE.md gains the rule, and
   docs/08, both READMEs, CLAUDE.md's row 1, T6 and T71 say when each check
   scans, actionlint included for the local actions it loads. Spec 0003 is

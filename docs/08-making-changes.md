@@ -561,7 +561,7 @@ brings something new that it reads (§4.1; spec 0003):
 | Scanner | Scans when the push changes |
 | --- | --- |
 | actionlint | a workflow, any `action.yml` or `action.yaml` in any folder (a workflow can use a local action from anywhere, and actionlint checks the workflow's inputs against it), or a configuration file it would load by itself |
-| shellcheck | a shell script (by name or by its first line), or a file one sources, at any level; and always, when a source can't be placed (one later on its line, one written with a variable, one outside the checkout or not tracked) |
+| shellcheck | any file except those of kinds that can't be shell (Markdown, web pages, styles and their scripts, Python, PowerShell, JSON, YAML, TOML, XML, pictures, audio, video, fonts, documents, archives, `.txt` and `.in` lists, and git's `.gitignore`, `.gitattributes` and `.gitkeep`; the full list is in spec 0003's R3 and in `.github/scripts/check-reads.sh`); a file of those kinds still counts when its first line runs a shell. A script can source a file of any name, which shellcheck follows; until 2026-12-08 the files sourced were found from the scripts' own lines, which review kept finding ways to miss (spec 0003, as amended in #25). |
 | TruffleHog | anything: it reads every commit, even one that changes no file |
 | cfn-lint, Checkov | a CloudFormation template, a file named like one that isn't text (the scan refuses it), or a configuration file either would load |
 | Bandit | Python (by name or by its first line) |
