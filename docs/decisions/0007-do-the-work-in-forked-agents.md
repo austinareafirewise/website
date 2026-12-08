@@ -43,10 +43,11 @@ its work between itself and its agents?
 
 Chosen option: "Forks with the session's full context, the main session
 watching", because a fork starts with everything the session knows, so
-nothing is lost in a brief; independent steps can run side by side; and
-the main session, free of the work itself, can watch each fork's state
-file about every 15 seconds, report to the maintainer about once a
-minute, and start the next step as soon as one ends. Review rounds and
+nothing is lost in a brief. That is what sets it apart: fresh subagents
+also run side by side while the main session watches, but each knows
+only what its brief retells. The main session checks each fork's state
+file about every 15 seconds, reports to the maintainer about once a
+minute, and starts the next step as soon as one ends. Review rounds and
 checks of facts keep fresh subagents, as before. Commits and pushes stay
 with the main session, and a file two agents could both change is given to
 one. Quick things (a question, a read, a single edit) stay in the main
@@ -88,6 +89,7 @@ here use.
 
 - Good, because each brief is small and cheap to run, and its agent's
   view is independent, as review needs.
+- Good, because they too run in parallel while the main session watches.
 - Bad, because the brief must retell what the session knows, and what it
   leaves out the agent doesn't know.
 
