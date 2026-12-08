@@ -360,12 +360,13 @@ every review round a settled yardstick.
     accepted ADR, an approved spec, or the CHANGELOG.md entry of the
     change that retired it); with no recorded reason, the change isn't a
     correction. Nor is one whose sources disagree with each other.
-  - *Its pull request* names, for each change, its source. Besides its
-    corrections it holds only its own new CHANGELOG.md entry; the removal
-    of the TODO.md rows it closes, with the changes to other rows that
-    needs; the TODO.md items and lessons it turns up, each as a commit
-    touching only that file; and any commit brought in under Nothing
-    waits outside the repository. It gets a check of its factual claims
+  - *Its pull request* names, for each change, its source, in its
+    description; that takes the place of a scope and threat model. Besides
+    its corrections it holds only its own new CHANGELOG.md entry; the
+    removal of the TODO.md rows it closes, with the changes to other rows
+    that needs; the TODO.md items and lessons it turns up, each as a commit
+    touching only that file; and any commit brought in under Nothing waits
+    outside the repository. It gets a check of its factual claims
     (`docs/reviewing/fact-check.md`) instead of review rounds, and the
     maintainer's approval like any other pull request.
   - *The check* confirms, for each change, that its source says what the
@@ -545,8 +546,9 @@ converging, and a person decides. A few kinds get a check of their factual
 claims instead ([When to stop](#when-to-stop)): a correction ([Specifying
 a change](#specifying-a-change)); a pull request that changes only TODO.md
 and its changelog entry; a change to an approved spec that only corrects
-its wording or facts, or adds the details it held back; a spec merged as
-*withdrawn*; and an ADR merged as *rejected*.
+its wording or facts, or adds the details it held back; the spec an urgent
+fix owes, recording what was built; a spec merged as *withdrawn*; and an
+ADR merged as *rejected*.
 
 ### Before the first round: scope and threat model
 

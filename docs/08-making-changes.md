@@ -60,7 +60,8 @@ make it one line with the date on hover" is a better instruction than "edit
 knows what the site is supposed to look like.
 
 For every change apart from a few kinds CLAUDE.md lists (a typo or wording
-fix that changes no meaning, a revert, a TODO.md-only update and a few
+fix that changes no meaning, a revert, a TODO.md-only update, a correction
+that brings a document's prose into line with what it describes, and a few
 more), the session doesn't start on the code.
 It first writes a **spec** — what the change must do, what it guards
 against, and what it leaves out — in `docs/specs/`, and asks you every

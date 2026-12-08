@@ -6,8 +6,8 @@ to stop"). Used after the "Done" round, for the lessons, TODO.md updates
 and other commits pushed after it; for a pull request that needs only a
 check of facts (a correction, CLAUDE.md "Specifying a change"; one that
 changes only TODO.md and its changelog entry; a change to a spec that only
-corrects wording or facts; a spec merged as withdrawn; an ADR merged as
-rejected); and to re-check what an earlier check found wrong. Copy it
+corrects wording or facts; the spec an urgent fix owes, recording what was
+built; a spec merged as withdrawn; an ADR merged as rejected); and to re-check what an earlier check found wrong. Copy it
 to .claude/state/<work>/factcheck-brief<-N>.md, fill in every
 <placeholder>, delete these comments, and give it to a fresh subagent (not
 a fork). Unlike a review round, a check of facts has no cap.
@@ -32,7 +32,8 @@ settle. Don't review design, wording or completeness.
   pull requests they describe.>
 
 <If the pull request is a correction, keep the next section with its text
-unchanged; otherwise delete it.>
+unchanged, and list under "What to check" each change with the source the
+pull request names for it; otherwise delete the section.>
 
 ## This pull request is a correction
 
@@ -40,9 +41,10 @@ It is checked only by you, so for it you do two more things, besides the
 factual claims, and here the line above about design doesn't apply. The
 rule is CLAUDE.md's "Specifying a change", under "A correction".
 
-- **Each change against its source.** The pull request names a source for
-  each change; confirm that the source says what the corrected text now
-  says.
+- **Each change against its source.** The source the pull request names
+  for each change is listed under "What to check". Confirm that it is a
+  source as CLAUDE.md defines one, and that it says what the corrected
+  text now says.
 - **Report every change that does more than correct:** one that changes
   a rule, requirement or principle where it is set; adds guidance the
   source doesn't give; follows a source that looks wrong; rests on sources
