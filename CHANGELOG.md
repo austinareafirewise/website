@@ -31,10 +31,13 @@ Work from before this file started is in the git history.
   now *implemented*. Also records the Monitor and TaskStop tools in
   `docs/claude-code-setup.md`, and adds T108 (name spec and ADR files by
   their kind), as the maintainer asked, brings T43's estimate of Actions
-  minutes up to date, and adds T110 and T111 from its review. T109
-  (TruffleHog to skip a push whose commits change no file), added during
-  its review, is removed: #25 found TruffleHog reads commit messages too,
-  so it keeps scanning every push with a commit.
+  minutes up to date, adds T110 and T111 from its review and T113 (work
+  through forked agents) as the maintainer decided, and adds lessons to
+  CLAUDE.md from its review (shell, git, Semgrep, shellcheck, and running
+  long work where it can be watched). T109 (TruffleHog to skip a push
+  whose commits change no file), added during its review, is removed: #25
+  found TruffleHog reads commit messages too, so it keeps scanning every
+  push with a commit.
 - **Amend spec 0003: what shellcheck reads**
   ([#25](https://github.com/austinareafirewise/website/pull/25)). As the
   maintainer decided while #24 built spec 0003, the spec now has
