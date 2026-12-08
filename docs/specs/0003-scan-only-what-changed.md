@@ -1,6 +1,6 @@
 # Spec 0003: Scan only what changed
 
-- **Status:** draft
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-08 (TODO.md, T106)
 - **Decisions** (all by the maintainer, 2026-12-08):
   - No CI check scans when there is nothing new for it to scan. This
