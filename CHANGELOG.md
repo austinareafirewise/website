@@ -8,6 +8,19 @@ Work from before this file started is in the git history.
 
 ## 2026-12-08
 
+- **Amend spec 0003: what shellcheck reads; TruffleHog skips pushes with no
+  changed file**
+  ([#25](https://github.com/austinareafirewise/website/pull/25)). Two
+  changes the maintainer decided while #24 built spec 0003. shellcheck
+  now counts as reading every file except those of a listed set of kinds
+  that can't be shell (Markdown, web pages, Python, data and
+  configuration, pictures, audio, PDFs and Office files), instead of the
+  files the scripts source, which three review rounds of #24 each found
+  a way to miss (R3); a script that sources a file of a listed kind is an
+  accepted limit. TruffleHog, which reads what commits change and not
+  their messages, scans only when a commit changes a file, while
+  gitleaks still scans every commit (R6), and TruffleHog joins the
+  weekly full run (R8). Built in #24 (T109).
 - **Spec 0003: scan only what changed**
   ([#23](https://github.com/austinareafirewise/website/pull/23)). Specifies
   T106: no CI check scans when there is nothing new for it to scan, as the

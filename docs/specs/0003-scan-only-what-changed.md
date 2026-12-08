@@ -1,7 +1,10 @@
 # Spec 0003: Scan only what changed
 
 - **Status:** approved
-- **Asked for by:** the maintainer, 2026-12-08 (TODO.md, T106)
+- **Asked for by:** the maintainer, 2026-12-08 (TODO.md, T106); amended
+  at the maintainer's request the same day, for shellcheck (R3) after
+  review round 4 of the pull request building this spec (#24), and for
+  TruffleHog (R6, R8; TODO.md, T109, added in #24)
 - **Decisions** (all by the maintainer, 2026-12-08):
   - No CI check scans when there is nothing new for it to scan. This
     applies to every check, today's and any added later, and the rule
@@ -27,6 +30,22 @@
   - shellcheck searches for its disable directive only in the files it
     reads, so it skips when no shell script has changed (the maintainer,
     during round 5).
+  - Which files shellcheck reads is decided by kind, not by reading the
+    scripts: it skips only when every changed file is of a listed kind
+    that can't be shell, and any other file counts (the maintainer, after
+    review round 4 of #24). The list is the broad one R3 gives. Until
+    this amendment, the files a script sources were found from its
+    `source` and `.` lines; each of three review rounds of #24 found a
+    way that missed one (a source after `&&`, one two levels down, an
+    apostrophe inside double quotes), so the rule now rests on what can't
+    be shell instead.
+  - A script that sources a file of a listed kind is an accepted limit
+    (the maintainer, 2026-12-08; see Threat model).
+  - Commit messages still get a secrets check: gitleaks scans every
+    commit. TruffleHog, which reads what commits change and not their
+    messages, scans only when a commit changes a file (the maintainer,
+    during review of #24; T109). The amendment of R3 and of R6 and R8
+    goes in one pull request (the maintainer, 2026-12-08).
 
 ## Problem
 
@@ -105,17 +124,37 @@ check: how a reviewer tells it is met.
   refuses or searches for a way of silencing it: a configuration file the
   tool would load by itself (`refuse_file` in
   `.github/scripts/security-scan.sh`) and every file a `refuse` reads.
-  shellcheck's search for its disable directive covers only the files
-  shellcheck reads: shell scripts (by extension or first line) and the
+  shellcheck reads shell scripts (by extension or first line) and the
   files they source, which it follows (`--external-sources`; it reads no
-  settings file, `--norc`). The sourced files are found on each run from
-  the scripts themselves (their `source` and `.` lines, and their
-  `# shellcheck source=` directives), never kept as a list; a source
-  that can't be resolved to a tracked file is a can't-tell case (R4).
-  Today these are `.githooks/file-types` and `.github/scan/tools.env`.
-  Today it
-  covers every tracked text file, so it would scan whenever any text
-  file changed, a Markdown file included. zizmor searches text files
+  settings file, `--norc`); a script can source a file of any name
+  (today `.githooks/file-types` and `.github/scan/tools.env`). So
+  shellcheck counts as reading every file except those of a fixed list
+  of kinds that can't be shell, named by extension with case ignored:
+  - Markdown: `.md`;
+  - web pages, styles and their scripts: `.html`, `.htm`, `.css`,
+    `.js`, `.mjs`, `.cjs`;
+  - other languages: `.py`, `.ps1`;
+  - data and configuration: `.json`, `.yml`, `.yaml`, `.toml`, `.xml`;
+  - pictures: `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.avif`,
+    `.ico`, `.svg`, `.heic`, `.heif`, `.tif`, `.tiff`, `.bmp`;
+  - audio: `.mp3`, `.m4a`, `.wav`, `.ogg`, `.aac`, `.flac`;
+  - PDFs and Office files: `.pdf`, `.doc`, `.docx`, `.xls`, `.xlsx`,
+    `.ppt`, `.pptx`, `.odt`, `.ods`, `.odp`.
+
+  A file with no extension, or with any extension not listed (`.sh`,
+  `.bash`, `.env`, `.in` and `.txt` among them), counts as one
+  shellcheck reads, and so does each of shellcheck's own files (its
+  workflow, scripts and pinned versions, above), whatever its kind. Its
+  search for its disable directive covers every tracked text file it
+  reads in this sense, so the search and the decision share one
+  definition. Until this amendment (2026-12-08), the
+  files a script sources were found on each run from the scripts'
+  `source` and `.` lines and `# shellcheck source=` directives, and a
+  source that couldn't be resolved was a can't-tell case (R4); the
+  first decision bullets above say why that changed. Before this spec,
+  the search covered every tracked text file, so shellcheck would have
+  scanned whenever any text file changed, a Markdown file included.
+  zizmor searches text files
   under `.github/` for its ignore comment, so it scans when one changes.
   A check reads every file its scan can load, not only those
   it lists: the Accessibility check lists the pages (`.html` under
@@ -129,9 +168,10 @@ check: how a reviewer tells it is met.
     each check's own files, and each file a check refuses, and sees the
     check scan; for the Accessibility check, a change to a style sheet
     under `src/` and one to a training lesson each scan; for shellcheck,
-    a disable directive in a file a script sources, without an extension,
-    still fails it, and a change to that file scans; so does a change to
-    a file that a script newly starts to source, alone, in a later push.
+    a change only to files of the listed kinds skips, whatever their
+    case (`README.MD` included); a change to a file with no extension,
+    or with an extension not listed, scans; and a disable directive in a
+    file without an extension that a script sources still fails it.
 - **R4. When it can't tell, it scans.** Any failure to establish the base
   or the files between it and the commit (the base can't be fetched or
   found, the history is shallow, `main` was rewritten so the old commit
@@ -153,11 +193,23 @@ check: how a reviewer tells it is met.
     line, and no image pulled; each skipped job takes under a minute.
 - **R6. Every check.** The rule covers each job of **Security scan**
   (required or not), the Accessibility check and **Check for secrets**.
-  The secrets checks read every commit and every file, so any push with a
-  commit has something new for them; they never skip such a push. A
-  check with no definition (R3) scans every time.
+  gitleaks (**Check for secrets**) reads every commit, its message
+  included, so any push with a commit has something new for it; it never
+  skips such a push. TruffleHog (`trufflehog (gate)`, in **Security
+  scan**) reads every file a commit changes, but not commit messages, so
+  it scans when any commit between the base and the push's commit changes
+  a file (R2), and otherwise skips like any other check: a push whose
+  commits change no file (made with `git commit --allow-empty`, say)
+  gives it nothing new. Until this amendment (2026-12-08), TruffleHog,
+  like gitleaks, never skipped a push with a commit; the maintainer
+  decided it should skip when it has nothing to read, as every other
+  scanner does, while gitleaks keeps the commit messages checked. A check
+  with no definition (R3) scans every time.
   - *Check:* reading the workflows shows the decision in front of every
-    check, and a check without a definition takes the full-scan path.
+    check, and a check without a definition takes the full-scan path; a
+    test shows a push of one commit that changes no file scanning
+    gitleaks and skipping TruffleHog, and one that changes any file
+    scanning both.
 - **R7. No run on `main` is cancelled.** Each run on `main` reads only
   what its own push brought (R2), so every push to `main` gets a run of
   every check of its own, which no later push or scheduled run cancels,
@@ -169,14 +221,17 @@ check: how a reviewer tells it is met.
     reading the three workflows shows it.
 - **R8. A weekly full run.** Once a week, every check that can skip
   runs in full on `main` (a scheduled run), whatever changed. Its
-  failure shows on `main` like any other. The secrets checks, which
-  never skip a push with a commit (R6), are left as they are. GitHub
+  failure shows on `main` like any other. gitleaks, which never skips a
+  push with a commit (R6), is left as it is; TruffleHog, which can now
+  skip (R6), is one of the checks the weekly run scans in full. Until
+  this amendment (2026-12-08), R8 left both secrets checks as they were,
+  as neither could skip. GitHub
   turns off a public repository's scheduled workflows after 60 days with
   no activity in it; docs/08 §4.3 says so, how to tell, and how to turn
   them back on.
   - *Check:* **Security scan** and the Accessibility check each have a
     weekly schedule, and the decision treats a scheduled run as "scan in
-    full" (R2).
+    full" (R2), TruffleHog's included.
 - **R9. Tests.** The decision has tests, run on the maintainer's computer
   with the other tests of `scripts/`, in throwaway repositories, that show
   for each check: a change only to files it doesn't read skips; a change
@@ -210,6 +265,15 @@ passes. Each of these must end in a scan, not a skip (R2 to R9). A
 deliberate attacker is out of scope: a branch can already change the
 checks that judge it (CLAUDE.md, "A branch runs its own copy of the
 checks"), and this change gives no new way to do so.
+
+One limit is accepted (the maintainer, 2026-12-08): a shell script that
+sources a file of a kind on shellcheck's list (R3), such as `. config.yml`.
+shellcheck follows that file when it scans, but a push that changes only
+that file skips shellcheck, and the search for the disable directive
+leaves it out. No script here does so, and sourcing Markdown, YAML or
+Python from a shell script isn't an honest mistake anyone here is
+likely to make. Guarding against it would mean reading the scripts'
+sources again, the approach this amendment gives up (R3).
 
 ## Principles and rules touched
 
@@ -274,6 +338,15 @@ stands"); docs/08 §4.1, §4.3, §4.4 and §5; `.github/scan/README.md`;
 `.github/a11y/README.md`; CHANGELOG.md; TODO.md (T106 removed, and T6
 and T71 brought in line); this spec's status.
 
+In the pull request that amends it (2026-12-08): this spec and
+CHANGELOG.md. The building pull request (#24) then also changes, for the
+amendment: `.github/scripts/check-reads.sh` and `scan-needed.sh` (what
+shellcheck reads, and TruffleHog's decision),
+`.github/scripts/security-scan.sh` (the search for shellcheck's disable
+directive), the tests in
+`scripts/tests/`, docs/08 §4.1 and §4.3, `.github/scan/README.md`, and
+TODO.md (T109 removed).
+
 ## Test plan
 
 - R2, R3, R4, R9: the tests in throwaway repositories, one per case, each
@@ -281,7 +354,9 @@ and T71 brought in line); this spec's status.
   reason it tests.
 - R5, R6: a pull request changing only Markdown outside `src/` shows
   every check but the secrets checks, and zizmor when the file is under
-  `.github/`, skipping, each with its line; a push changing one
+  `.github/`, skipping, each with its line; a push of one commit that
+  changes no file shows gitleaks scanning and every other check
+  skipping; a push changing one
   CloudFormation template shows cfn-lint, Checkov, Semgrep (which reads
   YAML) and the secrets checks scanning, and the others not.
 - R8: a run started by hand (treated like the weekly run) scans
