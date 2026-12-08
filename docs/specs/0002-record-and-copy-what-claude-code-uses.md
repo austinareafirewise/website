@@ -167,22 +167,26 @@ used whenever one might apply and that they override default behaviour.
 - **R4. The memory moved.** Auto-memory points at `.claude/state/memory/`
   in the main checkout, which git already ignores. Claude Code shares one
   memory folder across a repository's worktrees by default
-  (code.claude.com, read 2026-12-07), and this keeps that: in the main
-  checkout and in each of its worktrees, `scripts/setup-claude-memory.py`
-  writes the absolute path of the main checkout's `.claude/state/memory/`
-  (the main checkout being the folder holding the shared git directory,
-  `git rev-parse --git-common-dir`) into that folder's untracked
+  (code.claude.com, read 2026-12-07), and this keeps that.
+  `scripts/setup-claude-memory.py`, run from the main checkout or any of
+  its worktrees, finds the main checkout (the folder holding the shared
+  git directory, `git rev-parse --git-common-dir`) and writes the absolute
+  path of its `.claude/state/memory/` into its untracked
   `.claude/settings.local.json`, since Claude Code takes only an absolute
   path or one starting `~/` for `autoMemoryDirectory`. It leaves any other
-  key there as it is. The document says to run it once in each checkout
-  and each worktree, and that a worktree where it hasn't been run keeps
-  Claude Code's default memory folder. The
+  key there as it is, and writes nothing in a worktree: from v2.1.211,
+  Claude Code reads a worktree's local settings from the main checkout's
+  file (code.claude.com, settings, read 2026-12-07). The document says to
+  run it once in each clone, and that Claude Code v2.1.211 or later is
+  needed for its worktrees to share the setting; an earlier version reads
+  each worktree's own file, so a worktree there keeps Claude Code's
+  default memory folder. The
   notes in the old folder under `~/.claude/projects/` are copied to the new
   one, and the old folder's notes are removed only with the maintainer's
   OK.
   - *Check:* in a new session in the main checkout, and in one in a
-    worktree of it after the script has run there, a memory written lands
-    in the main checkout's `.claude/state/memory/`; the new folder holds every note the old one
+    worktree of it, a memory written lands in the main checkout's
+    `.claude/state/memory/`; the new folder holds every note the old one
     held (by name and content); `git check-ignore` reports
     `.claude/settings.local.json` and `.claude/state/memory/x.md` as
     ignored; the pull request's description says what became of the old
@@ -191,8 +195,10 @@ used whenever one might apply and that they override default behaviour.
 - **R5. The check at the start of every development cycle.**
   `scripts/check-claude-setup.py`, read-only, checks and reports:
   - each copy in `.claude/skills/` and `vendor/claude/` against its
-    record's blob SHAs: a file changed, missing or not recorded is a
-    difference;
+    record's blob SHAs, the records being `.claude/skills/SENIORGATE.md`
+    and each `vendor/claude/<SOURCE>.md`: a file changed, missing or not
+    recorded is a difference. The record files themselves aren't copies,
+    and aren't counted as files not recorded;
   - every plugin installed in the desktop app's two plugin places
     (Design), with R1's fields, against the document's list: one added,
     removed or at another version, or with a hook added, removed or
@@ -207,18 +213,22 @@ used whenever one might apply and that they override default behaviour.
     this repository's sessions, from Claude Code's session transcripts
     under `~/.claude/projects/`, against the document: one used but not
     recorded is a difference. It reads the transcript folder for this
-    checkout and for each of its git worktrees (`git worktree list`), and
-    prints which folders it read; transcripts from paths no longer in use
-    aren't read, and the document says so;
-  - `.claude/settings.local.json`: an `autoMemoryDirectory` missing, or
-    other than the main checkout's `.claude/state/memory/` (as R4 finds
-    it), is a difference, whether the script runs in the main checkout or
-    in a worktree.
+    checkout and for each of its git worktrees (`git worktree list`),
+    subagents' transcripts included (in each session's `subagents/`
+    folder), and prints which folders it read; transcripts from paths no
+    longer in use aren't read, and the document says so, and that Claude
+    Code deletes subagents' transcripts after 30 days by default, so their
+    usage is seen only that far back;
+  - the main checkout's `.claude/settings.local.json` (as R4 finds it,
+    whether the script runs in the main checkout or in a worktree): an
+    `autoMemoryDirectory` missing, or other than the main checkout's
+    `.claude/state/memory/`, is a difference.
 
   It exits 0 only when it has looked at all of the above and found no
   difference, 1 when it finds one, and 2, with its own message, when it
-  can't look (either plugin place empty, a manifest or transcript it
-  can't parse, no transcripts found, not macOS). Its output holds no
+  can't look (either plugin place empty, a manifest, transcript or record
+  file it can't parse, a record file missing, no transcripts found, not
+  macOS). Its output holds no
   absolute path, no user name, no email address and nothing from a
   transcript but the names it counts. It reads hooks and MCP servers only
   from a plugin's manifest and its top-level `hooks/hooks.json` and
@@ -228,13 +238,16 @@ used whenever one might apply and that they override default behaviour.
   changed, a missing and an extra copied file; a plugin in a session's
   working folder (ignored); a hook added to a plugin, one changed, and a
   file outside `hooks/` changed in a plugin with hooks (1 each); run in a
-  worktree whose setting names the main checkout's folder (0) and one
-  whose setting names its own (1);
+  worktree, the main checkout's setting read (0 when it is right, 1 when
+  it isn't);
   a built-in plugin id not in the document (1); transcripts in a
-  worktree's folder (read, and named in the output); one plugin place
+  worktree's folder (read, and named in the output); a tool used only in
+  a subagent's transcript (read, and a difference when not recorded); one
+  plugin place
   empty (2); a manifest with no
   version or author ("none given"); an author with an email address (not
-  printed); an unparsable manifest (2); a transcript line that isn't JSON
+  printed); an unparsable manifest (2); a record file missing, and one
+  whose table can't be read (2 each); a transcript line that isn't JSON
   (2); no transcripts (2).
   - *Check:* run the tests: each passes, and each failing case fails with
     its own message and exit code; run the script on the maintainer's
@@ -260,12 +273,18 @@ used whenever one might apply and that they override default behaviour.
   - the memory setting missing or wrong: `scripts/setup-claude-memory.py`
     is run again; nothing is committed.
 
-  CLAUDE.md's list of the files a carry-over commit may touch gains
+  A pull request that brings in a new reference copy, or a new pin of
+  one, builds against this spec's R2: like any implementation pull
+  request, it names spec 0002 and R2, and its reviewers get them as their
+  yardstick, so it needs no spec of its own and no new exception in
+  CLAUDE.md or spec 0001. The document says so where it says how a copy
+  is added or re-pinned. CLAUDE.md's list of the files a carry-over commit may touch gains
   `docs/claude-code-setup.md`. On another developer's computer the script
   is run and its differences are reported to the maintainer, not
   recorded.
   - *Check:* read CLAUDE.md, docs/08 §2.3 and the document for these
-    steps, one for each kind of difference.
+    steps, one for each kind of difference, and for how a pull request
+    adding or re-pinning a copy names spec 0002 and R2.
 
 - **R7. Links and records.** `docs/08-making-changes.md` §1 and
   `docs/README.md` link the document, and it names the record files.
@@ -322,7 +341,8 @@ as a session's working folders, counts as installed. Plugins built into
 the app have no files there; their ids (`<name>@builtin`) are in
 `~/.claude.json`'s `pluginUsage`. Claude Code keeps each checkout's
 session transcripts as `.jsonl` files under `~/.claude/projects/`, in a
-folder named from the checkout's path. None of these layouts is
+folder named from the checkout's path, with each session's subagents'
+transcripts one level down, in `<session>/subagents/`. None of these layouts is
 documented by Anthropic, so the script says it can't look, rather than
 reporting nothing, when one isn't as expected. The `claude` command isn't
 installed on the maintainer's computer, so the script reads these files
