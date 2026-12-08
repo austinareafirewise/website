@@ -63,7 +63,8 @@ comes the same way (T93).
 ### Confirmation
 
 No workflow uploads to, and no GitHub App installed on the repository is,
-a hosted code-quality or coverage service; a pull request that adds one
+a hosted code-quality or coverage service (an organization owner checks
+the installed apps, which only an owner can list); a pull request that adds one
 needs an ADR superseding this one. Reviewers treat one added without
 that as a should-fix finding (CLAUDE.md, "Recording decisions").
 

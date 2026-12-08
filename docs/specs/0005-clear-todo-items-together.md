@@ -27,7 +27,7 @@
     - A spec's details file becomes
       `.claude/state/specs/SPEC-NNNN-details.md` (R3).
     - T116 is built against spec 0003's R1 and R8, with no change to a
-      spec.
+      spec (R9).
     - Why each ruleset setting in docs/08 §2.4 is on (R6): restrict
       creations and restrict deletions, so `main` can't be replaced or
       removed; block force pushes, so history on `main` isn't
@@ -83,7 +83,8 @@ ADRs are kept or how pull requests are written:
   reason beyond habit; where a rule keeps work apart for a reason of its
   own, it stays, and says so.
 - **G3.** A spec's or ADR's file name says which it is.
-- **G4.** Every spec says which of its checks can only be seen after the
+- **G4.** Every spec written, and every requirement added or amended,
+  from now on says which of its checks can only be seen after the
   merge, and where that evidence goes.
 - **G5.** Every pull request description starts from the sections
   CLAUDE.md asks for.
@@ -98,10 +99,8 @@ ADRs are kept or how pull requests are written:
 - Changing that a spec merges before its code (spec 0001, R8), or that
   a new reference copy or pin is read in full in a pull request without
   other work (spec 0002, R2 and R6).
-- Changing CLAUDE.md's weekly-run rule (T116): spec 0003's R1 already
-  requires CLAUDE.md to state R8's weekly run, so the building pull
-  request brings the rule into line with spec 0003, naming it, without a
-  change to any spec.
+- Changing spec 0003: CLAUDE.md's weekly-run rule (T116) is brought
+  into line with it as it stands (R9).
 - The ADRs for decisions made before spec 0001 (T90).
 - Renaming anything but spec and ADR files, or changing how specs and
   ADRs are numbered, titled or referred to in prose ("spec 0001", "ADR
@@ -112,11 +111,15 @@ ADRs are kept or how pull requests are written:
 - **R1. Clear items together.** CLAUDE.md's "Tracking work" says that a
   pull request takes on as many TODO.md items as share its files or
   rules, and that its spec or scope statement names each one it clears,
+  where an item shares them when its change falls within the pull
+  request's spec or scope, or touches the same passage or rule (not
+  merely the same file); an item that needs a spec of its own waits for
+  it,
   by ID; an item is never folded into a pull request whose spec or
   scope doesn't name it, as the standard already says, since that hides
   it from its review. Its bullet on choosing what to do next says that,
   having chosen the item at the top, the session gathers the items that
-  share its files or rules. It points to ADR 0008.
+  share them. It points to ADR 0008.
   - *Check:* "Tracking work" says each of these and points to ADR 0008.
     Seen in the repository as the pull request leaves it.
 - **R2. The other rules that ask for a pull request of its own.** Each
@@ -160,7 +163,10 @@ ADRs are kept or how pull requests are written:
     spec 0001's 2026-12-07 decisions, its 2026-12-08 decision for this
     pull request, its note on the later change to R4 and that change's
     rollback, and "Until …" notes.
-  - *Not a rule:* this spec and ADR 0008, which quote the old rule.
+  - *Not a rule:* this spec and ADR 0008, which quote the old rule, and
+    text that quotes it as history: the lesson "Clear as many TODO.md
+    items in one pull request as it can carry" as rewritten, and the
+    notes R7 adds.
   - *Not about how work is split into pull requests:* uses such as a
     spec's "own pull request" that sets its status (spec 0001, R2) and
     docs/08's "approve your own pull request".
@@ -224,8 +230,9 @@ ADRs are kept or how pull requests are written:
     description and in order, each of the template's headings that
     applies to it, which that pull request records in its description.
 - **R6. Why each ruleset setting is on.** docs/08 §2.4 says, for each
-  setting it lists, why it is on, with the reasons the maintainer gave
-  (Decisions). It also lists the setting the live ruleset has and §2.4
+  rule and setting it lists, why it is on, with the reasons the
+  maintainer gave (Decisions); the ruleset's target (`main`) and its
+  enforcement (Active) are stated as facts, with no reason. It also lists the setting the live ruleset has and §2.4
   leaves out, an extra approval required for changes no one is
   attributed with (`require_extra_approval_for_unattributed_changes`),
   with its reason (Decisions). It says how a branch that has
@@ -233,21 +240,44 @@ ADRs are kept or how pull requests are written:
   with no force-push, as CLAUDE.md's lesson "A push runs the workflows in
   the pushed commit" says.
   - *Check:* each setting in §2.4, the one added included, has its
-    reason, matching Decisions, and §2.4 says how a branch is brought up to date. Seen in the
-    repository as the pull request leaves it.
+    reason, matching Decisions, and §2.4 says how a branch is brought
+    up to date. Seen in the repository as the pull request leaves it.
 - **R7. What came before.** Each rule R1 to R4 changes says what was done
-  before and why it changed, as "Keeping the documents right" asks:
-  until the pull request that builds this spec (dated the day the text
-  is written), a pull request took on one TODO.md item, and spec and
-  ADR files were named `NNNN-<slug>.md`.
-  - *Check:* the text says so, with that date. Seen in the repository as
-    the pull request leaves it.
+  before and why it changed, as "Keeping the documents right" asks,
+  dated as the pull request that builds this spec (the day the text is
+  written). The practices retired are: one TODO.md item a pull request
+  (R1, R2); a spec always merging in a pull request of its own, where
+  now several specs and ADRs may share one (spec 0001, R8; R2); the
+  spec template not asking when a check can be seen (R4); and spec and
+  ADR files named `NNNN-<slug>.md`, and the details file
+  `NNNN-details.md` (R3).
+  - *Check:* each changed rule says what came before and why, with that
+    date, for each practice listed. Seen in the repository as the pull
+    request leaves it.
 - **R8. Records.** TODO.md loses each item the building pull request
   clears (T69, T94, T97, T101, T105, T108, T115, T116, T117 and T118),
-  and its CHANGELOG.md entry names them; docs/08 §2.2 and §2.3,
+  and its CHANGELOG.md entry names them. T55, T100 and T110 stay out,
+  though the build touches their files: T55 (commands moved into
+  scripts) and T110 (a fix in the exiftool job's code) each need a spec
+  of their own, and T100 changes a passage of `docs/claude-code-setup.md`
+  that none of these requirements change. docs/08 §2.2 and §2.3,
   and `docs/reviewing/README.md`, say nothing out of step with R1 or R2.
   - *Check:* the rows are gone; the entry names them; the two documents
     read in step. Seen in the repository as the pull request leaves it.
+
+- **R9. The weekly run, as spec 0003 sets it.** CLAUDE.md's ground rule
+  "No check scans when there is nothing new for it to scan" states the
+  weekly full run as spec 0003's R8 has it, since a spec is where the
+  rule is set: every check that can skip runs in full once a week on
+  `main`, while the secrets checks, which never skip a push with a
+  commit (spec 0003, R6), are left as they are, so `gitleaks` (**Check
+  for secrets**) has no weekly run. It points to spec 0003.
+  - *Check:* the ground rule says so and points to spec 0003; it agrees
+    with spec 0003's R6 and R8, and with the workflows' schedules
+    (`.github/workflows/secrets-scan.yml` has none;
+    `.github/workflows/security-scan.yml`'s weekly run includes
+    `trufflehog (gate)`). Seen in the repository as the pull request
+    leaves it.
 
 ## Threat model
 
@@ -261,7 +291,9 @@ needs.
 
 None of the principles' own terms; "How the website is run" changes only
 in how a gap is closed (R2). In CLAUDE.md: the standard (R2); "Tracking
-work" (R1); "Nothing waits outside the repository" (R2); "Specifying a
+work" (R1); the ground rule "No check scans when there is nothing new
+for it to scan" (R9); "Nothing waits outside the repository" (R2);
+"Specifying a
 change" and "Recording decisions" (R2, R3); "Reviewing a pull request",
 step 2 (R2); "Keeping state on local disk" (R5); "Keeping the documents
 right" (R3, R7); the lessons "Clear
@@ -279,8 +311,10 @@ doesn't rely on it.
 
 The pull request that builds this spec also builds the requirements this
 pull request amends or adds in other specs: spec 0001's R1, R3, R4,
-R5, R8, R14, R17, R18 and R19; spec 0002's R5, R6 and R8; and spec 0004's R1, R5
-and R7. Its reviewers get those specs as their yardstick too.
+R5, R8, R14, R17, R18 and R19; spec 0002's R5, R6 and R8; and spec
+0004's R1, R5 and R7. It also builds against spec 0003's R1 and R8, which
+are not changed (R9). Its reviewers get those specs as their yardstick
+too.
 
 The renames are one commit that only moves files, so git's rename
 detection keeps each file's history; links are updated in the commits
