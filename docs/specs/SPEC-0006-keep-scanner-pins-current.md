@@ -100,7 +100,17 @@ as `# via -r checkov.in` (T132).
   - Pre-releases are skipped (PEP 440 pre-releases and development
     releases on PyPI; releases marked `prerelease` or `draft` on GitHub),
     and so are yanked releases.
-  - It finds the pins by reading the files named above, where a pin is:
+  - *Newest*, here and in R3, means the highest version among the
+    releases left, by the source's own ordering (PEP 440 on PyPI; the
+    tag's version on GitHub and CPAN), not by upload time.
+  - A pin that isn't itself such a release (yanked, a pre-release,
+    missing from its source, or not past the wait) is "couldn't look",
+    never "current".
+  - The pins it expects come from a list of the eleven kept in the
+    report script, the record (CLAUDE.md, "Take what a check expects
+    from the record, never from what is there"); a new scanner's pin is
+    added there. It finds them by reading the files named above, where a
+    pin is:
     each `<NAME>_VERSION` and `<NAME>_SHA256` pair in `tools.env`;
     `GITLEAKS_VERSION` and `GITLEAKS_SHA256` in the gitleaks action; the
     tool's own line in each `.github/scan/requirements/*.in`, every
@@ -110,7 +120,10 @@ as `# via -r checkov.in` (T132).
     lines of the `.txt` files, which a move regenerates (R3), aren't
     pins here. It checks both ways: every pin it expects is found, and
     every pin those places hold is expected. A pin it can't read, a source it can't reach, or an
-    unexpected pin is "couldn't look", never "current".
+    unexpected pin is "couldn't look", never "current": a `<tool>.in`, a
+    `tools.env` pair or a semgrep-rules checkout not in the record is
+    unexpected, and a `<tool>.in` the record names that is missing is
+    "couldn't look".
   - *Holds:* a pin can be held back on purpose by a line in
     `.github/scan/pin-holds.txt` naming the pin, its reason and the
     TODO.md item that clears it. While that item is a row of TODO.md's
@@ -122,13 +135,20 @@ as `# via -r checkov.in` (T132).
     own when one is behind, and with another when it couldn't look, and says
     which in its output. Any error it doesn't expect is "couldn't look"
     (CLAUDE.md, "Any failure in a check is 'couldn't look'").
-  - It prints tool names, versions, dates and commit SHAs only.
+  - It prints tool names, versions, dates and commit SHAs only; for a
+    held pin, also the reason and the TODO.md ID as `pin-holds.txt`
+    writes them; for "couldn't look", the pin or source concerned and
+    only the error's type (CLAUDE.md, "Any failure in a check is
+    'couldn't look'" and "Error messages leak too").
   - *Check:* its tests show each outcome, by exit status and by output:
     all current; one behind; a release not past the wait ignored;
     a release on the cutoff's day, after 00:00 UTC, ignored, and one
     just before it counted; a pre-release, a draft and a yanked release
-    each ignored; a pin missing from a file; an extra pin in a file; a
-    source that fails; a held pin reported "held", with exit 0; a hold
+    each ignored; a higher version uploaded before a lower one, the
+    higher reported; a pin that is yanked, a pre-release, missing from
+    its source, or not past the wait, each "couldn't look"; a pin
+    missing from a file; a `<tool>.in` the record names missing; an
+    extra pin in a file; a source that fails; a held pin reported "held", with exit 0; a hold
     whose TODO.md item is gone, and one naming an unknown pin, each
     "couldn't look", passing once its line is removed. Seen in the repository as the pull request leaves it.
 - **R2. Told without looking.** A workflow runs the report once a month
@@ -151,9 +171,11 @@ as `# via -r checkov.in` (T132).
     is also checked: its notice reached the maintainer, and its link is
     recorded the same way (seen only after that run).
 - **R3. One command moves a pin.** A script moves one named pin to the
-  newest release past the wait (as R1 defines it, pre-releases and
+  newest release past the wait (as R1 defines both, pre-releases and
   yanked releases skipped), or to a version given, and refuses one not
-  past the wait, a pre-release or a yanked release. It changes only the pin's own files, commits
+  past the wait, a pre-release, a yanked release, or a release file
+  with no record on GitHub (no `digest`, as shellcheck's assets before
+  v0.11.0 have none). It changes only the pin's own files, commits
   nothing, and on any failure changes nothing.
   - *Python tools:* it sets `<tool>==<version>` in `<tool>.in` and
     regenerates `<tool>.txt` with uv as the README does today, with
@@ -175,7 +197,9 @@ as `# via -r checkov.in` (T132).
   - *Check:* its tests show, by exit status and output, each kind of
     move (gitleaks and shellcheck included), a refusal of a release too
     new (one on the cutoff's day, after 00:00 UTC, included), a refusal
-    of a pre-release and of a yanked release, and a checksum mismatch leaving every file unchanged;
+    of a pre-release and of a yanked release, a higher version uploaded
+    before a lower one, the higher chosen, a refusal of a release file
+    with no `digest`, and a checksum mismatch leaving every file unchanged;
     a Python move whose uv run fails (no solution, say), exiting
     non-zero with `<tool>.in` and `<tool>.txt` left byte for byte as
     they were; and a rules move whose source fails, exiting non-zero
@@ -192,10 +216,15 @@ as `# via -r checkov.in` (T132).
   and the header of `tools.env` say which two records each tool's
   checksum is checked against, as R3 lists them, shellcheck's being
   one published record and our own download. "Moving a pin" also says
-how a pin is held (R1) and that removing the hold's line clears it.
+how a pin is held (R1) and that removing the hold's line clears it,
+  and names R2's workflow, with what a failed run means for each
+  outcome (a pin behind, couldn't look, a stale hold) and what to do.
+  docs/08 §4.3's passage on re-enabling scheduled workflows names the
+  workflow too.
 TODO.md's T55, whose row
   names the README's command block, is updated to match.
-  - *Check:* read each; `git grep` for "Dependabot isn't set up to move",
+  - *Check:* read each, the README's account of the workflow's failed
+    runs and docs/08 §4.3's naming of it included; `git grep` for "Dependabot isn't set up to move",
     "nothing updates that" and `uv pip compile`, limited to
     `.github/scan/README.md`, `.github/scan/tools.env`,
     `.github/actions/install-gitleaks/action.yml` and
