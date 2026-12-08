@@ -64,7 +64,8 @@ Spec 0004 carries this out.
 - Bad, because a fork shares the author's view, so it is no use for
   review; the rule must keep the two apart.
 - Bad, because the main session sees a fork's work only through its
-  report and state file, and must check it before relying on it.
+  report and state file, and must check it before relying on it (spec
+  0004, R11).
 
 ### Confirmation
 

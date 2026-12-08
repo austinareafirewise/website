@@ -33,6 +33,10 @@
       commits it.
     - The auto-memory notes are left as they are once this is built:
       they are working aids.
+  - A report gives the time a piece of work has run as a clock reading
+    (1:13, minutes and seconds), and an estimate of how long it will run
+    in whole minutes (the maintainer, 2026-12-08, during this pull
+    request).
 
 ## Problem
 
@@ -77,20 +81,33 @@ working aids, not records.
   service does that we didn't expect — ours or anyone else's, found by
   us, a reviewer or a security tool — is a lesson, and that it is
   recorded as soon as it is found: before the next step of the work, and
-  without waiting to be asked. The exception for a weakness that isn't
-  fixed stays.
-  - *Check:* the ground rule says all of this; the words "as soon as
-    possible" no longer appear in it or in the opening of "Lessons
-    learned"; the exception is still there.
+  without waiting to be asked. One that someone else reports (a reviewer,
+  an agent) is reproduced first, as "Reviewing a pull request", step 5,
+  has every finding reproduced, and is recorded once it is; step 8 says
+  the same. *Recorded* means a commit touching only CLAUDE.md on the pull
+  request the lesson came from, pushed with that pull request's next push;
+  where the ground rule says it can't go in yet (no pull request open, or
+  after approval), or while a fork holds CLAUDE.md (R5), a note in
+  `.claude/state/session.md` straight away. The exception for a weakness
+  that isn't fixed stays.
+  - *Check:* the ground rule says all of this; steps 5 and 8 agree with
+    it; the words "as soon as possible" no longer appear in it or in the
+    opening of "Lessons learned"; the exception is still there.
 - **R2. One wording.** The opening of "Lessons learned" says the same as
   R1 in brief, pointing to the ground rule, rather than wording the rule a
   second way.
   - *Check:* read both; they agree, and only the ground rule gives the
     rule in full.
 - **R3. Lessons an agent finds.** An agent that meets such a behaviour
-  says so in its report (and its state file), and the main session records
-  it as R1 says; the agent doesn't edit CLAUDE.md itself.
-  - *Check:* CLAUDE.md says so, where it describes agents (R4).
+  says so in its report, under a heading of its own ("Lessons"), and the
+  main session records it as R1 says; the agent doesn't edit CLAUDE.md
+  itself. A fork also notes it in its state file. For a reviewer the
+  report is the only channel, as the author doesn't read a reviewer's
+  state file ("Keeping state on local disk"), so each brief template in
+  `docs/reviewing/` asks for that heading.
+  - *Check:* CLAUDE.md says so, where it describes agents (R4); each of
+    `spec-review.md`, `adr-review.md`, `code-review.md` and
+    `fact-check.md` asks for a "Lessons" heading in the report.
 - **R4. Forks do the work.** "Claude Code sessions" gains a part on
   dividing the work, saying: work of more than a few tool calls is done in
   agents forked with the session's full context; independent steps run in
@@ -101,8 +118,11 @@ working aids, not records.
   - *Check:* the part says each of these.
 - **R5. What stays with one agent.** The same part says that commits and
   pushes stay with the main session, and that a file two agents could both
-  change is given to one of them.
-  - *Check:* the part says both.
+  change is given to one of them, the main session counting as one: while
+  a fork holds a file, the main session doesn't change it, and a lesson
+  meant for CLAUDE.md while a fork holds it waits as R1 says, and is
+  committed once the fork is done.
+  - *Check:* the part says each of these.
 - **R6. Fresh reviewers stay fresh.** The same part says that review
   rounds and checks of facts are not forked, pointing to "Reviewing a pull
   request", step 1, rather than restating its rule.
@@ -110,22 +130,25 @@ working aids, not records.
 - **R7. How often to watch and report.** The same part says that the main
   session checks running work (an agent's state file, a command's log,
   CI's status) about every 15 seconds, and reports to the maintainer about
-  once a minute, with an estimate at the start. The ground rule "Let the
+  once a minute, with an estimate at the start. A report gives the time
+  so far as a clock reading (1:13) and an estimate in whole minutes. The
+  ground rule "Let the
   maintainer watch anything long" points to it. The lessons that taught
   these ("Don't leave the maintainer waiting blind", "Watch running work
   more often than you report it") stay as lessons.
-  - *Check:* the part says so; the ground rule points to it; no other
-    place in CLAUDE.md gives a different interval.
+  - *Check:* the part says so, the time formats included; the ground
+    rule points to it; no other place in CLAUDE.md gives a different
+    interval or format.
 - **R8. Forks keep state too.** "Keeping state on local disk", under
   "Agents do the same", says it covers forks: each fork's directive names
   its own state file, which it writes before it starts.
   - *Check:* the bullet names forks.
 - **R9. Why, and what came before.** Each new or changed rule says what
   was done before and why it changed ("Keeping the documents right"):
-  before 2026-12-08 the rule said "as soon as possible" and named no
-  trigger; before then a session did most work itself, using agents
-  mainly for review.
-  - *Check:* the text says so, with the date.
+  until the pull request that built spec 0004 (dated by its merge), the
+  rule said "as soon as possible" and named no trigger, and a session did
+  most work itself, using agents mainly for review.
+  - *Check:* the text says so, dated by that pull request's merge.
 - **R10. Documents in step.** `docs/claude-code-setup.md`'s row for the
   `fork` agent points to the new part of CLAUDE.md instead of to T113.
   TODO.md loses T112 and T113. No other document describes either rule:
@@ -133,6 +156,12 @@ working aids, not records.
   "subagent" finds nothing out of step.
   - *Check:* the row says so; the rows are gone; the search, run and
     quoted, finds nothing out of step.
+- **R11. A fork's work is checked.** The part on dividing the work (R4)
+  says that the main session confirms what a fork reports before relying
+  on it: a result the fork claims (tests pass, a search finds nothing) is
+  confirmed from its state file, its log or a re-run, by exit code and
+  output, before it is reported to the maintainer or committed.
+  - *Check:* the part says so.
 
 No requirement's check needs the merge to be seen: each is read in the
 repository as the pull request leaves it.
@@ -147,21 +176,24 @@ crash, a session that ends), not against anyone acting in bad faith.
 
 None of "How the website is run". In CLAUDE.md: the ground rules "Record
 every lesson learned" (R1) and "Let the maintainer watch anything long"
-(R7); "Keeping state on local disk" (R8); "Claude Code sessions" (R3–R7);
-"Lessons learned", its opening (R2); "Reviewing a pull request", step 1,
-which is pointed to and not changed (R6).
+(R7); "Keeping state on local disk" (R8); "Claude Code sessions" (R3–R7,
+R11); "Lessons learned", its opening (R2); "Reviewing a pull request",
+steps 5 and 8, brought into line with R1, and step 1, which is pointed to
+and not changed (R6).
 
 ## Design
 
 R1 and R2 sharpen a rule already in CLAUDE.md, with no option weighed
-against another, so they need no ADR. R4–R8 are a rule for how we work,
-chosen from real alternatives, and rest on ADR 0007, which this spec
+against another, so they need no ADR. R4–R8 and R11 are a rule for how we
+work, chosen from real alternatives, and rest on ADR 0007, which this spec
 creates.
 
 ## Files and documents affected
 
 - `CLAUDE.md`: the sections named under Principles and rules touched.
 - `docs/claude-code-setup.md`: the `fork` row (R10).
+- `docs/reviewing/spec-review.md`, `adr-review.md`, `code-review.md`,
+  `fact-check.md`: the "Lessons" heading in the report (R3).
 - `TODO.md`: T112 and T113 removed.
 - `CHANGELOG.md`: the building pull request's entry.
 - `docs/specs/README.md`, `docs/decisions/README.md`: this spec and ADR
