@@ -8,6 +8,21 @@ Work from before this file started is in the git history.
 
 ## 2026-12-08
 
+- **Specs 0006 and 0007, ADRs 0017 and 0018: keeping the scanners' pins
+  current** ([#32](https://github.com/austinareafirewise/website/pull/32)).
+  Spec 0006 asks for a report of how far behind each of the scanners' pins
+  is, run monthly by a workflow that fails when one is, and a script that
+  moves a pin within the seven-day wait, with Semgrep's move to 1.188.0 as
+  its first; it will clear T50 and T103 when built. ADR 0017 chooses that
+  over Dependabot's `pip` updates, which resolve with pip-compile outside
+  the seven-day wait and can't read the other pins; a Dependabot pull
+  request on `.github/scan/requirements/` is closed and the move made with
+  the script. Spec 0007, status *implemented*, and ADR 0018 record what
+  #31 built as an urgent fix: a scanner's own dependency pins aren't
+  overridden, and alerts our scans don't reach are dismissed with the
+  reasons `.github/scan/README.md` records. Closes T128. Also closes T104:
+  the maintainer dismissed the 22 alerts on GitHub on 2026-12-08 with those
+  reasons.
 - **Record why the scanners' dependency alerts don't reach our scans**
   ([#31](https://github.com/austinareafirewise/website/pull/31)). An urgent
   fix, at the maintainer's say-so, without a spec (T128 is the spec and ADR
