@@ -711,6 +711,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   (a plugin's name, say) lets the later hide the earlier. Walk what was
   found against the record as well as the record against it, and report
   a clash of keys rather than overwriting.
+- **Take what a check expects from the record, never from what is
+  there.** A check that found its record files by listing the folders
+  present passed when a whole folder was deleted: the deletion took its
+  own record out of the check. Name the records (or ask git which are
+  tracked), and treat none found as "couldn't look".
 - **Any failure in a check is "couldn't look".** An uncaught error exits
   1 with a traceback: the same status as "found something", and a
   traceback can print paths holding the user name. Catch everything at
