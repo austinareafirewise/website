@@ -716,6 +716,15 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   present passed when a whole folder was deleted: the deletion took its
   own record out of the check. Name the records (or ask git which are
   tracked), and treat none found as "couldn't look".
+- **Every difference a check reports must say what clears it, and doing
+  that must clear it.** One that the documented step can't clear (a
+  duplicate the record can't express, or "couldn't look" over one bad
+  line kept for good) leaves the check failing on every run, and people
+  learn to ignore it. Test the clearing step, not only the report.
+- **Masking a value can merge what it told apart.** Writing every id as
+  `<id>` hid the ids, and also made two different things one key. When a
+  value is masked or normalised, keep something else that tells them
+  apart.
 - **Any failure in a check is "couldn't look".** An uncaught error exits
   1 with a traceback: the same status as "found something", and a
   traceback can print paths holding the user name. Catch everything at
