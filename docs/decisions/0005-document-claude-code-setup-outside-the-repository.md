@@ -45,9 +45,14 @@ the repository do about what its sessions load from outside it?
 Chosen option: "Document what is loaded, and put this repository's rules
 first", because it makes what shapes a session visible and settles which
 rules win, at the cost of a list and one script, while leaving the
-maintainer's account as it is. Code that runs on the maintainer's computer
-is read and described, so ADR 0004's driver about code is met, late; and
-the maintainer decides, piece by piece, whether it earns its place.
+maintainer's account as it is. Code that runs unasked on the maintainer's
+computer (plugins' hooks, and MCP servers run there) is read and
+described, late, as it has already run, and the maintainer decides, piece
+by piece, whether it earns its place. Scripts that come with a plugin's
+skills, which run only when a session chooses to run one, are read when a
+session is about to run one, not in advance. So ADR 0004's driver about
+code is met for what runs unasked, and for a skill's script only at the
+point it would run.
 
 ADR 0004's driver about text is met only in part: the outside plugins'
 skill text is neither read nor pinned. That is accepted because those
@@ -61,6 +66,9 @@ review is done here, with some of their rules taking precedence.
   rules win when they differ.
 - Good, because the code that runs unasked is read, and a change to it
   shows as a changed hash.
+- Bad, because the scripts that come with plugins' skills (78 of them on
+  2026-12-07) aren't read until a session is about to run one, so the rule
+  that they are read first depends on each session following it.
 - Bad, because a skill that isn't read can still steer a session in ways
   no one has checked; the rule that CLAUDE.md wins limits that only where
   CLAUDE.md, an ADR or a spec says something.
@@ -74,7 +82,8 @@ review is done here, with some of their rules taking precedence.
 
 `docs/claude-code-setup.md` matches the output of
 `scripts/list-claude-plugins.py`, and CLAUDE.md carries the rule that its
-own rules win and the step that compares the two at the start of each pull
+own rules win, the rule that a session reads a skill's script before
+running it, and the step that compares the two at the start of each pull
 request (spec 0002).
 
 ## Pros and Cons of the Options
@@ -88,8 +97,9 @@ request (spec 0002).
 
 ### Document what is loaded, and put this repository's rules first
 
-- Good, because it meets the first two drivers fully and ADR 0004's driver
-  about code, and leaves the maintainer's account alone.
+- Good, because it meets the first two drivers fully, and ADR 0004's driver
+  about code for what runs unasked, and leaves the maintainer's account
+  alone.
 - Bad, because skill text stays unread and unpinned, and the list needs
   upkeep.
 

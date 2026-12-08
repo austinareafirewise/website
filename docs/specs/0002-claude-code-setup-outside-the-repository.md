@@ -15,7 +15,10 @@
     outside the
     repository](../../CLAUDE.md#tracking-work-todomd-and-changelogmd) says;
   - plugins are listed one by one; the desktop app's own tools, Claude
-    Code's built-in skills and the auto-memory folder get a line each.
+    Code's built-in skills and the auto-memory folder get a line each;
+  - after review round 1: scripts that come inside an outside plugin's
+    skills aren't read in advance; instead, a session here reads such a
+    script in full before running it (R3).
 
 ## Problem
 
@@ -28,7 +31,9 @@ provides. On the maintainer's computer, on 2026-12-07, that was:
   script at every session start, and what those print is added to the
   session as instructions; one MCP server, research-desk's reference
   lookup, is a program run on the maintainer's computer, and the other ten
-  are outside services;
+  are outside services (two of them with no address set). Their skills
+  also bring 78 scripts (70 of them in Anthropic's own skills), which run
+  only when a session chooses to run one;
 - the desktop app's own tools (its browser, terminal, artifacts, Chrome
   and computer-use tools and others);
 - Claude Code's built-in skills (such as `/code-review` and
@@ -66,9 +71,11 @@ has been read in full and earns its place.
 - Switching any plugin off, or making every contributor's session load
   the same things. A tracked `.claude/settings.json` that did either was
   considered and turned down (ADR 0005).
-- Reading the skill text of the outside plugins. Their skills are loaded
-  on demand and are subordinate to this repository's rules (R3); only what
-  runs code on the maintainer's computer is read (R2).
+- Reading the skill text of the outside plugins, or the scripts their
+  skills bring, in advance. Their skills are loaded on demand and are
+  subordinate to this repository's rules (R3), and a script a skill brings
+  is read when a session is about to run it (R3); only the code that runs
+  unasked is read in advance (R2).
 - Listing a contributor's own plugins: the document lists the
   maintainer's, and says that others' may differ.
 - Listing plugins on Windows or Linux. The script reads the Claude desktop
@@ -82,11 +89,15 @@ has been read in full and earns its place.
 - **R1. The document.** `docs/claude-code-setup.md` lists, as of a date it
   states:
   - every plugin installed in the maintainer's Claude account: its name,
-    version, author, source (a public repository, or "Anthropic" or "the
-    Claude app" where it has none), how many skills, agents and commands it
-    brings, whether it has hooks or MCP servers, and in a phrase what it is
-    for;
-  - for each MCP server a plugin brings, which outside service it talks to;
+    version, author's name (never an email address or other contact),
+    source (a public repository, or "Anthropic" or "the Claude app" where
+    it has none), how many skills, agents and commands it brings, whether
+    it has hooks or MCP servers, the hash R4 prints, and in a phrase what
+    it is for; a field the plugin's manifest doesn't give is shown as
+    "none given";
+  - for each MCP server a plugin brings, whether it runs on the
+    maintainer's computer or is an outside service, and for an outside
+    service its address, or "none set";
   - in a line each: the desktop app's own tools, Claude Code's built-in
     skills, and the auto-memory folder (where it is, what it holds, that it
     is never pushed to GitHub, and that CLAUDE.md, not it, is the record);
@@ -98,10 +109,10 @@ has been read in full and earns its place.
   It holds no personal data: no account details, no user name, no path
   under a person's home folder other than in the form `~/...`.
   - *Check:* run the R4 script and compare its output with the document's
-    list: every plugin it prints is listed, with the same version, and the
-    document lists no plugin it doesn't print. Read the document for the
-    other items above, and search it for the maintainer's user name and
-    email (none found).
+    list: every plugin it prints is listed, with the same version and hash,
+    and the document lists no plugin it doesn't print. Read the document
+    for the other items above, and search it for the maintainer's user name
+    and for any email address (an `@` followed by a domain): none found.
 
 - **R2. Code that runs, read.** Every hook a listed plugin defines that
   runs a command, and every MCP server it defines that runs as a program on
@@ -113,7 +124,9 @@ has been read in full and earns its place.
   programs) is put to the maintainer in the conversation before the
   building pull request asks for approval, as is whether each piece of
   code earns its place; the maintainer's decisions are recorded in that
-  pull request's description.
+  pull request's description, and, for code read later under R5, in the
+  description of the pull request whose first commit updates the
+  document.
   - *Check:* for each plugin the R4 script reports as having hooks or a
     locally run MCP server, the document has an entry for each; the pull
     request's description records each file read and the maintainer's
@@ -125,39 +138,58 @@ has been read in full and earns its place.
   app's built-in skills and tools; user-level settings; the auto-memory
   folder — is guidance at most: where it differs from CLAUDE.md, an
   accepted ADR or an approved spec, those win. It names
-  `docs/claude-code-setup.md` for the list. The skills copied into
-  `.claude/skills/` stay governed by ADR 0004.
-  - *Check:* read CLAUDE.md for the rule and the link; the rule covers
-    each kind listed here.
+  `docs/claude-code-setup.md` for the list. It also says that a session
+  here doesn't run a script that comes with an outside plugin's skill
+  until it has read it in full, and that it tells the maintainer what the
+  script does before running it. The skills copied into `.claude/skills/`
+  stay governed by ADR 0004.
+  - *Check:* read CLAUDE.md for the rule, the rule on skills' scripts, and
+    the link; the rule covers each kind listed here.
 
 - **R4. A script that lists the plugins.**
   `scripts/list-claude-plugins.py`, read-only, prints one line for each
-  installed plugin: the same fields as R1's list (name, version, author,
-  source, counts of skills, agents and commands, hooks, and MCP servers,
-  each marked local or remote), and a SHA-256 hash of the plugin's files,
-  so a change shows even when the version doesn't. It reads the Claude
+  installed plugin: the same fields as R1's list (name, version, author's
+  name, source, counts of skills, agents and commands, hooks, and MCP
+  servers, each marked local or remote, with an outside service's
+  address), and a SHA-256 hash of the plugin's files, so a change shows
+  even when the version doesn't. The hash leaves out only the `manifest.json`
+  the app keeps at the top of a plugin's folder, which holds a
+  `lastUpdated` date the app sets, not the plugin's own content. Hooks are read from
+  the manifest's `hooks` field and the plugin's top-level
+  `hooks/hooks.json`; MCP servers from the manifest's `mcpServers` field
+  and the plugin's top-level `.mcp.json`; files of those names further down
+  (such as a plugin's examples or templates) are ignored. A field the
+  manifest leaves out is printed as "none given". It reads the Claude
   desktop app's plugin folder by default, or a folder given on its command
   line. It fails, with a message and a non-zero exit code, when it finds no
-  plugin, or a plugin manifest it can't read. Its output holds no absolute
-  path and no user name. It has tests, using Python's standard library
-  only, covering: a folder with two plugins (one with hooks and a local
-  MCP server), an empty folder (fails), an unreadable manifest (fails), and
-  a changed file (changed hash).
+  plugin, or a manifest it can't parse or that has no name. Its output
+  holds no absolute path, no user name and no email address. It has tests,
+  using Python's standard library only, covering: a folder with two plugins
+  (one with hooks and a local MCP server in its top-level files, one
+  declaring them in its manifest and holding a nested `.mcp.json` that is
+  ignored); a manifest with no version or author (printed as "none
+  given"); an author with an email address (not printed); an empty folder
+  (fails); an unparsable manifest (fails); a changed file (changed hash);
+  and a changed top-level `manifest.json` alone (same hash).
   - *Check:* run the tests: each passes, and each failing case fails with
     its own message; run the script on the maintainer's computer and read
-    its output for absolute paths and the user name (none).
+    its output for absolute paths, the user name and email addresses
+    (none).
 
 - **R5. Keeping it current.** The document names the script and says when
   to run it and what a difference means. CLAUDE.md's check at the start of
   every pull request ([Nothing waits outside the
-  repository](../../CLAUDE.md#tracking-work-todomd-and-changelogmd)) adds
-  running the script and comparing its output with the document. A
-  difference goes in that pull request's first commit, as a carry-over: the
-  document updated, with the hooks and locally run MCP servers of any new
-  or changed plugin read as R2 says first.
-  - *Check:* read CLAUDE.md's start-of-pull-request check and the document
-    for the steps; in the building pull request, the script's output
-    matches the document.
+  repository](../../CLAUDE.md#tracking-work-todomd-and-changelogmd)), and
+  the same step in `docs/08-making-changes.md` §2.3, add running the script
+  and comparing its output with the document. A difference goes in that
+  pull request's first commit, as a carry-over: the document updated, with
+  the hooks and locally run MCP servers of any new or changed plugin read
+  as R2 says first. CLAUDE.md's list of the files that commit may touch
+  (TODO.md, CHANGELOG.md and its lessons) gains `docs/claude-code-setup.md`.
+  - *Check:* read CLAUDE.md's start-of-pull-request check, its list of the
+    files a carry-over commit may touch, docs/08 §2.3 and the document for
+    the steps; in the building pull request, the script's output matches
+    the document.
 
 - **R6. Links and records.** `docs/08-making-changes.md` §1 and
   `docs/README.md` link the document. TODO.md gains an item for running the
@@ -190,8 +222,9 @@ off is the defence against that, and the maintainer's to choose.
 - ADR 0004's drivers, that third-party text every session loads is
   pinned and read, and that no third-party code runs unread: ADR 0005 says
   how far this spec meets them for what the repository doesn't provide (R2
-  reads the code, late, as it has already run; the skill text isn't
-  read or pinned).
+  reads the code that runs unasked, late, as it has already run; R3 has a
+  skill's script read before a session runs it; the skill text isn't read
+  or pinned).
 
 ## Design
 
@@ -203,15 +236,16 @@ repository. It relies on ADR 0004 for the skills the repository does copy.
 The desktop app keeps installed plugins under
 `~/Library/Application Support/Claude/local-agent-mode-sessions/`, each
 with a `.claude-plugin/plugin.json` manifest and, where it has them,
-`skills/`, `agents/`, `commands/`, `hooks/hooks.json` and `.mcp.json`. That
-layout is the app's own, not documented by Anthropic, so the script fails
+`skills/`, `agents/`, `commands/`, `hooks/hooks.json` and `.mcp.json`; a
+manifest may also declare hooks and MCP servers itself. Where the app puts
+plugins is its own, not documented by Anthropic, so the script fails
 rather than printing an empty list when it finds nothing (R4).
 
 ## Files and documents affected
 
 - New: `docs/claude-code-setup.md`, `scripts/list-claude-plugins.py` and
   its tests.
-- Changed: CLAUDE.md (R3, R5), `docs/08-making-changes.md` §1,
+- Changed: CLAUDE.md (R3, R5), `docs/08-making-changes.md` §1 and §2.3,
   `docs/README.md`, TODO.md, CHANGELOG.md, and this spec's status line and
   `docs/specs/README.md` (to *implemented*).
 - Searched, changed only if they describe Claude Code sessions:
@@ -227,7 +261,8 @@ rather than printing an empty list when it finds nothing (R4).
   the document (R1, R5).
 - Each hook file read; the list of files in the pull request's description
   (R2).
-- A search of the changed files for the maintainer's user name and email.
+- A search of the changed files and the script's output for the
+  maintainer's user name and for any email address.
 
 ## Rollout and rollback
 
