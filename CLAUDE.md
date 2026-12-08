@@ -1125,6 +1125,15 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   rounds kept finding gaps until the fifth.
   Name what the exception covers, then read it against every rule it
   touches.
+- **Point to a rule where it is set; don't restate it.** Two texts
+  that each state a rule drift apart and collide, and the simpler rule
+  almost always beats the more detailed one. In #26, a spec that
+  restated parts of this file's review rules (when a lesson counts as
+  recorded, which lists a round's cap covers) drew new findings at the
+  edges of each restatement, round after round; pointing to the rules
+  where they are set made the spec shorter and closed those gaps.
+  Prefer one place for each rule, and the simpler rule, even at the
+  cost of detail.
 - **A mutation must break only what its test is about.** To show the
   scan tests failed for their reason, a "never skips" mutation also
   replaced the reason the decision gave, so tests that check the reason

@@ -8,6 +8,20 @@ Work from before this file started is in the git history.
 
 ## 2026-12-08
 
+- **Spec 0004 and ADR 0007: record lessons at once; work through forks**
+  ([#26](https://github.com/austinareafirewise/website/pull/26)). Adds
+  spec 0004, which specifies T112 (anything a tool, script or service
+  does that we didn't expect is a lesson, recorded before the work moves
+  on, without waiting to be asked) and T113 (work done in agents forked
+  with the session's full context, the main session watching it about
+  every 15 seconds and reporting about once a minute), and ADR 0007,
+  which weighs how sessions divide work and records the maintainer's
+  choice of forks. Neither rule is in CLAUDE.md yet: a later pull request
+  builds the spec. Also records the `fork` agent in
+  `docs/claude-code-setup.md`, which the setup check found used but not
+  recorded, adds T116 (the wording of the weekly full run) from the last
+  check of facts on #24, and adds a lesson to CLAUDE.md from its review
+  (point to a rule where it is set rather than restating it).
 - **Scan only what changed (spec 0003)**
   ([#24](https://github.com/austinareafirewise/website/pull/24)). Builds
   spec 0003, closing T106: every CI check still runs on every push, but
