@@ -28,7 +28,10 @@
     maintainer, during round 4).
   - shellcheck searches for its disable directive only in the files it
     reads, so it skips when no shell script has changed (the maintainer,
-    during round 5).
+    during round 5). The amendment below replaces "when no shell script
+    has changed": shellcheck now skips only when every changed file is of
+    a listed kind (R3), so a change to a file such as `LICENSE`, with no
+    extension, scans.
   - Which files shellcheck reads is decided by kind, not by reading the
     scripts: it skips only when every changed file is of a listed kind
     that can't be shell, and any other file counts (the maintainer, after
@@ -185,8 +188,10 @@ check: how a reviewer tells it is met.
     each check's own files, and each file a check refuses, and sees the
     check scan; for the Accessibility check, a change to a style sheet
     under `src/` and one to a training lesson each scan; for shellcheck,
-    a change only to files of the listed kinds skips, whatever their
-    case (`README.MD` included); a change to a file with no extension,
+    a change only to files of the listed kinds, other than its own
+    files, skips, whatever their case (`README.MD` included); a change
+    only to `.github/workflows/security-scan.yml`, its own workflow and
+    of a listed kind, scans; a change to a file with no extension,
     or with an extension not listed, scans; so does a change to a file
     of a listed kind whose first line runs a shell (a `.txt` starting
     `#!/bin/sh`), and a disable directive in it fails shellcheck; and a
