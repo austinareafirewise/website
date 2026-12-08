@@ -1040,9 +1040,9 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   Name what the exception covers, then read it against every rule it
   touches.
 - **Don't leave the maintainer waiting blind on a subagent.** A review
-  round or check of facts run by a subagent takes minutes (2 to 6 for
-  spec 0003's rounds), and waiting with no word of where it is or how
-  long is left wore on the maintainer (2026-12-08). Say how long it is
+  round or check of facts run by a subagent takes minutes, and waiting
+  with no word of where it is or how long is left wore on the maintainer
+  (2026-12-08). Say how long it is
   likely to take when it starts, from earlier runs of the same kind;
   then, as its state file records each step, pass the step on with the
   time so far, and say when it is done.
