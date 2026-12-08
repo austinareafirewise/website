@@ -17,7 +17,9 @@ Work from before this file started is in the git history.
   checks that can skip run in full once a week on `main`. ADR 0006 records
   the rule and the options weighed. T106 is widened to every CI check, as
   its first commit, and T107 (pinning the runner image in every
-  workflow) is added from its review.
+  workflow) is added from its review. Also adds a lesson to CLAUDE.md, at
+  the maintainer's request: say how long a subagent will take, and pass
+  on its progress while it runs.
 - **Correct docs/08, README.md and docs/03 (T87, T91, T92)**
   ([#22](https://github.com/austinareafirewise/website/pull/22)). The first
   corrections under spec 0001's R4, checked as facts rather than in review
