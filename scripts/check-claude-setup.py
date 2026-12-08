@@ -100,11 +100,13 @@ class Plugin:
     author: str
     hooks: str
     folder: Path
+    mcp_servers: str = "none"
     folder_hash: str = ""
+    used: str = "no"
 
     def row(self) -> list[str]:
-        return [self.name, self.where, self.version, self.source, self.author,
-                self.hooks, self.folder_hash or "—"]
+        return [self.name, self.where, self.version, self.source, self.author, self.used,
+                self.hooks, self.mcp_servers, self.folder_hash or "—"]
 
 
 @dataclass
@@ -120,13 +122,24 @@ class Found:
     folders_read: list[str] = field(default_factory=list)
     identifiers: set[str] = field(default_factory=set)
     duplicates: list[str] = field(default_factory=list)
+    # Second and later installs of a plugin already found in the same place.
+    extra_plugins: list["Plugin"] = field(default_factory=list)
+    # The tools called on each MCP server named by an id, by that id.
+    id_servers: dict[str, set[str]] = field(default_factory=dict)
 
     def add_plugin(self, plugin: "Plugin") -> None:
         """Keep a plugin; one already found under its name in its place is reported."""
         key = (plugin.where, plugin.name)
         if key in self.plugins:
-            self.duplicates.append(f"plugin installed more than once: {plugin.name} ({plugin.where})")
+            message = f"plugin installed more than once: {plugin.name} ({plugin.where})"
+            if message not in self.duplicates:
+                self.duplicates.append(message)
+            self.extra_plugins.append(plugin)
+            return
         self.plugins[key] = plugin
+
+    def all_plugins(self) -> list["Plugin"]:
+        return [p for _, p in sorted(self.plugins.items())] + self.extra_plugins
 
 
 # ---------------------------------------------------------------- helpers
@@ -226,6 +239,23 @@ def describe_hooks(hooks: object) -> list[str]:
     return sorted(described)
 
 
+def describe_mcp_servers(servers: object) -> list[str]:
+    """`name: command args` (or its address) for each server in an mcpServers-shaped object."""
+    if isinstance(servers, dict) and isinstance(servers.get("mcpServers"), dict):
+        servers = servers["mcpServers"]
+    if not isinstance(servers, dict):
+        return []
+    described = []
+    for name, server in servers.items():
+        if isinstance(server, dict):
+            run = server.get("command") or server.get("url") or server.get("type") or "?"
+            args = server.get("args") if isinstance(server.get("args"), list) else []
+            described.append(" ".join([f"{name}: {run}", *map(str, args)]))
+        else:
+            described.append(f"{name}: ?")
+    return sorted(described)
+
+
 def read_plugin(folder: Path, where: str, source: str, context: Context) -> Plugin:
     manifest_path = folder / ".claude-plugin" / "plugin.json"
     manifest = load_json(manifest_path, "a plugin manifest", context)
@@ -240,6 +270,15 @@ def read_plugin(folder: Path, where: str, source: str, context: Context) -> Plug
         hooks += describe_hooks(declared)
     elif declared:
         hooks.append(f"named in the manifest: {declared}")
+    servers: list[str] = []
+    servers_file = folder / ".mcp.json"
+    if servers_file.is_file():
+        servers += describe_mcp_servers(load_json(servers_file, "a plugin's .mcp.json", context))
+    declared = manifest.get("mcpServers")
+    if isinstance(declared, dict):
+        servers += describe_mcp_servers(declared)
+    elif declared:
+        servers.append(f"named in the manifest: {declared}")
     repository = manifest.get("repository")
     if isinstance(repository, dict):
         repository = repository.get("url")
@@ -251,8 +290,10 @@ def read_plugin(folder: Path, where: str, source: str, context: Context) -> Plug
         author=author_name(manifest),
         hooks="; ".join(sorted(set(hooks))) or "none",
         folder=folder,
+        mcp_servers="; ".join(sorted(set(servers))) or "none",
     )
-    if plugin.hooks != "none":
+    # Hooks and MCP servers run code from anywhere in the folder.
+    if plugin.hooks != "none" or plugin.mcp_servers != "none":
         plugin.folder_hash = folder_hash(folder)
     return plugin
 
@@ -419,7 +460,7 @@ def worktrees(context: Context) -> list[Path]:
     return [Path(line[len("worktree "):]) for line in result.stdout.splitlines() if line.startswith("worktree ")]
 
 
-def names_in(entry: object, used: set[tuple[str, str]]) -> None:
+def names_in(entry: object, used: set[tuple[str, str]], id_servers: dict[str, set[str]]) -> None:
     message = entry.get("message") if isinstance(entry, dict) else None
     content = message.get("content") if isinstance(message, dict) else None
     for block in content if isinstance(content, list) else []:
@@ -428,20 +469,30 @@ def names_in(entry: object, used: set[tuple[str, str]]) -> None:
         name = str(block.get("name", ""))
         tool_input = block.get("input") if isinstance(block.get("input"), dict) else {}
         if name.startswith("mcp__"):
-            # A connector can be named by an account's id: keep it out.
-            used.add(("MCP server", UUID.sub("<id>", name.split("__")[1])))
+            parts = name.split("__")
+            server = parts[1]
+            if UUID.search(server):
+                # A connector can be named by an account's id: keep it out,
+                # and tell such servers apart by the tools called on them.
+                id_servers.setdefault(server, set()).add("__".join(parts[2:]) or "?")
+            else:
+                used.add(("MCP server", server))
             continue
         used.add(("tool", name))
         if name == "Skill":
-            if not isinstance(tool_input.get("skill"), str):
-                # The call's shape has changed: what it loaded can't be told.
-                raise CantLook("a Skill call names no skill: the transcripts' format may have changed")
-            used.add(("skill", tool_input["skill"]))
+            if isinstance(tool_input.get("skill"), str):
+                used.add(("skill", tool_input["skill"]))
+            else:
+                # What it loaded can't be told: count the call by the shape
+                # of its input, so a new shape shows as a new difference.
+                keys = ", ".join(sorted(tool_input)) or "none"
+                used.add(("skill", f"(a call naming no skill; input: {keys})"))
         if name in ("Agent", "Task"):
             used.add(("agent", str(tool_input.get("subagent_type") or "general-purpose")))
 
 
-def read_transcript(path: Path, used: set[tuple[str, str]], context: Context) -> None:
+def read_transcript(path: Path, used: set[tuple[str, str]], id_servers: dict[str, set[str]],
+                    context: Context) -> None:
     try:
         data = path.read_bytes()
     except OSError as error:
@@ -461,7 +512,7 @@ def read_transcript(path: Path, used: set[tuple[str, str]], context: Context) ->
             entry = json.loads(line)
         except json.JSONDecodeError as error:
             raise CantLook(f"a transcript line isn't JSON ({shown(path, context)}, line {number})") from error
-        names_in(entry, used)
+        names_in(entry, used, id_servers)
 
 
 def usage(context: Context, found: Found) -> None:
@@ -481,7 +532,9 @@ def usage(context: Context, found: Found) -> None:
     if not files:
         raise CantLook("no transcripts found for this checkout or its worktrees")
     for path in files:
-        read_transcript(path, found.used, context)
+        read_transcript(path, found.used, found.id_servers, context)
+    for tools in found.id_servers.values():
+        found.used.add(("MCP server", f"<id> ({', '.join(sorted(tools))})"))
     if not found.used:
         # Transcripts there, but nothing in them read as a tool use: their
         # format has changed (ADR 0005), so nothing used could be counted.
@@ -509,7 +562,8 @@ def tables(path: Path, context: Context) -> dict[str, list[list[str]]]:
                 if rows or row.strip():
                     break
                 continue
-            rows.append([cell.strip().strip("`") for cell in row.strip().strip("|").split("|")])
+            cells = re.split(r"(?<!\\)\|", row.strip()[1:-1] if row.strip().endswith("|") else row.strip()[1:])
+            rows.append([cell.strip().strip("`").replace("\\|", "|") for cell in cells])
         if len(rows) < 2:
             raise CantLook(f"the {match.group(1)} table in {shown(path, context)} can't be read")
         found[match.group(1)] = rows[2:]
@@ -614,13 +668,14 @@ def compare(found: Found, recorded: dict[str, list[list[str]]], differences: lis
         keys = [tuple(row[:width]) for row in table(name) if row]
         for key in sorted({k for k in keys if keys.count(k) > 1}):
             differences.append(f"the record lists one row twice in {name}: {' | '.join(key)}")
-    listed = {(row[1], row[0]): row for row in table("installed-plugins") if len(row) >= 7}
+    listed = {(row[1], row[0]): row for row in table("installed-plugins") if len(row) >= 9}
     for key, plugin in sorted(found.plugins.items()):
         row = listed.get(key)
         if row is None:
             differences.append(f"plugin installed but not recorded: {plugin.name} ({plugin.where})")
-        elif row[:7] != plugin.row():
-            fields = ["name", "where", "version", "source", "author", "hooks", "folder hash"]
+        elif row[:9] != plugin.row():
+            fields = ["name", "where", "version", "source", "author", "used here", "hooks",
+                      "MCP servers", "folder hash"]
             changed = [f for f, a, b in zip(fields, row, plugin.row()) if a != b]
             differences.append(f"plugin changed: {plugin.name} ({plugin.where}): {', '.join(changed)}")
     for key in sorted(set(listed) - set(found.plugins)):
@@ -683,6 +738,12 @@ def gather(context: Context) -> Found:
     versions(context, found)
     builtin_ids(context, found)
     usage(context, found)
+    for plugin in found.all_plugins():
+        plugin.used = "yes" if any(
+            (kind in ("skill", "agent") and name.startswith(f"{plugin.name}:"))
+            or (kind == "MCP server" and name.startswith(f"plugin_{plugin.name}_"))
+            for kind, name in found.used
+        ) else "no"
     return found
 
 
@@ -693,22 +754,27 @@ def safe(line: str, found: Found) -> str:
     return line
 
 
+def table_row(cells: list[str]) -> str:
+    """A table row, each `|` in a cell escaped as `\\|` (GitHub shows it as `|`)."""
+    return "| " + " | ".join(cell.replace("|", "\\|") for cell in cells) + " |"
+
+
 def listing(found: Found) -> list[str]:
     out = ["installed-plugins:"]
-    out += ["| " + " | ".join(p.row()) + " |" for _, p in sorted(found.plugins.items())]
+    out += [table_row(p.row()) for p in found.all_plugins()]
     out.append("used-skills (each skill used here that loads from an installed plugin):")
     for name, places in sorted(found.plugin_skills.items()):
         if any(kind == "skill" and used == name for kind, used in found.used):
             for where, folder, stamp in places:
-                out.append(f"| {name} | {where} | {stamp} | {folder_hash(folder)} |")
+                out.append(table_row([name, where, stamp, folder_hash(folder)]))
     out.append("user-skills:")
-    out += [f"| {name} | {folder_hash(path)} |" for name, path in sorted(found.user_skills.items())]
+    out += [table_row([name, folder_hash(path)]) for name, path in sorted(found.user_skills.items())]
     out.append("versions:")
-    out += [f"| {program} | {version} |" for program, version in sorted(found.versions.items())]
+    out += [table_row([program, version]) for program, version in sorted(found.versions.items())]
     out.append("builtin-plugins:")
-    out += [f"| {plugin_id} |" for plugin_id in sorted(found.builtin)]
+    out += [table_row([plugin_id]) for plugin_id in sorted(found.builtin)]
     out.append("used:")
-    out += [f"| {kind} | {name} |" for kind, name in sorted(found.used)]
+    out += [table_row([kind, name]) for kind, name in sorted(found.used)]
     return out
 
 

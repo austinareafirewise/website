@@ -167,7 +167,7 @@ class Fixture:
         names = ["installed-plugins:", next(r for r in rows if r.startswith("used-skills")),
                  "user-skills:", "versions:", "builtin-plugins:", "used:"]
         headers = [
-            "| Plugin | Where | Version | Source | Author | Hooks | Folder hash |",
+            "| Plugin | Where | Version | Source | Author | Used here | Hooks | MCP servers | Folder hash |",
             "| Skill | Loads from | Updated | Folder hash |",
             "| Skill | Folder hash |",
             "| Program | Version |",
@@ -307,6 +307,36 @@ class CheckClaudeSetupTest(unittest.TestCase):
             {"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "run other"}]}]}}))
         self.assertDifference("plugin changed: hooked (desktop app): hooks, folder hash")
 
+    def test_hook_command_with_a_pipe_can_be_recorded(self) -> None:
+        write(self.f.rpm / HOOKED_ID / "hooks" / "hooks.json", json.dumps(
+            {"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "run start | tee log"}]}]}}))
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+
+    def test_plugin_mcp_server_added(self) -> None:
+        write(self.f.rpm / PLUGIN_ID / ".mcp.json", json.dumps(
+            {"mcpServers": {"db": {"command": "node", "args": ["server.js"]}}}))
+        self.assertDifference("plugin changed: plain (desktop app): MCP servers, folder hash")
+
+    def test_plugin_mcp_server_in_the_manifest(self) -> None:
+        self.f.plugin(self.f.rpm / PLUGIN_ID, {"name": "plain", "version": "1.0.0",
+                                               "author": {"name": "Ann Author"},
+                                               "mcpServers": {"db": {"command": "node"}}})
+        _, lines = check.run(self.f.context, list_only=True)
+        self.assertIn("| db: node |", "\n".join(lines))
+
+    def test_used_here_column(self) -> None:
+        _, lines = check.run(self.f.context, list_only=True)
+        text = "\n".join(lines)
+        self.assertRegex(text, r"\| anthropic-skills \| desktop app \| 1\.0\.0 \| [^|]+ \| [^|]+ \| yes \|")
+        self.assertRegex(text, r"\| plain \| desktop app \| 1\.0\.0 \| [^|]+ \| [^|]+ \| no \|")
+
+    def test_plugin_newly_used(self) -> None:
+        self.f.transcript(self.f.projects(self.f.checkout), "two.jsonl", [
+            {"name": "Skill", "input": {"skill": "hooked:guide"}}])
+        self.assertDifference("plugin changed: hooked (desktop app): used here")
+
     def test_file_outside_hooks_changed_in_a_hooked_plugin(self) -> None:
         write(self.f.rpm / HOOKED_ID / "skills" / "guide" / "SKILL.md", "changed guide\n")
         self.assertDifference("plugin changed: hooked (desktop app): folder hash")
@@ -418,6 +448,17 @@ class CheckClaudeSetupTest(unittest.TestCase):
             {"plugins": {"tool@mkt": [{"scope": "user", "installPath": str(folders[0])},
                                       {"scope": "project", "installPath": str(folders[1])}]}}))
         self.assertDifference("plugin installed more than once: tool (Claude Code install record)")
+
+    def test_both_installs_listed(self) -> None:
+        self.f.plugin(self.f.rpm / "plugin_second", {"name": "plain", "version": "9.0.0"})
+        _, lines = check.run(self.f.context, list_only=True)
+        rows = [line for line in lines if line.startswith("| plain | desktop app |")]
+        self.assertEqual(len(rows), 2, lines)
+
+    def test_installed_twice_still_reported_after_recording(self) -> None:
+        self.f.plugin(self.f.rpm / "plugin_second", {"name": "plain", "version": "9.0.0"})
+        self.f.write_document()
+        self.assertDifference("plugin installed more than once: plain (desktop app)")
 
     def test_two_desktop_plugins_with_one_name(self) -> None:
         self.f.plugin(self.f.rpm / "plugin_second", {"name": "plain", "version": "9.0.0"})
@@ -597,7 +638,26 @@ class CheckClaudeSetupTest(unittest.TestCase):
     def test_skill_call_without_a_skill_name(self) -> None:
         self.f.transcript(self.f.projects(self.f.checkout), "two.jsonl", [
             {"name": "Skill", "input": {"name": "brand-new-skill"}}])
-        self.assertCantLook("a Skill call names no skill")
+        self.assertDifference("used but not recorded: skill (a call naming no skill; input: name)")
+
+    def test_skill_call_without_a_skill_name_can_be_recorded(self) -> None:
+        self.f.transcript(self.f.projects(self.f.checkout), "two.jsonl", [
+            {"name": "Skill", "input": {"name": "brand-new-skill"}}])
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+
+    def test_two_mcp_servers_named_by_ids_are_told_apart(self) -> None:
+        folder = self.f.projects(self.f.checkout)
+        self.f.transcript(folder, "two.jsonl", [
+            {"name": "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c__read", "input": {}}])
+        self.f.write_document()
+        self.f.transcript(folder, "three.jsonl", [
+            {"name": "mcp__99999999-04da-521d-bda7-7f71b9f9e01c__send", "input": {}}])
+        status, output = self.run_check()
+        self.assertEqual(status, 1, output)
+        self.assertIn("used but not recorded: MCP server <id> (send)", output)
+        self.assertNotIn("99999999", output)
 
     def test_no_transcripts(self) -> None:
         import shutil

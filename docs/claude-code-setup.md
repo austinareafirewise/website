@@ -21,7 +21,9 @@ sessions").
 This document holds no personal data: no account details, no user name,
 none of the desktop app's account identifiers (its folders are written
 `<id>` and `plugin_<id>`, each plugin is named by its name, and an MCP
-server named by an id, as a connector can be, is written `<id>`), and no
+server named by an id, as a connector can be, is written `<id>` with the
+tools called on it, which tell two such servers apart unless both were
+called only by the same tools), and no
 home-folder path except as `~/...`. Authors are named only.
 
 ## Keeping this record right
@@ -34,8 +36,7 @@ It compares what is installed and used with the tables below, and the pinned
 copies with their records. **Exit 0** means it looked at everything and found
 no difference. **Exit 1** lists each difference; handle each by its kind:
 
-- **A plugin installed, removed or changed, or installed more than once in
-  one place; a used skill changed, no longer installed, or with no folder
+- **A plugin installed, removed or changed; a used skill changed, no longer installed, or with no folder
   hash recorded; a skill in `~/.claude/skills/` added, changed or removed;
   a version changed; a built-in plugin not listed; something used but not
   recorded.**
@@ -53,10 +54,12 @@ no difference. **Exit 1** lists each difference; handle each by its kind:
   commit in a pull request of its own.
 - **A used skill found in more than one place**, such as the desktop
   app's `anthropic-skills:pdf` and a copy a signed-in terminal session
-  downloaded into `~/.claude/skills/synced/`. Which one a session loaded
-  can't be told, so updating this document doesn't clear it: the check
-  reports it until only one is left. The session tells the maintainer, who
-  decides which copy stays and removes the other from their own computer.
+  downloaded into `~/.claude/skills/synced/`, **or a plugin installed more
+  than once in one place** (`--list` shows a row for each install). Which
+  one a session loaded can't be told, so updating this document doesn't
+  clear it: the check reports it until only one is left. The session tells
+  the maintainer, who decides which copy stays and removes the other from
+  their own computer.
 - **A row the record lists twice** (a new `--list` row pasted under the
   old one, say): take out the stale row in the carry-over.
 - **The memory setting missing or wrong.** Run
@@ -100,9 +103,15 @@ What the script reads, and what it can't see:
   `cleanupPeriodDays` (30 days by default), but keeps one started or last
   continued in the desktop app at any age (from Claude Code v2.1.248,
   unless `desktopSessionCleanupPeriodDays` is set). A skill a user starts
-  by typing its name, rather than one a session calls, isn't counted.
-- A plugin with hooks is compared by a SHA-256 hash of its whole folder,
-  since a hook can run or read any file in it; macOS's `.DS_Store` files are
+  by typing its name, rather than one a session calls, isn't counted. A
+  skill call that names no skill is counted by the names of its input's
+  fields, so a call of a new shape shows as a difference.
+- A plugin is *used here* when a skill or agent of its own was called, or
+  one of its MCP servers. Its hooks and MCP servers are read from its
+  manifest, its `hooks/hooks.json` and its `.mcp.json`.
+- A plugin with hooks or MCP servers is compared by a SHA-256 hash of its
+  whole folder, since a hook or a local server can run or read any file in
+  it; macOS's `.DS_Store` files are
   left out. A hook can also reach outside its folder: research-superpowers'
   `drift-check` runs `scripts/bib-search.py` from the session's working
   folder when there is one (this repository has none), and reads its own
@@ -241,24 +250,27 @@ was accepted with the decision to switch nothing off (ADR 0005); the hash
 below shows when either changes.
 
 <!-- check: installed-plugins -->
-| Plugin | Where | Version | Source | Author | Hooks | Folder hash |
-| --- | --- | --- | --- | --- | --- | --- |
-| anthropic-skills | desktop app | 1.0.0 | built into the app | none given | none | — |
-| claude-md-management | desktop app | 1.0.0 | https://github.com/anthropics/claude-plugins-official | Anthropic | none | — |
-| cowork-plugin-management | desktop app | 0.2.2 | https://github.com/anthropics/knowledge-work-plugins | Anthropic | none | — |
-| design | desktop app | 1.2.0 | https://github.com/anthropics/knowledge-work-plugins | Anthropic | none | — |
-| editorial-standards | desktop app | none given | uploaded to the account | none given | none | — |
-| ghost-writer | desktop app | 1.0.0 | https://github.com/simonediroma/claude-ghost-writer | simone di roma | none | — |
-| policy-commentary | desktop app | none given | uploaded to the account | none given | none | — |
-| printable-form-design | desktop app | none given | uploaded to the account | none given | none | — |
-| research-desk | desktop app | 0.4.1 | https://github.com/najikay/claude-research-skills | Naji Kayal | none | — |
-| research-integrity | desktop app | 1.5.0 | https://github.com/ChaseHendrick/Research-Integrity | Chase Hendrick | none | — |
-| research-superpowers | desktop app | 0.41.1 | https://github.com/leiverkus/research-superpowers | Patrick Leiverkus | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" drift-check; SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | 9a145eb28cfb65b77bbc0d06ff6b033cf2daa894610957a6196b2578887bcf19 |
-| superpowers | desktop app | 7.0.2 | https://github.com/obra/superpowers | Jesse Vincent | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | 7b445035c5a3e9a6de519d52fd0a8de2036e094ddbba5233ee7f84c84149cc09 |
-| writing-desk | desktop app | 0.1.0 | https://github.com/najikay/claude-writing-desk | Naji Kayal | none | — |
+| Plugin | Where | Version | Source | Author | Used here | Hooks | MCP servers | Folder hash |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| anthropic-skills | desktop app | 1.0.0 | built into the app | none given | yes | none | none | — |
+| claude-md-management | desktop app | 1.0.0 | https://github.com/anthropics/claude-plugins-official | Anthropic | no | none | none | — |
+| cowork-plugin-management | desktop app | 0.2.2 | https://github.com/anthropics/knowledge-work-plugins | Anthropic | no | none | none | — |
+| design | desktop app | 1.2.0 | https://github.com/anthropics/knowledge-work-plugins | Anthropic | no | none | asana: https://mcp.asana.com/v2/mcp; atlassian: https://mcp.atlassian.com/v1/mcp; figma: https://mcp.figma.com/mcp; gmail: http; google calendar: http; intercom: https://mcp.intercom.com/mcp; linear: https://mcp.linear.app/mcp; notion: https://mcp.notion.com/mcp; slack: https://mcp.slack.com/mcp | f86a9a2f7405598826bd50246056f5406df04bde2585b01787cb250dc24698e2 |
+| editorial-standards | desktop app | none given | uploaded to the account | none given | no | none | none | — |
+| ghost-writer | desktop app | 1.0.0 | https://github.com/simonediroma/claude-ghost-writer | simone di roma | no | none | none | — |
+| policy-commentary | desktop app | none given | uploaded to the account | none given | no | none | none | — |
+| printable-form-design | desktop app | none given | uploaded to the account | none given | no | none | none | — |
+| research-desk | desktop app | 0.4.1 | https://github.com/najikay/claude-research-skills | Naji Kayal | no | none | reference-lookup-hosted: https://research-desk-checker.fly.dev/mcp; reference-lookup: python3 ${CLAUDE_PLUGIN_ROOT}/servers/reference_lookup/server.py | c333dc9816508452f4534fb07396e99ce61ec51fe77e8d8cf0fce477daae7936 |
+| research-integrity | desktop app | 1.5.0 | https://github.com/ChaseHendrick/Research-Integrity | Chase Hendrick | no | none | none | — |
+| research-superpowers | desktop app | 0.41.1 | https://github.com/leiverkus/research-superpowers | Patrick Leiverkus | no | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" drift-check; SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | none | 9a145eb28cfb65b77bbc0d06ff6b033cf2daa894610957a6196b2578887bcf19 |
+| superpowers | desktop app | 7.0.2 | https://github.com/obra/superpowers | Jesse Vincent | no | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | none | 7b445035c5a3e9a6de519d52fd0a8de2036e094ddbba5233ee7f84c84149cc09 |
+| writing-desk | desktop app | 0.1.0 | https://github.com/najikay/claude-writing-desk | Naji Kayal | no | none | none | — |
 
-Whether each is used here: only `anthropic-skills` (its `pdf` and
-`built-in-browser` skills).
+Only `anthropic-skills` is used here (its `pdf` and `built-in-browser`
+skills). Two plugins bring MCP servers: design's connect to outside services
+(Asana, Atlassian and others), and research-desk's reference lookup runs a
+local Python server, or uses a hosted one. Neither is used in our work, and
+the hash below shows when either changes.
 
 ### Skills used here that load from an installed plugin
 
