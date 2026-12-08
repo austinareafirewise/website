@@ -32,14 +32,16 @@ scans only the commits the branch, or a push to `main`, brings). Most of
 today's pushes change only Markdown: specs, TODO.md, CHANGELOG.md,
 CLAUDE.md and the guides. Of the ten required checks (the ruleset on
 `main`), only the secrets checks (`gitleaks`, and `trufflehog (gate)`,
-which reads every commit) have anything new to read in such a push. The
-others install their tools and scan files no commit on the branch has
-touched: cfn-lint reads CloudFormation templates, bandit Python,
-shellcheck shell scripts, actionlint and zizmor workflows, Semgrep code,
-scripts, HTML and YAML, exiftool pictures, videos and documents with
-metadata, and the Accessibility check the site's pages. A pull request
-whose review asks for several pushes waits on all of them each time, and
-the maintainer waits with it.
+which reads every commit), shellcheck (which searches every text file for
+a way of silencing it) and, for a file under `.github/`, zizmor have
+anything new to read in such a push. The others install their tools and
+scan files no commit on the branch has touched: cfn-lint reads
+CloudFormation templates, bandit Python, shellcheck shell scripts,
+actionlint and zizmor workflows, Semgrep code, scripts, HTML and YAML,
+exiftool pictures, videos and documents with metadata, and the
+Accessibility check the site's pages. A pull request whose review asks for
+several pushes waits on all of them each time, and the maintainer waits
+with it.
 
 `deploy.yml` already runs only when `src/` changes on `main`. Nothing else
 does.
@@ -125,8 +127,9 @@ check: how a reviewer tells it is met.
   commit checked and that nothing it reads changed, and passes. Its job
   summary says the same. A check that scans says what was new. No
   check's job declares a container, which GitHub would pull before any
-  step: a check that needs one (the Accessibility check, today) runs its
-  pinned image in a step after the decision, so a skip pulls nothing.
+  step: a check that needs one (the Accessibility check, today) starts
+  its pinned image from a `run:` step after the decision, so a skip
+  pulls nothing.
   - *Check:* a run on a branch changing only Markdown outside `src/`
     shows each such check ending after its decision step, with that
     line, and no image pulled; each skipped job takes under a minute.
@@ -157,14 +160,16 @@ check: how a reviewer tells it is met.
     weekly schedule, and the decision treats a scheduled run as "scan in
     full" (R2).
 - **R9. Tests.** The decision has tests, run on the maintainer's computer
-  with the other tests of `scripts/`, in throwaway repositories, that
-  show for each check: a change only to files it doesn't read skips; a
-  change to a file it reads scans; a change to one of its own files
-  scans; a file added and removed again within the branch scans (it is
-  in the history); and each can't-tell case of R4 scans. Each negative
-  test fails for the reason it tests. In CI, the decision proves itself
-  before it is trusted: given a sample change of a kind the check reads,
-  it must say "scan", or the check scans in full and fails.
+  with the other tests of `scripts/`, in throwaway repositories, that show
+  for each check: a change only to files it doesn't read skips; a change
+  to a file it reads scans; a change to one of its own files scans; a file
+  added and removed again within the branch scans (it is in the history);
+  and each can't-tell case of R4 scans. Each negative test fails for the
+  reason it tests. A job whose decision step gives no answer, or one under
+  another name, scans: its steps are skipped only on an explicit `skip`.
+  In CI, the decision proves itself before it is trusted: given a sample
+  change of a kind the check reads, it must say "scan", or the check scans
+  in full and fails.
   - *Check:* the tests pass, with their output; the CI self-test is seen
     to fail when the decision is broken on purpose.
 - **R10. Documents.** docs/08 §4.3 and §4.4, `.github/scan/README.md` and
@@ -213,13 +218,16 @@ checks"), and this change gives no new way to do so.
   `.githooks/file-types` hold today.
 - Each job runs the decision for its own check, and only its own, as
   its first step after checkout, fetching `main` and enough history to
-  find the base; its later steps run only when it says `scan` (R5). In
+  find the base; its later steps are skipped only when it positively
+  says `skip`, so a missing or misspelled answer means a scan (R4, R5). In
   **Security scan** each matrix job passes its tool's name to the same
   wrapping script, so every scanner decides on its own; nothing is
   decided at the job level or across jobs.
 - The Accessibility check's job loses its `container:` and runs on the
-  runner: after the decision, a step runs the Playwright image, still
-  pinned by digest, with the checkout mounted, and installs the pinned
+  runner: after the decision, a `run:` step starts the Playwright image
+  with `docker run`, still pinned by digest, with the checkout mounted
+  (never `uses: docker://`, whose image the runner pulls when the job
+  starts, before any decision), and installs the pinned
   tools and checks the pages inside it, as the job's steps do today
   (R5). The pages are checked exactly as before.
 - On `main`, each workflow's runs stop sharing a concurrency group (R7).
