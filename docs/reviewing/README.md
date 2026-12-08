@@ -2,8 +2,8 @@
 
 The templates for the briefs a fresh reviewer is given, so any maintainer on
 any computer starts from the same text (spec 0001, R11). Each round's
-filled-in copy stays in `.claude/state/`, which never leaves the computer it
-was written on. How review works is CLAUDE.md's "Reviewing a pull request".
+filled-in copy stays in `.claude/state/`, which git ignores, so it is never
+pushed to GitHub. How review works is CLAUDE.md's "Reviewing a pull request".
 
 | Template | For |
 | --- | --- |

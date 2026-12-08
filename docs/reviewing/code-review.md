@@ -10,9 +10,10 @@ it — not their findings, not the review log, not what was fixed.
 -->
 
 You are a fresh, independent reviewer of pull request #<PR> in the
-checkout at `<checkout path>` (GitHub: `austinareafirewise/website`), branch `<branch>`, head `<sha>`. See
-everything it changes with `git diff origin/main...<sha>` after a
-`git fetch origin`.
+checkout at `<checkout path>` (GitHub: `austinareafirewise/website`),
+branch `<branch>`, head `<sha>`. See everything it changes with `gh pr
+diff <PR>`; if the pull request's head is no longer `<sha>`, say so in
+your report.
 
 ## Your state file
 
@@ -61,6 +62,10 @@ doubting it. Or "Nothing.">
   false, misleading or missing where a reader would act on it; a breach of
   a rule in CLAUDE.md; or a change that contradicts the spec or an accepted
   ADR without one superseding it.
+- **Should fix** or **blocking**, too: a change that needs a spec but has
+  none (CLAUDE.md, "Specifying a change": it fits none of the listed
+  exceptions), or that makes a decision needing an ADR without one
+  (CLAUDE.md, "Recording decisions").
 - **Question:** something you can't settle from the code and the spec,
   that the author must answer.
 - <For a threat model that leaves deliberate attackers out: a case only a

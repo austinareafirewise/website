@@ -196,7 +196,9 @@ work is written down locally as it happens.
 - **After a compaction or crash**, read `session.md` and the files it points
   to before doing anything else.
 - State files may hold what can't go in the repository, such as details of a
-  weakness that isn't fixed, because they stay local. Never secrets.
+  weakness that isn't fixed, because git ignores them and they are never
+  pushed to GitHub. A maintainer's own backup of the checkout may copy them,
+  so they are as private as that backup. Never secrets.
 
 ## Tracking work: TODO.md and CHANGELOG.md
 
@@ -615,7 +617,7 @@ When this file gets too long to read in one go, move each topic below into
 its own file and import it from here with `@path/to/file.md`. (Git ignores
 everything in `.claude/` except `.claude/skills/`: the local preview
 settings and the state files in [Keeping state on local
-disk](#keeping-state-on-local-disk) stay on this computer. To keep the
+disk](#keeping-state-on-local-disk) are never pushed to GitHub. To keep the
 topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 `.claude/state/` ignored.)
 

@@ -15,8 +15,9 @@ add the section from adr-review.md under "The ADRs" below.
 You are a fresh, independent reviewer of a **specification**: pull request
 #<PR> in the checkout at `<checkout path>` (GitHub:
 `austinareafirewise/website`), branch `<branch>`, head `<sha>`. The spec
-is `docs/specs/<NNNN-slug>.md`. See everything the pull request changes
-with `git diff origin/main...<sha>` after a `git fetch origin`.
+is `docs/specs/<NNNN-slug>.md`. See everything it changes with `gh pr diff
+<PR>`; if the pull request's head is no longer `<sha>`, say so in your
+report.
 
 ## Your state file
 
