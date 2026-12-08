@@ -1,0 +1,521 @@
+# Spec 0002: Record, and keep copies of, what Claude Code uses in our work
+
+- **Status:** approved
+- **Asked for by:** the maintainer, 2026-12-07
+- **Decisions** (all by the maintainer, 2026-12-07):
+  - no plugin or skill a developer has loaded is switched off for this
+    repository; instead, every plugin, skill, agent, MCP server or tool
+    actually used in our work is documented, and copied into the
+    repository where its licence allows, pinned, so future sessions can
+    bring it back if it is missing;
+  - what can't be copied is documented as fully as possible, so a future
+    session can bring it in if it is needed;
+  - a plugin or skill found useful later is brought in the same way;
+  - a copy is a pinned reference copy, kept where Claude Code doesn't load
+    it, so a developer who already has the plugin doesn't get it twice;
+    SeniorGate's skills stay loaded copies in `.claude/skills/` (ADR 0004);
+  - pins are re-checked for newer versions on a schedule (T88);
+  - this repository's rules come first over anything that comes from
+    outside it;
+  - the auto-memory folder moves into the checkout, in a folder git
+    ignores, so it stays with the repository without being published;
+  - at the start of every development cycle, what is installed and used
+    is checked against what the repository records and pins, and any
+    difference is recorded;
+  - the maintainer's own skills, uploaded to the Claude account, may be
+    named publicly with what each is for; they have no public home yet,
+    and the document says so;
+  - the app's plugin ids and marketplace ids are account details, kept
+    out of the document and the check's output like the account folders;
+  - with more than one account folder in one of the app's plugin places,
+    the check says it can't look;
+  - two earlier drafts were turned down after the maintainer read their
+    consequences: one only documented what loads from outside; the next
+    switched off every plugin not copied in (ADR 0005).
+
+## Problem
+
+A Claude Code session in this repository loads more than the repository
+provides. On the maintainer's computer, on 2026-12-07, that was 13
+plugins installed through the maintainer's Claude account (108 skills, 7
+agents, 1 command and 11 MCP servers between them, two with hooks that add
+instructions at every session start), 7 plugins built into the desktop
+app, the app's own tools, Claude Code's bundled skills and agents, and an
+auto-memory folder kept outside the checkout under `~/.claude/projects/`.
+
+Some of that is used in our work. This repository's session history shows
+Anthropic's `pdf` skill and the desktop app's `built-in-browser` skill
+used, Claude Code's bundled `claude-api` skill, its `general-purpose` and
+`web-fetch` agents, and the app's terminal, browser and session tools.
+None of it is recorded in the repository. If a plugin we rely on is
+removed, renamed or changed, or a new developer's setup lacks it, nothing
+says what it was, where it came from or which version was used, and
+nothing keeps a copy. Nor does anything say what happens when instructions
+from outside the repository differ from CLAUDE.md. Some do: superpowers'
+session-start text, for one, tells the session that its skills must be
+used whenever one might apply and that they override default behaviour.
+
+## Goals
+
+- **G1.** Everything from outside the repository that is used in our work
+  is documented, and copied in, pinned, where its licence allows; what
+  can't be copied is documented well enough to bring back.
+- **G2.** This repository's rules come first over anything from outside
+  it.
+- **G3.** At the start of every development cycle, a check shows whether
+  what is installed and used matches what the repository records and
+  pins, and a difference is recorded.
+
+## Non-goals
+
+- Switching off or removing any plugin, skill or setting a developer has
+  (ADR 0005).
+- Documenting or copying what isn't used in our work, beyond the list of
+  installed plugins R1 keeps so a change shows.
+- Checking the copies in GitHub Actions: TODO.md, T86.
+- Checking for newer upstream versions: TODO.md, T88.
+- Running the check script's tests in GitHub Actions: TODO.md, T93.
+- Listing plugins on a computer other than macOS with the Claude desktop
+  app: there, the check script says it can't look, and the developer
+  checks by hand, as the document says.
+
+## Requirements
+
+- **R1. The record.** `docs/claude-code-setup.md` documents, as of a date
+  it states, each plugin, skill, agent, MCP server and tool from outside
+  the repository that has been used in our work (as R5's usage listing and
+  the history to date show). For each: what it is and what we use it for;
+  where it comes from; its version or pin; its licence; whether a
+  reference copy is kept (R2) and where, or why not; and, where none is
+  kept, enough to bring it back: where to get it, what it does and how a
+  session uses it. To begin with that is: SeniorGate's skills (loaded
+  copies, ADR 0004); Anthropic's `pdf` skill and Claude Code's bundled
+  `claude-api` skill (reference copies, R2); the desktop app's
+  `built-in-browser` skill (licensed "Proprietary" and not in Anthropic's
+  public skills repository, so documented only); and the other bundled
+  agents and tools named in the Problem, which come with Claude Code and
+  the desktop app and are versioned with them.
+
+  Claude Code's own built-in tools (reading and editing files, running
+  commands, fetching web pages and the like) are documented as a group,
+  versioned with Claude Code, with the names of those used.
+
+  It also lists every plugin installed for Claude Code on the maintainer's
+  computer, through the Claude account or Claude Code's own plugin
+  commands, as of its date, with its name, version, source, whether it is used here,
+  and whether it has hooks and, for each hook, when it runs and what it
+  runs, and, for a plugin with hooks, the hash of its folder R5 compares,
+  so a change shows. Each skill used here that loads from an installed
+  plugin also has the hash of its own folder R5 compares, and the date the
+  app's manifest gives for it (`updatedAt`) where there is one, since a
+  plugin's version needn't move when one of its skills changes
+  (`anthropic-skills` stayed at 1.0.0 while its `pdf` skill was updated). Plugins built into the desktop app are
+  listed by id only, with the desktop app's version, since the app's
+  record of them gives no version of their own; the document says that a
+  removed one may not show. The source
+  is the manifest's `repository`; failing that, the repository the desktop
+  app records for it; failing that, where the app says it came from
+  (Anthropic's catalog, the plugin directory, uploaded to the account, or
+  built into the app). A field not given is "none given". The maintainer's
+  own uploaded skills (printable-form-design, editorial-standards,
+  policy-commentary) are named with what each is for, and the document
+  says they have no public home yet. Authors are named only, never with an
+  email address or other contact. The document holds no personal data: no
+  account details, no user name, none of the app's account identifiers: the two
+  `<id>` folder levels under `local-agent-mode-sessions/`, the
+  `plugin_*` folder names (each plugin's id in the app's
+  `rpm/manifest.json`) and the marketplace ids that manifest gives (a
+  plugin is named by its name, and the folders are written `<id>` and
+  `plugin_<id>`), and no path under a home folder other than in the form
+  `~/...`. It records the desktop app's and
+  Claude Code's versions, which R5 compares.
+  - *Check:* every name R5's usage listing prints has an entry with each
+    point above; R5's plugin listing and the document agree, plugin for
+    plugin; the maintainer compares the count with the plugins the desktop
+    app shows as installed; a search of the document finds neither the
+    maintainer's user name, nor any email address, nor any of those
+    identifiers, searched for by their values as R5 finds them.
+
+- **R2. Reference copies.** A used plugin or skill whose licence allows it
+  is copied into `vendor/claude/<source>/<name>/` from its public source,
+  with its licence, at a commit recorded with each file's git blob SHA in
+  a record file per source (`vendor/claude/<SOURCE>.md`), kept as
+  SeniorGate's copies are: third-party text, never edited here; read in
+  full before it is committed; outside `.claude/`, so Claude Code doesn't
+  load it. To begin with, that is two skills from Anthropic's public
+  repository, <https://github.com/anthropics/skills>, both Apache 2.0:
+  `pdf` (`skills/pdf/`) and `claude-api` (`skills/claude-api/`). Where the
+  copy a session loads differs from the public one, the document says so,
+  and that the public one is what is copied.
+  Copied files are checked by **Check for secrets** (gitleaks, with the
+  pre-commit hook) and **Security scan** like any other. A finding in a
+  copy is never settled by editing it: each is put to the maintainer
+  before the building pull request asks for approval, who decides it. A
+  false result, or a true one in code this repository never runs (a
+  reference copy is kept to read, not to run), is settled by an exception
+  keyed to that copy's file and what was matched, whose reason says which
+  it is, where that check keeps its exceptions: an allowlist entry in
+  `.gitleaks.toml` (docs/08 §4.1), or an entry in
+  `.github/scan/semgrep-allowed.txt` (`.github/scan/README.md`). Each is
+  read line by line in review, and the decisions are recorded in the pull
+  request's description. A finding the maintainer won't except leaves
+  that skill uncopied and documented only, as one that can't be copied
+  is. On 2026-12-07, with the pinned tools and rules, the upstream copies
+  drew: from gitleaks, two `cli-password-argument` findings in `pdf`
+  (`qpdf --password=` examples in `SKILL.md` and `REFERENCE.md`), none in
+  `claude-api`; from Semgrep, 15 findings, six in `pdf`'s scripts (all
+  `unspecified-open-encoding`) and nine in `claude-api`'s `shared/`
+  files; from Bandit, none. The document says how to bring a reference copy into a
+  session that lacks it (installing the plugin from its source, or copying
+  the reference copy into the developer's own `~/.claude/skills/`).
+  - *Check:* each copied file's `git hash-object` equals the blob SHA its
+    record gives, which equals the file's blob at the recorded commit in
+    the public repository (`gh api`); no copy is under `.claude/`; the pull
+    request's description lists the files read and the scan's result.
+
+- **R3. This repository's rules come first.** CLAUDE.md says:
+  - that anything a session reads as instructions that the repository
+    doesn't provide (skills, agents, commands, text a hook adds, memory)
+    is guidance at most: where it differs from CLAUDE.md, an accepted ADR
+    or an approved spec, those win;
+  - that a setting or hook Claude Code enforces, from any settings file
+    (managed, user, project or local) or any installed plugin, is never
+    worked around: where it
+    stops something CLAUDE.md asks for, the session tells the maintainer
+    and waits;
+  - that a session doesn't run code from outside the repository that a
+    skill, agent or command tells it to run until it has read it in full
+    and told the maintainer what it does;
+  - that a session that uses a plugin, skill, agent, MCP server or tool
+    from outside the repository that `docs/claude-code-setup.md` doesn't
+    record says so, and it is recorded (R6);
+  - that the auto-memory folder is a working aid, not a record: what
+    should last goes into CLAUDE.md, TODO.md or `.claude/state/`;
+
+  and it links `docs/claude-code-setup.md`. The skills copied into
+  `.claude/skills/` stay governed by ADR 0004. CLAUDE.md's three
+  exceptions for the third-party text in `.claude/skills/` (in "The
+  standard", "Keeping the documents right" and "Recording decisions")
+  name the reference copies in `vendor/claude/` too: they are kept exactly
+  as published, outside the rules for our own documents and the
+  standard's list of things to fix elsewhere, and a problem found in one
+  goes to TODO.md for its next pin.
+  - *Check:* read CLAUDE.md for each point, the link, and each of the
+    three exceptions naming `vendor/claude/`.
+
+- **R4. The memory moved.** Auto-memory points at `.claude/state/memory/`
+  in the main checkout, which git already ignores. Claude Code shares one
+  memory folder across a repository's worktrees by default
+  (code.claude.com, read 2026-12-07), and this keeps that.
+  `scripts/setup-claude-memory.py`, run from the main checkout or any of
+  its worktrees, finds the main checkout (the folder holding the shared
+  git directory, `git rev-parse --git-common-dir`) and writes the absolute
+  path of its `.claude/state/memory/` into its untracked
+  `.claude/settings.local.json`, since Claude Code takes only an absolute
+  path or one starting `~/` for `autoMemoryDirectory`. It leaves any other
+  key there as it is, and writes nothing in a worktree: from v2.1.211,
+  Claude Code reads a worktree's local settings from the main checkout's
+  file (code.claude.com, settings, read 2026-12-07). The document says to
+  run it once in each clone, and that Claude Code v2.1.211 or later is
+  needed for its worktrees to share the setting; an earlier version reads
+  each worktree's own file, so a worktree there keeps Claude Code's
+  default memory folder. The
+  notes in the old folder under `~/.claude/projects/` are copied to the new
+  one, and the old folder's notes are removed only with the maintainer's
+  OK.
+  - *Check:* in a new session in the main checkout, and in one in a
+    worktree of it, a memory written lands in the main checkout's
+    `.claude/state/memory/`; the new folder holds every note the old one
+    held (by name and content); `git check-ignore` reports
+    `.claude/settings.local.json` and `.claude/state/memory/x.md` as
+    ignored; the pull request's description says what became of the old
+    folder.
+
+- **R5. The check at the start of every development cycle.**
+  `scripts/check-claude-setup.py`, read-only, checks and reports:
+  - each copy in `.claude/skills/` and `vendor/claude/` against its
+    record's blob SHAs, the records being `.claude/skills/SENIORGATE.md`
+    and each `vendor/claude/<SOURCE>.md`: a file changed, missing or not
+    recorded is a difference. The record files themselves aren't copies,
+    and aren't counted as files not recorded;
+  - every plugin installed in the desktop app's two plugin places, every
+    one in Claude Code's own install record,
+    `~/.claude/plugins/installed_plugins.json`, and every one Claude Code
+    has synced from the account into `~/.claude/plugins/synced/` (Design;
+    under the folder `CLAUDE_CODE_PLUGIN_CACHE_DIR` names instead, when it
+    is set), with R1's fields,
+    against the document's list: one added, removed or at another version,
+    or with a hook added, removed or changed, is a difference. For a
+    plugin with hooks, "changed" is judged by a SHA-256 hash of the whole
+    plugin folder, since a hook can run or read any file in it
+    (superpowers' adds a skill file from outside `hooks/`), together with
+    the command each hook runs. No install record, and no `synced/`
+    folder, mean none is installed that way;
+  - each skill in the developer's own `~/.claude/skills/`, including
+    those Claude Code syncs from the account into `~/.claude/skills/synced/`
+    (Design), with R1's fields, against the document: one added, removed
+    or changed (by a SHA-256 hash of its folder) is a difference. No such
+    folder means none is there;
+  - each skill used here that loads from an installed plugin or from
+    `~/.claude/skills/`, by a SHA-256 hash of its own folder against the
+    one R1 records: a change is a difference, whether or not its plugin's
+    version moved. A used skill whose name is found in more than one of
+    these places (the desktop app's `anthropic-skills:pdf` and a synced
+    copy of the same name, say) is a difference too, since which one a
+    session loaded can't be told from the transcript;
+  - the desktop app's version (`CFBundleShortVersionString` in
+    `/Applications/Claude.app/Contents/Info.plist`) and Claude Code's (the
+    version folder under `~/Library/Application Support/Claude/claude-code/`)
+    against those the document records: either changed is a difference,
+    since the built-in plugins, bundled skills and agents, and built-in
+    tools change with them;
+  - the ids of plugins built into the app, from the app's own record
+    (`~/.claude.json`'s `pluginUsage`, a usage count that keeps ids, not
+    versions), against the document: one not listed is a difference;
+  - usage: the names of skills, agents, MCP servers and tools used in
+    this repository's sessions, from Claude Code's session transcripts
+    under `~/.claude/projects/`, against the document: one used but not
+    recorded is a difference. It reads the transcript folder for this
+    checkout and for each of its git worktrees (`git worktree list`),
+    subagents' transcripts included (in each session's `subagents/`
+    folder), and prints which folders it read; transcripts from paths no
+    longer in use aren't read, and the document says so. It also says how
+    far back the history goes, as Anthropic's documentation gives it
+    (code.claude.com, `.claude` directory, read 2026-12-07): Claude Code
+    deletes a session's transcript, its subagents' with it, once it is
+    older than `cleanupPeriodDays` (30 days by default), but keeps one
+    started or last continued in the desktop app at any age (from Claude
+    Code v2.1.248, unless `desktopSessionCleanupPeriodDays` is set);
+  - the main checkout's `.claude/settings.local.json` (as R4 finds it,
+    whether the script runs in the main checkout or in a worktree): an
+    `autoMemoryDirectory` missing, or other than the main checkout's
+    `.claude/state/memory/`, is a difference.
+
+  It exits 0 only when it has looked at all of the above and found no
+  difference, 1 when it finds one, and 2, with its own message, when it
+  can't look (either of the desktop app's plugin places empty, or holding
+  more than one `<id>/<id>/` folder, as after signing in to a second
+  account; a manifest, install record, transcript or record file it can't
+  parse; a record file missing; either version unreadable; no transcripts
+  found; not macOS). Its output holds no absolute path, no user name, no
+  email address, none of the app's account identifiers R1 names (shown
+  as `<id>` and `plugin_<id>`), and nothing from a
+  transcript but the names it counts. It reads hooks and MCP servers only
+  from a plugin's manifest and its top-level `hooks/hooks.json` and
+  `.mcp.json`. It has tests, using Python's standard library only, with a
+  made-up home folder, app folder and transcripts, covering: everything
+  matching (0); each kind of difference above (1, its own message); a
+  changed, a missing and an extra copied file; a plugin in a session's
+  working folder (ignored); a hook added to a plugin, one changed, and a
+  file outside `hooks/` changed in a plugin with hooks (1 each); a file
+  changed in a used skill of a plugin without hooks whose version didn't
+  move (1); a plugin in Claude Code's install record not in the document
+  (1); no install record (none counted); an install record that can't be
+  parsed (2); a synced plugin not in the document (1), and one whose
+  manifest can't be parsed (2); the app's or Claude Code's version changed
+  (1 each); two `<id>/<id>/` folders in one plugin place (2); the made-up
+  app folder's `<id>` folder names, `plugin_*` names and marketplace ids
+  absent from the output; a skill in
+  `~/.claude/skills/` and one in its `synced/` folder, each not in the
+  document (1 each); a used skill found both in a plugin and in
+  `synced/` (1); run in a
+  worktree, the main checkout's setting read (0 when it is right, 1 when
+  it isn't);
+  a built-in plugin id not in the document (1); transcripts in a
+  worktree's folder (read, and named in the output); a tool used only in
+  a subagent's transcript (read, and a difference when not recorded); one
+  plugin place
+  empty (2); a manifest with no
+  version or author ("none given"); an author with an email address (not
+  printed); an unparsable manifest (2); a record file missing, and one
+  whose table can't be read (2 each); a transcript line that isn't JSON
+  (2); no transcripts (2).
+  - *Check:* run the tests: each passes, and each failing case fails with
+    its own message and exit code; run the script on the maintainer's
+    computer once R1, R2 and R4 are in place: exit 0, and its output holds
+    no absolute path, user name or email address.
+
+- **R6. Running the check, and recording what it finds.** CLAUDE.md's step
+  at the start of every pull request ([Nothing waits outside the
+  repository](../../CLAUDE.md#tracking-work-todomd-and-changelogmd)), and
+  the same step in `docs/08-making-changes.md` §2.3, add running the
+  script on the maintainer's computer. Each kind of difference is handled
+  its own way:
+  - a plugin installed, removed or changed, a used skill changed, a
+    built-in plugin id not listed, or something used but not recorded: the document is updated
+    in that pull request's first commit, as a carry-over. Something newly
+    used that can be copied also gets a TODO.md item in the same commit,
+    and its reference copy comes in a pull request of its own, read and
+    pinned as R2 says;
+  - a copied file changed, missing or not recorded in the working tree
+    only: it is restored from what git has committed, before the pull
+    request's own work starts, and nothing is committed;
+  - a copied file that differs from its record in what is committed (on
+    `main` or on the branch): the carry-over records it in TODO.md, and
+    the copy is restored from its pinned commit in a pull request of its
+    own, as [Nothing waits outside the
+    repository](../../CLAUDE.md#tracking-work-todomd-and-changelogmd)
+    says of anything found below the standard; a deliberate change to a
+    copy is a new pin, in a pull request of its own;
+  - the memory setting missing or wrong: `scripts/setup-claude-memory.py`
+    is run again; nothing is committed;
+  - the desktop app's or Claude Code's version changed: the document is
+    updated in the carry-over, as for a plugin changed.
+
+  When the script can't look (exit 2), the session stops before the pull
+  request's own work and tells the maintainer what it couldn't read;
+  the pull request's work goes on only once it is fixed or the maintainer
+  says so in the conversation. A layout that has changed gets a TODO.md
+  item in the carry-over, to change the script.
+
+  A pull request that brings in a new reference copy, or a new pin of
+  one, builds against this spec's R2: like any implementation pull
+  request, it names spec 0002 and R2, and its reviewers get them as their
+  yardstick, so it needs no spec of its own and no new exception in
+  CLAUDE.md or spec 0001. The document says so where it says how a copy
+  is added or re-pinned. CLAUDE.md's list of the files a carry-over commit may touch gains
+  `docs/claude-code-setup.md`. On another developer's computer the script
+  is run and its differences are reported to the maintainer, not
+  recorded.
+  - *Check:* read CLAUDE.md, docs/08 §2.3 and the document for these
+    steps, one for each kind of difference, one for the script being
+    unable to look, and for how a pull request adding or re-pinning a copy
+    names spec 0002 and R2.
+
+- **R7. Links and records.** `docs/08-making-changes.md` §1 and
+  `docs/README.md` link the document, and it names the record files.
+  CHANGELOG.md has the building pull request's entry.
+  - *Check:* read each file.
+
+## Threat model
+
+Honest mistakes: a plugin or skill we rely on disappearing or changing
+without anyone knowing what it was; a session following instructions from
+outside the repository that differ from its rules; code from outside run
+unread; something newly used without being recorded; personal data
+reaching the repository; and a reference copy edited by accident. Not a
+plugin author or upstream repository that sets out to do harm: copies are
+pinned and read, but what a developer's own plugins load isn't contained.
+
+## Principles and rules touched
+
+- None of the principles in "How the website is run": nothing here changes
+  the site.
+- "Treat the repository as public": R1 and R5 keep personal data out; R4
+  keeps the memory folder out of git.
+- "Keeping the documents right": the check is a script the documents name
+  (R5, R6); every document that describes Claude Code sessions is checked
+  (R3, R7).
+- "Nothing waits outside the repository": R6 adds to the check it
+  describes.
+- "Keeping state on local disk": the memory folder joins `.claude/state/`
+  (R4).
+- "Recording decisions": ADR 0005.
+- ADR 0004's drivers, that third-party text every session loads is pinned
+  and read, and that no third-party code runs unread: met for the copies
+  (R2). Not met for what developers load themselves: installed plugins'
+  hooks run their own scripts at every session start, before a session
+  can read anything, and R3's rule on reading outside code can't reach
+  them. That was accepted with the decision to switch nothing off (ADR
+  0005); R1 and R5 record each hook and show when one is added or
+  changed.
+
+## Design
+
+ADR 0005 records the choice: record what is used and keep pinned
+reference copies, rather than doing nothing, only documenting, switching
+off what the repository doesn't provide, or keeping loaded copies. It
+relies on ADR 0004 for how copies are kept.
+
+The desktop app installs plugins in two places under
+`~/Library/Application Support/Claude/local-agent-mode-sessions/`:
+`skills-plugin/<id>/<id>/` (Anthropic's own skills) and
+`<id>/<id>/rpm/plugin_*/` (every other plugin, with the app's
+`rpm/manifest.json` recording where each came from). Each plugin folder
+holds `.claude-plugin/plugin.json`; nothing else under that folder, such
+as a session's working folders, counts as installed. Plugins built into
+the app have no files there; their ids (`<name>@builtin`) are in
+`~/.claude.json`'s `pluginUsage`. Claude Code keeps each checkout's
+session transcripts as `.jsonl` files under `~/.claude/projects/`, in a
+folder named from the checkout's path, with each session's subagents'
+transcripts one level down, in `<session>/subagents/`. Plugins installed
+with Claude Code's own plugin commands are under `~/.claude/plugins/`,
+listed in its `installed_plugins.json`; on the maintainer's computer
+(2026-12-07) that folder exists but holds no install record. Plugins
+synced from the Claude account to Claude Code in a terminal load from its
+`synced/` folder, as `<name>@synced`, with no install record (code.claude.com,
+plugins/loading, read 2026-12-07); there is none on the maintainer's
+computer today. Likewise, from Claude Code v2.1.273, a terminal session
+signed in to the account downloads the account's skills into
+`~/.claude/skills/synced/`, named as the desktop app names them
+(`anthropic-skills:<name>`) (code.claude.com, skills, read 2026-12-07);
+`~/.claude/skills/` doesn't exist on the maintainer's computer today. The
+desktop app's version is in its `Info.plist`, and
+the Claude Code it runs is in a folder named by its version under
+`~/Library/Application Support/Claude/claude-code/` (18.35363.2 and
+2.1.335 on 2026-12-07). Each desktop app plugin place holds one
+`<id>/<id>/` folder today. Claude Code's
+own folders are described in Anthropic's documentation (code.claude.com,
+`.claude` directory, read 2026-12-07); the desktop app's plugin places
+aren't, so the script says it can't look, rather than reporting nothing,
+when any of these isn't as expected. The `claude` command isn't
+installed on the maintainer's computer, so the script reads these files
+rather than asking Claude Code.
+
+The `pdf` skill the app installs differs from the public repository's in
+four of its eight scripts (2026-12-07), and the `claude-api` skill
+bundled with Claude Code is versioned with Claude Code, not with the
+public repository; in both cases the public repository's is copied, since
+its files can be checked against a commit anyone can see.
+
+`autoMemoryDirectory` takes an absolute path or one starting `~/`
+(code.claude.com, read 2026-12-07), so it can't name a folder inside
+whichever checkout is in use from a tracked file; hence R4's script and
+the untracked local settings file.
+
+## Files and documents affected
+
+- New: `vendor/claude/anthropic-skills/pdf/` and
+  `vendor/claude/anthropic-skills/claude-api/` (copied),
+  `vendor/claude/ANTHROPIC-SKILLS.md`, `docs/claude-code-setup.md`,
+  `scripts/check-claude-setup.py` and its tests,
+  `scripts/setup-claude-memory.py`.
+- Changed: CLAUDE.md (R3, R6), `docs/08-making-changes.md` §1 and §2.3,
+  `.gitleaks.toml` and `.github/scan/semgrep-allowed.txt` (R2, the
+  copies' exceptions, as the maintainer decides them),
+  `docs/README.md`, CHANGELOG.md, and this spec's status line and
+  `docs/specs/README.md` (to *implemented*).
+- Searched, changed only if they describe Claude Code sessions or what
+  the security scan reads: README.md, `.claude/skills/SENIORGATE.md`
+  (ours, not a copy), `docs/reviewing/`, `.github/scan/README.md`.
+
+## Test plan
+
+- R2: each copied file's blob SHA checked against its record and the
+  public repository; the security scan's result on the copies.
+- R4: a new session in this checkout, as R4's check says.
+- R5: the tests, each checked by exit code and message, the failing cases
+  seen to fail for their own reason; the script on the maintainer's
+  computer.
+- R1, R5: a search of the document and the script's output for the
+  maintainer's user name, any email address and the app's account
+  identifiers R1 names.
+
+## Rollout and rollback
+
+No site publish, no AWS, no setting changed in the repository. R4's local
+settings take effect in the next session started in the checkout, once
+the folder is trusted. Undone by reverting the pull request and removing
+the `autoMemoryDirectory` line from the local settings file; the memory
+notes are still in the old folder until the maintainer OKs removing them
+(R4), which can't be undone.
+
+## Open questions
+
+None.
+
+## Follow-ups
+
+- T86: check the copies in GitHub Actions.
+- T88: check the copies for newer upstream versions.
+- T93: run the tests of `scripts/` in GitHub Actions.
