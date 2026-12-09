@@ -25,7 +25,8 @@ Work from before this file started is in the git history.
   section, "Other specs and ADRs", copied into each reviewer's brief (R6).
   The spec-review, ADR-review, code-review and fact-check briefs, the
   pull request template, `docs/08-making-changes.md`,
-  `docs/reviewing/README.md` and `docs/README.md` say the same, each
+  `docs/reviewing/README.md`, `docs/README.md` and the specs and decisions
+  indexes say the same, each
   pointing to where the rule is set (R5). The spec-review and ADR-review
   briefs give only the maintainer's decisions as fact. Spec 0008 is
   *implemented*, and specs 0001, 0004 and 0005 are *implemented* again.
