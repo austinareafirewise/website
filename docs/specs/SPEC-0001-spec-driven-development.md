@@ -96,7 +96,9 @@
     the template ("What it relies on", "Failure cases") and a fifth brief
     template, for a builder check; after its review round 3, R6 (who
     settles a draft's open questions) and R10 (what a build's
-    description gives evidence for) point to it too. Spec 0008 holds
+    description gives evidence for) point to it too, and, after its
+    review round 4, R6 also points to its R6 (the search of every other
+    spec and ADR before the builder check). Spec 0008 holds
     those rules. This
     spec's status goes back to *approved* when that change merges, and
     to *implemented* when the pull request that builds spec 0008 merges.
@@ -297,7 +299,10 @@ check: how a reviewer tells it is met.
   settle, as its own call marked in the spec's Decisions and open to
   review, a question the check raises that a sensible builder could
   settle without changing what gets built; every other open question
-  is still the maintainer's (its R1).
+  is still the maintainer's (its R1). Before that check, the author
+  searches every other spec and ADR for the rules the draft sets or
+  changes, and brings each that would disagree into line in the same
+  pull request (spec 0008, R6).
   - *Check:* CLAUDE.md states it.
 - **R7. How a spec is reviewed.** As code is reviewed (CLAUDE.md,
   "Reviewing a pull request": a fresh reviewer each round, the author

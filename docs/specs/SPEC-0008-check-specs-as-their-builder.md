@@ -64,6 +64,12 @@
     when this pull request merges, and to *implemented* when the pull
     request that builds this spec merges. Accepted ADRs aren't edited;
     ADR 0019 says what it adds to ADRs 0004, 0007 and 0015.
+  - During review round 4 (the maintainer, 2026-12-09): whenever a spec
+    pull request adds or changes a spec or an ADR, the author searches
+    every other spec and ADR for the rules it sets or changes, before its
+    builder check, and brings each spec that would disagree into line in
+    the same pull request, as this pull request did after its round 3
+    (R6); spec 0001's R6 points to it.
   - The author's calls, each open to review (R1): where the template's two
     new sections go (R2, R3); that the builder check runs after the draft
     is written and before the maintainer is asked its open questions, so
@@ -100,6 +106,15 @@ in the pull request's description, and its commits):
   as a list of text blocks, and a typed prompt on a server named by an id,
   neither of which the spec handled.
 
+The same gap showed in this spec's own pull request, #36: review rounds 1
+and 3 each found an approved or implemented spec still stating a rule
+this spec changes (spec 0001's R3 and R11 in round 1; spec 0001's R6 and
+spec 0004's R6 in round 3), and the search of every spec and ADR the
+maintainer then asked for found more (spec 0001's R10; spec 0004's R3,
+R5 and R7) and three accepted ADRs this spec adds to (0004, 0007 and
+0015). Nothing asks the author to search the other specs and ADRs
+before review, so reviewers find such disagreements a few at a time.
+
 Building has a gap too: nothing asks the author to map each requirement to
 the file it changes and the test that shows it met before the build
 starts, so a requirement with no test is found only when the description's
@@ -124,6 +139,9 @@ ADR 0019 weighs adopting the builder check.
   has a planned check (a test or command with the result that means a
   pass, or what to read and what it must say), so none is found unchecked
   at the end.
+- **G5.** Before review round 1, every other spec and ADR that a new or
+  changed spec or ADR would contradict is found and brought into line,
+  so review doesn't find such disagreements one round at a time.
 
 ## Non-goals
 
@@ -202,10 +220,13 @@ check: how a reviewer tells it is met, and when it can be seen.
     CLAUDE.md ("Specifying a change", "Dividing the work") and
     `docs/reviewing/README.md` state when it runs and how its result is
     sorted and recorded; `.github/pull_request_template.md`'s review log
-    names it. Seen in the repository as the pull request that builds this
-    spec leaves it. That it is followed is seen only after that pull request
-    merges, in the review log of the first spec pull request opened after
-    it.
+    names it; the "Given as fact" sections of
+    `docs/reviewing/spec-review.md` and `docs/reviewing/adr-review.md`
+    give only the maintainer's decisions as fact, and say that a call the
+    header marks as Claude's is open to review. Seen in the repository as
+    the pull request that builds this spec leaves it. That it is followed
+    is seen only after that pull request merges, in the review log of the
+    first spec pull request opened after it.
 - **R2. What a spec relies on, with its evidence.**
   `docs/specs/TEMPLATE.md` gains a section, "What it relies on", after
   Design, listing each behaviour or format of something outside this
@@ -272,14 +293,15 @@ check: how a reviewer tells it is met, and when it can be seen.
   requirement's still has a row, which points to that requirement's. The
   author then checks by hand that every one of those IDs in the spec has
   a row, and records the result in the
-  plan; a missing row is added before building. For a spec with no
-  "Failure cases" section (every spec approved before the pull request
-  that builds this one), the plan has a row of its own for each failure
-  case the spec's requirements and Test plan name. The plan is updated
-  when the build changes it, and the description's evidence list (spec
-  0001, R10) is drawn from it: it names each requirement ID and each
-  failure case's ID (for an older spec, each failure case) the pull
-  request builds, with the evidence each is met. The plan stays local,
+  plan; a missing row is added before building. For any requirement the
+  spec's "Failure cases" section doesn't cover (in a spec with no such
+  section, every requirement; in an amended one, those the amendment
+  left alone), the plan has a row of its own for each failure case the
+  spec's requirements and Test plan name. The plan is updated when the
+  build changes it, and the description's evidence list (spec 0001, R10)
+  is drawn from it: it names each requirement ID and each failure case
+  the pull request builds, by its ID where it has one, with the evidence
+  each is met. The plan stays local,
   so reviewers never see it.
   Every build pull request opened after the pull request that builds this
   spec merges writes one,
@@ -293,7 +315,7 @@ check: how a reviewer tells it is met, and when it can be seen.
     followed is seen only in a work's local state file, after the merge,
     and in the evidence list of the first build after it.
 - **R5. Documents in step.** Every document that describes how a spec is
-  written, reviewed or built says what R1 to R4 set, pointing to where
+  written, reviewed or built says what R1 to R4 and R6 set, pointing to where
   each rule is set rather than restating it (CLAUDE.md, "Keeping the
   documents right"; the lesson "Point to a rule where it is set"). Each
   practice these retire is noted where it was described, as "Until the
@@ -303,18 +325,43 @@ check: how a reviewer tells it is met, and when it can be seen.
   phrase in Markdown misses it wherever a line wraps").
   - *Check:* a search of the repository, lines joined, for the steps of
     writing, reviewing and building a spec finds no document that
-    disagrees with R1 to R4, apart from records of an earlier date that
+    disagrees with R1 to R4 or R6, apart from records of an earlier date that
     aren't rewritten (CHANGELOG.md entries, accepted ADRs, and notes of a
     retired practice); the pull request lists the places it
     changed. Seen in the repository as the pull request that builds this
     spec leaves it.
+- **R6. Other specs and ADRs in step.** Whenever a spec pull request adds
+  or changes a spec or an ADR, the author, before its builder check (R1),
+  searches every other spec and every ADR, with lines joined, for each
+  rule the new or changed text sets or changes. A spec that would
+  disagree once the change is built is brought into line in the same
+  pull request, with a pointer to where the rule is now set, a later
+  decision and its status as spec 0001, R2, sets it (as specs 0001 and 0004
+  were in #36). An accepted ADR isn't rewritten (spec 0001, R17): the
+  new spec or ADR names it as one it adds to or supersedes. The pull
+  request's description lists the searches run, each place found, and
+  what was done with it, including places judged to agree. The
+  spec-review brief asks each reviewer to check that the search was done
+  and its list is complete; a disagreement it missed is a
+  *contradictory* finding, as today (spec 0001, R7).
+  - It applies from the same point as R1.
+  - *Check:* CLAUDE.md ("Specifying a change", under "Writing one" and
+    "Approval and changes"; "Recording decisions") states it;
+    `docs/reviewing/spec-review.md` asks for the check;
+    `.github/pull_request_template.md` has a comment asking a spec pull
+    request for the list; `docs/08-making-changes.md`'s account of how a
+    spec is written names the step. Seen in the repository as the pull
+    request that builds this spec leaves it. That it is followed is seen
+    only after that pull request merges, in the description of the first
+    spec pull request opened after it.
 
 ## Threat model
 
 Honest mistakes by the author (Claude) and the maintainer: a draft that
 leaves a builder guessing, a requirement resting on an unchecked belief
 about another party's tool, a failure case nobody thought to write down,
-a requirement built without a test. Also an honest mistake by the builder
+a requirement built without a test, a spec or ADR left contradicting
+another. Also an honest mistake by the builder
 check itself: a wrong question, or a wrong sorting by the author. Against
 that, the author's calls are marked in the spec and reviewed like the rest
 of it, and the review rounds still decide when a spec is done. Not a
@@ -323,7 +370,9 @@ determined insider: nothing here is a safety check.
 ## Principles and rules touched
 
 None of the principles in "How the website is run": nothing here changes
-the site. Rules in CLAUDE.md: "Specifying a change" (R1, R2, R3, R4);
+the site. Rules in CLAUDE.md: "Specifying a change" (R1, R2, R3, R4, R6);
+"Recording decisions", for naming the accepted ADRs a change adds to
+(R6);
 "Dividing the work", for the builder check's independence and how it is
 watched (R1); "Reviewing a pull request", whose rounds and stop rules the
 builder check stays outside (R1); "Keeping state on local disk", where the
@@ -352,6 +401,12 @@ evidence list needs; it stays in the local state file, by the maintainer's
 decision, rather than in `docs/superpowers/plans/` as that skill writes
 it.
 
+R6 makes a step of the search the maintainer asked for after this pull
+request's review round 3, and of the CLAUDE.md lesson that pull request
+records ("A new or changed spec can change what other specs and ADRs
+say"). It adds nothing to how an accepted ADR changes: it is still
+superseded, never rewritten (spec 0001, R17; ADR 0003).
+
 This spec relies on nothing outside the repository but the superpowers
 plugin's text, read at 7.0.2 on 2026-12-09 in the plugin's folder that
 `docs/claude-code-setup.md` records; nothing is copied from it. It
@@ -361,7 +416,7 @@ creates ADR 0019, and relies on ADRs 0002 (specs before building), 0004,
 ## Files and documents affected
 
 By this pull request: this spec, ADR 0019, spec 0001 (its R3, R6, R10
-and R11 point to this spec, a later decision, its Files and documents
+and R11 point to this spec, R6 to its R6 as well, a later decision, its Files and documents
 affected, and its status, back to *approved*), spec 0004 (its R3, R5,
 R6 and R7 point to this spec, a later decision, its Files and documents
 affected, and its status, back to *approved*), `docs/specs/README.md`,
@@ -372,18 +427,24 @@ By the pull request that builds this spec:
 - `docs/reviewing/builder-check.md`: new (R1).
 - `docs/reviewing/README.md`: its table and text (R1).
 - `docs/reviewing/spec-review.md`: the checks R2 and R3 ask for, its
-  layout check for an amendment, and reading named samples (R2, R3).
+  layout check for an amendment, and reading named samples (R2, R3); its
+  "Given as fact" section, which gives only the maintainer's decisions as
+  fact and leaves Claude's calls open (R1); and the check of the search
+  of other specs and ADRs (R6).
+- `docs/reviewing/adr-review.md`: its "Given as fact" section, as
+  spec-review.md's (R1).
 - `docs/reviewing/code-review.md` and `docs/reviewing/fact-check.md`:
   reading named samples (R2).
 - `docs/specs/TEMPLATE.md`: the two new sections (R2, R3).
 - `CLAUDE.md`: "Specifying a change", "Dividing the work", "Reviewing a
-  pull request" where it says what comes before round 1, and "Keeping
-  state on local disk" (R1, R4, R5).
+  pull request" where it says what comes before round 1, "Keeping state
+  on local disk" and "Recording decisions" (R1, R4, R5, R6).
 - `.github/pull_request_template.md`: the review log's comment (R1), and
   the "Spec and requirements" comment, which asks for the failure cases'
-  evidence (R4).
+  evidence (R4) and, for a spec pull request, the list of the search of
+  other specs and ADRs (R6).
 - `docs/08-making-changes.md`: its account of how a spec is written and
-  reviewed (R5), and its paragraph on building against a spec (R4).
+  reviewed (R5, R6), and its paragraph on building against a spec (R4).
 - `docs/specs/README.md` (this spec's status, and those of specs 0001
   and 0004 back to *implemented*), `CHANGELOG.md` and `TODO.md` (T139's row removed), as
   every build does.
@@ -393,14 +454,14 @@ By the pull request that builds this spec:
 
 ## Test plan
 
-- R1 to R5 are rules and templates; each check above is read in the
+- R1 to R6 are rules and templates; each check above is read in the
   pull request that builds this spec, and that pull request's evidence
   list names, for each, the file and lines that meet it.
 - The builder-check brief is tried on this spec's own draft before its
   first review round (a decision above), and the result is recorded in
   this pull request's review log; the brief the build adds is that draft,
   changed by what the trial and review teach.
-- R5: the search is run with lines joined, and shown to find a known
+- R5 and R6: each search is run with lines joined, and shown to find a known
   passage that wraps (spec 0001's R6 in CLAUDE.md, "Writing one"), so a
   search that finds nothing has been shown able to find something.
 - Failure cases the build must handle: a builder check that finds nothing
@@ -414,8 +475,14 @@ By the pull request that builds this spec:
   finding that the spec may be wrong, for the maintainer, spec 0001, R9);
   an amendment whose builder check asks about text the amendment doesn't
   touch (left out, as R1 says, or a TODO.md item if it is worth doing);
-  and a sample that can't be masked without losing what it shows (an
-  open question for the maintainer before round 1, R2).
+  a sample that can't be masked without losing what it shows (an
+  open question for the maintainer before round 1, R2); a search of
+  other specs and ADRs that finds nothing (the description says so, with
+  the searches run, R6); a disagreement found in an accepted ADR (named
+  as one the change adds to or supersedes, never edited, R6); and a
+  disagreement found in a document that isn't a spec or ADR (brought
+  into line under "Keeping the documents right", as R5 asks of this
+  spec's own build).
 
 ## Rollout and rollback
 
