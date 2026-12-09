@@ -1441,6 +1441,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   `gh api orgs/<org> --jq .members_can_delete_issues` printed nothing and
   exited 0 for a token without the organization's admin scope
   (2026-12-09). Empty or `null` is "couldn't look", not "off".
+- GitHub's documentation source names a control through a variable
+  whose text depends on a feature flag: the Security tab is
+  `prodname_security_and_quality_tab`, which reads "Security and quality"
+  on GitHub.com (`github/docs` at 0e09ac7d98; the repository's own page
+  shows that label, 2026-12-09; found in #39's round 5). Read the
+  rendered page (`https://docs.github.com/api/article/body?pathname=/en/<path>`
+  gives it as Markdown) before quoting what a control is called.
 - Repository visibility, rulesets and merge settings are settings, not
   files: say exactly what to set, and who has to set it.
 - Dependabot raises an alert on each manifest that names a package:
