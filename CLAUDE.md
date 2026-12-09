@@ -1270,6 +1270,10 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   plain `git grep '\bT108\b'` found it too, and `-E` with `\<` and `\>`
   also matched nothing. Write `-w`, or `-P`, and try a pattern on a line
   known to match before trusting "nothing found".
+- `git grep -E` doesn't read `\s` either (Apple Git 2.54.0,
+  2026-12-09; found in #39's round 2): `'^\s+pull_request:'` missed
+  `  pull_request:` and exited 1, while `'^[[:space:]]+pull_request:'`
+  matched. Use POSIX classes in `git grep -E`.
 
 ### Git hooks
 
@@ -1428,6 +1432,22 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   stored the messages of #11 and #12 with none. So a message file taken
   from `%B` of a branch commit ends in one more newline than the merged
   commit read back the same way.
+- GitHub's REST description says a merge's `commit_message` is "Extra
+  detail to append to automatic commit message", yet the messages we gave
+  `gh pr merge --body-file` were recorded byte for byte (`github/rest-api-description`,
+  read 2026-12-09). What the description promises and what the service
+  does can differ: settle a behaviour by a run, not by the description.
+- A setting the API can't show you can read as empty rather than fail:
+  `gh api orgs/<org> --jq .members_can_delete_issues` printed nothing and
+  exited 0 for a token without the organization's admin scope
+  (2026-12-09). Empty or `null` is "couldn't look", not "off".
+- GitHub's documentation source names a control through a variable
+  whose text depends on a feature flag: the Security tab is
+  `prodname_security_and_quality_tab`, which reads "Security and quality"
+  on GitHub.com (`github/docs` at 0e09ac7d98; the repository's own page
+  shows that label, 2026-12-09; found in #39's round 5). Read the
+  rendered page (`https://docs.github.com/api/article/body?pathname=/en/<path>`
+  gives it as Markdown) before quoting what a control is called.
 - Repository visibility, rulesets and merge settings are settings, not
   files: say exactly what to set, and who has to set it.
 - Dependabot raises an alert on each manifest that names a package:
@@ -1556,6 +1576,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   can hide inside another's, too: `git grep -i ruff` matches
   "trufflehog", so a search for a tool that "found" it proves nothing
   until it matches whole words (`-w`).
+- **A whole-word search finds only the form it names.** `git grep -i -w
+  nit` exits 1 with no output on CLAUDE.md, as if the word were absent,
+  while `git grep -i -w -E 'nits?'` found the four places the review
+  rules use it (before this lesson added its own): `-w` makes the
+  plural a different word (Apple Git 2.54.0, 2026-12-09; found in #39's
+  round 1). List each form the search must catch, and try it on a line
+  known to match.
 - **A search for a phrase in Markdown misses it wherever a line wraps.**
   `git grep` and `grep` match one line at a time, so a phrase split over
   two lines isn't found: a search for "of its own" in CLAUDE.md missed
@@ -1679,6 +1706,16 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   session lists it among its skills
   (`claude-md-management:revise-claude-md`); `check-claude-setup.py`
   finds skills only by `skills/*/SKILL.md`, so it never sees one.
+- **Claude Code names a command by its path below the commands folder.**
+  In Claude Code 2.1.337, `sub/x.md` under a commands folder is the
+  command `sub:x`, `a/b/x.md` is `a:b:x`, and a folder there that holds
+  a `SKILL.md` loads only that file, named after the folder (`foo/SKILL.md`
+  is `foo`); its binary read as text, and its loader's functions copied
+  out and run in node (2026-12-09; found in #39's builder check). A
+  subfolder's name is part of the command's, so a typed `/sub:x` looks
+  like a plugin's `<plugin>:<name>`. To search a binary that large (412
+  MB), extract its strings first (`strings -a`, under a second): a grep
+  of the file itself ran past two minutes.
 - **The desktop app keeps a plugin under a folder named by an id.**
   Its plugins sit in `rpm/plugin_<id>/` under
   `~/Library/Application Support/Claude/local-agent-mode-sessions/`, not

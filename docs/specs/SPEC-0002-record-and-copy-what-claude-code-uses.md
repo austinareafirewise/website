@@ -86,6 +86,40 @@
         that MCP server used (R5).
       - T99: when two transcript entries share the latest `timestamp`
         but name different versions, the check can't look (R5).
+  - 2026-12-09, in a pull request of specs and ADRs, with review rounds,
+    as spec 0001's R8 asks of a change that alters requirements; the
+    status stays *approved*:
+    - T140, by the maintainer: the command folders Claude Code reads
+      are taken into the record and the check like `~/.claude/skills/`:
+      each command in them is listed and hashed, a folder that isn't
+      there is recorded as absent, and a command typed from them is
+      counted as used (R1, R5, R6). Neither `~/.claude/commands/` nor
+      the repository's `.claude/commands/` existed on the maintainer's
+      computer that day. Claude Code 2.1.337 loads the commands in them
+      with its skills, counting them as "legacy commands" (What it
+      relies on).
+    - By the maintainer, after the builder check of this amendment
+      (spec 0008, R1): every place Claude Code 2.1.337 reads commands
+      from for a session in this checkout is read, not only the two
+      folders first named (R5 lists them); and at the build the
+      maintainer makes a throwaway command in `~/.claude/commands/`,
+      types it once in a session and deletes it, so the build has a
+      real sample of how one is recorded (What it relies on).
+    - By Claude, open to review: a command's name is the one Claude Code
+      2.1.337 gives it, from its path below the commands folder (What it
+      relies on); two commands that get the same name, in one place or
+      in two, are a difference, as a typed name matching two skills is
+      (R5). A used command is recorded by its row in the commands list
+      and an entry in the used list keyed `command:<name>`, and needs no
+      folder hash of its own, its row holding its file's. Each place is
+      recorded as present or absent, so a place recorded as present that
+      is now gone is a difference, and so is one the document doesn't
+      mention at all (R5); revised on 2026-12-09, answering review round
+      6, from "can't look", since the script finds the places from
+      Claude Code's rules, not from the record, and so always knows
+      whether one is there: what is missing is a row, which recording
+      clears. T140 is built with T98, in
+      the same pull request, since both change what a typed name matches.
 
 ## Problem
 
@@ -153,6 +187,11 @@ used whenever one might apply and that they override default behaviour.
   Claude Code's own built-in tools (reading and editing files, running
   commands, fetching web pages and the like) are documented as a group,
   versioned with Claude Code, with the names of those used.
+
+  It also lists each place Claude Code reads commands from (T140; R5
+  names them), with a row saying whether it is there or absent, and
+  each command in a place that is there, by its name and its path below
+  the folder, with the SHA-256 of its file, which R5 compares.
 
   It also lists, by name, each skill bundled with Claude Code that is
   used here, and Claude Code's own commands that users have typed here
@@ -319,6 +358,28 @@ used whenever one might apply and that they override default behaviour.
     (Design), with R1's fields, against the document: one added, removed
     or changed (by a SHA-256 hash of its folder) is a difference. No such
     folder means none is there;
+  - each command in each place Claude Code 2.1.337 reads commands from
+    for a session started in the main checkout (as R4 finds it), against
+    the document (R1, T140). The places: `~/.claude/commands/`; the
+    `.claude/commands/` of the main checkout and of each folder above
+    it, up to where Claude Code stops looking; the commands folder of
+    its managed settings folder (on macOS, under `/Library/Application
+    Support/ClaudeCode`); and that of each added directory this
+    checkout's settings name. Each is named in output and in the
+    document by a label, never by an absolute path. A command is what
+    Claude Code loads, named as it names them (What it relies on): every
+    `.md` file below the folder, `sub/x.md` named `sub:x`, except that a
+    folder holding a `SKILL.md` gives only that file, named after the
+    folder. One added, removed or changed (by the SHA-256 of its file) is
+    a difference, and so are two that get the same name. A place that
+    isn't there is recorded as absent; one recorded as absent that is
+    now there, or as present that is now gone, is a difference; and so
+    is a place the document doesn't mention (1), cleared by recording
+    its state, present or absent, in the carry-over (R6).
+    A directory added for one session only (`--add-dir`) can't be known
+    ahead: a command typed from one matches nothing recorded, and is a
+    difference as below. Until the pull request that builds T140, no
+    commands folder is read;
   - each skill used here that loads from an installed plugin or from
     `~/.claude/skills/`, by a SHA-256 hash of its own folder (for a
     plugin command, a single file, the SHA-256 of that file) against the
@@ -365,8 +426,12 @@ used whenever one might apply and that they override default behaviour.
     starts by typing its name (`/name`) is counted as a skill used when
     the name matches a skill the check finds installed (in a plugin,
     where a plugin's commands, `commands/<name>.md`, count as its skills;
-    in the repository's own `.claude/skills/`; or in `~/.claude/skills/`
-    or its `synced/` folder) or a bundled skill the document lists (R1).
+    in the repository's own `.claude/skills/`; in `~/.claude/skills/`
+    or its `synced/` folder; or, from the pull request that builds T140,
+    a command in one of the places above, by its name, which may hold
+    `:` as a qualified name does) or a bundled skill the document
+    lists (R1). A typed name that matches both a command and a skill is
+    a difference, as one matching two skills is.
     A typed `/mcp__<server>__<prompt>` is an MCP server's prompt, and is
     counted as that server used; a server named by an id is written
     `<id>`, as `docs/claude-code-setup.md` and the check already write
@@ -396,7 +461,9 @@ used whenever one might apply and that they override default behaviour.
     unqualified name that matches more than one skill is a difference,
     as a used skill found in more than one place is. A typed name that
     matches a skill is counted under that skill's qualified name, so the
-    checks of a used skill's hash above apply to it. A
+    checks of a used skill's hash above apply to it; one that matches a
+    command is counted as `command:<name>`, and the command's own row
+    holds its file's hash. A
     typed name that matches neither, and isn't one of Claude Code's own
     commands the document lists (R1), is a difference, cleared by adding
     it to the document as a bundled skill or as one of those commands
@@ -476,6 +543,17 @@ used whenever one might apply and that they override default behaviour.
   and in a `user` entry that begins with neither tag (a task
   notification, a compaction summary, a subagent's prompt), each not
   counted (0, with a name that would otherwise be a difference);
+  for T140: a command in each kind of place, recorded (0), not
+  recorded (1), changed (1) and removed (1); a command in a subfolder,
+  named `sub:x` and recorded (0); a folder holding a `SKILL.md` and
+  another `.md` file, only the first loaded, named after the folder
+  (0); two commands with the same name, in one place and in two (1); a
+  place recorded as absent and not there (0), one recorded as absent
+  that is there (1), one recorded as present that is gone (1), and one
+  the document doesn't mention (1, naming it); a command typed from a place,
+  recorded (0) and not recorded (1); a typed name matching a command and
+  a plugin's skill (1); a commands folder that can't be read (2), with
+  no absolute path in the message;
   two `<id>/<id>/` folders in one plugin place (2); the made-up
   app folder's `<id>` folder names, `plugin_*` names and marketplace ids
   absent from the output; a skill in
@@ -510,10 +588,15 @@ used whenever one might apply and that they override default behaviour.
   its own way:
   - a plugin installed, removed or changed; a used skill changed, found
     in none of R5's places, or with no folder hash recorded; a skill in
-    `~/.claude/skills/` added, changed or removed; a built-in plugin id
-    not listed; or something used but not recorded (R8's included): the
+    `~/.claude/skills/` added, changed or removed; a command added,
+    changed or removed, a place recorded as absent now there, one
+    recorded as present now gone, or one the document doesn't mention
+    (T140); a built-in plugin id not
+    listed; or something used but not recorded (R8's included): the
     document is updated
-    in that pull request's first commit, as a carry-over. Something newly
+    in that pull request's first commit, as a carry-over (in a pull
+    request brought in from a fork, the first commit of ours: spec
+    0010, R1). Something newly
     used that can be copied also gets a TODO.md item in the same commit,
     and its reference copy comes in a pull request of its own, read and
     pinned as R2 says;
@@ -582,6 +665,50 @@ used whenever one might apply and that they override default behaviour.
     repository as the building pull request leaves it, except the run on
     the maintainer's computer, recorded in that pull request's
     description.
+
+## Failure cases
+
+For what the amendment of 2026-12-09 adds (T140; spec 0008, R3); the
+rest of this spec was approved before that section existed.
+
+- **F1.** No commands folder exists, as on the maintainer's computer on
+  2026-12-09. The document records each place as absent and the check
+  passes (0). Under R1 and R5.
+  - *Check:* R5's tests (a place recorded as absent and not there, 0).
+- **F2.** A place appears later, empty or with a command in it, or one
+  recorded as present goes. The check reports a difference (1), cleared
+  by recording the place's state, and each command in it, in the
+  carry-over (R6). Under R5.
+  - *Check:* R5's tests (recorded as absent and there, 1; recorded as
+    present and gone, 1).
+- **F3.** A command sits in a subfolder (`~/.claude/commands/<sub>/x.md`).
+  It is named `<sub>:x`, as Claude Code names it, recorded by that name
+  and its path, and matched when typed as `/<sub>:x`. Under R1 and R5.
+  - *Check:* R5's tests (a command in a subfolder, named `sub:x`,
+    recorded, 0).
+- **F4.** Two commands get the same name: `x.md` and `x/SKILL.md` in one
+  place, or the same name in two places. Which one a typed name ran
+  can't be told, so it is a difference, cleared as a skill found in more
+  than one place is (R6: the maintainer removes one). Under R5.
+  - *Check:* R5's tests (two commands with the same name, in one place
+    and in two, 1).
+- **F5.** A commands folder, or a file in it, can't be read. The check
+  can't look (2), naming the place by its label, never by its absolute
+  path. Under R5.
+  - *Check:* R5's tests (a commands folder that can't be read, 2, with no
+    absolute path in the message).
+- **F6.** A typed name matches both a command and a skill (`/x`, or
+  `/sub:x` against a plugin `sub`'s skill `x`). It is a difference, as a
+  name matching two skills is. Under R5.
+  - *Check:* R5's tests (a typed name matching a command and a plugin's
+    skill, 1).
+- **F7.** The document doesn't mention a place at all. That is a
+  difference (1), naming the place and whether it is there: the script
+  finds the places from Claude Code's rules, not from the record, so it
+  always knows; recording the place's state, present or absent, in the
+  carry-over (R6) clears it. Under R5.
+  - *Check:* R5's tests (a place the document doesn't mention, there
+    and not there: 1 each, naming it; recorded, then 0).
 
 ## Threat model
 
@@ -674,6 +801,47 @@ its files can be checked against a commit anyone can see.
 whichever checkout is in use from a tracked file; hence R4's script and
 the untracked local settings file.
 
+## What it relies on
+
+For what the amendment of 2026-12-09 adds (T140; spec 0008, R2); the
+rest of this spec was approved before that section existed. Each was
+found in Claude Code 2.1.337's binary, read as text (its strings
+extracted with `strings -a`) and not run, on 2026-12-09; the build
+reads the version then current the same way, and records what it finds.
+
+- **Where Claude Code reads commands.** R5 relies on Claude Code reading
+  `.md` files as commands a user can type, loaded with its skills and
+  counted as "legacy commands", from `~/.claude/commands/`, from the
+  `.claude/commands/` of the session's working folder and each folder
+  above it (a function its error text names `getProjectDirsUpToHome`,
+  which appears to stop at the git top level or at home), from its
+  managed settings folder (on macOS, `/Library/Application
+  Support/ClaudeCode`), and from each added directory. Its help also
+  names "Slash commands: `~/.claude/commands/*.md`". Where the walk
+  upward stops, and where in the managed folder commands sit, the build
+  confirms in the binary and records.
+- **How a command is named.** R1 and R5 rely on Claude Code naming a
+  command by its path below the commands folder, folders joined with
+  `:` and `.md` dropped (`x.md` is `x`, `sub/x.md` is `sub:x`, `a/b/x.md`
+  is `a:b:x`), and on a folder that holds a `SKILL.md` (in any case)
+  loading only that file, named after the folder (`foo/SKILL.md` is
+  `foo`, `sub/foo/SKILL.md` is `sub:foo`). Evidence: its command loader's
+  functions, copied out of the binary and run in node, gave exactly
+  those names (exit 0). Claude Code's documentation, as the author
+  remembered it, said a subfolder shows only in a command's
+  description: the binary disagrees, and the build follows the binary.
+- **A typed command is recorded as a typed skill is.** R5 relies on a
+  command typed from those places being recorded in the transcript in
+  the shape R5 already reads for a typed skill or plugin command (a
+  `user` entry beginning with a `command-message` tag, then the
+  `command-name` tag). Evidence: the binary loads them by the same path
+  as skills; and the maintainer's sample of a plugin's command, typed
+  on 2026-12-09 (Later decisions), was recorded in that shape. No
+  command from a user's folder has been typed here; at the build the
+  maintainer types a throwaway one once (Later decisions), and the
+  build records that sample, masked, before writing the code that reads
+  it.
+
 ## Files and documents affected
 
 - New: `vendor/claude/anthropic-skills/pdf/` and
@@ -689,10 +857,10 @@ the untracked local settings file.
 - For the later changes (R5, R6, R8): `scripts/check-claude-setup.py`
   and its tests, and `docs/claude-code-setup.md`, built in the pull
   request that builds spec 0005.
-- For T98 and T99: `scripts/check-claude-setup.py` and its tests;
+- For T98, T99 and T140: `scripts/check-claude-setup.py` and its tests;
   `docs/claude-code-setup.md` (what the usage listing counts, where
   Claude Code's version comes from, and the new list of Claude Code's
-  own commands, with the bundled skills listed by name, R1); TODO.md (T98 and T99 removed); and
+  own commands, with the bundled skills listed by name, R1); TODO.md (T98, T99 and T140 removed); and
   CHANGELOG.md. Searched, changed only if they say where the version
   comes from or that typed skills aren't counted: CLAUDE.md,
   `docs/08-making-changes.md` and `docs/README.md`.
