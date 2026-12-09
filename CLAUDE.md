@@ -1516,6 +1516,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   you, check the test before the code.
 - **Independent review finds what the author misses** — and an independent
   reviewer is sometimes wrong. Reproduce before fixing.
+- **A negative sample must look like the real thing.** The merge
+  check's control, a squash message with a token line added, passed
+  (exit 0) when the token was `ghp_` and 36 copies of one letter:
+  gitleaks didn't flag it. Built from 36 random letters and digits, the
+  same control failed as it should (exit 1; 2026-12-09, merging #39).
+  Build a sample from random characters, and see the control fail
+  before trusting the check's pass.
 - **Test a check by both its exit code and its output — never one alone.** A
   command that prints "not clean" and exits 0 reports success to whatever runs
   it next; one that exits 0 and prints nothing may not have looked at all; and
