@@ -1116,6 +1116,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   `/usr/bin/grep`, whose `-Z` decompresses. So a search tried at the
   prompt can behave differently in a script: when a result depends on
   grep, try it as the script will run it.
+- **Build a file's new text before opening it for writing.** Python's
+  `open(path, 'w')` empties the file as it opens it, so a script written
+  `open(p, 'w').write(s[:m.start()] + …)` emptied CLAUDE.md when its
+  search found nothing and `m.start()` failed, and the empty file was
+  then committed (#36, 2026-12-09; caught before the push and undone).
+  Compute the whole new text, check it (that the search matched, that it
+  isn't much shorter), and only then open the file.
 - Closing a Dependabot security update and regenerating with `uv pip
   compile -o <file>` doesn't apply its fix: uv keeps the old version as a
   preference unless the tool's own requirements move it. With
