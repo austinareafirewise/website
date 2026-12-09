@@ -29,7 +29,8 @@ Work from before this file started is in the git history.
   pointing to where the rule is set (R5). The spec-review and ADR-review
   briefs give only the maintainer's decisions as fact. Spec 0008 is
   *implemented*, and specs 0001, 0004 and 0005 are *implemented* again.
-  Closes T139.
+  Closes T139. Lesson recorded: the shell's grep can fail on a pattern
+  with bounded repeats, in a way that can pass for "nothing found".
 
 - **Spec 0008 and ADR 0019: check a spec as its builder would, name what
   it relies on, list its failure cases, and plan its build**
