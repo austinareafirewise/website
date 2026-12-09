@@ -1030,6 +1030,26 @@ class ScannerPinsTest(unittest.TestCase):
                               r"'cygwin', 311 ; sys_platform == 'win32' -> "
                               r"311 ; sys_platform == 'win32'$")
 
+    def test_hash_only_change_listed(self):
+        # A line whose version and markers stay while its hashes change (a
+        # file uploaded later to the same release) is a line of <tool>.txt
+        # that changed: the move lists it, with how many hashes it gained
+        # and lost, and counts it; it prints no hash.
+        self.refresh_world()
+        new = (self.TXT
+               .replace("soupsieve==3.0.4", "soupsieve==3.1.0")
+               .replace("rich==12.6.0 \\\n    --hash=sha256:bb\n",
+                        "rich==12.6.0 \\\n    --hash=sha256:bb \\\n"
+                        "    --hash=sha256:b2\n"))
+        self.assertIn("sha256:b2", new)
+        code, out = self.run_script("move", "checkov", "1.0.0",
+                                    "--refresh", "soupsieve", uv_out=new)
+        self.assertEqual(code, 0, out)
+        self.assert_line(out, r"^  lines of checkov\.txt that changed: 2$")
+        self.assert_line(out, r"^  rehashed rich: 12\.6\.0 \(1 hash added, "
+                              r"0 removed\)$")
+        self.assertNotIn("sha256:b2", out)
+
     def test_refresh_refused(self):
         unchanged = self.TXT
         partly = self.TXT.replace("soupsieve==3.0.4", "soupsieve==3.1.0")

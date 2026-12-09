@@ -189,8 +189,9 @@ file it reads) or its command line was wrong.
   `brew install uv`), which nothing else here uses. Only the tool's own
   line changes: its own pins of its dependencies are never overridden
   (ADR 0018). The script lists every line of `<tool>.txt` that changed:
-  added, removed, or moved, with its old and new version, or changed in
-  its platform markers alone, with its old and new lines.
+  added, removed, or moved, with its old and new version; changed in
+  its platform markers alone, with its old and new lines; or changed in
+  its hashes alone, with how many were added and removed.
 - **Refreshing a Python tool's dependency:** `move <tool> <version>
   --refresh <dependency>` (the option repeated for each one, and the
   tool's current version given to keep it) also moves each dependency
@@ -243,10 +244,12 @@ A plain move doesn't carry the security update's fix, though. uv keeps
 every dependency already pinned in `<tool>.txt` where it still fits
 (above), so the package the alert names keeps its version unless the
 tool's new release needs a newer one. To apply the fix, refresh that
-package with `move <tool> <version> --refresh <package>` (above), once a
-release with the fix is past the wait and the tool's own requirements
-allow it. Until then, the script refuses the refresh, and the alert is
-handled as [Dependabot alerts on the scanners'
+package with `move <tool> <version> --refresh <package>` (above). A
+refresh moves the package to its newest release past the wait that the
+tool's own requirements allow, which may not yet be one with the fix:
+check the version it lists against the fixed versions the alert's
+advisory names. Until a fixed release is past the wait and allowed, the
+alert is handled as [Dependabot alerts on the scanners'
 dependencies](#dependabot-alerts-on-the-scanners-dependencies) says.
 Until 2026-12-09 `move` couldn't move a dependency on its own (T135), so
 such a fix waited for a release of the tool that needed it.

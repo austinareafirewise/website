@@ -1024,27 +1024,37 @@ def uv_command(rel_in: str, rel_out: str, cutoff, refresh=()) -> list:
 
 def pinned_lines(text: str) -> dict:
     """The packages a compiled <tool>.txt pins: normalised name -> (name
-    as written, sorted versions, sorted lines). A name can have several
-    lines, one for each set of platform markers; each line is kept as its
-    version and its markers, so a change of markers alone is seen."""
+    as written, sorted versions, sorted lines, sorted hashes). A name can
+    have several lines, one for each set of platform markers; each line is
+    kept as its version and its markers, so a change of markers alone is
+    seen, and the hashes on the lines under it are kept, so a change of
+    hashes alone is seen too."""
     found: dict = {}
+    current = None
     for line in text.splitlines():
         m = re.match(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\s;\\]+)", line)
         if m:
             rest = line[m.end():].strip().removesuffix("\\").strip()
             markers = rest[1:].strip() if rest.startswith(";") else ""
-            name, versions, pinned = found.get(norm(m[1]), (m[1], [], []))
+            current = norm(m[1])
+            name, versions, pinned, hashes = found.get(
+                current, (m[1], [], [], []))
             versions.append(m[2])
             pinned.append(f"{m[2]} ; {markers}" if markers else m[2])
-            found[norm(m[1])] = (name, versions, pinned)
-    return {k: (n, sorted(set(v)), sorted(set(p)))
-            for k, (n, v, p) in found.items()}
+            found[current] = (name, versions, pinned, hashes)
+        elif not line[:1].isspace():
+            current = None
+        elif current:
+            found[current][3].extend(re.findall(r"--hash=(\S+)", line))
+    return {k: (n, sorted(set(v)), sorted(set(p)), sorted(set(h)))
+            for k, (n, v, p, h) in found.items()}
 
 
 def changed_lines(old: dict, new: dict) -> list:
     """Each package whose lines differ, as a line of output: its versions
-    when they moved, or its lines, markers included, when only the
-    markers changed."""
+    when they moved; its lines, markers included, when only the markers
+    changed; or, when only its hashes changed, how many were added and
+    removed (never the hashes themselves)."""
     out = []
     for key in sorted(set(old) | set(new)):
         if key not in new:
@@ -1057,6 +1067,12 @@ def changed_lines(old: dict, new: dict) -> list:
         elif old[key][2] != new[key][2]:
             out.append(f"changed {new[key][0]}: {', '.join(old[key][2])} -> "
                        f"{', '.join(new[key][2])}")
+        elif old[key][3] != new[key][3]:
+            added = len(set(new[key][3]) - set(old[key][3]))
+            removed = len(set(old[key][3]) - set(new[key][3]))
+            out.append(f"rehashed {new[key][0]}: {', '.join(new[key][1])} "
+                       f"({added} hash{'' if added == 1 else 'es'} added, "
+                       f"{removed} removed)")
     return out
 
 
@@ -1109,7 +1125,7 @@ def move_python(pin: str, wanted: str | None, cutoff,
     new_pins = pinned_lines(new_txt.decode("utf-8"))
     for name in refresh:
         key = norm(name)
-        if new_pins.get(key, (None, None, None))[1] == old_pins[key][1]:
+        if new_pins.get(key, (None,) * 4)[1] == old_pins[key][1]:
             raise Refused(f"{old_pins[key][0]} stays at "
                           f"{', '.join(old_pins[key][1])}: no newer release "
                           "past the wait, or none the tool's own "

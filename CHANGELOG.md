@@ -19,7 +19,8 @@ Work from before this file started is in the git history.
   own version changes, so that the fix a closed Dependabot security
   update carried can be applied; every Python move lists the lines of
   `<tool>.txt` that changed, added, removed or moved, with old and new
-  versions, or changed in their platform markers alone. A name not pinned in `<tool>.txt`, the tool's own name, the
+  versions, or changed in their platform markers or their hashes
+  alone. A name not pinned in `<tool>.txt`, the tool's own name, the
   option on a pin that isn't a Python tool, and a refresh that leaves its
   dependency where it was are refused, with nothing changed (spec 0006,
   R3). For a release on GitHub, the report and `move` now judge the wait
@@ -31,7 +32,7 @@ Work from before this file started is in the git history.
   and a pin whose own file is too new, missing or undated is "couldn't
   look" (R1, R3). `.github/scan/README.md` ("Moving a pin" and
   "Dependabot's pull requests on these files") says so, and what each
-  replaced (R6). `scripts/tests/test_scanner_pins.py` gains 15 tests (31
+  replaced (R6). `scripts/tests/test_scanner_pins.py` gains 16 tests (32
   cases).
   Spec 0006 stays *approved*: its R7 (T103) is not yet built. CLAUDE.md
   gains a lesson: `/usr/bin/grep` refuses a bounded repeat over 255.
