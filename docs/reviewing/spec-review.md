@@ -54,6 +54,12 @@ including one settled from the builder check (spec 0008, R1), is open to
 review like the rest of the spec. <Also: what the maintainer saw for
 themself that you can't repeat. Or "Nothing more.">
 
+Until the pull request that built spec 0008 (2026-12-09), every decision
+in the header was given as fact, whoever made it. Since then Claude
+settles some of the builder check's questions as its own calls (spec
+0008, R1), and a call no one has checked shouldn't bind a reviewer, so
+only the maintainer's decisions are given as fact.
+
 ## What you are judging
 
 Whether a builder could build this spec without guessing, whether it asks
@@ -79,8 +85,8 @@ of a new spec, and of an amendment that adds or alters a requirement, for
 what it adds or alters (spec 0008, R2), but not of a spec that only gains
 a pointer to another under spec 0008's R6, which adds neither section.
 
-Three checks of the spec's content, each a *missing* finding where it
-fails:
+Three checks of the spec's content, each with the kind of finding its
+failure is:
 
 - **What it relies on** (spec 0008, R2): every behaviour or format of
   something outside this repository that a requirement relies on is

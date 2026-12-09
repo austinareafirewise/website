@@ -69,10 +69,10 @@ request"). Or "None".
 <!--
 Each review round, or the check of facts: counts by rank, verified or
 not reproduced, fixed or declined (CLAUDE.md, "Reviewing a pull request",
-step 7). For a new spec, or an amendment that adds or alters a
-requirement, first the builder check, above round 1: how many of its
+step 7). Where a builder check ran (spec 0008, R1, says when it runs and
+when it doesn't), first that check, above round 1: how many of its
 questions were answered already, the author's calls and the maintainer's,
-and that the maintainer's were answered (spec 0008, R1).
+and that the maintainer's were answered.
 -->
 
 <!--

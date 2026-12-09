@@ -7,7 +7,7 @@ pushed to GitHub. How review works is CLAUDE.md's "Reviewing a pull request".
 
 | Template | For |
 | --- | --- |
-| [builder-check.md](builder-check.md) | A builder check of a new spec, or of an amendment that adds or alters a requirement: once, after the draft's pull request is open and before review round 1 (spec 0008, R1) |
+| [builder-check.md](builder-check.md) | A builder check of a draft spec, before review round 1, where spec 0008's R1 says one runs |
 | [spec-review.md](spec-review.md) | A review round of a spec, and of the ADRs in the same pull request |
 | [adr-review.md](adr-review.md) | What to check in an ADR, and a review round of an ADR in a pull request of its own |
 | [code-review.md](code-review.md) | A review round of a change built against a spec, or of one that needs no spec and has review rounds |

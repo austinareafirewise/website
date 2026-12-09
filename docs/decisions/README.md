@@ -3,7 +3,8 @@
 Each significant decision about the site, its infrastructure, its checks
 or how we work, with the options weighed and why one was chosen, in MADR's
 format (ADR 0001). When one is needed, and how it is reviewed, is spec
-0001. Every ADR ever written stays here, whatever its status (ADR 0003);
+0001, with spec 0008 for the search of other specs and ADRs made before
+its first review round. Every ADR ever written stays here, whatever its status (ADR 0003);
 an accepted one is never rewritten, only superseded. A new ADR starts from
 [TEMPLATE.md](TEMPLATE.md), which isn't an ADR itself.
 

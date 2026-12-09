@@ -477,12 +477,11 @@ every review round a settled yardstick.
     request, an accepted ADR is named as one the change adds to or
     supersedes, and the searches and what they found are listed as spec
     0008's R6 says.
-  - *The builder check.* Once the draft is committed and its pull request
-    is open, a fresh subagent reads each new spec, and each amendment that
-    adds or alters a requirement, as the person who must build it, from
-    the brief `docs/reviewing/builder-check.md`, and reports where it
-    would have to guess (spec 0008, R1, which says what it reads and when
-    it doesn't run). Claude sorts each question: *answered already*, and
+  - *The builder check.* Where spec 0008's R1 says one runs (it says
+    when, when it doesn't, and what it reads), a fresh subagent reads the
+    draft as the person who must build it, from the brief
+    `docs/reviewing/builder-check.md`, and reports where it would have to
+    guess. Claude sorts each question: *answered already*, and
     the answer goes into the spec; *Claude's call*, which a sensible
     builder could settle without changing what gets built, added to the
     spec's decisions as Claude's, with the date, and open to review; or
@@ -571,10 +570,9 @@ every review round a settled yardstick.
   spec becomes a TODO.md item and goes in the pull request's follow-up list;
   the spec's own Follow-ups section isn't edited after approval. Before
   the first commit that builds the spec, Claude writes a plan in the
-  work's local state file: for each requirement and failure case it
-  builds, the files it changes and its check, then a check by hand that
-  each has a row (spec 0008, R4, which says what the plan lists for a
-  spec with no "Failure cases" section). A requirement the plan finds no
+  work's local state file, and keeps it up to date as the build changes;
+  spec 0008, R4, sets what the plan holds and how it is checked. A
+  requirement the plan finds no
   possible test for is a finding that the spec may be wrong, for the
   maintainer to decide, as above. Before asking for approval, the pull
   request's description lists each requirement and failure case it builds
@@ -779,8 +777,8 @@ determined insider". Every round's reviewer gets the spec and the accepted
 ADRs it names, or the description's statement, along with the code. It isn't
 a hint about findings; it is the yardstick for what the pull request must
 cover. Without it each round
-raises the bar, and the rounds never end. A new spec, or an amendment that
-adds or alters a requirement, has its builder check before round 1 ([Writing
+raises the bar, and the rounds never end. A draft spec has its builder
+check before round 1 where spec 0008's R1 says one runs ([Writing
 one](#specifying-a-change)); its questions aren't given to any reviewer. (How well it is done is
 [the standard](#the-standard), which every changed line must meet.)
 

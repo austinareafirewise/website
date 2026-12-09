@@ -100,8 +100,8 @@ the ADR comes with a spec, spec-review.md carries the list.>
 
 The author searched every spec and every other ADR for each rule this ADR
 sets or changes (spec 0008, R6). Their list follows; check that the search
-was done and the list is complete. A disagreement it missed is a finding
-that the ADR doesn't agree with the specs and ADRs above.
+was done and the list is complete. A disagreement it missed is a
+*contradictory* finding (spec 0008, R6).
 
 <The list from the description's "Other specs and ADRs" section: each
 search (its pattern and the files it covered), each place found, and what

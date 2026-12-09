@@ -1,17 +1,13 @@
 # Brief: builder check of spec <NNNN> (pull request #<PR>)
 
 <!--
-Template for a builder check (spec 0008, R1; CLAUDE.md, "Specifying a
-change", under "Writing one"): once for each new spec, and each amendment
-that adds or alters a requirement, in a pull request of specs and ADRs,
-after Claude drafts it, commits it and opens its pull request, and before
-the maintainer is asked the draft's open questions. A pull request with
-several specs or amendments gets one check for each, each from its own copy
-of this brief. Copy it to
+Template for a builder check (CLAUDE.md, "Specifying a change", under
+"Writing one"). Spec 0008, R1, says when one runs and when it doesn't,
+and what it reads; where a pull request has several specs or amendments
+that need one, each gets its own copy of this brief. Copy it to
 .claude/state/<work>/builder-check-brief-<NNNN>.md, named by the spec it
-checks, fill
-in every <placeholder>, delete these comments, and give the filled-in copy
-to a fresh subagent (not a fork).
+checks, fill in every <placeholder>, delete these comments, and give the
+filled-in copy to a fresh subagent (not a fork).
 
 Nothing of the author's goes in it: not the work's other state files, not
 the conversation, not notes on why the draft says what it says, not the

@@ -68,8 +68,8 @@ against, and what it leaves out — in `docs/specs/`. It searches the other
 specs and decisions for any that the new one would contradict: it brings
 any such spec into line, and names any decision the new one adds to or
 replaces, since a decision, once accepted, is never rewritten. A fresh
-agent then reads the draft as the person who must
-build it and says where it would have to guess; the session answers what it
+agent then reads the draft as the person who must build it, where spec
+0008's R1 says one does, and says where it would have to guess; the session answers what it
 can and asks you the rest, with every other question the draft leaves open.
 Fresh reviewers then check the spec in rounds, as they check code, and you
 approve it by approving its pull request. Only then is the code written, in a pull request of its own that
@@ -80,7 +80,8 @@ a spec, and how it all works, is in CLAUDE.md ("Specifying a change",
 from the request, with its scope written into the pull request beside the
 code, so what the change had to do was first reviewed at the same time as
 the code; agreeing it first means review checks the code against something
-already settled. Until 2026-12-09 nobody read a draft as its builder, and
+already settled. Until the pull request that built spec 0008 (2026-12-09)
+nobody read a draft as its builder, and
 nothing asked for the search of other specs, before review began, so the
 rounds found those gaps a few at a time (spec 0008).
 
