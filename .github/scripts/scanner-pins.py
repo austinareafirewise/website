@@ -3,6 +3,7 @@
 
     python3 .github/scripts/scanner-pins.py report
     python3 .github/scripts/scanner-pins.py move <pin> [<version-or-sha>]
+            [--refresh <dependency>]...
 
 The pins are the eleven in PINS below, the record of what is expected
 (CLAUDE.md, "Take what a check expects from the record"): the four release
@@ -16,7 +17,13 @@ A release may be used once it is past the seven-day wait: released before
 value is uv's --exclude-newer). Its release time is the earliest upload of
 its files on PyPI, its published_at on GitHub, its date on MetaCPAN, or,
 for the rules, a commit's committer date on the default branch's
-first-parent history. Pre-releases, drafts and yanked releases (and, on
+first-parent history. A release on GitHub is past the wait only when the
+files a move reads for it (the file, and the checksums file where the
+tool publishes one) also have a created_at and an updated_at before the
+cutoff, as a file can be added or replaced long after its release is
+published: a release with such a file too new is passed over, and the
+newest release past the wait lacking one of them can't be judged
+("couldn't look"). Pre-releases, drafts and yanked releases (and, on
 CPAN, releases no longer on CPAN) are never used, and "newest" is the
 highest version by the source's own ordering (PEP 440 on PyPI; the tag's
 version on GitHub; Perl's decimal versions on CPAN), not the latest
@@ -26,17 +33,26 @@ report: one line a pin, and a last line with the counts. Exit 0 when every
 pin is current or held; 1 when one is behind (and none couldn't be looked
 at); 2 when it couldn't look: a source that failed, a pin it couldn't
 read, one it didn't expect, one it expected and didn't find, a pin that
-isn't itself a usable release, or a stale hold. A hold is a line of
+isn't itself a usable release past the wait (its files' own dates
+included), the newest release past the wait lacking a file a move reads,
+or a stale hold. A hold is a line of
 .github/scan/pin-holds.txt, "<pin> <TODO-ID> <reason ...>": while that
 item is a row of TODO.md's table, a pin that would be behind is "held".
 
 move: moves one pin to the newest release past the wait, or to the version
-(or, for semgrep-rules, the full commit SHA) given. Exit 0 when moved,
+(or, for semgrep-rules, the full commit SHA) given. For a Python tool,
+each --refresh names a dependency pinned in <tool>.txt to move to the
+newest release past the wait that the tool's own requirements allow
+(uv's --upgrade-package), whether or not the tool's version changes; the
+output names every line of <tool>.txt that changed. Exit 0 when moved,
 ending with what is left to do by hand; 1 when it refuses (a release not
 past the wait, a pre-release, a yanked or missing release, a release file
-with no digest on GitHub, a checksum that doesn't match both records); 2
-when it couldn't (a source or uv failed). On any non-zero exit no file
-has been changed. It changes only the pin's own files and commits
+with no digest on GitHub, a checksum that doesn't match both records; a
+--refresh for a pin that isn't a Python tool, for the tool itself, for a
+name not pinned in <tool>.txt, or one that leaves its dependency at the
+version it had); 2 when it couldn't (a source or uv failed, or the
+release lacks a file it reads). On any non-zero exit no file has been
+changed. It changes only the pin's own files and commits
 nothing. Python tools are recompiled with uv (needed on PATH), every
 dependency held to the same cutoff; release files are downloaded and
 their SHA-256 checked against two records before anything is written:
@@ -403,6 +419,66 @@ def same_version(pin: str, a: str, b: str) -> bool:
     return tag_version(a) is not None and tag_version(a) == tag_version(b)
 
 
+def files_read(pin: str, version: str) -> list[str]:
+    """The release files a move reads for a version of a pin on GitHub:
+    the file itself, and its checksums file where the tool publishes one;
+    none for a pin not released on GitHub."""
+    spec = PINS[pin]
+    if spec["source"] != "github":
+        return []
+    names = [spec["asset"].format(v=version)]
+    if spec["checksums"]:
+        names.append(spec["checksums"].format(v=version))
+    return names
+
+
+def file_problem(pin: str, release: Release, cutoff: dt.datetime) -> tuple | None:
+    """For a release on GitHub, the first problem with the files a move
+    reads: ("too new", name, time) when one has a created_at or updated_at
+    on or after the cutoff, checked first; then ("missing", name, None)
+    when one isn't among the release's files. None when all are past the
+    wait, or the pin isn't released on GitHub. CouldntLook for a file with
+    no dates."""
+    names = files_read(pin, release.version)
+    assets = {a.get("name"): a for a in release.data.get("assets", [])}
+    for name in names:
+        asset = assets.get(name)
+        if asset is None:
+            continue
+        if not asset.get("created_at") or not asset.get("updated_at"):
+            raise CouldntLook(f"{name} has no dates on GitHub")
+        latest = max(parse_time(asset["created_at"]),
+                     parse_time(asset["updated_at"]))
+        if latest >= cutoff:
+            return ("too new", name, latest)
+    for name in names:
+        if name not in assets:
+            return ("missing", name, None)
+    return None
+
+
+def too_new_message(version: str, problem: tuple, cutoff: dt.datetime) -> str:
+    return (f"{version} isn't past the wait: {problem[1]} was added or "
+            f"changed {iso(problem[2])}; cutoff {iso(cutoff)}")
+
+
+def newest_past_wait(pin: str, releases: list[Release],
+                     cutoff: dt.datetime) -> Release | None:
+    """The highest usable release released before the cutoff, passing over
+    one with a file a move reads too new; CouldntLook when the release it
+    would take lacks one of those files. None when there is none."""
+    eligible = sorted((r for r in releases if r.usable and r.time < cutoff),
+                      key=lambda r: r.key, reverse=True)
+    for r in eligible:
+        problem = file_problem(pin, r, cutoff)
+        if problem is None:
+            return r
+        if problem[0] == "missing":
+            raise CouldntLook(f"{r.version}, the newest release past the "
+                              f"wait, lacks {problem[1]}")
+    return None
+
+
 @dataclass
 class Judgement:
     pinned: Release
@@ -433,8 +509,14 @@ def judge_release(pin: str, pinned: str, cutoff: dt.datetime,
         raise CouldntLook(unusable_reason(pin, pinned, mine))
     if mine.time >= cutoff:
         raise CouldntLook(f"{pinned} isn't past the wait")
-    eligible = [r for r in releases if r.usable and r.time < cutoff]
-    newest = max(eligible, key=lambda r: r.key)
+    problem = file_problem(pin, mine, cutoff)
+    if problem and problem[0] == "too new":
+        raise CouldntLook(too_new_message(pinned, problem, cutoff))
+    if problem:
+        raise CouldntLook(f"{pinned} lacks {problem[1]}")
+    newest = newest_past_wait(pin, releases, cutoff)
+    if newest is None:        # can't happen: the pin itself is past the wait
+        raise CouldntLook("no release past the wait")
     return Judgement(mine, newest)
 
 
@@ -798,10 +880,10 @@ def report() -> int:
 def choose(pin: str, wanted: str | None, cutoff: dt.datetime,
            releases: list[Release]) -> Release:
     if wanted is None:
-        eligible = [r for r in releases if r.usable and r.time < cutoff]
-        if not eligible:
+        newest = newest_past_wait(pin, releases, cutoff)
+        if newest is None:
             raise Refused("no release past the wait")
-        return max(eligible, key=lambda r: r.key)
+        return newest
     matches = [r for r in releases if same_version(pin, r.version, wanted)]
     if not matches:
         raise Refused(f"{wanted} isn't a release on its source")
@@ -811,6 +893,11 @@ def choose(pin: str, wanted: str | None, cutoff: dt.datetime,
     if r.time >= cutoff:
         raise Refused(f"{wanted} isn't past the wait (released "
                       f"{iso(r.time)}; cutoff {iso(cutoff)})")
+    problem = file_problem(pin, r, cutoff)
+    if problem and problem[0] == "too new":
+        raise Refused(too_new_message(wanted, problem, cutoff))
+    if problem:
+        raise CouldntLook(f"{wanted} lacks {problem[1]}")
     return r
 
 
@@ -925,21 +1012,57 @@ def move_release_file(pin: str, wanted: str | None, cutoff) -> dict:
     return {GITLEAKS_ACTION: text.encode("utf-8")}, v
 
 
-def uv_command(rel_in: str, rel_out: str, cutoff) -> list:
+def uv_command(rel_in: str, rel_out: str, cutoff, refresh=()) -> list:
     """How every <tool>.txt is compiled: for every platform, Python 3.12,
-    with hashes, each package held to the cutoff."""
+    with hashes, each package held to the cutoff; each dependency named in
+    refresh let move past the version <tool>.txt pins."""
+    upgrade = [x for name in refresh for x in ("--upgrade-package", name)]
     return ["uv", "pip", "compile", "--no-config", "--universal",
             "--python-version", "3.12", "--generate-hashes", "--no-header",
-            "--exclude-newer", iso(cutoff), rel_in, "-o", rel_out]
+            "--exclude-newer", iso(cutoff), *upgrade, rel_in, "-o", rel_out]
 
 
-def move_python(pin: str, wanted: str | None, cutoff) -> tuple:
-    releases = releases_for(pin)
-    release = choose(pin, wanted, cutoff, releases)
-    v = release.version
+def pinned_lines(text: str) -> dict:
+    """The packages a compiled <tool>.txt pins: normalised name -> (name
+    as written, sorted versions). A name can have several lines, one for
+    each set of platform markers."""
+    found: dict = {}
+    for line in text.splitlines():
+        m = re.match(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\s;\\]+)", line)
+        if m:
+            name, versions = found.get(norm(m[1]), (m[1], []))
+            versions.append(m[2])
+            found[norm(m[1])] = (name, versions)
+    return {k: (n, sorted(set(v))) for k, (n, v) in found.items()}
+
+
+def changed_lines(old: dict, new: dict) -> list:
+    """Each package whose pinned versions differ, as a line of output."""
+    out = []
+    for key in sorted(set(old) | set(new)):
+        if key not in new:
+            out.append(f"removed {old[key][0]}: {', '.join(old[key][1])}")
+        elif key not in old:
+            out.append(f"added {new[key][0]}: {', '.join(new[key][1])}")
+        elif old[key][1] != new[key][1]:
+            out.append(f"moved {new[key][0]}: {', '.join(old[key][1])} -> "
+                       f"{', '.join(new[key][1])}")
+    return out
+
+
+def move_python(pin: str, wanted: str | None, cutoff,
+                refresh: list) -> tuple:
     rel_in = f"{REQUIREMENTS}/{pin}.in"
     rel_out = f"{REQUIREMENTS}/{pin}.txt"
     project = PINS[pin]["project"]
+    old_txt = read_text(rel_out) if (ROOT / rel_out).exists() else ""
+    old_pins = pinned_lines(old_txt)
+    for name in refresh:
+        if norm(name) not in old_pins:
+            raise Refused(f"{name} isn't pinned in {rel_out}")
+    releases = releases_for(pin)
+    release = choose(pin, wanted, cutoff, releases)
+    v = release.version
     lines = read_text(rel_in).splitlines(keepends=True)
     own = [i for i, l in enumerate(lines)
            if re.match(rf"^\s*{re.escape(project)}\s*==", l, re.I)]
@@ -959,7 +1082,7 @@ def move_python(pin: str, wanted: str | None, cutoff) -> tuple:
         (w / rel_in).write_bytes(new_in)
         if (ROOT / rel_out).exists():
             shutil.copyfile(ROOT / rel_out, w / rel_out)
-        cmd = uv_command(rel_in, rel_out, cutoff)
+        cmd = uv_command(rel_in, rel_out, cutoff, refresh)
         cmd[0] = uv
         done = subprocess.run(cmd, cwd=w, capture_output=True, text=True,
                               timeout=600, check=False)
@@ -973,7 +1096,16 @@ def move_python(pin: str, wanted: str | None, cutoff) -> tuple:
         new_txt = (w / rel_out).read_bytes()
     if not new_txt.strip():
         raise CouldntLook("uv wrote nothing")
-    return {rel_in: new_in, rel_out: new_txt}, v
+    new_pins = pinned_lines(new_txt.decode("utf-8"))
+    for name in refresh:
+        key = norm(name)
+        if new_pins.get(key, (None, None))[1] == old_pins[key][1]:
+            raise Refused(f"{old_pins[key][0]} stays at "
+                          f"{', '.join(old_pins[key][1])}: no newer release "
+                          "past the wait, or none the tool's own "
+                          "requirements allow")
+    return {rel_in: new_in, rel_out: new_txt}, v, \
+        changed_lines(old_pins, new_pins)
 
 
 def move_rules(wanted: str | None, cutoff) -> tuple:
@@ -1022,11 +1154,18 @@ LEFT_SEMGREP = """\
   unlisted, no entry stale);"""
 
 
-def move(pin: str, wanted: str | None) -> int:
+def move(pin: str, wanted: str | None, refresh: list) -> int:
     if pin not in PINS:
         say(f"refused: {pin} isn't a pin the record names "
             f"({', '.join(PINS)})")
         return EXIT_REFUSED
+    kind = PINS[pin]["kind"]
+    if refresh and kind != "python":
+        raise Refused("--refresh is only for a Python tool's dependencies")
+    for name in refresh:
+        if norm(name) == norm(PINS[pin]["project"]):
+            raise Refused(f"{name} is the tool itself, not a dependency: "
+                          "give its version instead")
     now = now_utc()
     cutoff = cutoff_for(now)
     if FIXTURES:
@@ -1038,9 +1177,9 @@ def move(pin: str, wanted: str | None) -> int:
         msgs = [m for p, m in found.problems if p == pin] or ["not found"]
         say(f"couldn't: {pin}: {msgs[0]}")
         return EXIT_COULDNT
-    kind = PINS[pin]["kind"]
+    lines: list = []
     if kind == "python":
-        changes, after = move_python(pin, wanted, cutoff)
+        changes, after, lines = move_python(pin, wanted, cutoff, refresh)
     elif kind == "rules":
         changes, after = move_rules(wanted, cutoff)
     else:
@@ -1050,7 +1189,10 @@ def move(pin: str, wanted: str | None) -> int:
     for rel in changes:
         say(f"  wrote {rel}")
     if kind == "python":
-        say(f"  compiled with: {' '.join(uv_command(f'{REQUIREMENTS}/{pin}.in', f'{REQUIREMENTS}/{pin}.txt', cutoff))}")
+        say(f"  compiled with: {' '.join(uv_command(f'{REQUIREMENTS}/{pin}.in', f'{REQUIREMENTS}/{pin}.txt', cutoff, refresh))}")
+        say(f"  lines of {pin}.txt that changed: {len(lines)}")
+        for line in lines:
+            say(f"  {line}")
     # gitleaks runs in Check for secrets (and the deploy gate), not in
     # Security scan, and the hooks run the maintainer's own copy.
     say(LEFT_TO_DO.format(
@@ -1063,15 +1205,40 @@ def move(pin: str, wanted: str | None) -> int:
     return EXIT_OK
 
 
+def move_args(argv: list) -> tuple | None:
+    """move's pin, version (or None) and --refresh names, each name once;
+    None when the command line isn't one move takes."""
+    positional, refresh = [], []
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--refresh":
+            if i + 1 == len(argv) or argv[i + 1].startswith("-"):
+                return None
+            if norm(argv[i + 1]) not in map(norm, refresh):
+                refresh.append(argv[i + 1])
+            i += 2
+        elif argv[i].startswith("-"):
+            return None
+        else:
+            positional.append(argv[i])
+            i += 1
+    if len(positional) not in (1, 2):
+        return None
+    return positional[0], (positional[1] if len(positional) == 2 else None), \
+        refresh
+
+
 def main(argv: list) -> int:
     usage = ("usage: scanner-pins.py report\n"
-             "       scanner-pins.py move <pin> [<version-or-sha>]")
+             "       scanner-pins.py move <pin> [<version-or-sha>] "
+             "[--refresh <dependency>]...")
     try:
         if argv == ["report"]:
             return report()
-        if len(argv) in (2, 3) and argv[0] == "move":
+        parsed = move_args(argv[1:]) if argv[:1] == ["move"] else None
+        if parsed:
             try:
-                return move(argv[1], argv[2] if len(argv) == 3 else None)
+                return move(*parsed)
             except Refused as e:
                 say(f"refused: {argv[1]}: {e}; nothing changed")
                 return EXIT_REFUSED

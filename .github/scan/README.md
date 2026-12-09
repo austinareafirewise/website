@@ -76,16 +76,25 @@ the `ref:` of the semgrep-rules checkout in
 `.github/workflows/security-scan.yml`. A release is used only once it is
 past the seven-day wait: released before 00:00 UTC at the start of the day
 seven days back, the same cutoff uv's `--exclude-newer` is given, so that
-a release hijacked and pulled within days never reaches us. Pre-releases,
-drafts and yanked releases are never used, and "newest" means the highest
-version, not the latest upload (spec 0006, R1).
+a release hijacked and pulled within days never reaches us. For a release
+on GitHub, the files a move reads for it (the file itself, and the
+project's checksums file where it publishes one) must each have been
+added and last changed before that cutoff too: a file can be added or
+replaced long after its release is published, as shellcheck v0.11.0's
+`.tar.gz` files were, five months later. A release with such a file too
+new is passed over for the next older one. Pre-releases, drafts and
+yanked releases are never used, and "newest" means the highest version,
+not the latest upload (spec 0006, R1).
 
 Until 2026-12-08 nothing said when a pin fell behind, and each move was
 made by hand from the steps written here, uv's command line among them,
 copied out of this file; most pins stayed at the versions chosen on
 2026-11-01 (T50). A script with two commands, and a workflow, now do it,
 so that someone is told without looking and every move follows the same
-steps (spec 0006; ADR 0017 says why these, rather than Dependabot).
+steps (spec 0006; ADR 0017 says why these, rather than Dependabot). Until
+2026-12-09 the script judged a release on GitHub by its `published_at`
+alone, so a file added or replaced after the release was published was
+taken as if it had been out as long as the release (T136).
 
 ### Finding out which pins are behind
 
@@ -97,8 +106,9 @@ couldn't be looked at. It needs only Python 3 and network access. A pass
 (exit 0) means every pin is current or held; it exits 1 when one is
 behind, and 2 when it couldn't look: a source it couldn't reach, a pin it
 couldn't read, a pin it didn't expect or one it expected and didn't find,
-or a stale hold. The pins it expects are listed in the script itself; a
-new scanner's pin is added there.
+a pinned release that isn't usable, the newest release past the wait
+lacking a file a move would read, or a stale hold. The pins it expects
+are listed in the script itself; a new scanner's pin is added there.
 
 The **Scanner pins** workflow (`.github/workflows/scanner-pins.yml`) runs
 the report once a month, as Dependabot's updates run, and can be run on
@@ -112,7 +122,12 @@ we're told. What a failed run means, from its log:
   report didn't expect, or couldn't find: the pins and the script's list
   disagree; bring them back into line. A pinned release that isn't
   usable (yanked, a pre-release, no longer on CPAN, or not past the
-  wait): move the pin, as below.
+  wait, a file of its own added or changed after the cutoff included):
+  move the pin, as below. The newest release past the wait lacking the
+  file a move reads, or its checksums file: look at the release on
+  GitHub; if the project has renamed its files, or stopped publishing
+  one, bring the file names in the script's list of pins into line with
+  what it now publishes.
 - **A stale hold:** the hold's TODO.md item is gone, or the hold names
   no pin the report knows. Remove its line from `pin-holds.txt`, and
   move the pin if it is behind.
@@ -141,11 +156,13 @@ moves it to that one, which must itself be past the wait. It changes only
 that pin's own files, commits nothing, and, on any failure or refusal,
 leaves every file exactly as it was. A pass (exit 0) means the pin was
 moved, and the script ends by naming what is left to do by hand. It exits
-1 when it refuses (a pin it doesn't know, a release not past the wait, a
-pre-release, a yanked release, a rules commit not on the default branch's
-own history, a release file with no record on GitHub, or a checksum that
-doesn't match both records), and 2 when it couldn't do the move (a
-source, a download or uv failed) or its command line was wrong.
+1 when it refuses (a pin it doesn't know, a release not past the wait or
+with a file it reads added or changed inside the wait, a pre-release, a
+yanked release, a rules commit not on the default branch's own history,
+a release file with no record on GitHub, a checksum that doesn't match
+both records, or a refresh it can't make, below), and 2 when it couldn't
+do the move (a source, a download or uv failed, or the release lacks a
+file it reads) or its command line was wrong.
 
 - **Release files and gitleaks:** it downloads the file, computes its
   SHA-256, and writes the version and checksum (to `tools.env`, or to the
@@ -168,7 +185,21 @@ source, a download or uv failed) or its command line was wrong.
   what the new version needs changes. This needs [uv](https://github.com/astral-sh/uv) (on a Mac,
   `brew install uv`), which nothing else here uses. Only the tool's own
   line changes: its own pins of its dependencies are never overridden
-  (ADR 0018).
+  (ADR 0018). The script lists every line of `<tool>.txt` that changed
+  (added, removed, or moved, with its old and new version).
+- **Refreshing a Python tool's dependency:** `move <tool> <version>
+  --refresh <dependency>` (the option repeated for each one, and the
+  tool's current version given to keep it) also moves each dependency
+  named, one already pinned in `<tool>.txt`, to its newest release past
+  the wait that the tool's own requirements allow. Where that release
+  needs a newer version of another line, uv moves that line too, to its
+  newest release past the wait, and drops a line no longer needed; the
+  list of changed lines shows each. Without a version, the tool itself
+  also moves to its newest release past the wait. It refuses, with
+  nothing changed, a name not pinned in `<tool>.txt`, the tool's own
+  name, `--refresh` for a pin that isn't a Python tool, and a refresh
+  that leaves the dependency at the version it had: no newer release past
+  the wait, or none the tool's own requirements allow.
 - **Semgrep's rules:** it writes the full SHA of the newest commit on
   the rules' default branch past the wait, following that branch's own
   history, so a commit made on another branch before the cutoff and
@@ -204,13 +235,17 @@ pip-compile, which neither holds the tool's dependencies to the seven-day
 wait nor keeps the file's platform markers (its pull request #16, on 2026-12-07, did
 both to `checkov.txt`). ADR 0017 records why.
 
-A move doesn't carry the security update's fix, though. uv keeps every
-dependency already pinned in `<tool>.txt` where it still fits (above), so
-the package the alert names keeps its version unless the tool's new
-release needs a newer one, and `move` can't move a dependency on its own
-(T135). Until it moves, its alert is handled as [Dependabot alerts on the
-scanners' dependencies](#dependabot-alerts-on-the-scanners-dependencies)
-says.
+A plain move doesn't carry the security update's fix, though. uv keeps
+every dependency already pinned in `<tool>.txt` where it still fits
+(above), so the package the alert names keeps its version unless the
+tool's new release needs a newer one. To apply the fix, refresh that
+package with `move <tool> <version> --refresh <package>` (above), once a
+release with the fix is past the wait and the tool's own requirements
+allow it. Until then, the script refuses the refresh, and the alert is
+handled as [Dependabot alerts on the scanners'
+dependencies](#dependabot-alerts-on-the-scanners-dependencies) says.
+Until 2026-12-09 `move` couldn't move a dependency on its own (T135), so
+such a fix waited for a release of the tool that needed it.
 
 ## Dependabot alerts on the scanners' dependencies
 
