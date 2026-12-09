@@ -22,7 +22,10 @@ Work from before this file started is in the git history.
   what is installed and the document's lists (T98). Each records the
   maintainer's decisions. Closes none: the four items wait for their
   build. T138 added (the setup check's folder hash, given a path that
-  isn't a folder). Lessons recorded: a deleted session's transcript is
+  isn't a folder), T139 (four ideas for the spec process, from the
+  superpowers plugin's skills) and T140 (command folders a user makes);
+  T124 widened to CodeQL's security and quality checks, and more, in
+  ESLint. Lessons recorded: a deleted session's transcript is
   gone; typed commands are found by their own entries, not by the tag,
   and a transcript isn't in time order; one kind of entry doesn't show
   how another is recorded (a typed skill's entry begins with another
@@ -30,7 +33,8 @@ Work from before this file started is in the git history.
   --upgrade-package` changes nothing for an unknown name, and moves
   other lines to their newest release when the refresh needs it; a
   release's checksums file can predate its `published_at`, and
-  shellcheck v0.11.0's own files came 13 minutes after it.
+  shellcheck v0.11.0's own files came 13 minutes after it. A command
+  Claude runs and a script it runs can use different greps.
 
 ## 2026-12-08
 
