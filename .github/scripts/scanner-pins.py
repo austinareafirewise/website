@@ -46,8 +46,10 @@ publishes no checksums), or CPAN's CHECKSUMS and our own download
 (exiftool). Downloaded files are hashed, never run.
 
 Output holds tool names, versions, dates, commit SHAs, and for a hold its
-reason and TODO ID; an error is reported by its type only, never its
-message (CLAUDE.md, "Error messages leak too").
+reason and TODO ID. An error of the script's own is reported by its type
+only, never its message (CLAUDE.md, "Error messages leak too"); the one
+exception is a failed uv compile in move, which prints the last 15 lines
+of uv's own error output, with the home and work folders masked.
 
 Network: HTTPS only, to api.github.com (with $GH_TOKEN or $GITHUB_TOKEN
 when set, for the rate limit), pypi.org, fastapi.metacpan.org,

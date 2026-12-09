@@ -24,8 +24,9 @@ Work from before this file started is in the git history.
   of giving uv's command, with what a move's pull request must show and
   that Dependabot's pull requests on the requirements are closed;
   `tools.env`, the gitleaks action and docs/08 §4.2 and §4.3 agree.
-  `checkov.txt` is regenerated with uv at Checkov 3.3.30, restoring the
-  platform markers and `# via` paths #16 dropped. Closes T50, T130, T131
+  `checkov.txt` is regenerated with uv at Checkov 3.3.30 (cutoff
+  2026-12-02T00:00:00Z), restoring the platform markers and `# via`
+  paths #16 dropped. Closes T50, T130, T131
   and T132; T55 updated (the README's command block is gone), T103 now
   names the script, and T134 added (the five other pins the first report
   found behind). Three lessons in CLAUDE.md: a cutoff set by the UTC date

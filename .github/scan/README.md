@@ -190,7 +190,9 @@ Before it merges, a pull request that moves a pin shows:
   with its hash;
 - each row of [Dependabot alerts on the scanners'
   dependencies](#dependabot-alerts-on-the-scanners-dependencies) checked
-  again (spec 0007).
+  again (spec 0007);
+- the move, and the cutoff the script printed, recorded in its
+  CHANGELOG.md entry, so the move can be reproduced.
 
 ### Dependabot's pull requests on these files
 
