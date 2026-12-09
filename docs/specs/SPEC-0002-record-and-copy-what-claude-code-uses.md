@@ -368,14 +368,22 @@ used whenever one might apply and that they override default behaviour.
     in the repository's own `.claude/skills/`; or in `~/.claude/skills/`
     or its `synced/` folder) or a bundled skill the document lists (R1).
     A typed `/mcp__<server>__<prompt>` is an MCP server's prompt, and is
-    counted as that server used. Claude Code 2.1.337 records what the
-    user typed in an entry of `type` `user`, marked neither `isMeta` nor
+    counted as that server used; a server named by an id is written
+    `<id>`, as `docs/claude-code-setup.md` and the check already write
+    one for its tool calls, with the prompt's name among the
+    names that tell such servers apart, and the id itself never printed
+    or recorded. Claude Code 2.1.337 records what the user typed in an
+    entry of `type` `user`, marked neither `isMeta` nor
     `isCompactSummary`, whose `message.content` is a string beginning
     with a `command-name` tag (its own commands, such as `/model`, as
     seen on 2026-12-08) or with a `command-message` tag followed by the
     `command-name` tag (a plugin's skill or command, as typed by the
     maintainer on 2026-12-09); the name is the `command-name` tag's text
-    after its `/`. The name is read only from such an entry: a skill's
+    after its `/`. Its own transcript reader also looks for either tag at
+    the start of a text block's `text` (2.1.337's binary, read as text),
+    so an entry of the same kind whose `message.content` is a list, and
+    whose first text block begins with either tag, is read the same way,
+    though none has been seen. The name is read only from such an entry: a skill's
     text, which follows in a separate `isMeta` entry, isn't read. Claude Code writes other `user` entries with string content
     (task notifications carrying an agent's report, compaction
     summaries, a subagent's prompt, text the user pastes), and the same
@@ -460,7 +468,10 @@ used whenever one might apply and that they override default behaviour.
   command (`commands/<name>.md`), recorded (0) and not recorded (1),
   and a file changed in a used plugin command (1); a
   typed `/mcp__<server>__<prompt>` counted as that server used, 0 when
-  the server is recorded and 1 when it isn't; the `command-name` tag
+  the server is recorded and 1 when it isn't, and one on a server named
+  by an id written `<id>`, the id absent from the output; a typed entry
+  whose content is a list whose first text block begins with either
+  tag, read like the string form; the `command-name` tag
   in an entry of another kind (a tool result, an `assistant` entry),
   and in a `user` entry that begins with neither tag (a task
   notification, a compaction summary, a subagent's prompt), each not
