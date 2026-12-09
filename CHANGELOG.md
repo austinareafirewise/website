@@ -8,6 +8,28 @@ Work from before this file started is in the git history.
 
 ## 2026-12-09
 
+- **Build spec 0002's last amendments: typed skills and commands,
+  Claude Code's version from the transcripts, and the command folders**
+  ([#??](https://github.com/austinareafirewise/website/pull/??)).
+  `scripts/check-claude-setup.py` now counts a skill or command a user
+  starts by typing its name, read only from the user's own entry that
+  records it, matched to a plugin's skill or command, a skill in the
+  repository's or the user's `.claude/skills/`, a bundled skill the record
+  lists, or a command; one of Claude Code's own commands the record lists
+  isn't counted, and a name matching nothing, or more than one thing, is a
+  difference (T98). Claude Code's version is the one the newest transcript
+  entry names, not the desktop app's `claude-code/` folder, which needn't
+  hold the Claude Code sessions ran (T99). Every place Claude Code reads
+  commands from for a session here is recorded as present or absent, and
+  each command in one by the name Claude Code gives it and its file's
+  SHA-256 (T140). The folder hash refuses a path that isn't a folder,
+  rather than hashing nothing (T138). `docs/claude-code-setup.md` gains
+  tables of the bundled skills used, Claude Code's own commands typed here,
+  the command places and their commands, and records the two skills the
+  maintainer typed as samples. Spec 0002 stays *approved* until its
+  `claude-api` copy (T95) is built. Closes T98,
+  T99, T138 and T140.
+
 - **Specs 0009 and 0010, ADR 0020, and amendments to specs 0001 and
   0002: a security policy, fork pull requests, command folders, review
   wording** ([#39](https://github.com/austinareafirewise/website/pull/39)).

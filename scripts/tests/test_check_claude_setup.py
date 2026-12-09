@@ -48,6 +48,25 @@ def git(*args: str, cwd: Path) -> None:
     subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True)
 
 
+def typed_entry(name: str, shape: str = "skill", **extra: object) -> dict:
+    """A user's entry recording a typed `/name`, in either shape Claude Code writes.
+
+    "own" is the shape of the maintainer's sample of 2026-12-08 (`/model`,
+    Claude Code 2.1.335); "skill" that of the samples of 2026-12-09 (a
+    plugin's skill and a plugin's command, 2.1.337); "list" the second
+    shape with the content as a list of text blocks.
+    """
+    if shape == "own":
+        content: object = (f"<command-name>/{name}</command-name>\n            "
+                           f"<command-message>{name}</command-message>\n            "
+                           "<command-args>x</command-args>")
+    else:
+        content = f"<command-message>{name}</command-message>\n<command-name>/{name}</command-name>"
+        if shape == "list":
+            content = [{"type": "text", "text": content}]
+    return {"type": "user", "message": {"role": "user", "content": content}, **extra}
+
+
 class Fixture:
     """A made-up home and checkout that match each other."""
 
@@ -59,8 +78,12 @@ class Fixture:
         self.build_home()
         self.build_checkout()
         self.context = check.Context(
-            checkout=self.checkout, home=self.home, app_bundle=self.app, platform="darwin"
+            checkout=self.checkout, home=self.home, app_bundle=self.app, platform="darwin",
+            managed=root / "managed",
         )
+        # Claude Code's own commands and the bundled skills the record lists.
+        self.own_commands = ["/model"]
+        self.bundled = ["claude-api"]
         self.write_document()
         git("add", "-A", cwd=self.checkout)
         git("commit", "-q", "-m", "document", cwd=self.checkout)
@@ -158,13 +181,25 @@ class Fixture:
         # (spec 0002, R8).
         self.entries(self.projects(self.checkout), "models.jsonl", [
             {"type": "assistant", "version": "2.1.335", "effort": "medium",
+             "timestamp": "2026-12-01T00:00:00.000Z",
              "message": {"model": "claude-test-1", "content": [
                  {"type": "tool_use", "name": "Read", "input": {}}]}},
         ])
+        # A typed command of Claude Code's own, in the shape the maintainer's
+        # sample of 2026-12-08 has (spec 0002, R5).
+        self.entries(self.projects(self.checkout), "typed.jsonl", [typed_entry("model", "own")])
+
+    def place(self, label: str) -> Path:
+        """The folder a command place reads."""
+        return {
+            "user": self.home / ".claude" / "commands",
+            "project": self.checkout / ".claude" / "commands",
+            "managed": self.root / "managed" / ".claude" / "commands",
+        }[label]
 
     def write_document(self) -> None:
         """A setup document whose tables match the made-up home exactly."""
-        found = check.gather(self.context)
+        found = check.gather(self.context, set(self.bundled))
         rows = check.listing(found)
 
         def section(title: str, header: str, start: str, end: str | None) -> str:
@@ -176,19 +211,27 @@ class Fixture:
             return f"## {title}\n\n<!-- check: {title} -->\n{header}\n{separator}\n{body}\n"
 
         names = ["installed-plugins:", next(r for r in rows if r.startswith("used-skills")),
-                 "user-skills:", "versions:", "builtin-plugins:", "used:"]
+                 "user-skills:", "versions:", "builtin-plugins:", "command-places:", "commands:",
+                 "used:", next(r for r in rows if r.startswith("typed names"))]
         headers = [
             "| Plugin | Where | Version | Source | Author | Used here | Hooks | MCP servers | Folder hash |",
             "| Skill | Loads from | Updated | Folder hash |",
             "| Skill | Folder hash |",
             "| Program | Version |",
             "| Id |",
+            "| Place | State |",
+            "| Command | Place | Path | SHA-256 |",
             "| Kind | Name |",
         ]
-        titles = ["installed-plugins", "used-skills", "user-skills", "versions", "builtin-plugins", "used"]
+        titles = ["installed-plugins", "used-skills", "user-skills", "versions", "builtin-plugins",
+                  "command-places", "commands", "used"]
         parts = ["# Setup\n"]
         for k, title in enumerate(titles):
-            parts.append(section(title, headers[k], names[k], names[k + 1] if k + 1 < len(names) else None))
+            parts.append(section(title, headers[k], names[k], names[k + 1]))
+        for title, header, listed in (("own-commands", "| Command |", self.own_commands),
+                                      ("bundled-skills", "| Skill |", self.bundled)):
+            body = "\n".join(f"| {name} |" for name in listed)
+            parts.append(f"## {title}\n\n<!-- check: {title} -->\n{header}\n| --- |\n{body}\n")
         write(self.checkout / "docs" / "claude-code-setup.md", "\n".join(parts))
 
 
@@ -551,10 +594,82 @@ class CheckClaudeSetupTest(unittest.TestCase):
             plistlib.dumps({"CFBundleShortVersionString": "18.2.0"}))
         self.assertDifference("version changed: Claude desktop app is 18.2.0")
 
+    # -- Claude Code's version, from the transcripts (spec 0002, R5, T99)
+
+    def versioned(self, name: str, *pairs: tuple[str, str | None]) -> None:
+        """A transcript of user entries, each naming a version (or none) and a time."""
+        entries = []
+        for version, stamp in pairs:
+            entry = {"type": "user", "message": {"content": "hello"}, "timestamp": stamp}
+            if version is not None:
+                entry["version"] = version
+            entries.append(entry)
+        self.f.entries(self.f.projects(self.f.checkout), name, entries)
+
+    def record_version_used(self, version: str) -> None:
+        document = self.f.checkout / "docs" / "claude-code-setup.md"
+        document.write_text(document.read_text().replace(
+            "| Claude Code version | 2.1.335 |", f"| Claude Code version | 2.1.335 |\n| Claude Code version | {version} |"))
+
     def test_claude_code_version_changed(self) -> None:
-        code = self.f.home / "Library" / "Application Support" / "Claude" / "claude-code"
-        (code / "2.1.335").rename(code / "2.1.340")
+        self.versioned("newer.jsonl", ("2.1.340", "2026-12-05T00:00:00Z"))
+        self.record_version_used("2.1.340")
         self.assertDifference("version changed: Claude Code is 2.1.340")
+
+    def test_claude_code_version_taken_from_the_latest_entry(self) -> None:
+        # An older transcript naming another version doesn't count ...
+        self.versioned("older.jsonl", ("2.1.300", "2026-11-01T00:00:00Z"))
+        self.record_version_used("2.1.300")
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        # ... and when only an older one names the recorded version, it differs.
+        self.versioned("newer.jsonl", ("2.1.340", "2026-12-05T00:00:00Z"))
+        self.record_version_used("2.1.340")
+        self.assertDifference("version changed: Claude Code is 2.1.340")
+
+    def test_claude_code_version_from_an_older_entry_of_the_same_transcript(self) -> None:
+        self.versioned("one.jsonl", ("2.1.340", "2026-12-05T00:00:00Z"), ("2.1.300", "2026-11-01T00:00:00Z"))
+        self.record_version_used("2.1.300")
+        self.record_version_used("2.1.340")
+        self.assertDifference("version changed: Claude Code is 2.1.340")
+
+    def test_newest_entry_without_a_version_is_passed_over(self) -> None:
+        self.versioned("later.jsonl", (None, "2026-12-30T00:00:00Z"))
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        self.versioned("later.jsonl", (None, "2026-12-30T00:00:00Z"), ("2.1.340", "2026-12-02T00:00:00Z"))
+        self.record_version_used("2.1.340")
+        self.assertDifference("version changed: Claude Code is 2.1.340")
+
+    def test_the_apps_claude_code_folders_have_no_effect(self) -> None:
+        code = self.f.home / "Library" / "Application Support" / "Claude" / "claude-code"
+        (code / "2.1.340").mkdir()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        import shutil
+        shutil.rmtree(code)
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+
+    def test_no_entry_naming_a_version_and_a_time(self) -> None:
+        models = self.f.projects(self.f.checkout) / "models.jsonl"
+        entry = json.loads(models.read_text())
+        del entry["timestamp"]
+        models.write_text(json.dumps(entry) + "\n")
+        self.assertCantLook("no transcript entry names both a version and a timestamp")
+
+    def test_two_latest_entries_naming_different_versions(self) -> None:
+        self.versioned("tie.jsonl", ("2.1.340", "2026-12-05T00:00:00Z"), ("2.1.341", "2026-12-05T00:00:00.000Z"))
+        self.assertCantLook("share one timestamp but name different Claude Code versions")
+
+    def test_two_latest_entries_naming_the_same_version(self) -> None:
+        self.versioned("tie.jsonl", ("2.1.335", "2026-12-05T00:00:00Z"), ("2.1.335", "2026-12-05T00:00:00Z"))
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+
+    def test_timestamp_that_cant_be_read(self) -> None:
+        self.versioned("bad.jsonl", ("2.1.335", "yesterday"))
+        self.assertCantLook("has a timestamp that can't be read")
 
     def test_app_version_unreadable(self) -> None:
         (self.f.app / "Contents" / "Info.plist").unlink()
@@ -735,6 +850,288 @@ class CheckClaudeSetupTest(unittest.TestCase):
         import shutil
         shutil.rmtree(self.f.home / ".claude" / "projects")
         self.assertCantLook("no transcripts found")
+
+    # -- folder hashes (T138)
+
+    def test_folder_hash_refuses_a_file_and_a_missing_path(self) -> None:
+        for path in (self.f.checkout / ".gitignore", self.f.root / "missing"):
+            with self.assertRaisesRegex(check.CantLook, "isn't one") as caught:
+                check.folder_hash(path)
+            self.assertNotIn(str(self.f.root), str(caught.exception))
+
+    # -- typed names (spec 0002, R5, T98)
+
+    def type_names(self, *entries: dict, name: str = "typed-more.jsonl") -> None:
+        self.f.entries(self.f.projects(self.f.checkout), name, list(entries))
+
+    def test_typed_plugin_skill_not_recorded_then_recorded(self) -> None:
+        self.type_names(typed_entry("hooked:guide"))
+        self.assertDifference("used but not recorded: skill hooked:guide")
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+
+    def test_typed_user_skill_not_recorded_then_recorded(self) -> None:
+        write(self.f.home / ".claude" / "skills" / "mine" / "SKILL.md", "mine\n")
+        self.f.write_document()
+        self.type_names(typed_entry("mine"))
+        self.assertDifference("used but not recorded: skill mine")
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+
+    def test_typed_bundled_skill_the_record_lists(self) -> None:
+        self.type_names(typed_entry("claude-api"))
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        self.assertIn("| skill | claude-api |", (self.f.checkout / "docs" / "claude-code-setup.md").read_text())
+
+    def test_typed_own_command_the_record_lists(self) -> None:
+        # The fixture holds a typed /model, in the sample's own shape.
+        self.f.own_commands = []
+        self.f.write_document()
+        self.assertDifference("typed name matches nothing installed: /model")
+
+    def test_typed_name_matching_nothing(self) -> None:
+        self.type_names(typed_entry("nothing-here"))
+        status, output = self.run_check()
+        self.assertEqual(status, 1, output)
+        self.assertIn("typed name matches nothing installed: /nothing-here (record it as a bundled "
+                      "skill or as one of Claude Code's own commands)", output)
+        self.f.own_commands.append("/nothing-here")
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        self.f.own_commands.pop()
+        self.f.bundled.append("nothing-here")
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+
+    def test_typed_repository_skill(self) -> None:
+        self.type_names(typed_entry("core"))
+        self.assertDifference("used but not recorded: skill core")
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+
+    def test_typed_unqualified_name_matching_one_plugin_skill(self) -> None:
+        self.type_names(typed_entry("guide"))
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        self.assertIn("| skill | hooked:guide |", (self.f.checkout / "docs" / "claude-code-setup.md").read_text())
+        write(self.f.rpm / HOOKED_ID / "skills" / "guide" / "SKILL.md", "changed guide\n")
+        self.assertDifference("used skill changed: hooked:guide")
+
+    def test_typed_unqualified_name_matching_two_skills(self) -> None:
+        write(self.f.rpm / PLUGIN_ID / "skills" / "guide" / "SKILL.md", "another guide\n")
+        self.f.write_document()
+        self.type_names(typed_entry("guide"))
+        self.assertDifference("typed name matches 2 skills: /guide (hooked:guide, plain:guide)")
+
+    def test_typed_entries_of_both_shapes_are_read(self) -> None:
+        for shape in ("own", "skill", "list"):
+            with self.subTest(shape=shape):
+                self.type_names(typed_entry("hooked:guide", shape))
+                self.assertDifference("used but not recorded: skill hooked:guide")
+
+    def test_typed_plugin_command(self) -> None:
+        write(self.f.rpm / PLUGIN_ID / "commands" / "tidy.md", "tidy up\n")
+        self.type_names(typed_entry("plain:tidy"))
+        self.assertDifference("used but not recorded: skill plain:tidy")
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        self.assertIn("| plain:tidy | desktop app |", (self.f.checkout / "docs" / "claude-code-setup.md").read_text())
+        write(self.f.rpm / PLUGIN_ID / "commands" / "tidy.md", "tidy up, edited\n")
+        self.assertDifference("used skill changed: plain:tidy")
+
+    def test_typed_mcp_prompt(self) -> None:
+        self.type_names(typed_entry("mcp__terminal__summary"))
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        self.type_names(typed_entry("mcp__newserver__summary"))
+        self.assertDifference("used but not recorded: MCP server newserver")
+
+    def test_typed_mcp_prompt_on_a_server_named_by_an_id(self) -> None:
+        server = "1a59c906-04da-521d-bda7-7f71b9f9e01c"
+        self.type_names(typed_entry(f"mcp__{server}__brief"))
+        status, output = self.run_check()
+        self.assertEqual(status, 1, output)
+        self.assertIn("used but not recorded: MCP server <id> (brief)", output)
+        self.assertNotIn(server, output)
+
+    def test_tag_outside_a_typed_entry_is_not_counted(self) -> None:
+        quoted = "<command-message>x</command-message>\n<command-name>/nothing-here</command-name>"
+        self.type_names(
+            {"type": "assistant", "message": {"content": [{"type": "text", "text": quoted}]}},
+            {"type": "user", "message": {"content": [{"type": "tool_result", "content": quoted}]}},
+            {"type": "attachment", "message": {"content": quoted}},
+            {"type": "user", "message": {"content": "<task-notification>" + quoted}},
+            {"type": "user", "isCompactSummary": True, "message": {"content": quoted}},
+            {"type": "user", "isMeta": True, "message": {"content": quoted}},
+            {"type": "user", "message": {"content": "Please look at " + quoted}},
+        )
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        self.assertIn("no differences", output)
+
+    # -- command places and commands (spec 0002, R1 and R5, T140)
+
+    def test_places_recorded_as_absent_and_not_there(self) -> None:
+        text = (self.f.checkout / "docs" / "claude-code-setup.md").read_text()
+        for label in ("user", "project", "managed"):
+            self.assertIn(f"| {label} | absent |", text)
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+
+    def test_command_in_each_kind_of_place(self) -> None:
+        added = self.f.root / "shared"
+        write(self.f.checkout / ".claude" / "settings.json", json.dumps(
+            {"permissions": {"additionalDirectories": [str(added)]}}))
+        places = {**{label: self.f.place(label) for label in ("user", "project", "managed")},
+                  "added: shared": added / ".claude" / "commands"}
+        for label, folder in places.items():
+            with self.subTest(place=label):
+                write(folder / "x.md", "a command\n")
+                self.assertDifference(f"command not recorded: x ({label})")
+                self.f.write_document()
+                status, output = self.run_check()
+                self.assertEqual(status, 0, output)
+                write(folder / "x.md", "a command, edited\n")
+                self.assertDifference(f"command changed: x ({label})")
+                (folder / "x.md").unlink()
+                self.assertDifference(f"command recorded but not there: x ({label})")
+                self.f.write_document()
+
+    def test_command_in_a_subfolder(self) -> None:
+        write(self.f.place("user") / "sub" / "x.md", "x\n")
+        self.f.write_document()
+        text = (self.f.checkout / "docs" / "claude-code-setup.md").read_text()
+        self.assertIn("| sub:x | user | sub/x.md |", text)
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+
+    def test_folder_holding_a_skill_md(self) -> None:
+        write(self.f.place("user") / "foo" / "Skill.md", "foo\n")
+        write(self.f.place("user") / "foo" / "other.md", "other\n")
+        write(self.f.place("user") / "foo" / "deeper" / "x.md", "deeper\n")
+        _, lines = check.run(self.f.context, list_only=True)
+        rows = [line for line in lines if "| user |" in line and not line.startswith("| user |")]
+        self.assertEqual([row.split(" | ")[0] for row in rows], ["| foo"], lines)
+        self.assertIn("| foo | user | foo/Skill.md |", "\n".join(lines))
+
+    def test_two_commands_with_one_name_in_one_place(self) -> None:
+        write(self.f.place("user") / "x.md", "x\n")
+        write(self.f.place("user") / "x" / "SKILL.md", "x skill\n")
+        self.f.write_document()
+        self.assertDifference("2 commands named x: user, user")
+
+    def test_two_commands_with_one_name_in_two_places(self) -> None:
+        write(self.f.place("user") / "x.md", "x\n")
+        write(self.f.place("project") / "x.md", "x\n")
+        self.f.write_document()
+        self.assertDifference("2 commands named x: user, project")
+
+    def test_place_recorded_as_absent_that_is_there(self) -> None:
+        self.f.place("managed").mkdir(parents=True)
+        self.assertDifference("command place recorded as absent is present: managed")
+
+    def test_place_recorded_as_present_that_is_gone(self) -> None:
+        self.f.place("user").mkdir(parents=True)
+        self.f.write_document()
+        self.f.place("user").rmdir()
+        self.assertDifference("command place recorded as present is absent: user")
+
+    def test_place_the_record_doesnt_mention(self) -> None:
+        document = self.f.checkout / "docs" / "claude-code-setup.md"
+        text = document.read_text()
+        for there in (False, True):
+            with self.subTest(there=there):
+                if there:
+                    self.f.place("project").mkdir(parents=True)
+                document.write_text(text.replace("| project | absent |\n", ""))
+                self.assertDifference(f"command place not recorded: project ({'present' if there else 'absent'})")
+                self.f.write_document()
+                status, output = self.run_check()
+                self.assertEqual(status, 0, output)
+
+    def test_place_recorded_but_no_longer_read(self) -> None:
+        settings = self.f.checkout / ".claude" / "settings.json"
+        write(settings, json.dumps({"permissions": {"additionalDirectories": ["~/shared"]}}))
+        self.f.write_document()
+        self.assertIn("| added: ~/shared | absent |", (self.f.checkout / "docs" / "claude-code-setup.md").read_text())
+        settings.unlink()
+        self.assertDifference("command place recorded but no longer read: added: ~/shared")
+
+    def test_typed_command_from_a_place(self) -> None:
+        write(self.f.place("user") / "sub" / "x.md", "x\n")
+        self.f.write_document()
+        self.type_names(typed_entry("sub:x"))
+        self.assertDifference("used but not recorded: command sub:x")
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+
+    def test_typed_user_command_as_the_maintainers_sample_records_it(self) -> None:
+        # The entry the maintainer's throwaway `~/.claude/commands/aafa-sample.md`
+        # gave when typed in a session on Claude Code 2.1.337 (2026-12-09;
+        # .claude/state/spec0002-build/samples/typed-user-command.jsonl, masked),
+        # cut to the fields the check reads, and the isMeta entry that follows
+        # it with the command's text.
+        write(self.f.place("user") / "aafa-sample.md", "Reply with OK.\n")
+        self.f.write_document()
+        self.type_names(
+            {"type": "user", "message": {"role": "user", "content":
+                "<command-message>aafa-sample</command-message>\n<command-name>/aafa-sample</command-name>"},
+             "timestamp": "2026-12-01T00:00:00.000Z", "version": "2.1.335"},
+            {"type": "user", "message": {"role": "user", "content": [{"type": "text", "text": "Reply with OK.\n"}]},
+             "isMeta": True, "timestamp": "2026-12-01T00:00:00.000Z", "version": "2.1.335"},
+        )
+        self.assertDifference("used but not recorded: command aafa-sample")
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+
+    def test_unknown_typed_command_is_not_counted(self) -> None:
+        # A typed name Claude Code doesn't know is kept as plain text, with an
+        # attachment saying so (seen 2026-12-09): no command was started.
+        self.type_names(
+            {"type": "user", "message": {"role": "user", "content": "/aafa-sample"}},
+            {"type": "attachment", "attachment": {"type": "unknown_command_fallback"}},
+        )
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        self.assertIn("no differences", output)
+
+    def test_typed_name_matching_a_command_and_a_plugin_skill(self) -> None:
+        write(self.f.place("project") / "hooked" / "guide.md", "x\n")
+        self.f.write_document()
+        self.type_names(typed_entry("hooked:guide"))
+        self.assertDifference("typed name matches a command and a skill: /hooked:guide")
+
+    def test_commands_folder_that_cant_be_read(self) -> None:
+        folder = self.f.place("user")
+        write(folder / "x.md", "x\n")
+        folder.chmod(0)
+        try:
+            status, output = self.run_check()
+        finally:
+            folder.chmod(0o700)
+        self.assertEqual(status, 2, output)
+        self.assertIn("can't read the user commands folder", output)
+        self.assertNotIn(str(self.f.root), output)
+
+    def test_command_place_output_holds_no_path(self) -> None:
+        write(self.f.root / "shared" / ".claude" / "commands" / "x.md", "x\n")
+        write(self.f.checkout / ".claude" / "settings.json", json.dumps(
+            {"permissions": {"additionalDirectories": [str(self.f.root / "shared")]}}))
+        write(self.f.place("user") / "y.md", "y\n")
+        for list_only in (False, True):
+            _, lines = check.run(self.f.context, list_only=list_only)
+            self.assertNotIn(str(self.f.root), "\n".join(lines))
 
     # -- memory
 
