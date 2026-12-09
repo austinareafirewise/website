@@ -123,11 +123,14 @@ we're told. What a failed run means, from its log:
   disagree; bring them back into line. A pinned release that isn't
   usable (yanked, a pre-release, no longer on CPAN, or not past the
   wait, a file of its own added or changed after the cutoff included):
-  move the pin, as below. The newest release past the wait lacking the
-  file a move reads, or its checksums file: look at the release on
-  GitHub; if the project has renamed its files, or stopped publishing
-  one, bring the file names in the script's list of pins into line with
-  what it now publishes.
+  move the pin, as below. The pinned release, or the newest release past
+  the wait, lacking the file a move reads, or its checksums file (the
+  log says it "lacks" the file): look at the release on GitHub; if the
+  project has renamed its files, or stopped publishing one, bring the
+  file names in the script's list of pins into line with what it now
+  publishes. A file GitHub gives no dates for (`<file> has no dates on GitHub`): the script
+  can't judge it against the wait; run the workflow again later, and if
+  it still says so, look at the release on GitHub.
 - **A stale hold:** the hold's TODO.md item is gone, or the hold names
   no pin the report knows. Remove its line from `pin-holds.txt`, and
   move the pin if it is behind.
@@ -185,8 +188,9 @@ file it reads) or its command line was wrong.
   what the new version needs changes. This needs [uv](https://github.com/astral-sh/uv) (on a Mac,
   `brew install uv`), which nothing else here uses. Only the tool's own
   line changes: its own pins of its dependencies are never overridden
-  (ADR 0018). The script lists every line of `<tool>.txt` that changed
-  (added, removed, or moved, with its old and new version).
+  (ADR 0018). The script lists every line of `<tool>.txt` that changed:
+  added, removed, or moved, with its old and new version, or changed in
+  its platform markers alone, with its old and new lines.
 - **Refreshing a Python tool's dependency:** `move <tool> <version>
   --refresh <dependency>` (the option repeated for each one, and the
   tool's current version given to keep it) also moves each dependency

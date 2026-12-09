@@ -19,7 +19,7 @@ Work from before this file started is in the git history.
   own version changes, so that the fix a closed Dependabot security
   update carried can be applied; every Python move lists the lines of
   `<tool>.txt` that changed, added, removed or moved, with old and new
-  versions. A name not pinned in `<tool>.txt`, the tool's own name, the
+  versions, or changed in their platform markers alone. A name not pinned in `<tool>.txt`, the tool's own name, the
   option on a pin that isn't a Python tool, and a refresh that leaves its
   dependency where it was are refused, with nothing changed (spec 0006,
   R3). For a release on GitHub, the report and `move` now judge the wait

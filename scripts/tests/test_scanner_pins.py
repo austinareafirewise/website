@@ -994,6 +994,42 @@ class ScannerPinsTest(unittest.TestCase):
                  if a == "--upgrade-package"]
         self.assertEqual(sorted(named), ["pywin32", "soupsieve"])
 
+    def test_marker_only_changes_listed(self):
+        # A line whose platform markers change while its version stays is
+        # a line of <tool>.txt that changed, as #16's pycparser was: the
+        # move lists it, old and new, and counts it.
+        self.refresh_world()
+        new = (self.TXT
+               .replace("soupsieve==3.0.4", "soupsieve==3.1.0")
+               .replace("pywin32==311 ; sys_platform == 'win32'",
+                        "pywin32==311"))
+        code, out = self.run_script("move", "checkov", "1.0.0",
+                                    "--refresh", "soupsieve", uv_out=new)
+        self.assertEqual(code, 0, out)
+        self.assert_line(out, r"^  lines of checkov\.txt that changed: 2$")
+        self.assert_line(out, r"^  moved soupsieve: 3\.0\.4 -> 3\.1\.0$")
+        self.assert_line(out, r"^  changed pywin32: 311 ; sys_platform == "
+                              r"'win32' -> 311$")
+
+    def test_same_version_lines_markers_listed(self):
+        # Two lines of one package at one version, told apart only by
+        # their markers: losing one is listed, though the set of versions
+        # is the same.
+        old = self.TXT.replace(
+            "pywin32==311 ; sys_platform == 'win32' \\\n    --hash=sha256:ff\n",
+            "pywin32==311 ; sys_platform == 'win32' \\\n    --hash=sha256:ff\n"
+            "pywin32==311 ; sys_platform == 'cygwin' \\\n    --hash=sha256:ff\n")
+        self.assertNotEqual(old, self.TXT)
+        (self.root / ".github/scan/requirements/checkov.txt").write_text(old)
+        new = self.TXT.replace("soupsieve==3.0.4", "soupsieve==3.1.0")
+        code, out = self.run_script("move", "checkov", "1.0.0",
+                                    "--refresh", "soupsieve", uv_out=new)
+        self.assertEqual(code, 0, out)
+        self.assert_line(out, r"^  lines of checkov\.txt that changed: 2$")
+        self.assert_line(out, r"^  changed pywin32: 311 ; sys_platform == "
+                              r"'cygwin', 311 ; sys_platform == 'win32' -> "
+                              r"311 ; sys_platform == 'win32'$")
+
     def test_refresh_refused(self):
         unchanged = self.TXT
         partly = self.TXT.replace("soupsieve==3.0.4", "soupsieve==3.1.0")
