@@ -1194,6 +1194,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   2026-12-09); over the strings of Claude Code's binary, whose minified
   code sits on lines that long, it ran past two minutes (found in #40's
   round 1). Search such text with `perl` or Python offsets.
+- **`unittest` runs `addCleanup` functions after `tearDown`.** A cleanup
+  that gives a locked folder its mode back ran after `tearDown` had
+  removed the temporary folder, and failed with `FileNotFoundError`
+  (found in #40's round 3 fixes; the order reproduced on Python 3.15.2,
+  2026-12-09). Undo what blocks removal in `tearDown` itself, before the
+  removal, or register the removal as a cleanup too.
 - **Build a file's new text before opening it for writing.** Python's
   `open(path, 'w')` empties the file as it opens it, so a script written
   `open(p, 'w').write(s[:m.start()] + …)` emptied CLAUDE.md when its
