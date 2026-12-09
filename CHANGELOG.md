@@ -8,6 +8,29 @@ Work from before this file started is in the git history.
 
 ## 2026-12-08
 
+- **Build spec 0006: a report and a script for the scanners' pins**
+  ([#33](https://github.com/austinareafirewise/website/pull/33)). Builds
+  spec 0006's R1 to R6 and R8; R7, Semgrep's move (T103), follows once
+  1.188.0 is past the wait. `.github/scripts/scanner-pins.py report`
+  lists each of the eleven scanner pins with the newest release past the
+  seven-day wait and says whether it is current, behind, held or couldn't
+  be looked at; `move` moves one pin, checking a release file's checksum
+  against two records, and changes nothing when it refuses or fails. Its
+  tests are in `scripts/tests/test_scanner_pins.py`. The **Scanner pins**
+  workflow runs the report monthly and on demand, read-only, and fails
+  when a pin is behind or it couldn't look. A pin can be held back in
+  `.github/scan/pin-holds.txt`, with its reason and TODO.md item.
+  `.github/scan/README.md`'s "Moving a pin" now names the script instead
+  of giving uv's command, with what a move's pull request must show and
+  that Dependabot's pull requests on the requirements are closed;
+  `tools.env`, the gitleaks action and docs/08 §4.2 and §4.3 agree.
+  `checkov.txt` is regenerated with uv at Checkov 3.3.30, restoring the
+  platform markers and `# via` paths #16 dropped. Closes T50, T130, T131
+  and T132; T55 updated (the README's command block is gone), T103 now
+  names the script, and T134 added (the five other pins the first report
+  found behind). Three lessons in CLAUDE.md: a cutoff set by the UTC date
+  moves at midnight UTC; `uv pip compile` reads the file it replaces as
+  preferences; and MetaCPAN's search API refuses `fields`.
 - **Specs 0006 and 0007, ADRs 0017 and 0018: keeping the scanners' pins
   current** ([#32](https://github.com/austinareafirewise/website/pull/32)).
   Spec 0006 asks for a report of how far behind each of the scanners' pins
