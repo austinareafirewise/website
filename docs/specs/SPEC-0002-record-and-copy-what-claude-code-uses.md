@@ -78,7 +78,12 @@
         skill by its qualified name (`<plugin>:<skill>`) or, failing
         that, its unqualified name, an unqualified name matching more
         than one skill being a difference (R5). The maintainer confirmed
-        that reading on 2026-12-09.
+        that reading on 2026-12-09. Round 3 found a plugin's commands
+        (`commands/<name>.md`) and typed MCP prompts left out; the
+        maintainer decided on 2026-12-09 that a plugin's command counts
+        as a skill the check finds, keyed `<plugin>:<name>` like its
+        skills, and that a typed `/mcp__<server>__<prompt>` counts as
+        that MCP server used (R5).
       - T99: when two transcript entries share the latest `timestamp`
         but name different versions, the check can't look (R5).
 
@@ -351,16 +356,21 @@ used whenever one might apply and that they override default behaviour.
     subagents' transcripts included (in each session's `subagents/`
     folder), and prints which folders it read; transcripts from paths no
     longer in use aren't read, and the document says so. A skill a user
-    starts by typing its name (`/name`, which Claude Code records in a
-    user entry as `<command-name>/name</command-name>`, as seen on
-    2026-12-08) is counted as a skill used when the name matches a skill
-    the check finds installed (in a plugin, in the repository's own
-    `.claude/skills/`, or in `~/.claude/skills/` or its `synced/` folder)
-    or a bundled skill the document lists (R1). The name is read only
-    from an entry of `type` `user` whose `message.content` is a string
-    that begins with the tag, and that is marked neither `isMeta` nor
-    `isCompactSummary`: that is how Claude Code records what the user
-    typed. Claude Code writes other `user` entries with string content
+    starts by typing its name (`/name`) is counted as a skill used when
+    the name matches a skill the check finds installed (in a plugin,
+    where a plugin's commands, `commands/<name>.md`, count as its skills;
+    in the repository's own `.claude/skills/`; or in `~/.claude/skills/`
+    or its `synced/` folder) or a bundled skill the document lists (R1).
+    A typed `/mcp__<server>__<prompt>` is an MCP server's prompt, and is
+    counted as that server used. Claude Code 2.1.337 records what the
+    user typed in an entry of `type` `user`, marked neither `isMeta` nor
+    `isCompactSummary`, whose `message.content` is a string beginning
+    with a `command-name` tag (its own commands, such as `/model`, as
+    seen on 2026-12-08) or with a `command-message` tag followed by the
+    `command-name` tag (a plugin's skill or command, as typed by the
+    maintainer on 2026-12-09); the name is the `command-name` tag's text
+    after its `/`. The name is read only from such an entry: a skill's
+    text, which follows in a separate `isMeta` entry, isn't read. Claude Code writes other `user` entries with string content
     (task notifications carrying an agent's report, compaction
     summaries, a subagent's prompt, text the user pastes), and the same
     tag appears in other kinds of entry (`assistant`, `attachment`,
@@ -431,11 +441,17 @@ used whenever one might apply and that they override default behaviour.
   `.claude/skills/`, recorded (0); a typed qualified name
   (`<plugin>:<skill>`) matching a recorded plugin skill (0); a typed
   unqualified name matching one plugin skill, recorded (0), and one
-  matching skills in two places (1); the `command-name` tag in an entry
-  of another kind (a tool result, an `assistant` entry), and in a
-  `user` entry that doesn't begin with it (a task notification, a
-  compaction summary, a subagent's prompt), each not counted (0, with a
-  name that would otherwise be a difference);
+  matching skills in two places (1); entries of both shapes Claude
+  Code writes, one beginning with the `command-name` tag and one with
+  the `command-message` tag, each read (fixtures copied from the
+  maintainer's samples of 2026-12-08 and 2026-12-09); a typed plugin
+  command (`commands/<name>.md`), recorded (0) and not recorded (1); a
+  typed `/mcp__<server>__<prompt>` counted as that server used, 0 when
+  the server is recorded and 1 when it isn't; the `command-name` tag
+  in an entry of another kind (a tool result, an `assistant` entry),
+  and in a `user` entry that begins with neither tag (a task
+  notification, a compaction summary, a subagent's prompt), each not
+  counted (0, with a name that would otherwise be a difference);
   two `<id>/<id>/` folders in one plugin place (2); the made-up
   app folder's `<id>` folder names, `plugin_*` names and marketplace ids
   absent from the output; a skill in
