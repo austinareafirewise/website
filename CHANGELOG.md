@@ -8,6 +8,18 @@ Work from before this file started is in the git history.
 
 ## 2026-12-08
 
+- **Move five scanner pins past the seven-day wait**
+  ([#34](https://github.com/austinareafirewise/website/pull/34)). Each
+  moved with `.github/scripts/scanner-pins.py move`, cutoff
+  2026-12-02T00:00:00Z, and checked as spec 0006's R5 asks: TruffleHog
+  3.99.7 to 3.100.1, cfn-lint 1.58.0 to 1.61.0, Checkov 3.3.30 to
+  3.4.14, zizmor 1.31.1 to 1.33.1, and Semgrep's rules `16b9e6d` to
+  `a5ad171`. Checkov's results are the same at both versions;
+  `semgrep-allowed.txt` and the README's rows on the scanners'
+  Dependabot alerts needed no change. Closes T134. T137 added (what
+  `.github/scripts/scan-locally.sh`'s header leaves out).
+  `docs/claude-code-setup.md` records Claude Code 2.1.337 and the
+  desktop app 18.57950.1, carried over from the app's update.
 - **Build spec 0006: a report and a script for the scanners' pins**
   ([#33](https://github.com/austinareafirewise/website/pull/33)). Builds
   spec 0006's R1 to R6 and R8; R7, Semgrep's move (T103), follows once
