@@ -1182,8 +1182,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   -o -i -E '.{0,110}(builder check|open question).{0,110}' CLAUDE.md`
   printed no match, only ugrep's "exceeds complexity limits" error, and
   exited 2 (ugrep 7.8.4, 2026-12-09; found in #37's round 1);
-  `/usr/bin/grep` and `perl` handled it. Check a search's exit status as
-  well as its output: 1 is "no match", 2 is an error.
+  `/usr/bin/grep` and `perl` handled it. `/usr/bin/grep` has a limit of
+  its own: a bounded repeat over 255 (`.{0,300}`) stops it with "maximum
+  repetition exceeds 255" and exit 2 (BSD grep 2.6.0, 2026-12-09; found
+  in #38's round 1), where the shell's grep and `perl` matched. Check a
+  search's exit status as well as its output: 1 is "no match", 2 is an
+  error.
 - **Build a file's new text before opening it for writing.** Python's
   `open(path, 'w')` empties the file as it opens it, so a script written
   `open(p, 'w').write(s[:m.start()] + …)` emptied CLAUDE.md when its
