@@ -10,7 +10,7 @@ Work from before this file started is in the git history.
 
 - **Build spec 0002's last amendments: typed skills and commands,
   Claude Code's version from the transcripts, and the command folders**
-  ([#??](https://github.com/austinareafirewise/website/pull/??)).
+  ([#40](https://github.com/austinareafirewise/website/pull/40)).
   `scripts/check-claude-setup.py` now counts a skill or command a user
   starts by typing its name, read only from the user's own entry that
   records it, matched to a plugin's skill or command, a skill in the
