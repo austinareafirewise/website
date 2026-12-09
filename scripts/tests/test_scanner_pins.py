@@ -112,8 +112,8 @@ class World:
                    no_file=False, no_sums=False):
         """A release; its files' created_at and updated_at are its own
         time unless file_dates or sums_dates (created, updated) say
-        otherwise (None for a file with no dates); no_file and no_sums
-        leave a file out."""
+        otherwise ("undated" for a file with no dates; None, the default,
+        for the release's own time); no_file and no_sums leave a file out."""
         repo, asset_fmt, sums_fmt, _, _ = GH_TOOLS[tool]
         tag = f"v{version}"
         name = asset_fmt.format(v=version)

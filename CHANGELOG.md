@@ -31,7 +31,7 @@ Work from before this file started is in the git history.
   and a pin whose own file is too new, missing or undated is "couldn't
   look" (R1, R3). `.github/scan/README.md` ("Moving a pin" and
   "Dependabot's pull requests on these files") says so, and what each
-  replaced (R6). `scripts/tests/test_scanner_pins.py` gains 13 tests (29
+  replaced (R6). `scripts/tests/test_scanner_pins.py` gains 15 tests (31
   cases).
   Spec 0006 stays *approved*: its R7 (T103) is not yet built. CLAUDE.md
   gains a lesson: `/usr/bin/grep` refuses a bounded repeat over 255.
