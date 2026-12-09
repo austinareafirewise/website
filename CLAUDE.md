@@ -1282,7 +1282,8 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   `created_at` and `updated_at`. shellcheck v0.11.0 was published
   2025-08-04, and its `.tar.gz` files were added on 2026-01-05; even in an
   ordinary release, TruffleHog's files landed 13 to 20 minutes after
-  `published_at` (3.99.7, 3.100.0 and 3.100.1). A wait judged by `published_at` says nothing about when
+  `published_at` (3.99.7, 3.100.0 and 3.100.1), and shellcheck
+  v0.11.0's original `.tar.xz` files 13 minutes after it. A wait judged by `published_at` says nothing about when
   a given file appeared.
   It can be the other way round too: gitleaks 8.30.1's checksums file
   was created at 02:17:03 UTC, before its `published_at` of 02:17:58
@@ -1559,7 +1560,22 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   a `timestamp` earlier than the line before. Nor is a `user` entry
   with string content always typed: task notifications, compaction
   summaries (`isCompactSummary`) and a subagent's prompt have that
-  shape too (679 notifications and 19 summaries that day). Key a search on
-  a typed command's own shape (a `user` entry whose string content
-  begins with the tag, marked neither `isMeta` nor `isCompactSummary`),
-  and decide "newest" by `timestamp`, never by line position.
+  shape too (679 notifications and 19 summaries that day). Decide
+  "newest" by `timestamp`, never by line position.
+- **One kind of entry doesn't show how another is recorded.** Every
+  typed command this checkout's transcripts held on 2026-12-09 was one
+  of Claude Code's own (`/model`, `/autocompact`), and each began with
+  the `command-name` tag; a rule drawn from them, that a typed entry
+  begins with that tag, was written into a spec (#35, round 2). But
+  Claude Code 2.1.337's own transcript reader also looks for entries
+  that begin with a `command-message` tag, and its built-in guidance
+  says only that a typed command's entry *contains* the `command-name`
+  tag (its binary, read as text, not run). Typed skills may be
+  recorded in the other shape. Before writing down a format, find a
+  sample of each kind it must cover, or the tool's own reader of it.
+- **A plugin can bring commands as well as skills.** The desktop
+  app's `claude-md-management` plugin holds
+  `commands/revise-claude-md.md` and no skill of that name, yet a
+  session lists it among its skills
+  (`claude-md-management:revise-claude-md`); `check-claude-setup.py`
+  finds skills only by `skills/*/SKILL.md`, so it never sees one.
