@@ -1170,6 +1170,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   `/usr/bin/grep`, whose `-Z` decompresses. So a search tried at the
   prompt can behave differently in a script: when a result depends on
   grep, try it as the script will run it.
+- **The shell's grep can fail on a pattern with bounded repeats, and the
+  failure can pass for "nothing found".** In Claude Code's shell, `grep
+  -o -i -E '.{0,110}(builder check|open question).{0,110}' CLAUDE.md`
+  printed no match, only ugrep's "exceeds complexity limits" error, and
+  exited 2 (ugrep 7.8.4, 2026-12-09; found in #37's round 1);
+  `/usr/bin/grep` and `perl` handled it. Check a search's exit status as
+  well as its output: 1 is "no match", 2 is an error.
 - **Build a file's new text before opening it for writing.** Python's
   `open(path, 'w')` empties the file as it opens it, so a script written
   `open(p, 'w').write(s[:m.start()] + …)` emptied CLAUDE.md when its
