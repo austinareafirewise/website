@@ -1064,6 +1064,17 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   help: links, severities, custom policies), not external checks; those
   are verified, with `ecdsa`, only when `--external-checks-public-key`
   is given (Checkov 3.3.30).
+- "Seven days old" picks different releases when judged by the clock and
+  by the date: on 2026-12-08, Checkov 3.4.13 and 3.4.14 (uploaded
+  2026-12-01 at 10:46 and 12:20 UTC) were more than seven days old by the
+  clock, while uv's `--exclude-newer 2026-12-01T00:00:00Z` stopped at
+  3.4.12. A cutoff needs one definition, shared by every script that uses
+  it.
+- Dependabot's `uv` ecosystem keeps `uv pip compile`'s `--universal` and
+  `--generate-hashes` only when the compiled file's own text holds them
+  (`compile_file_updater.rb`, dependabot-core at 788a977, read in the
+  source, not run): a file compiled with `--no-header`, which drops the
+  command line, loses `--universal` on its next regeneration.
 - A claim that updating a tool fixes something holds only for a release
   we may use now. Check it against releases already past the seven-day
   wait (`.github/scan/README.md`): on 2026-12-08 the newest such releases
@@ -1074,8 +1085,25 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   `mcp==1.29.0`, so a constraint `mcp>=1.30.0` in our `.in` file had no
   solution. Read the tool's own requirements (PyPI's `requires_dist`)
   before planning an update to clear an alert.
+- CPAN's `CHECKSUMS` for an author lists only the releases still on
+  CPAN, while `cpan.metacpan.org` still serves older ones (marked
+  `backpan`): on 2026-12-08 Image-ExifTool 13.44 downloaded, but only
+  13.50, 13.55, 13.65 and 13.66 were in `CHECKSUMS`. "Downloadable" and
+  "checkable against CPAN's checksums" are different claims.
 - zizmor `--offline` silently skips the audits that check a pinned SHA
   against its repository; they need a token (`contents: read` is enough).
+- shellcheck's GitHub releases carry no checksums file (v0.7.2 to v0.12.0,
+  checked 2026-12-08), unlike actionlint's, TruffleHog's and gitleaks'.
+  GitHub's own record of each file (the asset's `digest`) is the only
+  published one, and only from v0.11.0: v0.10.0 and earlier have no
+  `digest` on any asset, so they have no published record at all. A rule
+  asking for the project's own checksums can't be met for it. Check that
+  each record a rule names exists for every tool and every release it
+  covers.
+- PyPI's upload order isn't its version order: Semgrep 1.181.1 was first
+  uploaded 2.5 minutes after 1.182.1 (2026-10-22), a backport. Picking
+  "the newest release" by upload date can pick a lower version; order by
+  version.
 
 ### git
 
@@ -1256,6 +1284,24 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   commit read back the same way.
 - Repository visibility, rulesets and merge settings are settings, not
   files: say exactly what to set, and who has to set it.
+- Dependabot raises an alert on each manifest that names a package:
+  for our scanners, on `<tool>.in` and on `<tool>.txt`. The 22 alerts
+  dismissed on 2026-12-08 were 11 advisories, each counted twice. A count
+  of alerts isn't a count of advisories; group by GHSA ID.
+- A Dependabot security update on a requirements file we compile with
+  uv arrives as a `pip` ecosystem pull request and is regenerated with
+  pip-compile: #16 (2026-12-07) dropped `checkov.txt`'s platform markers
+  and rewrote its `# via` paths, and it was merged without anyone seeing
+  that. Its alerts were then marked fixed on both the `.in` and the
+  `.txt`. Read a dependency update's whole diff, not only the version it
+  names.
+- GitHub's commits API with `sha=<branch>&until=<date>` lists every
+  commit reachable from the branch, through every parent, by its own
+  committer date: a commit made on a pull request branch before the date
+  and merged after it is listed as if it had been on the branch then
+  (semgrep-rules `51e53c11a0`, dated 2026-11-05, merged 2026-11-10, came
+  first for `until=2026-11-08`). For "what was on the branch at a date",
+  follow the first-parent history.
 
 ### Checking the live site
 
