@@ -75,6 +75,11 @@ Spec 0010 builds this.
 - Bad, because the maintainer who brings it in can miss something in
   reading it, as any reviewer can; the review rounds that follow are the
   second look.
+- Bad, because once the fork's commits are pushed here, the workflows
+  they hold run as this repository's own, with the permissions their
+  files declare, which a fork's `pull_request` run wouldn't be given; the
+  maintainer's reading of every change to `.github/` before the push is
+  all that stands against that.
 
 ### Confirmation
 
@@ -93,6 +98,9 @@ fork's pull request it came from.
 - Good, because nothing in the workflows changes.
 - Bad, because it costs a maintainer's time for each one, and splits the
   conversation over two pull requests.
+- Bad, because, once pushed, the fork's workflow files run with the
+  permissions they declare, so the maintainer's reading is the only
+  guard on them.
 
 ### Run the checks on pull requests from forks
 
@@ -104,10 +112,14 @@ fork's workflows.
 
 - Good, because a contributor sees the checks' results without waiting
   for a maintainer to bring the change in.
+- Good, because a fork's run gets a read-only token and none of the
+  repository's secrets, whatever its workflow files ask for.
 - Bad, because the run uses the fork's own copy of each workflow and
-  check, so a fork can change a required check to pass; a maintainer
-  would have to read every change before approving its run, which is the
-  same work as bringing it in, with more to get wrong.
+  check, so a fork can change a required check to pass (as it can once
+  brought in, too); here the result is shown as the check's own, so a
+  maintainer would still have to read every change before trusting it or
+  approving its run, which is the same work as bringing it in, with a
+  second route to keep right.
 - Bad, because every workflow, and spec 0003's decision of what each
   check reads (built for `push`), would need a second event to handle,
   and the weekly and push runs would no longer be the only ones.

@@ -848,7 +848,7 @@ reads the version then current the same way, and records what it finds.
 - For T98, T99 and T140: `scripts/check-claude-setup.py` and its tests;
   `docs/claude-code-setup.md` (what the usage listing counts, where
   Claude Code's version comes from, and the new list of Claude Code's
-  own commands, with the bundled skills listed by name, R1); TODO.md (T98 and T99 removed); and
+  own commands, with the bundled skills listed by name, R1); TODO.md (T98, T99 and T140 removed); and
   CHANGELOG.md. Searched, changed only if they say where the version
   comes from or that typed skills aren't counted: CLAUDE.md,
   `docs/08-making-changes.md` and `docs/README.md`.

@@ -219,15 +219,18 @@ names.
   - *Check:* R1's tests (a head that isn't the commit given: 2, nothing
     pushed).
 - **F8.** GitHub adds `Co-authored-by:` lines of its own to a squash
-  message when a pull request's commits have several authors (CLAUDE.md,
-  lesson on `gh pr merge --subject … --body-file …`), which could put an
-  author's address on `main` though R2 adds none. After the merge, the
-  recorded message is compared with the one checked, as after every
-  merge (CLAUDE.md, "Ground rules"); a line GitHub added is a difference
+  message, or records an author's address as the squash commit's author,
+  when the pull request's commits are by another account, which would
+  put that address on `main` though R2 adds none. Its documentation
+  doesn't settle either (What it relies on), so whether a step before
+  the merge is needed, and which, is the maintainer's question, asked
+  before this spec is approved. Whatever the answer, after the merge
+  the recorded message and author are compared with the ones checked,
+  as after every merge (CLAUDE.md, "Ground rules"); a difference is one
   the maintainer is told of at once, and `main`'s history is rewritten,
   if at all, by a person. Under R2.
-  - *Check:* §2's passage names this case and points to the comparison
-    rather than restating it.
+  - *Check:* §2's passage names this case and the step the maintainer's
+    answer sets, and points to the comparison rather than restating it.
 
 ## Threat model
 
@@ -269,27 +272,50 @@ GitHub through `gh api`.
 - **GitHub's `refs/pull/<n>/head` for a fork's pull request.** R1
   relies on the base repository holding each pull request's head commits
   under that ref, fetchable by anyone who can read the repository.
-  Evidence, 2026-12-09: GitHub's documentation ("Checking out pull
-  requests locally"), as known to the author; the build fetches the ref
-  of an existing pull request of this repository and records the result,
-  and its tests use a made-up one.
+  Evidence, 2026-12-09: GitHub's documentation source (`github/docs` at commit 0e09ac7d98, read 2026-12-09),
+  `checking-out-pull-requests-locally.md`, says commits in a pull
+  request are available in the repository even before it is merged, and
+  that one can still be merged through a new pull request if its author
+  has deleted their fork; it fetches them with `git fetch origin
+  pull/ID/head:BRANCH_NAME`. Run on this repository, `git ls-remote
+  origin 'refs/pull/1/*'` exited 0 and listed `refs/pull/1/head`. No
+  pull request here has come from a fork yet, so the ref of a fork's
+  pull request is shown only by the documentation; the script's tests
+  use a made-up one.
 - **Who may change a ruleset.** R4 relies on a repository admin being
   able to edit the repository's rulesets. Evidence, 2026-12-09: the
   maintainer's access to the repository is admin (`gh api
   repos/austinareafirewise/website --jq .permissions` gave `"admin":true`),
-  the ruleset `main` (id 28977416) is the repository's own, and GitHub's
-  documentation gives admins of a repository the managing of its
-  rulesets ("About rulesets"), as known to the author; the build confirms
-  the maintainer can edit it, and if only an organization owner can,
-  TODO.md's T3 row keeps its "Org owner" need.
+  the ruleset `main` (id 28977416) is the repository's own (its
+  `source_type` is `Repository`), and GitHub's documentation source (`github/docs` at commit 0e09ac7d98, read 2026-12-09), in the permissions
+  text that `about-rulesets.md` includes, says people with admin access
+  to a repository "can create, edit, and delete rulesets" for it.
 - **The commits API names a commit's GitHub author.** R1 and F4 rely
   on `GET repos/<owner>/<repo>/commits/<sha>` giving `author.login` for
   a commit GitHub links to an account, and null for one it doesn't.
-  Evidence, 2026-12-09: run with `gh` on this branch's head, 02febf6, it
-  gave the maintainer's username; a null login is GitHub's documented
-  answer for an unlinked commit, as known to the author, and the build
-  confirms it on a commit with an unregistered address in a throwaway
-  repository.
+  Evidence, 2026-12-09: run with `gh` on this branch's commit 02febf6,
+  it gave the maintainer's username; GitHub's REST description
+  (`github/rest-api-description` at commit 9fa2dcfc65) declares a
+  commit's `author` nullable; and run on the 50 newest commits of a
+  large public repository (`torvalds/linux`), it gave `author: null`
+  for 6 of them, commits whose address GitHub links to no account.
+- **What GitHub's squash merge records.** R2 relies on the squash
+  commit's message being exactly the subject and message the merge gives
+  (`gh pr merge --squash --subject … --body-file …`), with no
+  `Co-authored-by:` line GitHub adds for the authors of the pull
+  request's commits, and on whose authorship the squash commit takes
+  when those commits are by another account. Evidence, 2026-12-09: on
+  pull requests whose commits all had one author, the message was
+  recorded byte for byte (CLAUDE.md, lesson on `gh pr merge --subject …
+  --body-file …`), and the squash commit of #38 has the maintainer as
+  author and GitHub as committer; but GitHub's documentation source (`github/docs` at commit 0e09ac7d98, read 2026-12-09) doesn't say, in
+  `pull-request-merges.md` ("Merge message for a squash merge") or the
+  pages it links, whether lines are added when the message is given, or
+  whose authorship a squash takes, and GitHub's REST description
+  (`github/rest-api-description` at commit 9fa2dcfc65) calls the merge's
+  `commit_message` "Extra detail to append to automatic commit
+  message". Neither is settled for a pull request whose commits are by
+  another account: that is the maintainer's question (F8).
 - **The rules GitHub applies to a branch.** R5 relies on `GET
   repos/<owner>/<repo>/rules/branches/main` giving every active rule
   that applies to `main`, from every ruleset, each

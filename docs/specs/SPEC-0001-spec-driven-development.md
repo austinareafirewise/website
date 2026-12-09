@@ -573,9 +573,11 @@ the rest of this spec was approved before that section existed.
 - **F2.** The search R20's check runs fails rather than finding nothing:
   a grep that exits 2 (CLAUDE.md's lessons record two such failures)
   prints no match, which would read as "nothing out of step". Under R20.
-  - *Check:* the search is run with `git grep -n -i -w`, and its exit
-    status read with its output: 0 with the places named, or 1 for none;
-    2, or no exit status, is "couldn't look", and the check isn't met.
+  - *Check:* the search is `git grep -n -i -w -E 'nits?' -- CLAUDE.md`
+    (both forms: `-w` alone would make "nits" a different word), and its
+    exit status is read with its output: it must exit 0 and name exactly
+    the four places R20's check lists; 1 (nothing found) fails the
+    check here, and 2, or no exit status, is "couldn't look".
 
 ## Threat model
 
