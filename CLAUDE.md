@@ -1711,8 +1711,10 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   app's `claude-md-management` plugin holds
   `commands/revise-claude-md.md` and no skill of that name, yet a
   session lists it among its skills
-  (`claude-md-management:revise-claude-md`); `check-claude-setup.py`
-  finds skills only by `skills/*/SKILL.md`, so it never sees one.
+  (`claude-md-management:revise-claude-md`). Until spec 0002's build of
+  T98 (2026-12-09), `check-claude-setup.py` found skills only by
+  `skills/*/SKILL.md`, so it never saw one; it now reads a plugin's
+  `commands/*.md` too.
 - **Claude Code names a command by its path below the commands folder.**
   In Claude Code 2.1.337, `sub/x.md` under a commands folder is the
   command `sub:x`, `a/b/x.md` is `a:b:x`, and a folder there that holds
