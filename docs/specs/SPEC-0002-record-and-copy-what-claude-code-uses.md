@@ -45,6 +45,47 @@
     its own (spec 0005, R1 and R2), and R8 adds the
     models, Claude Code versions and effort levels sessions used (T94, at
     the maintainer's request in #18). The status stays *approved*.
+  - 2026-12-08, by the maintainer, in a pull request of specs and ADRs,
+    with review rounds, as spec 0001's R8 asks of a change that alters
+    requirements; the status stays *approved*:
+    - T98: a skill a user starts by typing its name (`/name`) is counted
+      in R5's usage listing when the name matches a skill the check
+      finds: one in an installed plugin, in `~/.claude/skills/`, or
+      bundled with Claude Code; how a bundled skill is found, and what a
+      typed name matching none of them is, were settled with the
+      questions below. This reverses the decision of 2026-12-07 above.
+    - T99: Claude Code's version is taken from the transcripts R5 reads,
+      as the version the newest session in this repository ran, not from
+      the desktop app's folders. On 2026-12-08 the app's folder held, as
+      well as `claude-code/` (2.1.337), `claude-code-vm/` (2.1.337),
+      `claude-code-fixed/` (holding only `a` and `a.checked`) and
+      `claude-code-spare/`; and after an update, `claude-code/` held two
+      version folders, which the check reported as "couldn't look" until
+      the app was restarted.
+    - Answering the questions the draft of these left open:
+      - T98: the record decides, both ways. A typed `/name` counts as a
+        skill when it matches a skill the check finds installed (a
+        plugin's, in `~/.claude/skills/` or its `synced/` folder) or a
+        bundled skill the document lists. One that matches neither, and
+        isn't in a list of Claude Code's own commands kept in the
+        document (`/model` and the like), is a difference, cleared by
+        adding it to the document as a bundled skill or as one of
+        Claude Code's own commands (R1, R5). Review round 1 of #35 found
+        this left out the repository's own `.claude/skills/`
+        (SeniorGate's, ADR 0004) and said nothing of qualified names; its
+        fix read the decision as covering both: a typed name matches a
+        skill in the repository's `.claude/skills/` too, and matches a
+        skill by its qualified name (`<plugin>:<skill>`) or, failing
+        that, its unqualified name, an unqualified name matching more
+        than one skill being a difference (R5). The maintainer confirmed
+        that reading on 2026-12-09. Round 3 found a plugin's commands
+        (`commands/<name>.md`) and typed MCP prompts left out; the
+        maintainer decided on 2026-12-09 that a plugin's command counts
+        as a skill the check finds, keyed `<plugin>:<name>` like its
+        skills, and that a typed `/mcp__<server>__<prompt>` counts as
+        that MCP server used (R5).
+      - T99: when two transcript entries share the latest `timestamp`
+        but name different versions, the check can't look (R5).
 
 ## Problem
 
@@ -113,13 +154,22 @@ used whenever one might apply and that they override default behaviour.
   commands, fetching web pages and the like) are documented as a group,
   versioned with Claude Code, with the names of those used.
 
+  It also lists, by name, each skill bundled with Claude Code that is
+  used here, and Claude Code's own commands that users have typed here
+  (`/model`, `/autocompact` and the like), which aren't skills, so that
+  R5 can tell a typed skill from a typed command (T98). Until the
+  pull request that builds T98, it held no list of commands, since typed
+  names weren't counted at all.
+
   It also lists every plugin installed for Claude Code on the maintainer's
   computer, through the Claude account or Claude Code's own plugin
   commands, as of its date, with its name, version, source, whether it is used here,
   and whether it has hooks and, for each hook, when it runs and what it
   runs, and, for a plugin with hooks, the hash of its folder R5 compares,
   so a change shows. Each skill used here that loads from an installed
-  plugin also has the hash of its own folder R5 compares, and the date the
+  plugin also has the hash of its own folder R5 compares (for a used
+  plugin command, `commands/<name>.md`, which is a single file, the
+  SHA-256 of that file, in the same column), and the date the
   app's manifest gives for it (`updatedAt`) where there is one, since a
   plugin's version needn't move when one of its skills changes
   (`anthropic-skills` stayed at 1.0.0 while its `pdf` skill was updated). Plugins built into the desktop app are
@@ -270,7 +320,8 @@ used whenever one might apply and that they override default behaviour.
     or changed (by a SHA-256 hash of its folder) is a difference. No such
     folder means none is there;
   - each skill used here that loads from an installed plugin or from
-    `~/.claude/skills/`, by a SHA-256 hash of its own folder against the
+    `~/.claude/skills/`, by a SHA-256 hash of its own folder (for a
+    plugin command, a single file, the SHA-256 of that file) against the
     one R1 records: a change is a difference, whether or not its plugin's
     version moved. A used skill whose name is found in more than one of
     these places (the desktop app's `anthropic-skills:pdf` and a synced
@@ -283,11 +334,23 @@ used whenever one might apply and that they override default behaviour.
     new row pasted under the old one, say) is a difference, since the
     later would otherwise hide the earlier;
   - the desktop app's version (`CFBundleShortVersionString` in
-    `/Applications/Claude.app/Contents/Info.plist`) and Claude Code's (the
-    version folder under `~/Library/Application Support/Claude/claude-code/`)
+    `/Applications/Claude.app/Contents/Info.plist`) and Claude Code's
     against those the document records: either changed is a difference,
     since the built-in plugins, bundled skills and agents, and built-in
-    tools change with them;
+    tools change with them. Claude Code's is the `version` of the entry
+    with the latest `timestamp` among the entries that name both a
+    `version` and a `timestamp`, in the transcripts the usage listing
+    below reads, which is the version the newest session in this
+    repository ran (T99); many entries carry a `timestamp` and no
+    `version` (`queue-operation`, `pr-link` and `file-history-delta`
+    entries, seen 2026-12-09), and those aren't considered. Until the pull request that builds T99, it is
+    the version folder under
+    `~/Library/Application Support/Claude/claude-code/`; but the app keeps
+    other Claude Code folders beside that one (`claude-code-vm/`,
+    `claude-code-fixed/`, `claude-code-spare/`), so that folder needn't
+    hold the Claude Code sessions run, and it holds two version folders
+    for a while after an update, when the check couldn't look (Later
+    decisions);
   - the ids of plugins built into the app, from the app's own record
     (`~/.claude.json`'s `pluginUsage`, a usage count that keeps ids, not
     versions), against the document: one not listed is a difference;
@@ -299,8 +362,47 @@ used whenever one might apply and that they override default behaviour.
     subagents' transcripts included (in each session's `subagents/`
     folder), and prints which folders it read; transcripts from paths no
     longer in use aren't read, and the document says so. A skill a user
-    starts by typing its name, rather than one a session calls, isn't
-    counted, and the document says so too (Later decisions); a skill call
+    starts by typing its name (`/name`) is counted as a skill used when
+    the name matches a skill the check finds installed (in a plugin,
+    where a plugin's commands, `commands/<name>.md`, count as its skills;
+    in the repository's own `.claude/skills/`; or in `~/.claude/skills/`
+    or its `synced/` folder) or a bundled skill the document lists (R1).
+    A typed `/mcp__<server>__<prompt>` is an MCP server's prompt, and is
+    counted as that server used; a server named by an id is written
+    `<id>`, as `docs/claude-code-setup.md` and the check already write
+    one for its tool calls, with the prompt's name among the
+    names that tell such servers apart, and the id itself never printed
+    or recorded. Claude Code 2.1.337 records what the user typed in an
+    entry of `type` `user`, marked neither `isMeta` nor
+    `isCompactSummary`, whose `message.content` is a string beginning
+    with a `command-name` tag (its own commands, such as `/model`, as
+    seen on 2026-12-08) or with a `command-message` tag followed by the
+    `command-name` tag (a plugin's skill or command, as typed by the
+    maintainer on 2026-12-09); the name is the `command-name` tag's text
+    after its `/`. Its own transcript reader also looks for either tag at
+    the start of a text block's `text` (2.1.337's binary, read as text),
+    so an entry of the same kind whose `message.content` is a list, and
+    whose first text block begins with either tag, is read the same way,
+    though none has been seen. The name is read only from such an entry: a skill's
+    text, which follows in a separate `isMeta` entry, isn't read. Claude Code writes other `user` entries with string content
+    (task notifications carrying an agent's report, compaction
+    summaries, a subagent's prompt, text the user pastes), and the same
+    tag appears in other kinds of entry (`assistant`, `attachment`,
+    `api-request-shape` and `api-request-blob` entries, and tool
+    results) whenever a session reads text that quotes it; none of
+    those is counted. A typed name matches a skill when it equals the skill's
+    qualified name (`<plugin>:<skill>`, as plugin and desktop-app
+    skills are keyed) or, failing that, its unqualified name; an
+    unqualified name that matches more than one skill is a difference,
+    as a used skill found in more than one place is. A typed name that
+    matches a skill is counted under that skill's qualified name, so the
+    checks of a used skill's hash above apply to it. A
+    typed name that matches neither, and isn't one of Claude Code's own
+    commands the document lists (R1), is a difference, cleared by adding
+    it to the document as a bundled skill or as one of those commands
+    (T98; Later decisions). Until the pull request that builds T98, no
+    typed skill is counted, as the maintainer decided in #19 (Later
+    decisions); a skill call
     that names no skill is counted by the names of its input's fields, so
     a call of a new shape shows as a difference. It also says how
     far back the history goes, as Anthropic's documentation gives it
@@ -319,8 +421,11 @@ used whenever one might apply and that they override default behaviour.
   can't look (either of the desktop app's plugin places empty, or holding
   more than one `<id>/<id>/` folder, as after signing in to a second
   account; a manifest, install record, transcript or record file it can't
-  parse; a record file missing; either version unreadable; no transcripts
-  found; not macOS). Its output holds no absolute path, no user name, no
+  parse; a record file missing; the desktop app's version unreadable;
+  no transcript entry naming both a `version` and a `timestamp`; two
+  of those entries sharing the latest `timestamp` but naming different
+  versions;
+  no transcripts found; not macOS). Its output holds no absolute path, no user name, no
   email address, none of the app's account identifiers R1 names (shown
   as `<id>` and `plugin_<id>`), and nothing from a
   transcript but the names it counts. It reads hooks and MCP servers only
@@ -336,7 +441,42 @@ used whenever one might apply and that they override default behaviour.
   (1); no install record (none counted); an install record that can't be
   parsed (2); a synced plugin not in the document (1), and one whose
   manifest can't be parsed (2); the app's or Claude Code's version changed
-  (1 each); two `<id>/<id>/` folders in one plugin place (2); the made-up
+  (1 each); Claude Code's version taken from the entry with the latest
+  `timestamp`, when an older transcript, or an older entry of the same
+  one, names another version (0 when the latest matches the document, 1
+  when only an older one does); the newest entry naming no `version`
+  and an older one naming one, judged on the older one's (0 when it
+  matches the document, 1 when it doesn't); the app's `claude-code/` folder holding
+  two version folders, or none (no effect on the result); no transcript
+  entry naming a version (2); two entries sharing the latest
+  `timestamp` with different versions (2), and with the same version
+  (0); a skill typed as `/name` matching a plugin's skill and one in
+  `~/.claude/skills/`, each not recorded (1 each), and each recorded
+  (0); a typed name matching a bundled skill the document lists (0);
+  a typed `/model` listed as one of Claude Code's own commands (0); a
+  typed name that matches nothing installed and is in neither list (1,
+  its own message naming both ways to clear it), passing once it is
+  added to either list; a typed skill from the repository's own
+  `.claude/skills/`, recorded (0); a typed qualified name
+  (`<plugin>:<skill>`) matching a recorded plugin skill (0); a typed
+  unqualified name matching one plugin skill, recorded (0), one whose
+  plugin skill's folder has changed since it was recorded (1), and one
+  matching skills in two places (1); entries of both shapes Claude
+  Code writes, one beginning with the `command-name` tag and one with
+  the `command-message` tag, each read (fixtures copied from the
+  maintainer's samples of 2026-12-08 and 2026-12-09); a typed plugin
+  command (`commands/<name>.md`), recorded (0) and not recorded (1),
+  and a file changed in a used plugin command (1); a
+  typed `/mcp__<server>__<prompt>` counted as that server used, 0 when
+  the server is recorded and 1 when it isn't, and one on a server named
+  by an id written `<id>`, the id absent from the output; a typed entry
+  whose content is a list whose first text block begins with either
+  tag, read like the string form; the `command-name` tag
+  in an entry of another kind (a tool result, an `assistant` entry),
+  and in a `user` entry that begins with neither tag (a task
+  notification, a compaction summary, a subagent's prompt), each not
+  counted (0, with a name that would otherwise be a difference);
+  two `<id>/<id>/` folders in one plugin place (2); the made-up
   app folder's `<id>` folder names, `plugin_*` names and marketplace ids
   absent from the output; a skill in
   `~/.claude/skills/` and one in its `synced/` folder, each not in the
@@ -359,7 +499,8 @@ used whenever one might apply and that they override default behaviour.
     no absolute path, user name or email address. Seen in the repository
     as the pull request that builds the later changes leaves it, except
     the run on the maintainer's computer, recorded in that pull request's
-    description.
+    description; for T98 and T99, the pull request that builds each, with
+    its run on the maintainer's computer recorded the same way.
 
 - **R6. Running the check, and recording what it finds.** CLAUDE.md's step
   at the start of every pull request ([Nothing waits outside the
@@ -505,10 +646,15 @@ signed in to the account downloads the account's skills into
 `~/.claude/skills/synced/`, named as the desktop app names them
 (`anthropic-skills:<name>`) (code.claude.com, skills, read 2026-12-07);
 `~/.claude/skills/` doesn't exist on the maintainer's computer today. The
-desktop app's version is in its `Info.plist`, and
-the Claude Code it runs is in a folder named by its version under
-`~/Library/Application Support/Claude/claude-code/` (18.35363.2 and
-2.1.335 on 2026-12-07). Each desktop app plugin place holds one
+desktop app's version is in its `Info.plist` (18.35363.2 on
+2026-12-07). Claude Code's is read from the transcripts (R5, T99): an entry that
+names a `version` names the Claude Code that wrote it, so the newest of
+those entries names the Claude Code the newest session ran; entries with
+no `version` aren't considered. Until the pull request that builds
+T99, it is read from the
+folder named by its version under
+`~/Library/Application Support/Claude/claude-code/` (2.1.335 on
+2026-12-07), which isn't the only Claude Code folder the app keeps (R5). Each desktop app plugin place holds one
 `<id>/<id>/` folder today. Claude Code's
 own folders are described in Anthropic's documentation (code.claude.com,
 `.claude` directory, read 2026-12-07); the desktop app's plugin places
@@ -543,6 +689,13 @@ the untracked local settings file.
 - For the later changes (R5, R6, R8): `scripts/check-claude-setup.py`
   and its tests, and `docs/claude-code-setup.md`, built in the pull
   request that builds spec 0005.
+- For T98 and T99: `scripts/check-claude-setup.py` and its tests;
+  `docs/claude-code-setup.md` (what the usage listing counts, where
+  Claude Code's version comes from, and the new list of Claude Code's
+  own commands, with the bundled skills listed by name, R1); TODO.md (T98 and T99 removed); and
+  CHANGELOG.md. Searched, changed only if they say where the version
+  comes from or that typed skills aren't counted: CLAUDE.md,
+  `docs/08-making-changes.md` and `docs/README.md`.
 - Searched, changed only if they describe Claude Code sessions or what
   the security scan reads: README.md, `.claude/skills/SENIORGATE.md`
   (ours, not a copy), `docs/reviewing/`, `.github/scan/README.md`.
@@ -554,7 +707,8 @@ the untracked local settings file.
 - R4: a new session in this checkout, as R4's check says.
 - R5: the tests, each checked by exit code and message, the failing cases
   seen to fail for their own reason; the script on the maintainer's
-  computer.
+  computer. For T98 and T99, the same, in the pull request that builds
+  each.
 - R1, R5: a search of the document and the script's output for the
   maintainer's user name, any email address and the app's account
   identifiers R1 names.

@@ -26,6 +26,30 @@
     item that clears it; the report says "held" rather than "behind"
     for it while that item is in TODO.md, and a hold whose item is gone
     is "couldn't look", so removing the item ends the hold (R1, R2).
+- **Later decisions** (all by the maintainer, 2026-12-08, after #33
+  built R1 to R6 and R8; made in a pull request of specs and ADRs, with
+  review rounds, as spec 0001's R8 asks of a change that alters
+  requirements; the status stays *approved*, since R7 and the
+  requirements below are not yet built):
+  - T135: `move` can refresh one or more named dependencies of a Python
+    tool, even when the tool's own version stays the same, so that the
+    fix a closed Dependabot security update would have brought can be
+    applied within the seven-day wait (R3, R6). A named dependency that
+    isn't in `<tool>.txt`, or has no newer release past the wait that
+    the tool's own requirements allow, is refused with nothing changed;
+    the tool's own pins are never overridden (ADR 0018).
+  - T136: a GitHub release file's wait is judged by the file's own
+    times as well as the release's `published_at`, in the report and in
+    `move` alike (R1, R3). When the newest release has a file too new,
+    both take the next older release whose files are all past the wait;
+    a version named on `move`'s command line whose files aren't all past
+    it is refused.
+  - Answering the questions the draft of these left open: a newest
+    release past the wait that lacks the file a move reads, or its
+    checksums file where R3 uses one, is "couldn't look", not skipped; a
+    pin whose own file, or checksums file, changed after the cutoff is
+    "couldn't look"; and a refresh the tool's own requirements block is
+    refused with nothing changed (R1, R3).
 
 ## Problem
 
@@ -101,6 +125,25 @@ as `# via -r checkov.in` (T132).
     whose committer date is before the cutoff (on GitHub, a merge or
     squash commit's committer date is when it landed), so a commit made
     on a branch before the cutoff and merged after it isn't taken.
+  - *A release on GitHub* (the release files in `tools.env`, and
+    gitleaks) is past the wait only when, as well as its `published_at`,
+    each file a move would read for it, the file itself and, where the
+    tool publishes one, its checksums file (R3), has a `created_at` and
+    an `updated_at` before the cutoff. A release's files carry times of
+    their own: shellcheck v0.11.0 was published 2025-08-04 and its
+    `.tar.gz` files added on 2026-01-05 (CLAUDE.md, "GitHub and GitHub
+    Actions"). A release with such a file too new is skipped, so the
+    newest release past the wait can be an older one. The newest release
+    past the wait that lacks the file a move would read, or its checksums
+    file where R3 uses one, is "couldn't look", not skipped, since a
+    missing file can't be told from a release that changed what it
+    publishes. A pin whose own file, or checksums file, has a
+    `created_at` or `updated_at` after the cutoff isn't past the wait,
+    so it is "couldn't look" (below), as a file changed after its
+    release would be. Until the pull request that builds T136, the wait
+    is judged by `published_at` alone, so a file replaced or added after
+    a release was published is taken as if it had been out as long as
+    the release (T136).
   - Pre-releases are skipped (PEP 440 pre-releases and development
     releases on PyPI; releases marked `prerelease` or `draft` on GitHub),
     and so are yanked releases.
@@ -150,12 +193,22 @@ as `# via -r checkov.in` (T132).
     just before it counted; a pre-release, a draft and a yanked release
     each ignored; a higher version uploaded before a lower one, the
     higher reported; a rules commit on a merged branch, dated before the
-    cutoff but merged after it, not taken; a pin that is yanked, a pre-release, missing from
+    cutoff but merged after it, not taken; a GitHub release published
+    before the cutoff whose file, or whose checksums file, has a
+    `created_at` or an `updated_at` after it, skipped, and the next older
+    release whose files are all past the wait reported instead; the
+    newest release past the wait lacking its file, and one lacking its
+    checksums file, each "couldn't look"; a pin whose file has a
+    `created_at` or an `updated_at` after the cutoff, and one whose
+    checksums file has, each "couldn't look" (T136);
+    a pin that is yanked, a pre-release, missing from
     its source, or not past the wait, each "couldn't look"; a pin
     missing from a file; a `<tool>.in` the record names missing; an
     extra pin in a file; a source that fails; a held pin reported "held", with exit 0; a hold
     whose TODO.md item is gone, and one naming an unknown pin, each
-    "couldn't look", passing once its line is removed. Seen in the repository as the pull request leaves it.
+    "couldn't look", passing once its line is removed. Seen in the
+    repository as the pull request leaves it; for the files' own times,
+    the pull request that builds T136.
 - **R2. Told without looking.** A workflow runs the report once a month
   on a schedule, as `.github/dependabot.yml`'s updates run, and on
   demand. The run fails when the report finds a pin behind or couldn't
@@ -178,13 +231,38 @@ as `# via -r checkov.in` (T132).
 - **R3. One command moves a pin.** A script moves one named pin to the
   newest release past the wait (as R1 defines both, pre-releases and
   yanked releases skipped), or to a version given, and refuses one not
-  past the wait, a pre-release, a yanked release, or a release file
-  with no record on GitHub (no `digest`, as shellcheck's assets before
-  v0.11.0 have none). It changes only the pin's own files, commits
-  nothing, and on any failure changes nothing.
+  past the wait (for a release on GitHub, one with a file R1 judges too
+  new among those it reads), a pre-release, a yanked release, or a
+  release file with no record on GitHub (no `digest`, as shellcheck's
+  assets before v0.11.0 have none). A release on GitHub, named or
+  chosen, that lacks the file it would read, or its checksums file where
+  it uses one, isn't refused but ends the move as "couldn't", as R1
+  treats it in the report. It changes only the pin's own files,
+  commits nothing, and on any failure changes nothing.
   - *Python tools:* it sets `<tool>==<version>` in `<tool>.in` and
     regenerates `<tool>.txt` with uv as the README does today, with
     `--exclude-newer` set to R1's cutoff.
+  - *Refreshing named dependencies (T135):* for a Python tool, the move
+    can also name one or more of the dependencies pinned in `<tool>.txt`
+    (the option repeated, one name each). Each named one is regenerated
+    to the newest release past the wait that the tool's own requirements
+    allow (uv's `--upgrade-package`, with the same cutoff). uv reads the
+    other lines of `<tool>.txt` only as preferences: each keeps its
+    version wherever it still fits, but where a refreshed release needs
+    it, uv moves another line, to that package's newest release past the
+    wait, and drops a line no longer needed (uv 0.13.13, tried
+    2026-12-09). Every line stays held to the cutoff, and the move's
+    output names every line of `<tool>.txt` that changed: added, removed
+    or moved, with its old and new version. This works whether or not the tool's own
+    version changes, so the fix a closed Dependabot security update would
+    have brought (R6) can be applied. The move is refused, with nothing
+    changed, when a named dependency isn't in `<tool>.txt`, or when
+    regenerating leaves it at the version it had: no newer release past
+    the wait, or a newer one past it that the tool's own requirements
+    don't allow (the maintainer, 2026-12-08); `<tool>.in` still holds
+    only the tool's own line, so the tool's own pins are never overridden
+    (ADR 0018). It isn't offered for the release files, gitleaks or the
+    rules, which have no dependencies pinned here.
   - *Release files and gitleaks:* it downloads the file, computes its
     SHA-256, and writes the version and checksum (to `tools.env`, or for
     gitleaks to `.github/actions/install-gitleaks/action.yml`) only when
@@ -210,9 +288,25 @@ as `# via -r checkov.in` (T132).
     a Python move whose uv run fails (no solution, say), exiting
     non-zero with `<tool>.in` and `<tool>.txt` left byte for byte as
     they were; and a rules move whose source fails, exiting non-zero
-    with `security-scan.yml` left byte for byte as it was. Each is
-    judged by exit status and output. Seen in the repository as the pull
-    request leaves it.
+    with `security-scan.yml` left byte for byte as it was. For T136: a
+    version named on the command line whose file, or checksums file, has
+    a `created_at` or `updated_at` after the cutoff, refused with every
+    file unchanged; and a move with no version named, when the newest
+    release has such a file, choosing the next older release whose files
+    are all past; a version named, or chosen, whose release lacks its
+    file or checksums file, exiting "couldn't" with every file
+    unchanged. For T135: one named dependency refreshed, with the
+    tool's version unchanged and every other line of `<tool>.txt` as it
+    was; one whose refreshed release needs a newer version of another
+    line, that line moved within the cutoff and the output naming it
+    with its old and new version; two named together; a named
+    dependency not in `<tool>.txt`, and
+    one with no newer release past the wait, and one whose newer
+    release past the wait the tool's own requirements don't allow, each
+    refused with both files byte for byte as they were; and the option refused for a pin
+    that isn't a Python tool. Each is judged by exit status and output.
+    Seen in the repository as the pull request leaves it; for T135 and
+    T136, the pull request that builds each.
 - **R4. The documents name the scripts.** `.github/scan/README.md`'s
   "Moving a pin" names the scripts, says when to run each and what a
   pass means, and keeps no command block (CLAUDE.md, "No code in
@@ -248,9 +342,17 @@ TODO.md's T55, whose row
   that a pull request Dependabot's security updates open on
   `.github/scan/requirements/` is closed, not merged, and the move made
   with R3's script instead, and why: Dependabot regenerates the file
-  with pip-compile, outside the seven-day wait (ADR 0017).
+  with pip-compile, outside the seven-day wait (ADR 0017). It also says
+  how the fix that pull request would have brought is applied: by
+  refreshing the dependency it names with R3's script (T135), once a
+  release with the fix is past the wait and the tool's own requirements
+  allow it; until then, the alert is handled as the README's table of
+  alerts on the scanners' dependencies says (spec 0007). Until the pull
+  request that builds T135, the README said a move couldn't move a
+  dependency on its own.
   - *Check:* the README says so. Seen in the repository as the pull
-    request leaves it.
+    request leaves it; for the refresh, the pull request that builds
+    T135.
 - **R7. Semgrep moved (T103).** Semgrep is
   moved with R3's script to the newest release past the wait, 1.188.0 or
   later. Every file it can't parse and every finding it reports is fixed
@@ -341,6 +443,22 @@ to security updates. Its `uv` ecosystem, at the same commit:
 `--generate-hashes` and `--universal` only when the file's own content
 holds them; and nothing under `uv/lib` sets `--exclude-newer`.
 
+Refreshing a named dependency (R3, T135) uses uv's own
+`--upgrade-package`, which lets that one package move while uv still
+reads the rest of `<tool>.txt` as preferences, so the rest stays as it
+was wherever it still fits (CLAUDE.md, "Other scanners"); where the
+refreshed release needs a newer version of another line, uv moves that
+line to its newest release past the cutoff, not to the lowest that fits,
+and drops lines no longer needed (on a scratch file on 2026-12-09,
+refreshing `rich` from 12.6.0 to 15.0.0 moved `pygments` from 2.10.0 to
+2.21.0 and dropped `commonmark`), which is why the move names every line
+that changed (R3); regenerating
+without it keeps an alerted version even when a fixed one is past the
+wait. Judging a GitHub release by its files' own times (R1, T136) uses
+the `created_at` and `updated_at` of each asset in the releases API's
+answer, which the report already reads for `published_at`; no new
+source is needed.
+
 ## Files and documents affected
 
 New: the scripts in `.github/scripts/`, their tests in `scripts/tests/`,
@@ -353,13 +471,23 @@ TODO.md (T50, T103, T130 and T132 removed; T55 updated), CHANGELOG.md;
 (R8). For R7: `.github/scan/requirements/semgrep.in` and
 `.txt`, `.github/scan/semgrep-allowed.txt`, the files Semgrep can't
 parse or flags if they are fixed, and the alerts table in the README.
+For T135 and T136: `.github/scripts/scanner-pins.py` and its tests;
+`.github/scan/README.md` ("Moving a pin" and "Dependabot's pull requests
+on these files"); TODO.md (T135 and T136 removed); CHANGELOG.md; and
+this spec's status line and `docs/specs/README.md`, once R7 and these
+are all built (to *implemented*). Searched, changed only if they
+describe how a move chooses a release or what it can't do:
+`.github/scan/tools.env` (header), `docs/08-making-changes.md` §4.2 and
+§4.3, and the gitleaks action's comment.
 
 ## Test plan
 
 R1 and R3 by their tests, each failure path shown to fail for its reason
 and with the clean case run. R2 by the pull request's own checks and, after
 the merge, a run on demand. R4 to R6 by reading. R7 by the pull
-request's own Security scan run.
+request's own Security scan run. T135's and T136's parts of R1, R3 and
+R6 as those requirements' checks say, in the pull requests that build
+them.
 
 ## Rollout and rollback
 

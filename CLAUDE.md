@@ -1093,6 +1093,29 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   (uv 0.13.13, 2026-12-08), while a compile into an empty path at the
   first gave a different file. Record each move's cutoff when it is
   made; the file can't be made to tell it later.
+- `uv pip compile --upgrade-package <name>` exits 0, and changes
+  nothing, when `<name>` isn't a package in the resolution (uv 0.13.13,
+  tried 2026-12-09 on a copy of `bandit.txt`). A script that asks for a
+  dependency to be refreshed must check that the name is there itself,
+  and its test of a wrong name can't rely on uv failing.
+- With `-o <file>`, `--upgrade-package A` treats the file's other
+  lines only as preferences: when A's new release needs a newer B, uv
+  moves B to B's newest release within the cutoff, not the lowest that
+  fits, and drops lines no longer needed. Refreshing `rich` from 12.6.0
+  to 15.0.0 moved `pygments` from 2.10.0 to 2.21.0, where 2.13.0 would
+  have done, and dropped `commonmark` (uv 0.13.13, 2026-12-09). A
+  refresh can change more lines than the one named.
+- **A command Claude runs and a script it runs can use different
+  greps.** In Claude Code's shell, `grep` is a shell function the app
+  defines, which runs ugrep 7.8.4 from its own folder
+  (`claude-code-fixed/`) and passes some options straight to
+  `/usr/bin/grep`; a script run with `bash` gets `/usr/bin/grep`, BSD
+  grep 2.6.0 (`type -a grep` and `bash -c 'command -v grep'`,
+  2026-12-09). Though built to decompress, the ugrep it runs refuses
+  `--decompress` ("not available here"), and `-z` or `-Z` goes to
+  `/usr/bin/grep`, whose `-Z` decompresses. So a search tried at the
+  prompt can behave differently in a script: when a result depends on
+  grep, try it as the script will run it.
 - Closing a Dependabot security update and regenerating with `uv pip
   compile -o <file>` doesn't apply its fix: uv keeps the old version as a
   preference unless the tool's own requirements move it. With
@@ -1277,8 +1300,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   `created_at` and `updated_at`. shellcheck v0.11.0 was published
   2025-08-04, and its `.tar.gz` files were added on 2026-01-05; even in an
   ordinary release, TruffleHog's files landed 13 to 20 minutes after
-  `published_at` (3.99.7, 3.100.0 and 3.100.1). A wait judged by `published_at` says nothing about when
+  `published_at` (3.99.7, 3.100.0 and 3.100.1), and shellcheck
+  v0.11.0's original `.tar.xz` files 13 minutes after it. A wait judged by `published_at` says nothing about when
   a given file appeared.
+  It can be the other way round too: gitleaks 8.30.1's checksums file
+  was created at 02:17:03 UTC, before its `published_at` of 02:17:58
+  (2026-03-21). Compare each file's own dates with the cutoff, not
+  with `published_at`.
 - `gh pr create` starts a description from
   `.github/pull_request_template.md` only when it asks for the body
   itself, at a terminal, or is given `--template` there; with `--body`
@@ -1529,3 +1557,46 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   2026-12-08, at the maintainer's request ([Tracking
   work](#tracking-work-todomd-and-changelogmd), **Clear items together**;
   spec 0005).
+- **A session's transcript can be gone when its session is.** Claude
+  Code's transcripts under `~/.claude/projects/` are the only record a
+  check can read of the sessions run here, and a session deleted in the
+  desktop app leaves none: on 2026-12-09 this checkout's folder held one
+  transcript, this session's, and in place of two others a 78-byte
+  `<session>.desktop-released.json` whose `reason` was `delete`. The
+  rule that the app keeps its sessions' transcripts at any age (spec
+  0002, R5) doesn't cover one deleted. So what a check counts from the
+  transcripts (tools used, the newest Claude Code version) is only what
+  the sessions still there show; record what must last when it is seen.
+- **Find typed commands in a transcript by the entry, not the tag.**
+  A command typed in a session (`/model`) is stored as a user entry
+  whose `message.content` is a string holding the command's name in a
+  `command-name` tag. That tag also turns up in other entries whenever
+  a session reads text quoting it: on 2026-12-09 this checkout's
+  transcript held it in the 3 typed commands' own entries and in 57 others
+  (`assistant`, `attachment`, `api-request-shape`, `api-request-blob`).
+  And a transcript's lines aren't in time order: 1,486 entries carried
+  a `timestamp` earlier than the line before. Nor is a `user` entry
+  with string content always typed: task notifications, compaction
+  summaries (`isCompactSummary`) and a subagent's prompt have that
+  shape too (679 notifications and 19 summaries that day). Decide
+  "newest" by `timestamp`, never by line position.
+- **One kind of entry doesn't show how another is recorded.** Every
+  typed command this checkout's transcripts held on 2026-12-09 was one
+  of Claude Code's own (`/model`, `/autocompact`), and each began with
+  the `command-name` tag; a rule drawn from them, that a typed entry
+  begins with that tag, was written into a spec (#35, round 2). But
+  Claude Code 2.1.337's own transcript reader also looks for entries
+  that begin with a `command-message` tag, and its built-in guidance
+  says only that a typed command's entry *contains* the `command-name`
+  tag (its binary, read as text, not run). A typed skill is recorded
+  in the other shape: the maintainer typed one, and a plugin's command,
+  on 2026-12-09, and each entry began with a `command-message` tag,
+  then the `command-name` tag holding `/<plugin>:<name>` (2.1.337), the
+  skill's own text following in a separate `isMeta` entry. Before
+  writing down a format, find a sample of each kind it must cover.
+- **A plugin can bring commands as well as skills.** The desktop
+  app's `claude-md-management` plugin holds
+  `commands/revise-claude-md.md` and no skill of that name, yet a
+  session lists it among its skills
+  (`claude-md-management:revise-claude-md`); `check-claude-setup.py`
+  finds skills only by `skills/*/SKILL.md`, so it never sees one.

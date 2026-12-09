@@ -6,6 +6,36 @@ history records), naming any [TODO.md](TODO.md) items it closed. How this file
 is kept is in [CLAUDE.md](CLAUDE.md#tracking-work-todomd-and-changelogmd).
 Work from before this file started is in the git history.
 
+## 2026-12-09
+
+- **Amend specs 0006 and 0002: dependency refresh, release file dates,
+  typed skills, Claude Code's version**
+  ([#35](https://github.com/austinareafirewise/website/pull/35)). Spec
+  0006: `.github/scripts/scanner-pins.py move` may refresh one or more
+  named dependencies of a Python scanner within the seven-day wait
+  (T135); a GitHub release file's own dates, and its checksums file's,
+  count toward the wait in the report and in `move` alike, and a
+  release that lacks our file, or a pinned file changed since the
+  cutoff, is "couldn't look" (T136). Spec 0002: the setup check takes
+  Claude Code's version from the newest transcript entry rather than
+  the app's folders (T99), and counts a skill typed as `/name` against
+  what is installed and the document's lists (T98). Each records the
+  maintainer's decisions. Closes none: the four items wait for their
+  build. T138 added (the setup check's folder hash, given a path that
+  isn't a folder), T139 (four ideas for the spec process, from the
+  superpowers plugin's skills) and T140 (command folders a user makes);
+  T124 widened to CodeQL's security and quality checks, and more, in
+  ESLint. Lessons recorded: a deleted session's transcript is
+  gone; typed commands are found by their own entries, not by the tag,
+  and a transcript isn't in time order; one kind of entry doesn't show
+  how another is recorded (a typed skill's entry begins with another
+  tag); a plugin can bring commands as well as skills; `uv pip compile
+  --upgrade-package` changes nothing for an unknown name, and moves
+  other lines to their newest release when the refresh needs it; a
+  release's checksums file can predate its `published_at`, and
+  shellcheck v0.11.0's own files came 13 minutes after it. A command
+  Claude runs and a script it runs can use different greps.
+
 ## 2026-12-08
 
 - **Move five scanner pins past the seven-day wait**
