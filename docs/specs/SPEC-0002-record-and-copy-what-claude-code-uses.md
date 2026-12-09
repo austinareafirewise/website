@@ -589,8 +589,9 @@ used whenever one might apply and that they override default behaviour.
   - a plugin installed, removed or changed; a used skill changed, found
     in none of R5's places, or with no folder hash recorded; a skill in
     `~/.claude/skills/` added, changed or removed; a command added,
-    changed or removed, a place recorded as absent now there, or one
-    recorded as present now gone (T140); a built-in plugin id not
+    changed or removed, a place recorded as absent now there, one
+    recorded as present now gone, or one the document doesn't mention
+    (T140); a built-in plugin id not
     listed; or something used but not recorded (R8's included): the
     document is updated
     in that pull request's first commit, as a carry-over (in a pull
