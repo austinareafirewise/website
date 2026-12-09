@@ -53,6 +53,7 @@ import json
 import os
 import plistlib
 import re
+import stat
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -211,15 +212,44 @@ def blob_shas(paths: list[Path], context: Context) -> list[str]:
     return shas
 
 
+def kind_of(path: Path) -> str | None:
+    """What a path is, following links: "folder", "file" or "other"; None when it isn't there.
+
+    Decided by `os.lstat` and `os.stat` and the exception each raises, not
+    by `pathlib`'s checks, which from Python 3.14 read a path below a folder
+    that can't be entered as not there. Only `FileNotFoundError` and
+    `NotADirectoryError` mean the path isn't there; any other `OSError` is
+    raised for the caller to report as "couldn't look". A link that points
+    nowhere is "other".
+    """
+    try:
+        os.lstat(path)
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    try:
+        mode = os.stat(path).st_mode
+    except (FileNotFoundError, NotADirectoryError):
+        return "other"
+    if stat.S_ISDIR(mode):
+        return "folder"
+    return "file" if stat.S_ISREG(mode) else "other"
+
+
 def folder_hash(folder: Path) -> str:
     """SHA-256 over every file's path and contents, in a fixed order.
 
     A symbolic link counts by where it points, and is never followed, so a
-    link out of the folder can't pull other files in. A path that isn't a
-    folder can't be hashed this way: walking it would find nothing, and
-    the hash of nothing would pass whatever the path held.
+    link out of the folder can't pull other files in. The folder itself may
+    be a link to a folder, as Claude Code loads a skill reached that way:
+    its target is hashed. A path that isn't a folder can't be hashed this
+    way: walking it would find nothing, and the hash of nothing would pass
+    whatever the path held.
     """
-    if folder.is_symlink() or not folder.is_dir():
+    try:
+        kind = kind_of(folder)
+    except OSError as error:
+        raise CantLook(f"can't look at {folder.name} to hash it: {type(error).__name__}") from error
+    if kind != "folder":
         raise CantLook(f"can't hash {folder.name} as a folder: it isn't one")
     digest = hashlib.sha256()
     entries = []
@@ -513,7 +543,12 @@ def added_directories(context: Context, main: Path) -> list[Path]:
     ]
     added: list[Path] = []
     for path in settings:
-        if not path.is_file():
+        try:
+            kind = kind_of(path)
+        except OSError as error:
+            raise CantLook(f"can't look at a settings file ({shown(path, context)}): "
+                           f"{type(error).__name__}") from error
+        if kind != "file":
             continue
         data = load_json(path, "a settings file", context)
         permissions = data.get("permissions") if isinstance(data, dict) else None
@@ -599,8 +634,12 @@ def commands(context: Context, found: Found) -> None:
             # and the checkout is shown by its last name only): one would hide
             # the other, and naming either in full would print a path.
             raise CantLook(f"two command places are both shown as \"{label}\"")
-        present = folder.exists() or folder.is_symlink()
-        if present and not folder.is_dir():
+        try:
+            kind = kind_of(folder)
+        except OSError as error:
+            raise CantLook(f"can't look at the {label} commands folder: {type(error).__name__}") from error
+        present = kind is not None
+        if present and kind != "folder":
             raise CantLook(f"the {label} commands folder isn't a folder")
         found.command_places[label] = present
         for name, relative, path in commands_in(label, folder) if present else []:

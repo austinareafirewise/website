@@ -81,7 +81,7 @@ no difference. **Exit 1** lists each difference; handle each by its kind:
 empty or holding more than one account's folders, a file it can't read or
 parse, a record file missing or listing a file twice, a version it can't
 read, no transcript entry naming Claude Code's version and a time, or the
-newest naming two, a commands folder it can't read, no transcripts or
+newest naming two, a commands folder or settings file it can't look at or read, no transcripts or
 none in a format it recognises, not macOS, or the script itself failing, when it names only the kind of error).
 The session stops before the pull request's own work and tells the
 maintainer; the work goes on only once it is fixed, or the maintainer says
@@ -165,7 +165,11 @@ What the script reads, and what it can't see:
   with `.`, in order of name), labelled `added: <folder>`. Two added
   folders shown alike (one outside the home folder and the checkout is
   shown by its last name only) are "couldn't look", since one would hide
-  the other and naming either in full would print a path. A folder added
+  the other and naming either in full would print a path. A place, or a
+  settings file, below a folder the script can't enter is "couldn't
+  look", never "absent": the script decides whether a path is there by
+  the error the system gives, not by Python's `pathlib`, which from
+  Python 3.14 reads such a path as not there. A folder added
   for one session only (`--add-dir`) can't be known ahead: a command typed
   from one matches nothing recorded. A command is named as Claude Code
   names it: every `.md` file below the place, folders joined with `:`

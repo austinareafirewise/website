@@ -239,8 +239,11 @@ class CheckClaudeSetupTest(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
         self.f = Fixture(Path(self.temporary.name).resolve())
+        self.locked: list[Path] = []
 
     def tearDown(self) -> None:
+        for folder in self.locked:
+            folder.chmod(0o755)
         self.temporary.cleanup()
 
     def run_check(self) -> tuple[int, str]:
@@ -859,6 +862,20 @@ class CheckClaudeSetupTest(unittest.TestCase):
                 check.folder_hash(path)
             self.assertNotIn(str(self.f.root), str(caught.exception))
 
+    def test_user_skill_reached_through_a_link(self) -> None:
+        # Claude Code loads a skill folder reached through a symbolic link, so
+        # the check hashes the link's target rather than refusing it.
+        real = self.f.root / "skills-elsewhere" / "mine"
+        write(real / "SKILL.md", "mine\n")
+        (self.f.home / ".claude" / "skills").mkdir(parents=True, exist_ok=True)
+        os.symlink(real, self.f.home / ".claude" / "skills" / "mine")
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        self.assertIn("no differences", output)
+        write(real / "SKILL.md", "mine, changed\n")
+        self.assertDifference("skill in ~/.claude/skills changed: mine")
+
     # -- typed names (spec 0002, R5, T98)
 
     def type_names(self, *entries: dict, name: str = "typed-more.jsonl") -> None:
@@ -1102,6 +1119,39 @@ class CheckClaudeSetupTest(unittest.TestCase):
         status, output = self.run_check()
         self.assertEqual(status, 2, output)
         self.assertIn('two command places are both shown as "added: shared"', output)
+        self.assertNotIn(str(self.f.root), output)
+
+    def lock(self, folder: Path) -> None:
+        """Make a folder one the check can't enter, and open it again afterwards."""
+        if os.geteuid() == 0:
+            self.skipTest("a folder at mode 000 can still be entered as root")
+        folder.chmod(0)
+        # Opened again before tearDown removes the temporary folder (a cleanup
+        # would run after it, on a folder already gone).
+        self.locked.append(folder)
+
+    def test_added_folder_under_a_folder_that_cant_be_entered(self) -> None:
+        # From Python 3.14, pathlib reads such a path as not there: the place
+        # would be recorded as absent, the check passing having looked at
+        # nothing (spec 0002, F5).
+        added = self.f.root / "locked" / "shared"
+        write(added / ".claude" / "commands" / "x.md", "x\n")
+        write(self.f.checkout / ".claude" / "settings.json", json.dumps(
+            {"permissions": {"additionalDirectories": [str(added)]}}))
+        self.f.write_document()
+        self.lock(self.f.root / "locked")
+        status, output = self.run_check()
+        self.assertEqual(status, 2, output)
+        self.assertIn("can't look at the added: shared commands folder: PermissionError", output)
+        self.assertNotIn(str(self.f.root), output)
+
+    def test_settings_file_under_a_folder_that_cant_be_entered(self) -> None:
+        write(self.f.checkout / ".claude" / "settings.json", json.dumps(
+            {"permissions": {"additionalDirectories": [str(self.f.root / "elsewhere")]}}))
+        self.lock(self.f.checkout / ".claude")
+        status, output = self.run_check()
+        self.assertEqual(status, 2, output)
+        self.assertIn("can't look at a settings file (.claude/settings.json): PermissionError", output)
         self.assertNotIn(str(self.f.root), output)
 
     def test_added_folder_from_a_managed_drop_in(self) -> None:
