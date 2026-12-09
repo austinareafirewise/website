@@ -70,6 +70,14 @@
       apart from its refusals (2); a failed author lookup after the push
       is reported as that failure, never as "has none", and names the
       branch pushed (F11).
+  - By the maintainer, 2026-12-09, answering review round 6: a fork's
+    change that needs a spec waits, its pull request open and nothing
+    of it pushed here, until a spec pull request, written by a
+    maintainer, merges (CLAUDE.md, "Specifying a change").
+  - By Claude, 2026-12-09, open to review, answering review round 6:
+    in a brought-in pull request, which starts with the fork's commits,
+    anything waiting under CLAUDE.md's "Nothing waits outside the
+    repository" goes in as the first commit of ours, after the fork's.
 
 ## Problem
 
@@ -109,11 +117,14 @@ names.
   `docs/08-making-changes.md` §2 says what a maintainer does with a
   pull request from a fork, as ADR 0020 decides: read every commit
   (changes and messages; a change to a workflow, a check or its scripts
-  line by line) before anything else, noting the head commit read; run
+  line by line) before anything else, noting the head commit read; if
+  the change needs a spec, wait, nothing pushed, until a spec pull
+  request written by a maintainer merges; run
   the script below; open a pull request from the new branch with `gh pr
   create`, naming the fork's pull request and its author by GitHub
   username; carry it through its spec or scope, review rounds and merge
-  like any other; and, once it merges, close the fork's pull request
+  like any other, its first commit of ours bringing in anything
+  waiting (CLAUDE.md, "Nothing waits outside the repository"); and, once it merges, close the fork's pull request
   with a link to the new one. The script (CLAUDE.md, "No code in
   documents") takes the fork's pull request number, the head commit the
   maintainer read, and the new branch's name. It refuses, with exit 2
@@ -131,8 +142,9 @@ names.
   API's `author.login`), or says that a commit has none (F4). Any
   failure of `gh` or `git` exits 3 with its own message, never 0 or 2
   (F11).
-  - *Check:* read §2's new passage: each step is there, and it points to
-    ADR 0020 for why; run the script's tests (Python's standard library,
+  - *Check:* read §2's new passage: each step is there, in that order,
+    the wait for a spec and the first commit of ours included, and it
+    points to ADR 0020 for why; run the script's tests (Python's standard library,
     stand-ins for `git` and `gh`, no network): it refuses each case
     above with exit 2 and its own message, pushing nothing, and a head
     that moves between its check on GitHub and the fetch the same way;
@@ -162,9 +174,10 @@ names.
     request that builds it leaves it.
 - **R3. Contributors are told.** `README.md`, where it says how changes
   are made, tells anyone offering a change from a fork that a maintainer
-  brings it in, and that its checks run then; it points to §2 rather than
-  restating it.
-  - *Check:* read the passage. Seen in the repository as the pull request
+  brings it in, that its checks run then, and that a change needing a
+  spec waits until a maintainer's spec for it merges; it points to §2
+  rather than restating it.
+  - *Check:* read the passage: both points are there. Seen in the repository as the pull request
     that builds it leaves it.
 - **R4. The ruleset follows §2.4's list of required checks.** CLAUDE.md
   and `docs/08-making-changes.md` §2.4 say: a pull request that adds,
@@ -474,7 +487,12 @@ GitHub through `gh api`.
   `scripts/check-claude-setup.py`, and §2.4 (R4, R5), including its
   opening, which says an organization owner sets the ruleset (a
   repository admin can, What it relies on); `README.md` (R3); CLAUDE.md "Ground rules" or "Tracking work",
-  where the start of every pull request is described (R4, R5); TODO.md (T3 removed; T15's and T31's text, which name T3,
+  where the start of every pull request is described (R4, R5), and
+  "Nothing waits outside the repository", whose "first commit of the
+  next pull request we open" becomes the first commit of ours (R1);
+  `docs/08-making-changes.md` §2.3's "Its first commit brings in
+  anything noted as waiting" and `docs/claude-code-setup.md`'s first
+  commit "as a carry-over", each the first commit of ours (R1); TODO.md (T3 removed; T15's and T31's text, which name T3,
   checked, and T31's "Org owner (ruleset)" need, which a repository
   admin meets); CHANGELOG.md; this spec's status line and
   `docs/specs/README.md`; ADR 0020's status is set by this spec's own

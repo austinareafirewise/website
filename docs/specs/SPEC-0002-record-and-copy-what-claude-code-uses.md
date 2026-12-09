@@ -113,8 +113,12 @@
       and an entry in the used list keyed `command:<name>`, and needs no
       folder hash of its own, its row holding its file's. Each place is
       recorded as present or absent, so a place recorded as present that
-      is now gone is a difference, and one the document doesn't mention
-      at all means the check can't look (R5). T140 is built with T98, in
+      is now gone is a difference, and so is one the document doesn't
+      mention at all (R5); revised on 2026-12-09, answering review round
+      6, from "can't look", since the script finds the places from
+      Claude Code's rules, not from the record, and so always knows
+      whether one is there: what is missing is a row, which recording
+      clears. T140 is built with T98, in
       the same pull request, since both change what a typed name matches.
 
 ## Problem
@@ -369,8 +373,9 @@ used whenever one might apply and that they override default behaviour.
     folder. One added, removed or changed (by the SHA-256 of its file) is
     a difference, and so are two that get the same name. A place that
     isn't there is recorded as absent; one recorded as absent that is
-    now there, or as present that is now gone, is a difference; and a
-    place the document doesn't mention means the check can't look (2).
+    now there, or as present that is now gone, is a difference; and so
+    is a place the document doesn't mention (1), cleared by recording
+    its state, present or absent, in the carry-over (R6).
     A directory added for one session only (`--add-dir`) can't be known
     ahead: a command typed from one matches nothing recorded, and is a
     difference as below. Until the pull request that builds T140, no
@@ -545,7 +550,7 @@ used whenever one might apply and that they override default behaviour.
   (0); two commands with the same name, in one place and in two (1); a
   place recorded as absent and not there (0), one recorded as absent
   that is there (1), one recorded as present that is gone (1), and one
-  the document doesn't mention (2); a command typed from a place,
+  the document doesn't mention (1, naming it); a command typed from a place,
   recorded (0) and not recorded (1); a typed name matching a command and
   a plugin's skill (1); a commands folder that can't be read (2), with
   no absolute path in the message;
@@ -588,7 +593,9 @@ used whenever one might apply and that they override default behaviour.
     recorded as present now gone (T140); a built-in plugin id not
     listed; or something used but not recorded (R8's included): the
     document is updated
-    in that pull request's first commit, as a carry-over. Something newly
+    in that pull request's first commit, as a carry-over (in a pull
+    request brought in from a fork, the first commit of ours: spec
+    0010, R1). Something newly
     used that can be copied also gets a TODO.md item in the same commit,
     and its reference copy comes in a pull request of its own, read and
     pinned as R2 says;
@@ -694,9 +701,13 @@ rest of this spec was approved before that section existed.
   name matching two skills is. Under R5.
   - *Check:* R5's tests (a typed name matching a command and a plugin's
     skill, 1).
-- **F7.** The document doesn't mention a place at all. The check can't
-  look (2), since it can't tell absent from unrecorded. Under R5.
-  - *Check:* R5's tests (a place the document doesn't mention, 2).
+- **F7.** The document doesn't mention a place at all. That is a
+  difference (1), naming the place and whether it is there: the script
+  finds the places from Claude Code's rules, not from the record, so it
+  always knows; recording the place's state, present or absent, in the
+  carry-over (R6) clears it. Under R5.
+  - *Check:* R5's tests (a place the document doesn't mention, there
+    and not there: 1 each, naming it; recorded, then 0).
 
 ## Threat model
 

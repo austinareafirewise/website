@@ -155,12 +155,15 @@ before anyone could act.
   weakness that isn't fixed says, and `docs/05-runbook.md` gives the
   steps: delete the issue, as a repository admin can where the
   organization allows it; where it isn't deleted, edit its text out and delete the edit history's earlier
-  revisions; lock it; and carry on privately, through a draft security
+  revisions, and, since editing can't clean a title (the old one stays
+  in the issue's timeline), ask the organization owner to allow
+  deleting issues, or GitHub Support, when the title holds the report;
+  lock it; and carry on privately, through a draft security
   advisory or by asking the reporter to report it privately. It also
   says that notifications GitHub has already sent, by email among
   others, can't be recalled. Under R3.
-  - *Check:* read the runbook's passage: it gives each step above and
-    the note on notifications, and points to CLAUDE.md's rule rather
+  - *Check:* read the runbook's passage: it gives each step above, the
+    title's case included, and the note on notifications, and points to CLAUDE.md's rule rather
     than restating it. Seen in the repository as the pull request that
     builds it leaves it.
 
@@ -231,7 +234,8 @@ that nothing else depends on (CLAUDE.md, "When one is needed").
 - **What GitHub keeps of an issue.** F2 relies on a repository admin
   being able to delete an issue, on an issue's edit history keeping
   earlier text until each revision is deleted, on an issue being
-  lockable, and on notifications already sent staying sent. Evidence:
+  lockable, on an issue's old title staying in its timeline, and on
+  notifications already sent staying sent. Evidence:
   GitHub's documentation source (`github/docs` at commit 0e09ac7d98, read 2026-12-09): `deleting-an-issue.md` says only admins or owners can
   delete an issue in an organization's repository, and only once an
   organization owner has enabled deleting issues for its repositories
@@ -240,8 +244,12 @@ that nothing else depends on (CLAUDE.md, "When one is needed").
   says anyone with read access can view a comment's edit history, and
   that anyone with write access can delete a revision from it;
   `locking-conversations.md` describes **Lock conversation**; and none
-  of these pages describes recalling a notification already sent. The
-  runbook therefore gives deleting the issue as the first step only
+  of these pages describes recalling a notification already sent.
+  GitHub's REST description (`github/rest-api-description` at commit
+  9fa2dcfc65, read 2026-12-09) defines `renamed-issue-event`, which
+  requires `rename` with `from` and `to`, and its issue-event and
+  timeline paths answer GET only: nothing deletes an event, so a
+  renamed issue's old title stays readable. The runbook therefore gives deleting the issue as the first step only
   where the organization allows it, and editing the text and deleting
   each revision otherwise.
 
