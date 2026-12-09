@@ -1098,6 +1098,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   tried 2026-12-09 on a copy of `bandit.txt`). A script that asks for a
   dependency to be refreshed must check that the name is there itself,
   and its test of a wrong name can't rely on uv failing.
+- With `-o <file>`, `--upgrade-package A` treats the file's other
+  lines only as preferences: when A's new release needs a newer B, uv
+  moves B to B's newest release within the cutoff, not the lowest that
+  fits, and drops lines no longer needed. Refreshing `rich` from 12.6.0
+  to 15.0.0 moved `pygments` from 2.10.0 to 2.21.0, where 2.13.0 would
+  have done, and dropped `commonmark` (uv 0.13.13, 2026-12-09). A
+  refresh can change more lines than the one named.
 - Closing a Dependabot security update and regenerating with `uv pip
   compile -o <file>` doesn't apply its fix: uv keeps the old version as a
   preference unless the tool's own requirements move it. With
