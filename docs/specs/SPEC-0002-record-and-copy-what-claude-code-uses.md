@@ -357,12 +357,16 @@ used whenever one might apply and that they override default behaviour.
     the check finds installed (in a plugin, in the repository's own
     `.claude/skills/`, or in `~/.claude/skills/` or its `synced/` folder)
     or a bundled skill the document lists (R1). The name is read only
-    from an entry of `type` `user` whose `message.content` is a string,
-    which is how Claude Code records what the user typed; the same tag
-    appears in other entries whenever a session reads text that quotes
-    it (`assistant`, `attachment`, `api-request-shape` and
-    `api-request-blob` entries, and tool results), and those are never
-    counted. A typed name matches a skill when it equals the skill's
+    from an entry of `type` `user` whose `message.content` is a string
+    that begins with the tag, and that is marked neither `isMeta` nor
+    `isCompactSummary`: that is how Claude Code records what the user
+    typed. Claude Code writes other `user` entries with string content
+    (task notifications carrying an agent's report, compaction
+    summaries, a subagent's prompt, text the user pastes), and the same
+    tag appears in other kinds of entry (`assistant`, `attachment`,
+    `api-request-shape` and `api-request-blob` entries, and tool
+    results) whenever a session reads text that quotes it; none of
+    those is counted. A typed name matches a skill when it equals the skill's
     qualified name (`<plugin>:<skill>`, as plugin and desktop-app
     skills are keyed) or, failing that, its unqualified name; an
     unqualified name that matches more than one skill is a difference,
@@ -428,8 +432,10 @@ used whenever one might apply and that they override default behaviour.
   (`<plugin>:<skill>`) matching a recorded plugin skill (0); a typed
   unqualified name matching one plugin skill, recorded (0), and one
   matching skills in two places (1); the `command-name` tag in an entry
-  of another kind (a tool result, an `assistant` entry) not counted (0,
-  with a name that would otherwise be a difference);
+  of another kind (a tool result, an `assistant` entry), and in a
+  `user` entry that doesn't begin with it (a task notification, a
+  compaction summary, a subagent's prompt), each not counted (0, with a
+  name that would otherwise be a difference);
   two `<id>/<id>/` folders in one plugin place (2); the made-up
   app folder's `<id>` folder names, `plugin_*` names and marketplace ids
   absent from the output; a skill in

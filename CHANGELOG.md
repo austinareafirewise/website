@@ -21,7 +21,11 @@ Work from before this file started is in the git history.
   the app's folders (T99), and counts a skill typed as `/name` against
   what is installed and the document's lists (T98). Each records the
   maintainer's decisions. Closes none: the four items wait for their
-  build. One lesson recorded (a deleted session's transcript is gone).
+  build. Four lessons recorded: a deleted session's transcript is gone;
+  typed commands are found by their own entries, not by the tag;
+  `uv pip compile --upgrade-package` with an unknown name changes
+  nothing and exits 0; a release's checksums file can predate its
+  `published_at`.
 
 ## 2026-12-08
 
