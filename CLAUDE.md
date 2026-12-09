@@ -1724,9 +1724,15 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - **Claude Code names a command by its path below the commands folder.**
   In Claude Code 2.1.337, `sub/x.md` under a commands folder is the
   command `sub:x`, `a/b/x.md` is `a:b:x`, and a folder there that holds
-  a `SKILL.md` loads only that file, named after the folder (`foo/SKILL.md`
-  is `foo`); its binary read as text, and its loader's functions copied
-  out and run in node (2026-12-09; found in #39's builder check). A
+  a `SKILL.md` loads that file in place of the folder's other `.md`
+  files, named after the folder (`foo/SKILL.md` is `foo`); its binary
+  read as text, and its loader's functions copied out and run in node
+  (2026-12-09; found in #39's builder check). The rule is per folder,
+  not per tree: the loader groups files by their own folder, so
+  `foo/references/guide.md` beside `foo/SKILL.md` still loads, as
+  `foo:references:guide`, and a `SKILL.md` at the top of the commands
+  folder is named after the commands folder itself (found in #40's
+  round 2, by running the same functions). A
   subfolder's name is part of the command's, so a typed `/sub:x` looks
   like a plugin's `<plugin>:<name>`. To search a binary that large (412
   MB), extract its strings first (`strings -a`, under a second): a grep
