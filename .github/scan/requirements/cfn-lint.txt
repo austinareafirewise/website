@@ -1,6 +1,6 @@
-cfn-lint==1.58.0 \
-    --hash=sha256:9d9f06043160756a6158f5c3f92a44ce38254b1c578127461608305bc8262987 \
-    --hash=sha256:ba02cd7f7e06c8bc160936051a03ec931af52943fcc9cc72ad2748caa0f2a103
+cfn-lint==1.61.0 \
+    --hash=sha256:0fe32c20bce54dde16b777f453c071b633a76de75e6ee32e5bb7fc12e052856e \
+    --hash=sha256:a408e1ae0a059b1e8cdcd581c01545ebc99a40961e2edd2a1c0a77e463dcc922
     # via -r .github/scan/requirements/cfn-lint.in
 jsonpatch==1.37 \
     --hash=sha256:04288ef93e60084bcb118101cd9d53424e627b91bb47ec5a95c02ec3795f6d23 \

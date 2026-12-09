@@ -1,7 +1,7 @@
 # What Claude Code uses in our work
 
-As of **2026-12-07**, on the maintainer's computer (macOS, the Claude
-desktop app 18.35363.2, Claude Code 2.1.335).
+As of **2026-12-08**, on the maintainer's computer (macOS, the Claude
+desktop app 18.57950.1, Claude Code 2.1.337).
 
 A Claude Code session in this repository loads more than the repository
 provides: plugins installed through the Claude account, plugins and tools
@@ -198,6 +198,7 @@ now (Versions, below).
 | --- | --- |
 | Claude Code version | 2.1.309 |
 | Claude Code version | 2.1.335 |
+| Claude Code version | 2.1.337 |
 | MCP server | Claude_Browser |
 | MCP server | ccd_connectors |
 | MCP server | ccd_directory |
@@ -336,8 +337,8 @@ desktop app below. A built-in plugin that is removed may not show.
 <!-- check: versions -->
 | Program | Version |
 | --- | --- |
-| Claude Code | 2.1.335 |
-| Claude desktop app | 18.35363.2 |
+| Claude Code | 2.1.337 |
+| Claude desktop app | 18.57950.1 |
 
 ## The maintainer's own settings
 

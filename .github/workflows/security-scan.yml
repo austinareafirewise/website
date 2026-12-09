@@ -86,7 +86,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: semgrep/semgrep-rules
-          ref: 16b9e6d45f10649f6a531ec4838ed9924372c3bc
+          ref: a5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2
           path: .scan/semgrep-rules
           persist-credentials: false
 
