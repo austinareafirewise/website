@@ -6,6 +6,23 @@ history records), naming any [TODO.md](TODO.md) items it closed. How this file
 is kept is in [CLAUDE.md](CLAUDE.md#tracking-work-todomd-and-changelogmd).
 Work from before this file started is in the git history.
 
+## 2026-12-09
+
+- **Amend specs 0006 and 0002: dependency refresh, release file dates,
+  typed skills, Claude Code's version**
+  ([#35](https://github.com/austinareafirewise/website/pull/35)). Spec
+  0006: `.github/scripts/scanner-pins.py move` may refresh one or more
+  named dependencies of a Python scanner within the seven-day wait
+  (T135); a GitHub release file's own dates, and its checksums file's,
+  count toward the wait in the report and in `move` alike, and a
+  release that lacks our file, or a pinned file changed since the
+  cutoff, is "couldn't look" (T136). Spec 0002: the setup check takes
+  Claude Code's version from the newest transcript entry rather than
+  the app's folders (T99), and counts a skill typed as `/name` against
+  what is installed and the document's lists (T98). Each records the
+  maintainer's decisions. Closes none: the four items wait for their
+  build. One lesson recorded (a deleted session's transcript is gone).
+
 ## 2026-12-08
 
 - **Move five scanner pins past the seven-day wait**
