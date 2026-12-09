@@ -1087,6 +1087,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   others; uv 0.13.13, 2026-12-08). So a regeneration keeps the pinned
   dependencies wherever they still fit, and a check that it is
   reproducible must run with the old file present.
+- Closing a Dependabot security update and regenerating with `uv pip
+  compile -o <file>` doesn't apply its fix: uv keeps the old version as a
+  preference unless the tool's own requirements move it. With
+  `soupsieve==3.0.4` planted in `checkov.txt`, regenerating at the same
+  pin exited 0 and kept 3.0.4 (uv 0.13.13, 2026-12-08), where a compile
+  into an empty path picks a newer release.
 - Dependabot's `uv` ecosystem keeps `uv pip compile`'s `--universal` and
   `--generate-hashes` only when the compiled file's own text holds them
   (`compile_file_updater.rb`, dependabot-core at 788a977, read in the
@@ -1261,6 +1267,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   --global --add safe.directory "$GITHUB_WORKSPACE"` before anything runs
   git.
 - `gh pr merge --delete-branch` deletes the local branch too.
+- A GitHub release's files don't share its date: each has its own
+  `created_at` and `updated_at`. shellcheck v0.11.0 was published
+  2025-08-04, and its `.tar.gz` files were added on 2026-01-05; even in an
+  ordinary release, TruffleHog's files landed about 14 to 18 minutes after
+  `published_at`. A wait judged by `published_at` says nothing about when
+  a given file appeared.
 - `gh pr create` starts a description from
   `.github/pull_request_template.md` only when it asks for the body
   itself, at a terminal, or is given `--template` there; with `--body`
