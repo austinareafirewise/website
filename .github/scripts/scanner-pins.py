@@ -1003,10 +1003,14 @@ def move_rules(wanted: str | None, cutoff) -> tuple:
 
 LEFT_TO_DO = """\
 Left to do by hand (.github/scan/README.md, "Moving a pin"):
-- open a pull request with this change; its own Security scan run must
+- open a pull request with this change; its own {run} run must
   pass with the new version, and its log name it;
 - check each row of the README's "Dependabot alerts on the scanners'
   dependencies" again against what this move brings in;"""
+
+LEFT_GITLEAKS = """\
+- for gitleaks: update your own copy (brew upgrade gitleaks), so the
+  git hooks run the same version as the checks (docs/08 section 4.2);"""
 
 LEFT_SEMGREP = """\
 - for Semgrep or its rules: run .github/scripts/scan-locally.sh semgrep,
@@ -1043,9 +1047,14 @@ def move(pin: str, wanted: str | None) -> int:
         say(f"  wrote {rel}")
     if kind == "python":
         say(f"  compiled with: {' '.join(uv_command(f'{REQUIREMENTS}/{pin}.in', f'{REQUIREMENTS}/{pin}.txt', cutoff))}")
-    say(LEFT_TO_DO)
+    # gitleaks runs in Check for secrets (and the deploy gate), not in
+    # Security scan, and the hooks run the maintainer's own copy.
+    say(LEFT_TO_DO.format(
+        run="Check for secrets" if pin == "gitleaks" else "Security scan"))
     if pin in ("semgrep", "semgrep-rules"):
         say(LEFT_SEMGREP)
+    if pin == "gitleaks":
+        say(LEFT_GITLEAKS)
     say("- record the move, and the cutoff above, in CHANGELOG.md.")
     return EXIT_OK
 

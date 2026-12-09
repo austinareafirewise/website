@@ -546,6 +546,8 @@ class ScannerPinsTest(unittest.TestCase):
         self.assertIn(f"ACTIONLINT_SHA256={sha(data)}\n", env)
         self.assertIn("SHELLCHECK_VERSION=0.11.0\n", env, "other pins kept")
         self.assert_line(out, r"Left to do by hand")
+        self.assert_line(out, r"its own Security scan run must")
+        self.assertNotIn("gitleaks", out)
 
     def test_move_shellcheck_digest_only(self):
         data = self.w.gh_release("shellcheck", "0.11.1", NEWER_OK)
@@ -567,6 +569,11 @@ class ScannerPinsTest(unittest.TestCase):
         self.assertIn("GITLEAKS_VERSION: 8.30.2\n", after)
         self.assertIn(f"GITLEAKS_SHA256: {sha(data)}\n", after)
         self.assertEqual(len(before.splitlines()), len(after.splitlines()))
+        # gitleaks runs in Check for secrets, not Security scan, and the
+        # hooks run the maintainer's own copy.
+        self.assert_line(out, r"its own Check for secrets run must")
+        self.assertNotIn("Security scan", out)
+        self.assert_line(out, r"brew upgrade gitleaks")
 
     def test_move_exiftool(self):
         data = self.w.cpan_release("13.58", NEWER_OK)

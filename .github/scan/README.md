@@ -181,8 +181,9 @@ so the hooks and the checks agree (docs/08 §4.2).
 
 Before it merges, a pull request that moves a pin shows:
 
-- the scan's own run with the new version: read that run's results, not
-  only its pass;
+- the scan's own run with the new version (for gitleaks, **Check for
+  secrets**; for every other pin, **Security scan**): read that run's
+  results, not only its pass;
 - for Semgrep or its rules, `semgrep-allowed.txt` brought up to date: a
   move can make entries stale, or bring findings or unparsed files the
   list doesn't hold. `.github/scripts/scan-locally.sh semgrep` shows each
