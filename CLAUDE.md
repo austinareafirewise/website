@@ -1270,6 +1270,10 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   plain `git grep '\bT108\b'` found it too, and `-E` with `\<` and `\>`
   also matched nothing. Write `-w`, or `-P`, and try a pattern on a line
   known to match before trusting "nothing found".
+- `git grep -E` doesn't read `\s` either (Apple Git 2.54.0,
+  2026-12-09; found in #39's round 2): `'^\s+pull_request:'` missed
+  `  pull_request:` and exited 1, while `'^[[:space:]]+pull_request:'`
+  matched. Use POSIX classes in `git grep -E`.
 
 ### Git hooks
 
