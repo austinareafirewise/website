@@ -1188,6 +1188,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   in #38's round 1), where the shell's grep and `perl` matched. Check a
   search's exit status as well as its output: 1 is "no match", 2 is an
   error.
+- **A bounded repeat on a very long line is slow in `/usr/bin/grep`.**
+  `grep -o '.\{0,200\}word.\{0,200\}'` on one 6 MB line took 18
+  seconds, and `perl` with the same pattern 0.01 (BSD grep 2.6.0,
+  2026-12-09); over the strings of Claude Code's binary, whose minified
+  code sits on lines that long, it ran past two minutes (found in #40's
+  round 1). Search such text with `perl` or Python offsets.
 - **Build a file's new text before opening it for writing.** Python's
   `open(path, 'w')` empties the file as it opens it, so a script written
   `open(p, 'w').write(s[:m.start()] + …)` emptied CLAUDE.md when its
