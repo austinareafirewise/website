@@ -2,8 +2,11 @@ name: Install gitleaks
 description: Install the pinned gitleaks release, checked against its published SHA-256.
 
 # One place for the version, so the secrets check and the deploy gate always
-# run the same gitleaks. Dependabot can't move these two values --
-# docs/08-making-changes.md section 4.2 says how to.
+# run the same gitleaks. Dependabot can't move these two values:
+# .github/scripts/scanner-pins.py reports when they are behind and moves
+# them, checking the checksum against GitHub's record of the file and
+# gitleaks' published checksums (.github/scan/README.md, "Moving a pin";
+# docs/08-making-changes.md section 4.2).
 #
 # Pinned by version and checksum, for the same reason actions are pinned by
 # SHA: this decides what code runs in the workflow.
