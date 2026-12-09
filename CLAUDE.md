@@ -1111,9 +1111,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   (`claude-code-fixed/`) and passes some options straight to
   `/usr/bin/grep`; a script run with `bash` gets `/usr/bin/grep`, BSD
   grep 2.6.0 (`type -a grep` and `bash -c 'command -v grep'`,
-  2026-12-09). ugrep also opens compressed files and archives. So a
-  search tried at the prompt can behave differently in a script: when a
-  result depends on grep, try it as the script will run it.
+  2026-12-09). Though built to decompress, the ugrep it runs refuses
+  `--decompress` ("not available here"), and `-z` or `-Z` goes to
+  `/usr/bin/grep`, whose `-Z` decompresses. So a search tried at the
+  prompt can behave differently in a script: when a result depends on
+  grep, try it as the script will run it.
 - Closing a Dependabot security update and regenerating with `uv pip
   compile -o <file>` doesn't apply its fix: uv keeps the old version as a
   preference unless the tool's own requirements move it. With
