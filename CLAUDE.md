@@ -712,11 +712,12 @@ How a session shares its work with agents (spec 0004, ADR 0007):
   like) stay with the main session too: a fork that needs one asks the
   main session to run it. A throwaway clone under the scratch folder,
   which no one else uses, is outside this rule. While a fresh reviewer
-  reads the checkout (a review round or a check of facts), no one changes
-  it: no commit, no edit to a tracked file, and none of those git
-  commands; files under `.claude/state/`, which git ignores, are outside
-  this. A lesson or TODO.md item found meanwhile is noted in
-  `.claude/state/session.md` and committed once the round ends, as under
+  reads the checkout (a review round, a check of facts, or a builder
+  check, spec 0008, R1), no one changes it: no commit, no edit to a
+  tracked file, and none of those git commands; files under
+  `.claude/state/`, which git ignores, are outside this. A lesson or
+  TODO.md item found meanwhile is noted in `.claude/state/session.md` and
+  committed once that reading ends, as under
   a fork's hold. Until 2026-12-08 this part said nothing of a reviewer,
   and a lesson committed during a round of #27 changed the file under the
   reviewer (spec 0004, R5).
