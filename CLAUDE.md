@@ -1570,9 +1570,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   Claude Code 2.1.337's own transcript reader also looks for entries
   that begin with a `command-message` tag, and its built-in guidance
   says only that a typed command's entry *contains* the `command-name`
-  tag (its binary, read as text, not run). Typed skills may be
-  recorded in the other shape. Before writing down a format, find a
-  sample of each kind it must cover, or the tool's own reader of it.
+  tag (its binary, read as text, not run). A typed skill is recorded
+  in the other shape: the maintainer typed one, and a plugin's command,
+  on 2026-12-09, and each entry began with a `command-message` tag,
+  then the `command-name` tag holding `/<plugin>:<name>` (2.1.337), the
+  skill's own text following in a separate `isMeta` entry. Before
+  writing down a format, find a sample of each kind it must cover.
 - **A plugin can bring commands as well as skills.** The desktop
   app's `claude-md-management` plugin holds
   `commands/revise-claude-md.md` and no skill of that name, yet a
