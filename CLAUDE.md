@@ -1070,6 +1070,18 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   clock, while uv's `--exclude-newer 2026-12-01T00:00:00Z` stopped at
   3.4.12. A cutoff needs one definition, shared by every script that uses
   it.
+- A cutoff defined by the UTC date moves at midnight UTC, not local
+  midnight: at 18:35 Central on 2026-12-08 it was already 12-09 in UTC,
+  so the seven-day cutoff was 2026-12-02, not 12-01. A release said to be
+  usable "from 2026-12-10" is usable from 18:00 Central on 12-09. Give
+  such dates in UTC, and say so.
+- `uv pip compile -o <file>` reads the file it is about to replace as
+  preferences: with the same options and cutoff, it rebuilt `checkov.txt`
+  byte for byte only with the old file in place; compiled into an empty
+  path it chose newer versions (argcomplete 3.8.0 for 3.7.2, among
+  others; uv 0.13.13, 2026-12-08). So a regeneration keeps the pinned
+  dependencies wherever they still fit, and a check that it is
+  reproducible must run with the old file present.
 - Dependabot's `uv` ecosystem keeps `uv pip compile`'s `--universal` and
   `--generate-hashes` only when the compiled file's own text holds them
   (`compile_file_updater.rb`, dependabot-core at 788a977, read in the
@@ -1090,6 +1102,10 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   `backpan`): on 2026-12-08 Image-ExifTool 13.44 downloaded, but only
   13.50, 13.55, 13.65 and 13.66 were in `CHECKSUMS`. "Downloadable" and
   "checkable against CPAN's checksums" are different claims.
+- MetaCPAN's search API refuses a `fields` parameter: `release/_search`
+  with `fields=version` answered HTTP 500, "Unknown param (fields) in
+  (search) request" (2026-12-08). `release/versions/<distribution>`
+  gives each release's version, date, maturity and status.
 - zizmor `--offline` silently skips the audits that check a pinned SHA
   against its repository; they need a token (`contents: read` is enough).
 - shellcheck's GitHub releases carry no checksums file (v0.7.2 to v0.12.0,
