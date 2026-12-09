@@ -28,8 +28,10 @@ left?
 - Independence: whoever looks for gaps must not share the author's
   assumptions, which is why review uses fresh subagents rather than forks
   (ADR 0007).
-- The maintainer is asked only what only the maintainer can answer, and
-  all of it at once (spec 0001, R6).
+- The maintainer is asked every question a draft leaves open, all at once,
+  before the first review round (spec 0001, R6), and no more than
+  needs the maintainer: a question a sensible builder could settle
+  without changing what gets built needn't wait on the maintainer.
 - The review rounds, their cap and their stop rules stay as they are (ADRs
   0004 and 0015).
 - CLAUDE.md, accepted ADRs and approved specs win over any skill (CLAUDE.md,
@@ -55,6 +57,12 @@ they are. It is adapted from the "builder check" of the superpowers
 plugin's brainstorming skill (7.0.2), with our own tracked brief and the
 reading rules every fresh agent here follows. Spec 0008, R1, sets the
 rule.
+
+It adds to three accepted ADRs without changing them: to ADR 0007's list
+of what keeps fresh subagents, the builder check; to the review log ADR
+0015's Confirmation describes, a line for the builder check above round
+1; and beside ADR 0004's cap of five findings, which applies to review
+rounds, a check with no cap, as it isn't a round.
 
 ### Consequences
 
@@ -92,8 +100,9 @@ calls as Claude's.
   written for, and its questions aren't capped.
 - Good, because a fresh subagent knows only its brief, as review does.
 - Neutral, because a fork could do it more cheaply, but would carry the
-  author's conversation and assumptions with it (ADR 0007 keeps such
-  reading with fresh subagents).
+  author's conversation and assumptions with it; ADR 0007 keeps fresh
+  subagents for review rounds, checks of facts and reading a large copy,
+  and this decision adds the builder check to that list.
 - Bad, because it is one more agent's run for each spec.
 
 ### An extra review round before round 1

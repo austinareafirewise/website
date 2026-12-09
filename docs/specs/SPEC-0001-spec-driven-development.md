@@ -94,7 +94,10 @@
   - 2026-12-09, in the pull request of spec 0008 (ADR 0019), with review
     rounds: R3 and R11 point to spec 0008, which adds two sections to
     the template ("What it relies on", "Failure cases") and a fifth brief
-    template, for a builder check; spec 0008 holds those rules. This
+    template, for a builder check; after its review round 3, R6 (who
+    settles a draft's open questions) and R10 (what a build's
+    description gives evidence for) point to it too. Spec 0008 holds
+    those rules. This
     spec's status goes back to *approved* when that change merges, and
     to *implemented* when the pull request that builds spec 0008 merges.
 
@@ -289,7 +292,12 @@ check: how a reviewer tells it is met.
   asked for, then asks the maintainer every question the draft leaves open
   before the first review round. A question that comes up during review is
   asked too. Each answer goes in the header as a decision, with who made it
-  and when. A spec goes to its first round with no open questions.
+  and when. A spec goes to its first round with no open questions. Spec
+  0008 adds a builder check before that first round, and lets Claude
+  settle, as its own call marked in the spec's Decisions and open to
+  review, a question the check raises that a sensible builder could
+  settle without changing what gets built; every other open question
+  is still the maintainer's (its R1).
   - *Check:* CLAUDE.md states it.
 - **R7. How a spec is reviewed.** As code is reviewed (CLAUDE.md,
   "Reviewing a pull request": a fresh reviewer each round, the author
@@ -343,6 +351,8 @@ check: how a reviewer tells it is met.
 - **R10. Showing it is built.** Before asking for approval, an
   implementation pull request's description lists each requirement it
   builds with the evidence it is met (a test, a check's output, a commit).
+  Spec 0008 adds the failure cases it builds, each with its evidence, and
+  the local plan that list is drawn from (its R4).
   The pull request that builds a spec's last requirement sets its status
   to *implemented* (R2). The pull request that builds this spec follows
   these rules itself.
@@ -578,7 +588,7 @@ corrections, in one pull request; why each rule is on, and how a branch
 is brought up to date, go the normal route (T101).
 
 The later pointers to spec 0008, in its pull request of specs and ADRs:
-R3, R11, a later decision, and this spec's status, back to *approved*
+R3, R6, R10, R11, a later decision, and this spec's status, back to *approved*
 (and to *implemented* when the pull request that builds spec 0008
 merges).
 

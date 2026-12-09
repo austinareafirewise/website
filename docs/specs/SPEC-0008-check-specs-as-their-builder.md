@@ -52,6 +52,18 @@
     as *withdrawn*, which won't be built, get no builder check (R1);
     Claude had first made this call, and round 2 asked the maintainer to
     confirm it, since it narrows the maintainer's earlier decision.
+  - After review round 3 (the maintainer, 2026-12-09): every approved or
+    implemented spec, and every accepted ADR, was searched for the rules
+    this spec changes or adds to, and each spec that would disagree once
+    this spec is built is amended in this pull request to point to it,
+    as spec 0001's R3 and R11 were after round 1: spec 0001's R6 (who
+    settles a draft's open questions) and R10 (what a build's
+    description gives evidence for), and spec 0004's R3, R5, R6 and R7
+    (the builder check is a fresh subagent, read and watched as a
+    reviewer is, and reports lessons). Spec 0004 goes back to *approved*
+    when this pull request merges, and to *implemented* when the pull
+    request that builds this spec merges. Accepted ADRs aren't edited;
+    ADR 0019 says what it adds to ADRs 0004, 0007 and 0015.
   - The author's calls, each open to review (R1): where the template's two
     new sections go (R2, R3); that the builder check runs after the draft
     is written and before the maintainer is asked its open questions, so
@@ -144,7 +156,10 @@ check: how a reviewer tells it is met, and when it can be seen.
   as the person who must build it and reports only the places where it
   would have to guess and a wrong guess would matter: for each, the
   spec's line, the question, and what the answer would change, ranked by
-  importance; or that nothing important is left.
+  importance; or that nothing important is left. Its report ends with a
+  "Lessons" heading, outside its questions, as CLAUDE.md's "Dividing the
+  work" asks of every agent's report; a lesson there is recorded as any
+  agent's is.
   - It applies to spec pull requests opened after the pull request that builds this spec merges.
   - It runs once the draft is committed and its pull request is open, and
     reads the branch pinned to that head commit. A pull request with
@@ -183,7 +198,7 @@ check: how a reviewer tells it is met, and when it can be seen.
     reviewer.
   - *Check:* `docs/reviewing/builder-check.md` exists and holds the above,
     with a place for an amendment's requirements, the proposed ADRs and
-    the details file;
+    the details file, and a "Lessons" heading at the end of its report;
     CLAUDE.md ("Specifying a change", "Dividing the work") and
     `docs/reviewing/README.md` state when it runs and how its result is
     sorted and recorded; `.github/pull_request_template.md`'s review log
@@ -199,9 +214,9 @@ check: how a reviewer tells it is met, and when it can be seen.
   relies on it doing, the requirements that rely on it, and the evidence
   with its date: a sample, its source read at a named version (file and
   version or commit), or a run (the command, the version, and its
-  result). "None." where nothing is relied on. A sample is masked before it
-  is kept (no personal data, as the setup check masks its output), and is
-  kept in
+  result). "None." where nothing is relied on. A sample is masked of all
+  personal data (names, email addresses, account ids, home paths and the
+  like) before it is kept, and is kept in
   `.claude/state/<work>/samples/`, which git ignores, so it is never
   pushed; the spec names the file. The builder-check brief (R1) and each
   reviewer's brief (`docs/reviewing/spec-review.md`, `code-review.md` and
@@ -323,9 +338,13 @@ answered, ranked, and skips what the document leaves to the builder;
 the author sorts them into answered, minor (settled by the author and
 marked) and the maintainer's. We add our own brief from a tracked template,
 the reading rules every fresh agent here follows, and the record in the
-review log. ADR 0019 records the choice and the options weighed. It relies
-on ADR 0007, which keeps independent reading with fresh subagents, and on
-ADR 0015 and ADR 0004, whose review rounds and cap it leaves as they are.
+review log. ADR 0019 records the choice and the options weighed, and
+what it adds to three accepted ADRs, which aren't edited: to ADR 0007's
+list of what keeps fresh subagents (review rounds, checks of facts and
+reading a large copy in full), the builder check; to ADR 0015's review
+log, a line for the builder check above round 1; and beside ADR 0004's
+cap of five, which applies to review rounds, a check with no cap, as it
+isn't a round.
 
 The plan before building follows the "Spec coverage" step of superpowers'
 writing-plans skill (every requirement has a task), cut down to what our
@@ -341,9 +360,11 @@ creates ADR 0019, and relies on ADRs 0002 (specs before building), 0004,
 
 ## Files and documents affected
 
-By this pull request: this spec, ADR 0019, spec 0001 (its R3 and R11
-point to this spec, a later decision, its Files and documents affected,
-and its status, back to *approved*), `docs/specs/README.md`,
+By this pull request: this spec, ADR 0019, spec 0001 (its R3, R6, R10
+and R11 point to this spec, a later decision, its Files and documents
+affected, and its status, back to *approved*), spec 0004 (its R3, R5,
+R6 and R7 point to this spec, a later decision, its Files and documents
+affected, and its status, back to *approved*), `docs/specs/README.md`,
 `docs/decisions/README.md` and `CHANGELOG.md`.
 
 By the pull request that builds this spec:
@@ -363,10 +384,11 @@ By the pull request that builds this spec:
   evidence (R4).
 - `docs/08-making-changes.md`: its account of how a spec is written and
   reviewed (R5), and its paragraph on building against a spec (R4).
-- `docs/specs/README.md` (this spec's status, and spec 0001's back to
-  *implemented*), `CHANGELOG.md` and `TODO.md` (T139's row removed), as
+- `docs/specs/README.md` (this spec's status, and those of specs 0001
+  and 0004 back to *implemented*), `CHANGELOG.md` and `TODO.md` (T139's row removed), as
   every build does.
-- Spec 0001's status line, back to *implemented* (a decision above).
+- The status lines of specs 0001 and 0004, back to *implemented* (the
+  decisions above).
 - Any other document R5's search finds.
 
 ## Test plan
