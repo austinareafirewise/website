@@ -405,6 +405,17 @@ class Judgement:
     newest: Release
 
 
+def unusable_reason(pin: str, version: str, release: Release) -> str:
+    """Why a release isn't usable, for report and move alike."""
+    if pin == "exiftool" and release.data.get("status") not in ("latest",
+                                                                "cpan"):
+        # Off CPAN (MetaCPAN's "backpan"): it still downloads, but
+        # CPAN's CHECKSUMS no longer lists it (CLAUDE.md's lesson).
+        return (f"{version} is no longer on CPAN, so CPAN's CHECKSUMS "
+                f"can't check it: move exiftool")
+    return f"{version} is a pre-release, draft or yanked release"
+
+
 def judge_release(pin: str, pinned: str, cutoff: dt.datetime,
                   releases: list[Release] | None = None) -> Judgement:
     """The pinned release and the newest past the wait, or CouldntLook
@@ -415,13 +426,7 @@ def judge_release(pin: str, pinned: str, cutoff: dt.datetime,
         raise CouldntLook(f"{pinned} isn't a release on its source")
     mine = matches[0]
     if not mine.usable:
-        if pin == "exiftool" and mine.data.get("status") not in ("latest",
-                                                                 "cpan"):
-            # Off CPAN (MetaCPAN's "backpan"): it still downloads, but
-            # CPAN's CHECKSUMS no longer lists it (CLAUDE.md's lesson).
-            raise CouldntLook(f"{pinned} is no longer on CPAN, so CPAN's "
-                              f"CHECKSUMS can't check it: move exiftool")
-        raise CouldntLook(f"{pinned} is a pre-release, draft or yanked release")
+        raise CouldntLook(unusable_reason(pin, pinned, mine))
     if mine.time >= cutoff:
         raise CouldntLook(f"{pinned} isn't past the wait")
     eligible = [r for r in releases if r.usable and r.time < cutoff]
@@ -798,7 +803,7 @@ def choose(pin: str, wanted: str | None, cutoff: dt.datetime,
         raise Refused(f"{wanted} isn't a release on its source")
     r = matches[0]
     if not r.usable:
-        raise Refused(f"{wanted} is a pre-release, draft or yanked release")
+        raise Refused(unusable_reason(pin, wanted, r))
     if r.time >= cutoff:
         raise Refused(f"{wanted} isn't past the wait (released "
                       f"{iso(r.time)}; cutoff {iso(cutoff)})")

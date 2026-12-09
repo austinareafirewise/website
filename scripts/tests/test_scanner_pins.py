@@ -656,6 +656,11 @@ class ScannerPinsTest(unittest.TestCase):
                               r"CHECKSUMS"),
             "unknown pin": (lambda: None, ("move", "ruff"),
                             r"^refused: ruff isn't a pin the record names"),
+            "off CPAN": (lambda: self.w.cpan_release(
+                             "13.44", OLD, status="backpan", listed=False),
+                         ("move", "exiftool", "13.44"),
+                         r"^refused: exiftool: 13\.44 is no longer on CPAN, "
+                         r"so CPAN's CHECKSUMS can't check it: move exiftool"),
         }
         for name, (change, args, pattern) in cases.items():
             with self.subTest(name):
@@ -667,6 +672,33 @@ class ScannerPinsTest(unittest.TestCase):
                 self.assert_line(out, pattern)
                 self.assertEqual(self.snapshot(), before, "a file changed")
                 self.assertFalse(self.uv_log.exists(), "uv ran")
+
+    def test_move_default_skips_ineligible(self):
+        # A plain move takes the highest release past the wait, passing
+        # over higher ones that are too new, on the cutoff's day, a
+        # pre-release, a draft or yanked.
+        data = self.w.gh_release("actionlint", "1.7.13", NEWER_OK)
+        self.w.gh_release("actionlint", "1.7.14", CUTOFF_DAY)
+        self.w.gh_release("actionlint", "1.8.0", TOO_NEW)
+        self.w.gh_release("actionlint", "1.9.0", NEWER_OK, prerelease=True)
+        self.w.gh_release("actionlint", "2.0.0", NEWER_OK, draft=True)
+        code, out = self.run_script("move", "actionlint")
+        self.assertEqual(code, 0, out)
+        self.assert_line(out, r"^moved actionlint: 1\.7\.12 -> 1\.7\.13$")
+        env = (self.root / ".github/scan/tools.env").read_text()
+        self.assertIn("ACTIONLINT_VERSION=1.7.13\n", env)
+        self.assertIn(f"ACTIONLINT_SHA256={sha(data)}\n", env)
+
+    def test_move_default_skips_ineligible_python(self):
+        self.w.py_release("bandit", "1.1.0", NEWER_OK)
+        self.w.py_release("bandit", "1.2.0", NEWER_OK, yanked=True)
+        self.w.py_release("bandit", "1.3.0rc1", NEWER_OK)
+        self.w.py_release("bandit", "1.4.0", TOO_NEW)
+        code, out = self.run_script("move", "bandit")
+        self.assertEqual(code, 0, out)
+        self.assert_line(out, r"^moved bandit: 1\.0\.0 -> 1\.1\.0$")
+        req = self.root / ".github/scan/requirements"
+        self.assertEqual((req / "bandit.in").read_text(), "bandit==1.1.0\n")
 
     def test_move_higher_version_uploaded_first(self):
         self.w.py_release("cfn-lint", "1.2.0", "2026-11-01T10:00:00Z")
