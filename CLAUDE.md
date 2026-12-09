@@ -1270,8 +1270,8 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - A GitHub release's files don't share its date: each has its own
   `created_at` and `updated_at`. shellcheck v0.11.0 was published
   2025-08-04, and its `.tar.gz` files were added on 2026-01-05; even in an
-  ordinary release, TruffleHog's files landed about 14 to 18 minutes after
-  `published_at`. A wait judged by `published_at` says nothing about when
+  ordinary release, TruffleHog's files landed 13 to 20 minutes after
+  `published_at` (3.99.7, 3.100.0 and 3.100.1). A wait judged by `published_at` says nothing about when
   a given file appeared.
 - `gh pr create` starts a description from
   `.github/pull_request_template.md` only when it asks for the body
