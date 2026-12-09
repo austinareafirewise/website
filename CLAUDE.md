@@ -1600,3 +1600,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   session lists it among its skills
   (`claude-md-management:revise-claude-md`); `check-claude-setup.py`
   finds skills only by `skills/*/SKILL.md`, so it never sees one.
+- **The desktop app keeps a plugin under a folder named by an id.**
+  Its plugins sit in `rpm/plugin_<id>/` under
+  `~/Library/Application Support/Claude/local-agent-mode-sessions/`, not
+  in a folder named after the plugin, so a path search for the plugin's
+  name (`find … -path '*superpowers*'`) finds only files whose own names
+  hold it (on 2026-12-09, two of superpowers 7.0.2's skills, and missed
+  `brainstorming/`). Search for a file the plugin is known to hold, or
+  read each `plugin_<id>/.claude-plugin/plugin.json` for its name.
