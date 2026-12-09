@@ -33,8 +33,9 @@ Work from before this file started is in the git history.
   "Dependabot's pull requests on these files") says so, and what each
   replaced (R6). `scripts/tests/test_scanner_pins.py` gains 13 tests (29
   cases).
-  Spec 0006 stays *approved*: its R7 (T103) is not yet built. Closes
-  T135 and T136.
+  Spec 0006 stays *approved*: its R7 (T103) is not yet built. CLAUDE.md
+  gains a lesson: `/usr/bin/grep` refuses a bounded repeat over 255.
+  Closes T135 and T136.
 
 - **Build spec 0008: check a spec as its builder would, name what it
   relies on, list its failure cases, and plan its build**
