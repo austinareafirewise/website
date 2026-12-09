@@ -463,9 +463,14 @@ every review round a settled yardstick.
   asks the maintainer every question the draft leaves open before the first
   review round, so a spec goes to review with no open questions. A question
   that comes up during review is asked too. Each answer goes in the spec's
-  header as a decision, with who made it and when. Two steps come before
-  those questions are asked, in a pull request of specs and ADRs opened
-  after spec 0008 was built (2026-12-09):
+  header as a decision, with who made it and when. In a pull request of
+  specs and ADRs opened after spec 0008 was built (2026-12-09), an
+  amendment that adds or alters a requirement, to any spec, adds the
+  template's "What it relies on" and "Failure cases" sections, filled in
+  for what it adds or alters (spec 0008, R2 and R3), and two steps come
+  first, in this order: the search, before the builder check and before
+  review round 1, in every such pull request, one holding only an ADR
+  included; then the builder check, before those questions are asked:
   - *Other specs and ADRs.* Claude searches every other spec and ADR,
     lines joined, for each rule the new or changed text sets or changes;
     a spec that would disagree is brought into line in the same pull
@@ -611,8 +616,11 @@ weighed could only be weighed again.
   that needs it, or in another pull request of specs and ADRs ([Approval
   and changes](#specifying-a-change)), and is reviewed in the same
   rounds by the same reviewer: one reviewer a round, whose brief adds
-  `docs/reviewing/adr-review.md`. Its status is *proposed* until its final
-  check of facts, then *accepted*, in the ADR and in the index, in a
+  `docs/reviewing/adr-review.md`. Before the first round, other specs and
+  ADRs are searched as **Writing one** in [Specifying a
+  change](#specifying-a-change) says (spec 0008, R6). Its status is
+  *proposed* until its final check of facts, then *accepted*, in the ADR
+  and in the index, in a
   status-only commit (its spec's, when it comes with one), becoming true at
   the merge; one that won't be accepted merges as
   *rejected*, with a check of its factual claims. An accepted ADR is never

@@ -65,8 +65,10 @@ that brings a document's prose into line with what it describes, and a few
 more), the session doesn't start on the code.
 It first writes a **spec** — what the change must do, what it guards
 against, and what it leaves out — in `docs/specs/`. It searches the other
-specs and decisions for any that the new one would contradict, and brings
-them into line. A fresh agent then reads the draft as the person who must
+specs and decisions for any that the new one would contradict: it brings
+any such spec into line, and names any decision the new one adds to or
+replaces, since a decision, once accepted, is never rewritten. A fresh
+agent then reads the draft as the person who must
 build it and says where it would have to guess; the session answers what it
 can and asks you the rest, with every other question the draft leaves open.
 Fresh reviewers then check the spec in rounds, as they check code, and you
