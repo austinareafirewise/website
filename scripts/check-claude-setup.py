@@ -559,8 +559,12 @@ def commands_in(label: str, folder: Path) -> list[tuple[str, str, Path]]:
 
     Named as Claude Code 2.1.337 names them: every `.md` file below the
     folder, folders joined with `:` (`sub/x.md` is `sub:x`), except that a
-    folder holding a `SKILL.md` (in any case) gives only that file, named
-    after the folder. Links are followed, as Claude Code follows them.
+    folder holding a `SKILL.md` (in any case) gives that file in place of
+    its other `.md` files, named after the folder. The rule is per folder:
+    its subfolders still load (`foo/deeper/x.md` beside `foo/SKILL.md` is
+    `foo:deeper:x`), and a `SKILL.md` at the top of the place is named
+    after the place's own folder, as Claude Code's loader groups files by
+    their own folder. Links are followed, as Claude Code follows them.
     """
     def fail(error: OSError) -> None:
         raise CantLook(f"can't read the {label} commands folder") from error
@@ -576,10 +580,10 @@ def commands_in(label: str, folder: Path) -> list[tuple[str, str, Path]]:
         seen.add(real)
         dirnames.sort()
         parts = here.relative_to(folder).parts
-        skill = [name for name in filenames if name.lower() == "skill.md"] if parts else []
+        skill = sorted(name for name in filenames if name.lower() == "skill.md")
         if skill:
-            dirnames[:] = []
-            found.append((":".join(parts), (here / skill[0]).relative_to(folder).as_posix(), here / skill[0]))
+            found.append((":".join(parts) if parts else folder.name,
+                          (here / skill[0]).relative_to(folder).as_posix(), here / skill[0]))
             continue
         for name in sorted(filenames):
             if name.endswith(".md"):
@@ -609,18 +613,25 @@ def commands(context: Context, found: Found) -> None:
 
 def resolve_typed(found: Found, bundled: set[str]) -> None:
     """Count each typed name as the skill, command or MCP server it starts (T98, T140)."""
-    pool = set(found.plugin_skills) | found.repo_skills | bundled
+    # Each skill a typed name could start, with where it comes from: the same
+    # name in two places (the repository's and a user copy, or a bundled skill
+    # and a user copy) is two skills, since a transcript can't tell which ran.
+    pool = [(name, "installed") for name in found.plugin_skills]
+    pool += [(name, "repository") for name in found.repo_skills]
+    pool += [(name, "bundled") for name in bundled]
     for typed in sorted(found.typed):
         if typed.startswith("mcp__"):
             continue  # counted with the tool calls, in usage()
-        skills = [name for name in pool if name == typed]
-        if not skills:
-            skills = [name for name in pool if name.rsplit(":", 1)[-1] == typed]
+        matches = [(name, source) for name, source in pool if name == typed]
+        if not matches:
+            matches = [(name, source) for name, source in pool if name.rsplit(":", 1)[-1] == typed]
+        skills = [name for name, _ in matches]
         named = sorted({label for name, label, _, _ in found.commands if name == typed})
         if skills and named:
             found.typed_problems.append(f"typed name matches a command and a skill: /{typed}")
         elif len(skills) > 1:
-            found.typed_problems.append(f"typed name matches {len(skills)} skills: /{typed} ({', '.join(sorted(skills))})")
+            shown_as = sorted(f"{name} ({source})" if skills.count(name) > 1 else name for name, source in matches)
+            found.typed_problems.append(f"typed name matches {len(skills)} skills: /{typed} ({', '.join(shown_as)})")
         elif skills:
             found.used.add(("skill", skills[0]))
         elif named:

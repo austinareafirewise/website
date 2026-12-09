@@ -931,6 +931,18 @@ class CheckClaudeSetupTest(unittest.TestCase):
         self.type_names(typed_entry("guide"))
         self.assertDifference("typed name matches 2 skills: /guide (hooked:guide, plain:guide)")
 
+    def test_typed_name_matching_a_repository_skill_and_a_user_copy(self) -> None:
+        write(self.f.home / ".claude" / "skills" / "core" / "SKILL.md", "user core\n")
+        self.f.write_document()
+        self.type_names(typed_entry("core"))
+        self.assertDifference("typed name matches 2 skills: /core (core (installed), core (repository))")
+
+    def test_typed_name_matching_a_bundled_skill_and_a_user_copy(self) -> None:
+        write(self.f.home / ".claude" / "skills" / "claude-api" / "SKILL.md", "user copy\n")
+        self.f.write_document()
+        self.type_names(typed_entry("claude-api"))
+        self.assertDifference("typed name matches 2 skills: /claude-api (claude-api (bundled), claude-api (installed))")
+
     def test_typed_entries_of_both_shapes_are_read(self) -> None:
         for shape in ("own", "skill", "list"):
             with self.subTest(shape=shape):
@@ -1020,8 +1032,21 @@ class CheckClaudeSetupTest(unittest.TestCase):
         write(self.f.place("user") / "foo" / "deeper" / "x.md", "deeper\n")
         _, lines = check.run(self.f.context, list_only=True)
         rows = [line for line in lines if "| user |" in line and not line.startswith("| user |")]
-        self.assertEqual([row.split(" | ")[0] for row in rows], ["| foo"], lines)
+        # Per folder, as Claude Code's loader groups files: the SKILL.md hides
+        # foo/other.md, but foo/deeper/x.md still loads.
+        self.assertEqual([row.split(" | ")[0] for row in rows], ["| foo", "| foo:deeper:x"], lines)
         self.assertIn("| foo | user | foo/Skill.md |", "\n".join(lines))
+        self.assertIn("| foo:deeper:x | user | foo/deeper/x.md |", "\n".join(lines))
+
+    def test_skill_md_at_the_top_of_a_place(self) -> None:
+        write(self.f.place("user") / "SKILL.md", "top\n")
+        write(self.f.place("user") / "a.md", "a\n")
+        write(self.f.place("user") / "sub" / "x.md", "x\n")
+        _, lines = check.run(self.f.context, list_only=True)
+        rows = [line for line in lines if "| user |" in line and not line.startswith("| user |")]
+        name = self.f.place("user").name
+        self.assertEqual([row.split(" | ")[0] for row in rows], [f"| {name}", "| sub:x"], lines)
+        self.assertIn(f"| {name} | user | SKILL.md |", "\n".join(lines))
 
     def test_two_commands_with_one_name_in_one_place(self) -> None:
         write(self.f.place("user") / "x.md", "x\n")

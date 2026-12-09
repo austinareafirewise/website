@@ -126,7 +126,10 @@ What the script reads, and what it can't see:
   of its skills), in the repository's `.claude/skills/`, in
   `~/.claude/skills/`, or [bundled with Claude Code](#bundled-skills); or
   as a command in one of the places below (`command` in the table); or, for
-  `/mcp__<server>__<prompt>`, as that MCP server used. One of [Claude Code's
+  `/mcp__<server>__<prompt>`, as that MCP server used. The same name in
+  two of those places (the repository's skill and a copy in
+  `~/.claude/skills/`, say, or a bundled skill and a copy) is two skills,
+  since a transcript can't tell which ran. One of [Claude Code's
   own commands](#claude-codes-own-commands) isn't counted. Since
   2026-12-09 (spec 0002, T98); until then typed names weren't counted at
   all, which left skills started that way unrecorded. A name Claude Code
@@ -167,7 +170,11 @@ What the script reads, and what it can't see:
   from one matches nothing recorded. A command is named as Claude Code
   names it: every `.md` file below the place, folders joined with `:`
   (`sub/x.md` is `sub:x`), except that a folder holding a `SKILL.md` gives
-  only that file, named after the folder. Each is compared by the SHA-256
+  that file in place of its other `.md` files, named after the folder.
+  The rule is per folder: its subfolders still load (`foo/deeper/x.md`
+  beside `foo/SKILL.md` is `foo:deeper:x`), and a `SKILL.md` at the top
+  of a place is named after the place's own folder (`commands`). Each is
+  compared by the SHA-256
   of its file. Until 2026-12-09 (spec 0002, T140) no command place was
   read.
 - A plugin is *used here* when a skill or agent of its own was called, or
