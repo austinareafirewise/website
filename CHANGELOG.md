@@ -10,7 +10,7 @@ Work from before this file started is in the git history.
 
 - **Specs 0009 and 0010, ADR 0020, and amendments to specs 0001 and
   0002: a security policy, fork pull requests, command folders, review
-  wording** ([#NN](https://github.com/austinareafirewise/website/pull/NN)).
+  wording** ([#39](https://github.com/austinareafirewise/website/pull/39)).
   Spec 0009 sets what `SECURITY.md` will say: report a weakness only
   through GitHub's private vulnerability reporting, never in public;
   what is in scope; testing in good faith within limits; a first answer
