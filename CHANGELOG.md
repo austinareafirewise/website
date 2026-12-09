@@ -37,9 +37,10 @@ Work from before this file started is in the git history.
   doesn't carry a closed Dependabot security update's fix. T135 added
   (letting `move` refresh one named dependency within the wait) and T136
   (judging a GitHub release file's wait by its own dates too), each
-  needing an amendment to spec 0006; and two more lessons: regenerating
-  with uv doesn't apply a closed Dependabot update's fix, and a GitHub
-  release's files have dates of their own.
+  needing an amendment to spec 0006; and three more lessons: regenerating
+  with uv doesn't apply a closed Dependabot update's fix, a GitHub
+  release's files have dates of their own, and a requirements file that
+  a regeneration reproduces doesn't show which cutoff made it.
 - **Specs 0006 and 0007, ADRs 0017 and 0018: keeping the scanners' pins
   current** ([#32](https://github.com/austinareafirewise/website/pull/32)).
   Spec 0006 asks for a report of how far behind each of the scanners' pins
