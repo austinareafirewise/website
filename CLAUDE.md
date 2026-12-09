@@ -1529,3 +1529,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   2026-12-08, at the maintainer's request ([Tracking
   work](#tracking-work-todomd-and-changelogmd), **Clear items together**;
   spec 0005).
+- **A session's transcript can be gone when its session is.** Claude
+  Code's transcripts under `~/.claude/projects/` are the only record a
+  check can read of the sessions run here, and a session deleted in the
+  desktop app leaves none: on 2026-12-09 this checkout's folder held one
+  transcript, this session's, and in place of two others a 78-byte
+  `<session>.desktop-released.json` whose `reason` was `delete`. The
+  rule that the app keeps its sessions' transcripts at any age (spec
+  0002, R5) doesn't cover one deleted. So what a check counts from the
+  transcripts (tools used, the newest Claude Code version) is only what
+  the sessions still there show; record what must last when it is seen.
