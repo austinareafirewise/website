@@ -30,7 +30,9 @@ Work from before this file started is in the git history.
   names the script, and T134 added (the five other pins the first report
   found behind). Three lessons in CLAUDE.md: a cutoff set by the UTC date
   moves at midnight UTC; `uv pip compile` reads the file it replaces as
-  preferences; and MetaCPAN's search API refuses `fields`.
+  preferences; and MetaCPAN's search API refuses `fields`. The lesson on
+  testing a new check on the branch as it will be pushed now says the
+  scans read only the files git tracks.
 - **Specs 0006 and 0007, ADRs 0017 and 0018: keeping the scanners' pins
   current** ([#32](https://github.com/austinareafirewise/website/pull/32)).
   Spec 0006 asks for a report of how far behind each of the scanners' pins
