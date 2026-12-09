@@ -40,8 +40,10 @@ them is in this brief.
 
 <One of:
 - "Spec NNNN (`docs/specs/SPEC-NNNN-<slug>.md`), requirements <IDs>,
-  failure cases <F IDs, or "none">, and the accepted ADRs it names: <ADR
-  numbers>. The spec's requirements and failure cases, and their
+  failure cases <F IDs; for a spec without a "Failure cases" section,
+  each one the build's plan lists from the spec's requirements and Test
+  plan, described in a line (spec 0008, R4); or "none">, and the accepted
+  ADRs it names: <ADR numbers>. The spec's requirements and failure cases, and their
   acceptance checks, are your yardstick." Name any details file R5 holds
   back, as readable: `.claude/state/specs/SPEC-NNNN-details.md`.
 - or, for a pull request without a spec that has review rounds (spec

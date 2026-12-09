@@ -562,9 +562,9 @@ every review round a settled yardstick.
   review of the pull request that caused it, and adds no template section
   to the spec it points from (spec 0008, R6).
 - **Building against a spec.** An implementation pull request names its
-  spec and the requirement IDs it builds, and the failure cases, and its
-  reviewers get the spec, those IDs and the accepted ADRs it names as their
-  yardstick (`docs/reviewing/code-review.md`). When a finding may show the spec wrong
+  spec and the requirement IDs it builds, and the failure cases, by ID
+  where they have one, and its reviewers get the spec, those requirements
+  and failure cases, and the accepted ADRs it names as their yardstick (`docs/reviewing/code-review.md`). When a finding may show the spec wrong
   rather than the code, the maintainer decides which; if the spec is wrong,
   work stops until a pull request changing it merges. A finding outside the
   spec becomes a TODO.md item and goes in the pull request's follow-up list;
