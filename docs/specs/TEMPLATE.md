@@ -22,7 +22,8 @@ Until the pull request that built spec 0008 (2026-12-09) it had no
 an unchecked belief about another party's tool changed in four of its five
 review rounds, and round 5 found failure cases nobody had listed (spec
 0008, Problem). An amendment that adds or alters a requirement adds both
-sections, filled in for what it adds or alters.
+sections, filled in for what it adds or alters; a pointer added to
+another spec under spec 0008's R6 adds neither.
 -->
 
 - **Status:** draft

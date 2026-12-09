@@ -76,7 +76,8 @@ its order, with "None" where it doesn't apply. A section left out is
 that built spec 0008 merged, the template's "Failure cases" and "What it
 relies on" sections aren't asked for; after it, they are asked for in full
 of a new spec, and of an amendment that adds or alters a requirement, for
-what it adds or alters (spec 0008, R2).
+what it adds or alters (spec 0008, R2), but not of a spec that only gains
+a pointer to another under spec 0008's R6, which adds neither section.
 
 Three checks of the spec's content, each a *missing* finding where it
 fails:

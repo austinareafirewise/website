@@ -7,7 +7,9 @@ that adds or alters a requirement, in a pull request of specs and ADRs,
 after Claude drafts it, commits it and opens its pull request, and before
 the maintainer is asked the draft's open questions. A pull request with
 several specs or amendments gets one check for each, each from its own copy
-of this brief. Copy it to .claude/state/<work>/builder-check-brief.md, fill
+of this brief. Copy it to
+.claude/state/<work>/builder-check-brief-<NNNN>.md, named by the spec it
+checks, fill
 in every <placeholder>, delete these comments, and give the filled-in copy
 to a fresh subagent (not a fork).
 
@@ -39,7 +41,7 @@ built.
 
 ## Your state file
 
-Write your plan to `.claude/state/agent-<work>-builder-check.md` in the
+Write your plan to `.claude/state/agent-<work>-builder-check-<NNNN>.md` in the
 checkout before you start, and your progress there as you go. If you were
 started to replace an earlier builder check, read that file first and
 carry on from it. It is the only file you may write in the checkout, and

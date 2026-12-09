@@ -39,9 +39,10 @@ them is in this brief.
 ## What it builds
 
 <One of:
-- "Spec NNNN (`docs/specs/SPEC-NNNN-<slug>.md`), requirements <IDs>, and the
-  accepted ADRs it names: <ADR numbers>. The spec's requirements and their
-  acceptance checks are your yardstick." Name any details file R5 holds
+- "Spec NNNN (`docs/specs/SPEC-NNNN-<slug>.md`), requirements <IDs>,
+  failure cases <F IDs, or "none">, and the accepted ADRs it names: <ADR
+  numbers>. The spec's requirements and failure cases, and their
+  acceptance checks, are your yardstick." Name any details file R5 holds
   back, as readable: `.claude/state/specs/SPEC-NNNN-details.md`.
 - or, for a pull request without a spec that has review rounds (spec
   0001, R4), its scope and threat model, pasted here in full. A
