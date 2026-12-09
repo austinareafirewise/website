@@ -140,9 +140,10 @@ as `# via -r checkov.in` (T132).
     publishes. A pin whose own file, or checksums file, has a
     `created_at` or `updated_at` after the cutoff isn't past the wait,
     so it is "couldn't look" (below), as a file changed after its
-    release would be. Until 2026-12-08 the wait was judged by `published_at` alone, so a
-    file replaced or added after a release was published was taken as
-    if it had been out as long as the release (T136).
+    release would be. Until the pull request that builds T136, the wait
+    is judged by `published_at` alone, so a file replaced or added after
+    a release was published is taken as if it had been out as long as
+    the release (T136).
   - Pre-releases are skipped (PEP 440 pre-releases and development
     releases on PyPI; releases marked `prerelease` or `draft` on GitHub),
     and so are yanked releases.
@@ -197,8 +198,9 @@ as `# via -r checkov.in` (T132).
     `created_at` or an `updated_at` after it, skipped, and the next older
     release whose files are all past the wait reported instead; the
     newest release past the wait lacking its file, and one lacking its
-    checksums file, each "couldn't look"; a pin whose file has an
-    `updated_at` after the cutoff "couldn't look" (T136);
+    checksums file, each "couldn't look"; a pin whose file has a
+    `created_at` or an `updated_at` after the cutoff, and one whose
+    checksums file has, each "couldn't look" (T136);
     a pin that is yanked, a pre-release, missing from
     its source, or not past the wait, each "couldn't look"; a pin
     missing from a file; a `<tool>.in` the record names missing; an
@@ -232,7 +234,10 @@ as `# via -r checkov.in` (T132).
   past the wait (for a release on GitHub, one with a file R1 judges too
   new among those it reads), a pre-release, a yanked release, or a
   release file with no record on GitHub (no `digest`, as shellcheck's
-  assets before v0.11.0 have none). It changes only the pin's own files,
+  assets before v0.11.0 have none). A release on GitHub, named or
+  chosen, that lacks the file it would read, or its checksums file where
+  it uses one, isn't refused but ends the move as "couldn't", as R1
+  treats it in the report. It changes only the pin's own files,
   commits nothing, and on any failure changes nothing.
   - *Python tools:* it sets `<tool>==<version>` in `<tool>.in` and
     regenerates `<tool>.txt` with uv as the README does today, with

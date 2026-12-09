@@ -70,7 +70,15 @@
         isn't in a list of Claude Code's own commands kept in the
         document (`/model` and the like), is a difference, cleared by
         adding it to the document as a bundled skill or as one of
-        Claude Code's own commands (R1, R5).
+        Claude Code's own commands (R1, R5). Review round 1 of #35 found
+        this left out the repository's own `.claude/skills/`
+        (SeniorGate's, ADR 0004) and said nothing of qualified names; its
+        fix read the decision as covering both: a typed name matches a
+        skill in the repository's `.claude/skills/` too, and matches a
+        skill by its qualified name (`<plugin>:<skill>`) or, failing
+        that, its unqualified name, an unqualified name matching more
+        than one skill being a difference (R5). The maintainer confirmed
+        that reading on 2026-12-09.
       - T99: when two transcript entries share the latest `timestamp`
         but name different versions, the check can't look (R5).
 
@@ -144,9 +152,9 @@ used whenever one might apply and that they override default behaviour.
   It also lists, by name, each skill bundled with Claude Code that is
   used here, and Claude Code's own commands that users have typed here
   (`/model`, `/autocompact` and the like), which aren't skills, so that
-  R5 can tell a typed skill from a typed command (T98). Before
-  2026-12-08 it held no list of commands, since typed names weren't
-  counted at all.
+  R5 can tell a typed skill from a typed command (T98). Until the
+  pull request that builds T98, it held no list of commands, since typed
+  names weren't counted at all.
 
   It also lists every plugin installed for Claude Code on the maintainer's
   computer, through the Claude account or Claude Code's own plugin
@@ -324,7 +332,8 @@ used whenever one might apply and that they override default behaviour.
     tools change with them. Claude Code's is the `version` named by the
     entry with the latest `timestamp` among the transcripts the usage
     listing below reads, which is the version the newest session in this
-    repository ran (T99). Until 2026-12-08 it was the version folder under
+    repository ran (T99). Until the pull request that builds T99, it is
+    the version folder under
     `~/Library/Application Support/Claude/claude-code/`; but the app keeps
     other Claude Code folders beside that one (`claude-code-vm/`,
     `claude-code-fixed/`, `claude-code-spare/`), so that folder needn't
@@ -345,13 +354,24 @@ used whenever one might apply and that they override default behaviour.
     starts by typing its name (`/name`, which Claude Code records in a
     user entry as `<command-name>/name</command-name>`, as seen on
     2026-12-08) is counted as a skill used when the name matches a skill
-    the check finds installed (in a plugin, or in `~/.claude/skills/` or
-    its `synced/` folder) or a bundled skill the document lists (R1). A
+    the check finds installed (in a plugin, in the repository's own
+    `.claude/skills/`, or in `~/.claude/skills/` or its `synced/` folder)
+    or a bundled skill the document lists (R1). The name is read only
+    from an entry of `type` `user` whose `message.content` is a string,
+    which is how Claude Code records what the user typed; the same tag
+    appears in other entries whenever a session reads text that quotes
+    it (`assistant`, `attachment`, `api-request-shape` and
+    `api-request-blob` entries, and tool results), and those are never
+    counted. A typed name matches a skill when it equals the skill's
+    qualified name (`<plugin>:<skill>`, as plugin and desktop-app
+    skills are keyed) or, failing that, its unqualified name; an
+    unqualified name that matches more than one skill is a difference,
+    as a used skill found in more than one place is. A
     typed name that matches neither, and isn't one of Claude Code's own
     commands the document lists (R1), is a difference, cleared by adding
     it to the document as a bundled skill or as one of those commands
-    (T98; Later decisions). Until 2026-12-08 no typed
-    skill was counted, as the maintainer decided in #19 (Later
+    (T98; Later decisions). Until the pull request that builds T98, no
+    typed skill is counted, as the maintainer decided in #19 (Later
     decisions); a skill call
     that names no skill is counted by the names of its input's fields, so
     a call of a new shape shows as a difference. It also says how
@@ -403,7 +423,13 @@ used whenever one might apply and that they override default behaviour.
   a typed `/model` listed as one of Claude Code's own commands (0); a
   typed name that matches nothing installed and is in neither list (1,
   its own message naming both ways to clear it), passing once it is
-  added to either list;
+  added to either list; a typed skill from the repository's own
+  `.claude/skills/`, recorded (0); a typed qualified name
+  (`<plugin>:<skill>`) matching a recorded plugin skill (0); a typed
+  unqualified name matching one plugin skill, recorded (0), and one
+  matching skills in two places (1); the `command-name` tag in an entry
+  of another kind (a tool result, an `assistant` entry) not counted (0,
+  with a name that would otherwise be a difference);
   two `<id>/<id>/` folders in one plugin place (2); the made-up
   app folder's `<id>` folder names, `plugin_*` names and marketplace ids
   absent from the output; a skill in
@@ -577,7 +603,8 @@ signed in to the account downloads the account's skills into
 desktop app's version is in its `Info.plist` (18.35363.2 on
 2026-12-07). Claude Code's is read from the transcripts (R5, T99): each
 entry names the `version` that wrote it, so the newest entry names the
-Claude Code the newest session ran. Until 2026-12-08 it was read from the
+Claude Code the newest session ran. Until the pull request that builds
+T99, it is read from the
 folder named by its version under
 `~/Library/Application Support/Claude/claude-code/` (2.1.335 on
 2026-12-07), which isn't the only Claude Code folder the app keeps (R5). Each desktop app plugin place holds one
