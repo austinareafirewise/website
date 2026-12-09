@@ -48,9 +48,10 @@
     review, and though we don't use Copilot, the setting guards against
     any other source of unattributed changes (the maintainer, 2026-12-08,
     after review round 1).
-  - 2026-12-09, in the pull request of spec 0008 (ADR 0019), with review
-    rounds, as spec 0001's R8 asks of a change that alters requirements
-    (the maintainer, after that pull request's review round 6): R5
+  - 2026-12-09, in the pull request of spec 0008 (ADR 0019), after that
+    pull request's review round 6 found the gap; the maintainer chose to
+    have this change checked as facts rather than run a seventh round
+    (the maintainer, after round 6): R5
     points to spec 0008, whose R4 has the "Spec and requirements"
     section ask for the evidence of each failure case a build covers,
     and whose R6 adds a section, "Other specs and ADRs", for a pull

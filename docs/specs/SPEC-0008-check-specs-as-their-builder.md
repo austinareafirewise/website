@@ -71,8 +71,9 @@
     the same pull request, as this pull request did after its round 3
     (R6); spec 0001's R6 points to it.
   - After review round 6 (the maintainer, 2026-12-09, choosing to fix
-    its findings): the search was run again, keyed on file names as well
-    as on the rules' words, and found two more places: spec 0005's R5,
+    its findings): round 6 found two more places, and the search, run
+    again keyed on file names as well as on the rules' words, found no
+    others: spec 0005's R5,
     which sets the sections the pull request template gives, is amended
     in this pull request to point to this spec's R4 and R6, and goes back
     to *approved* when it merges and to *implemented* when the pull
