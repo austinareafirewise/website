@@ -110,7 +110,9 @@ we're told. What a failed run means, from its log:
 - **Couldn't look:** the log names the pin or source and the error's
   type. A source that was down: run the workflow again later. A pin the
   report didn't expect, or couldn't find: the pins and the script's list
-  disagree; bring them back into line.
+  disagree; bring them back into line. A pinned release that isn't
+  usable (yanked, a pre-release, no longer on CPAN, or not past the
+  wait): move the pin, as below.
 - **A stale hold:** the hold's TODO.md item is gone, or the hold names
   no pin the report knows. Remove its line from `pin-holds.txt`, and
   move the pin if it is behind.

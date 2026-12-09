@@ -415,6 +415,12 @@ def judge_release(pin: str, pinned: str, cutoff: dt.datetime,
         raise CouldntLook(f"{pinned} isn't a release on its source")
     mine = matches[0]
     if not mine.usable:
+        if pin == "exiftool" and mine.data.get("status") not in ("latest",
+                                                                 "cpan"):
+            # Off CPAN (MetaCPAN's "backpan"): it still downloads, but
+            # CPAN's CHECKSUMS no longer lists it (CLAUDE.md's lesson).
+            raise CouldntLook(f"{pinned} is no longer on CPAN, so CPAN's "
+                              f"CHECKSUMS can't check it: move exiftool")
         raise CouldntLook(f"{pinned} is a pre-release, draft or yanked release")
     if mine.time >= cutoff:
         raise CouldntLook(f"{pinned} isn't past the wait")

@@ -54,7 +54,8 @@ def sha(data: bytes) -> str:
 
 
 def commit_sha(n: int) -> str:
-    return hashlib.sha1(f"commit {n}".encode()).hexdigest()
+    """A made-up 40-character commit ID, the length of a git SHA."""
+    return hashlib.sha256(f"commit {n}".encode()).hexdigest()[:40]
 
 
 FAKE_UV = r'''#!/usr/bin/env python3
@@ -162,9 +163,10 @@ class World:
         self.serve("https://fastapi.metacpan.org/v1/release/versions/"
                    "Image-ExifTool",
                    json.dumps({"releases": self.cpan}).encode())
+        entry = ("  '{}' => {{\n    'mtime' => '2026-04-07',\n"
+                 "    'sha256' => '{}',\n    'size' => 1\n  }},\n")
         text = "$cksum = {\n" + "".join(
-            f"  '{n}' => {{\n    'mtime' => '2026-04-07',\n"
-            f"    'sha256' => '{s}',\n    'size' => 1\n  }},\n"
+            entry.format(n, s)
             for n, s in self.cpan_checksums.items()) + "};\n"
         self.serve(f"{EXIF_PATH}/CHECKSUMS", text.encode())
         self.serve("https://api.github.com/repos/semgrep/semgrep-rules",
@@ -391,6 +393,8 @@ class ScannerPinsTest(unittest.TestCase):
             "missing": lambda: self.w.pypi["checkov"].pop("1.0.0"),
             "not past the wait": lambda: self.w.py_release("zizmor", "1.0.0",
                                                            TOO_NEW),
+            "no longer on CPAN": lambda: self.w.cpan[-1]
+            .update(status="backpan"),
         }
         expect = {
             "yanked": r"^bandit: couldn't look: 1\.0\.0 is a pre-release, "
@@ -401,6 +405,9 @@ class ScannerPinsTest(unittest.TestCase):
                        r"its source$",
             "not past the wait": r"^zizmor: couldn't look: 1\.0\.0 isn't past "
                                  r"the wait$",
+            "no longer on CPAN": r"^exiftool: couldn't look: 13\.55 is no "
+                                 r"longer on CPAN, so CPAN's CHECKSUMS can't "
+                                 r"check it: move exiftool$",
         }
         for name, change in cases.items():
             with self.subTest(name):
