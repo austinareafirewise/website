@@ -1087,6 +1087,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   others; uv 0.13.13, 2026-12-08). So a regeneration keeps the pinned
   dependencies wherever they still fit, and a check that it is
   reproducible must run with the old file present.
+- For the same reason, a file that a regeneration reproduces doesn't
+  show which cutoff made it: with the old `checkov.txt` in place,
+  cutoffs of 2026-12-01 and 2026-12-02 both rebuilt it byte for byte
+  (uv 0.13.13, 2026-12-08), while a compile into an empty path at the
+  first gave a different file. Record each move's cutoff when it is
+  made; the file can't be made to tell it later.
 - Closing a Dependabot security update and regenerating with `uv pip
   compile -o <file>` doesn't apply its fix: uv keeps the old version as a
   preference unless the tool's own requirements move it. With
