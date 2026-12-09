@@ -33,7 +33,8 @@
       platform itself is not. The policy names them in general terms,
       not by address.
     - The link to private reporting is the absolute address of the
-      repository's **Security** tab,
+      repository's **Security and quality** tab (so named on GitHub.com
+      since GitHub renamed its **Security** tab),
       `https://github.com/austinareafirewise/website/security`, where
       GitHub's documentation puts the **Report a vulnerability** button.
       Until round 1 of #39 it was the address of the report form itself
@@ -80,7 +81,8 @@ before anyone could act.
 - **R1. The policy.** `SECURITY.md` at the top of the repository says, in
   plain language:
   - to report a weakness only through GitHub's private vulnerability
-    reporting (the repository's **Security** tab, **Report a
+    reporting (the repository's **Security and quality** tab, found
+    under the "…" menu when the window is narrow, then **Report a
     vulnerability**), with a link to
     `https://github.com/austinareafirewise/website/security`,
     and never in an issue, a pull request, a discussion or any other
@@ -109,7 +111,8 @@ before anyone could act.
   - that there is no bounty or payment.
   - *Check:* read `SECURITY.md`: each point above is there, and nothing
     in it contradicts CLAUDE.md, TODO.md or the other documents; its
-    link is the address above, and opening it shows the **Security** tab
+    link is the address above, and opening it shows the **Security and
+    quality** tab
     with GitHub's **Report a vulnerability** button. Seen in the
     repository as the pull request that builds it leaves it.
 - **R2. Nothing in the policy describes a weakness.** `SECURITY.md`
@@ -180,7 +183,8 @@ an attacker, whom a policy doesn't stop.
 ## Design
 
 One Markdown file at the top of the repository, which GitHub shows as
-the repository's security policy and links from its **Security** tab
+the repository's security policy and links from its **Security and
+quality** tab
 and from the page for a new issue. No ADR: a choice inside one change
 that nothing else depends on (CLAUDE.md, "When one is needed").
 
@@ -201,12 +205,21 @@ that nothing else depends on (CLAUDE.md, "When one is needed").
   GitHub notifies "repository administrators and security managers"
   of a report (F1's check covers the setting).
 - **The private reporting page's address.** R1 relies on
-  `https://github.com/<owner>/<repo>/security`, the **Security** tab,
+  `https://github.com/<owner>/<repo>/security`, the **Security and
+  quality** tab,
   offering **Report a vulnerability** where the feature is on. Evidence:
   GitHub's documentation source (`github/docs` at commit 0e09ac7d98, read 2026-12-09), the steps for reporting that `report-privately.md` includes
-  (open the repository, its **Security** tab, then "Click **Report a
-  vulnerability**"); and run without signing in on 2026-12-09, `curl`
-  gave HTTP 200 for this repository's tab.
+  (open the repository, its tab named by the variable
+  `prodname_security_and_quality_tab`, then "Click **Report a
+  vulnerability**"). That variable (`data/variables/product.yml`) reads
+  "Security and quality" where the feature `security-and-quality-tab`
+  is on, and `data/features/security-and-quality-tab.yml` turns it on
+  for GitHub.com (`fpt: '*'`), "renaming the Security tab"; the page as
+  docs.github.com renders it (`/api/article/body`, fetched 2026-12-09)
+  reads "click the … **Security and quality** tab" and, where it can't
+  be seen, to select the "…" menu. Run without signing in on
+  2026-12-09, `curl` gave HTTP 200 for this repository's tab, its page
+  labelled "Security and quality".
 - **Where the setting is, and how it is read.** F1 relies on the
   repository's settings holding a switch for private vulnerability
   reporting and on the API answering whether it is on. Evidence,

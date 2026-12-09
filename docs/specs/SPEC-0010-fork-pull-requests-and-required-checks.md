@@ -60,6 +60,16 @@
       `scripts/check-claude-setup.py`'s does; its exit 1 is cleared by
       the ruleset or §2.4 being put right before the pull request's own
       work.
+  - By Claude, 2026-12-09, open to review, answering review round 5:
+    - R5's script is run at a pull request's start by a maintainer who
+      is a repository admin, since reading classic protection needs the
+      Administration permission; a refusal of that read says it needs a
+      repository admin's token (2), and a maintainer who isn't an admin
+      asks one to run it (F10).
+    - R1's script gives any failure of `gh` or `git` its own exit, 3,
+      apart from its refusals (2); a failed author lookup after the push
+      is reported as that failure, never as "has none", and names the
+      branch pushed (F11).
 
 ## Problem
 
@@ -118,7 +128,9 @@ names.
   between its check and the fetch (F7), and pushes the commit given, by
   its ID (`<sha>:refs/heads/<branch>`), so only the commits read reach
   the new branch, unchanged; then it prints each commit's author's GitHub username (the commits
-  API's `author.login`), or says that a commit has none (F4).
+  API's `author.login`), or says that a commit has none (F4). Any
+  failure of `gh` or `git` exits 3 with its own message, never 0 or 2
+  (F11).
   - *Check:* read §2's new passage: each step is there, and it points to
     ADR 0020 for why; run the script's tests (Python's standard library,
     stand-ins for `git` and `gh`, no network): it refuses each case
@@ -127,7 +139,10 @@ names.
     and with a
     made-up fork pull request it pushes its commits unchanged (the same
     commit IDs) to the new branch, exits 0, and prints each author's
-    username, or that a commit has none. Seen in the repository as the
+    username, or that a commit has none; an API error before the push
+    exits 3, pushing nothing, and a failed author lookup after the push
+    exits 3, naming the branch pushed and saying no commit "has none"
+    (F11). Seen in the repository as the
     pull request that builds it leaves it.
 - **R2. The author keeps the credit.** The new pull request's
   description and its CHANGELOG.md entry name the fork's author, or
@@ -185,7 +200,7 @@ names.
   with it names its checks in `checks[].context` and `contexts`), or
   §2.4's list not found or empty. No ruleset requiring checks on `main` is a difference (1):
   everything §2.4 lists is then listed but not required. Every pull
-  request runs it at its start, beside `scripts/check-claude-setup.py`
+  request's maintainer, a repository admin (F10), runs it at its start, beside `scripts/check-claude-setup.py`
   (CLAUDE.md, "Nothing waits outside the repository", and
   `docs/08-making-changes.md` §2.3, which both describe that start). Exit 2 stops the
   session, which tells the maintainer, before the pull request's own
@@ -203,7 +218,9 @@ names.
     on `main` (1); classic protection's 404 "Branch not protected", and
     classic protection without `required_status_checks` (0 each, with
     the lists matching); an API failure, an unexpected answer, and
-    §2.4's list missing or empty (2 each, its own message); then the
+    §2.4's list missing or empty (2 each, its own message); classic
+    protection refused for lack of access (2, saying it needs a
+    repository admin's token, F10); then the
     script on the maintainer's computer: 0, recorded in the build's
     description; and read CLAUDE.md's "Nothing waits outside the
     repository" and `docs/08-making-changes.md` §2.3: each names the
@@ -291,6 +308,28 @@ names.
   difference. Under R4 and R5.
   - *Check:* §2.4's passage and CLAUDE.md's name this case and the
     order of its steps.
+- **F10.** R5's script is run with a token that isn't a repository
+  admin's. Reading classic protection needs the Administration
+  permission, so GitHub refuses that read, and the script can't look.
+  It exits 2 with a message saying the read needs a repository admin's
+  token, apart from its other "can't look" messages; a maintainer who
+  isn't an admin asks one to run it, as CLAUDE.md's and §2.3's passages
+  on a pull request's start say. Under R5.
+  - *Check:* a test where the stand-in for `gh` refuses the protection
+    read (403, and 404 without "Branch not protected"): 2, with that
+    message; read both passages.
+- **F11.** A `gh` or `git` command in R1's script fails: the check that
+  the pull request is from a fork, the check of its head or of the
+  branch name, the fetch, the push, or the author lookup. Before the
+  push nothing is pushed; after it, the branch is on GitHub. The script
+  exits 3 with the command's own message (masked as CLAUDE.md's lessons
+  say), never treating a failed lookup as a commit with no linked
+  account, which would lose its author's credit (F4); after the push it
+  names the branch, which the maintainer deletes or keeps while running
+  the lookup again. Under R1 and R2.
+  - *Check:* R1's tests (an API error before the push: 3, nothing
+    pushed; a failed lookup after the push: 3, the branch named, no
+    "has none").
 
 ## Threat model
 
@@ -393,7 +432,13 @@ GitHub through `gh api`.
   message "Branch not protected" when there is none. Evidence,
   2026-12-09: run with `gh` on this repository, it exited 1 with that
   message in the API's own answer, which tells it apart from a 404 for a
-  missing scope (CLAUDE.md, lessons on `gh api`). When the branch is
+  missing scope (CLAUDE.md, lessons on `gh api`). The read needs a
+  repository admin's token: GitHub's "Permissions required for
+  fine-grained personal access tokens" (docs.github.com, rendered as
+  Markdown at `/api/article/body`, fetched 2026-12-09) lists it under
+  the "Administration" permission, while `GET
+  /repos/{owner}/{repo}/rules/branches/{branch}` is under "Metadata",
+  which every reader has (F10). When the branch is
   protected, R5 relies on the answer being an object whose
   `required_status_checks`, if present, lists its checks in `contexts`
   and in `checks`, each with a `context`. Evidence: GitHub's REST
@@ -444,7 +489,7 @@ GitHub through `gh api`.
 - R1, R5: each script's tests, each failing case seen to fail for its
   own reason, by exit code and output; R5's script on the maintainer's
   computer.
-- R1, R2, R3, R4, F1, F2, F4, F8, F9: read each passage named.
+- R1, R2, R3, R4, F1, F2, F4, F8, F9, F10: read each passage named.
 
 ## Rollout and rollback
 
