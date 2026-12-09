@@ -10,7 +10,7 @@ Work from before this file started is in the git history.
 
 - **Spec 0008 and ADR 0019: check a spec as its builder would, name what
   it relies on, list its failure cases, and plan its build**
-  ([#NN](https://github.com/austinareafirewise/website/pull/NN)). Spec
+  ([#36](https://github.com/austinareafirewise/website/pull/NN)). Spec
   0008 sets four rules for the pull request that builds it: a builder
   check, by a fresh subagent from a new brief, of every new spec and every
   amendment that adds or alters a requirement, before review round 1,
