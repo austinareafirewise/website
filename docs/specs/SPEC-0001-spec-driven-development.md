@@ -554,7 +554,9 @@ check: how a reviewer tells it is met.
     catches the SeniorGate bullet under "Recording decisions", review
     step 4's "No nits", and step 4's note of how rounds were run before,
     which uses the word twice, however they are formatted or wrapped),
-    finds nothing out of step, and the word nowhere else. Until
+    finds nothing out of step, and the word nowhere else but the lesson
+    "A whole-word search finds only the form it names" under "Lessons
+    learned", which quotes the search itself. Until
     2026-12-09 this named step 6 and "nit fixes" under "When to stop"
     too, which no longer use the word (TODO.md, T141).
 
@@ -576,8 +578,9 @@ the rest of this spec was approved before that section existed.
   - *Check:* the search is `git grep -n -i -w -E 'nits?' -- CLAUDE.md`
     (both forms: `-w` alone would make "nits" a different word), and its
     exit status is read with its output: it must exit 0 and name exactly
-    the four places R20's check lists; 1 (nothing found) fails the
-    check here, and 2, or no exit status, is "couldn't look".
+    the places R20's check lists, the lesson it names included; 1
+    (nothing found) fails the check here, and 2, or no exit status, is
+    "couldn't look".
 
 ## Threat model
 
@@ -625,10 +628,13 @@ outside it. R20's check relies on one tool:
 - **`git grep -i -w` finds a word whatever its case, and tells "none"
   from a failure by its exit status** (1 for no match, 2 for an error),
   where `git grep -E` loses `\b` (CLAUDE.md's lessons). Evidence: `git
-  grep -n -i -w -E 'nits?' CLAUDE.md`, run 2026-12-09 (Apple Git
-  2.54.0), exited 0 and named lines 648, 855, 872 and 874, the four
-  places R20's check names; the same search for a word not in the file
-  exited 1.
+  grep -n -i -w -E 'nits?' -- CLAUDE.md`, run 2026-12-09 (Apple Git
+  2.54.0) on this pull request's branch, exited 0 and named six lines:
+  the SeniorGate bullet under "Recording decisions", review step 4's
+  "No nits", step 4's note of how rounds were run before (two lines),
+  and the lesson "A whole-word search finds only the form it names"
+  (two lines), the places R20's check names; the same search for a word
+  not in the file exited 1.
 
 ## Files and documents affected
 

@@ -111,13 +111,18 @@ names.
   naming rule (`<github-username>/<type>/<YYYY-MM-DD>-<description>`,
   `<type>` one of those listed there) or is already on GitHub; and a
   missing or malformed argument. Otherwise it fetches
-  `refs/pull/<n>/head`, pushes those commits, unchanged, to the new
-  branch, and prints each commit's author's GitHub username (the commits
+  `refs/pull/<n>/head`, refuses (2, pushing nothing) if the commit
+  fetched isn't the one given, since the pull request was pushed to
+  between its check and the fetch (F7), and pushes the commit given, by
+  its ID (`<sha>:refs/heads/<branch>`), so only the commits read reach
+  the new branch, unchanged; then it prints each commit's author's GitHub username (the commits
   API's `author.login`), or says that a commit has none (F4).
   - *Check:* read §2's new passage: each step is there, and it points to
     ADR 0020 for why; run the script's tests (Python's standard library,
     stand-ins for `git` and `gh`, no network): it refuses each case
-    above with exit 2 and its own message, pushing nothing; and with a
+    above with exit 2 and its own message, pushing nothing, and a head
+    that moves between its check on GitHub and the fetch the same way;
+    and with a
     made-up fork pull request it pushes its commits unchanged (the same
     commit IDs) to the new branch, exits 0, and prints each author's
     username, or that a commit has none. Seen in the repository as the
@@ -136,14 +141,17 @@ names.
   restating it.
   - *Check:* read the passage. Seen in the repository as the pull request
     that builds it leaves it.
-- **R4. A check made required is added to the ruleset when it is
-  added.** CLAUDE.md and `docs/08-making-changes.md` §2.4 say: a pull
-  request that adds a check job meant to be required names it in its
-  spec or scope and adds it to §2.4's list; once it merges, a maintainer
-  adds it to the ruleset's required checks (a setting, recorded in
-  CHANGELOG.md as settings are). A check job renamed or removed is
-  handled the same way, so the ruleset never waits on a job that no
-  longer runs.
+- **R4. The ruleset follows §2.4's list of required checks.** CLAUDE.md
+  and `docs/08-making-changes.md` §2.4 say: a pull request that adds,
+  renames or removes a check job meant to be required names it in its
+  spec or scope and changes §2.4's list to match. A maintainer changes
+  the ruleset's required checks to match too (a setting, recorded in
+  CHANGELOG.md as settings are): for a check added, once its pull
+  request merges; for a check renamed or removed, just before its pull
+  request merges, once every other check has passed on its head commit,
+  since the ruleset would otherwise hold that merge waiting for a check
+  that no longer runs (F9). Other open branches then merge `main` in, so
+  their own checks and §2.4 match the ruleset.
   - *Check:* read both passages. Seen in the repository as the pull
     request that builds it leaves it.
 - **R5. A script compares the ruleset with §2.4.** §2.4 lists the
@@ -159,22 +167,28 @@ names.
   0 only when it has read all three and found none; 1 with each
   difference named when it finds one; and 2, with its own message, when
   it can't look: an API error, an answer that isn't the list it asked
-  for, classic protection answering anything but a list of its checks
-  or a 404 saying the branch isn't protected, or §2.4's list not found
-  or empty. No ruleset requiring checks on `main` is a difference (1):
+  for, classic protection (`GET
+  repos/<owner>/<repo>/branches/main/protection`) answering anything but
+  a 404 saying "Branch not protected" (no checks) or a protection
+  object (one without `required_status_checks` requires no checks; one
+  with it names its checks in `checks[].context` and `contexts`), or
+  §2.4's list not found or empty. No ruleset requiring checks on `main` is a difference (1):
   everything §2.4 lists is then listed but not required. Every pull
   request runs it at its start, beside `scripts/check-claude-setup.py`
   (CLAUDE.md, "Nothing waits outside the repository"). Exit 2 stops the
   session, which tells the maintainer, before the pull request's own
   work; exit 1 is cleared before that work by the step R4 names, or by
-  §2.4 being corrected when it is the list that is wrong.
+  §2.4 being corrected when it is the list that is wrong, or, on a
+  branch that hasn't yet merged in a change R4 made to the ruleset, by
+  merging `main` into it (F9).
   - *Check:* run its tests (Python's standard library, a stand-in for
     `gh`, no network): matching lists, in a different order (0); a check
     required and not listed, and one listed and not required (1 each,
     naming it); a name listed twice (1); a check required from another
     app (1); a check classic protection requires (1); no required checks
-    on `main` (1); classic protection's 404 "Branch not protected" (0
-    with the lists matching); an API failure, an unexpected answer, and
+    on `main` (1); classic protection's 404 "Branch not protected", and
+    classic protection without `required_status_checks` (0 each, with
+    the lists matching); an API failure, an unexpected answer, and
     §2.4's list missing or empty (2 each, its own message); then the
     script on the maintainer's computer: 0, recorded in the build's
     description. Seen in the repository as the pull request that builds
@@ -193,9 +207,11 @@ names.
   already public in the fork and in the pull request's ref here, but
   pushing them to a branch puts them in this repository's branches too.
   The maintainer doesn't push them: the fork's pull request is closed
-  with a request to remove the data and open a new one, and its
-  maintainers are asked, as GitHub allows, to remove the pull request's
-  ref. Under R1.
+  with a request to remove the data and open a new one. A secret is
+  revoked or rotated first, by whoever holds it; for data that can't be
+  revoked or rotated, such as personal data, this repository's
+  maintainer asks GitHub Support to remove the pull request's ref, which
+  neither the fork's maintainers nor ours can do themselves. Under R1.
   - *Check:* §2's passage names this case and what is done.
 - **F3.** The fork's pull request is from a branch of this repository,
   not a fork. It gets its checks already; the script refuses it (R1's
@@ -222,9 +238,12 @@ names.
     hint: 2.
 - **F7.** The fork's pull request is pushed to after the maintainer read
   it, so the commits fetched aren't those read. The script compares the
-  head on GitHub with the commit given and refuses (2), and the
-  maintainer reads the new commits before running it again. Under R1.
-  - *Check:* R1's tests (a head that isn't the commit given: 2, nothing
+  head on GitHub with the commit given before fetching, and the commit
+  fetched with it after, refusing (2) either way, and pushes only the
+  commit given, by its ID; the maintainer reads the new commits before
+  running it again. Under R1.
+  - *Check:* R1's tests (a head that isn't the commit given, and one
+    that moves between the check and the fetch: 2 each, nothing
     pushed).
 - **F8.** GitHub adds `Co-authored-by:` lines of its own to a squash
   message, or records an author's address as the squash commit's author,
@@ -243,6 +262,16 @@ names.
     in the build's state file before any other commit of the build, and
     the build's description quotes it; §2's passage names this case and
     points to the comparison rather than restating it.
+- **F9.** A pull request renames or removes a required check job. Its
+  head commit never reports the old name, so with the ruleset unchanged
+  GitHub holds its merge "waiting for status to be reported"; and once
+  the ruleset is changed, other open branches whose own workflows still
+  run the old job don't report the new name, and R5 run on them finds
+  §2.4 and the ruleset apart. R4 changes the ruleset just before such a
+  merge, and those branches merge `main` in, which clears R5's
+  difference. Under R4 and R5.
+  - *Check:* §2.4's passage and CLAUDE.md's name this case and the
+    order of its steps.
 
 ## Threat model
 
@@ -341,7 +370,32 @@ GitHub through `gh api`.
   message "Branch not protected" when there is none. Evidence,
   2026-12-09: run with `gh` on this repository, it exited 1 with that
   message in the API's own answer, which tells it apart from a 404 for a
-  missing scope (CLAUDE.md, lessons on `gh api`).
+  missing scope (CLAUDE.md, lessons on `gh api`). When the branch is
+  protected, R5 relies on the answer being an object whose
+  `required_status_checks`, if present, lists its checks in `contexts`
+  and in `checks`, each with a `context`. Evidence: GitHub's REST
+  description (`github/rest-api-description` at commit 9fa2dcfc65,
+  read 2026-12-09) gives the 200 answer as the schema
+  `branch-protection`, an object in which `required_status_checks` is
+  optional, and that schema's `protected-branch-required-status-check`
+  requires `contexts` and `checks`, each check with `context`.
+- **A required check that no longer runs holds the merge.** R4 and F9
+  rely on GitHub holding a pull request's merge while a check the
+  ruleset requires hasn't reported on its head commit. Evidence:
+  GitHub's documentation source (`github/docs` at commit 0e09ac7d98, read 2026-12-09),
+  `troubleshooting-required-status-checks.md`, says a pull request whose
+  required check didn't run "is blocked with 'Waiting for status to be
+  reported.'", and that checks of a skipped workflow stay pending and
+  block merging.
+- **Removing a pull request's ref.** F2 relies on only GitHub Support
+  being able to remove a pull request's ref, and on its helping only
+  where rotating a secret can't remove the risk. Evidence: GitHub's
+  documentation source (`github/docs` at commit 0e09ac7d98, read 2026-12-09),
+  `removing-sensitive-data-from-a-repository.md`, says to revoke or
+  rotate a secret first; that pull requests referencing a commit must be
+  deleted or dereferenced, through Support, before it can go; and that
+  Support helps only where the risk can't be mitigated by rotating
+  credentials.
 
 ## Files and documents affected
 
@@ -363,7 +417,7 @@ GitHub through `gh api`.
 - R1, R5: each script's tests, each failing case seen to fail for its
   own reason, by exit code and output; R5's script on the maintainer's
   computer.
-- R1, R2, R3, R4, F1, F2, F4, F8: read each passage named.
+- R1, R2, R3, R4, F1, F2, F4, F8, F9: read each passage named.
 
 ## Rollout and rollback
 

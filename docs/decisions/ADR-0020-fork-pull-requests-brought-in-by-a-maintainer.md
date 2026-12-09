@@ -85,8 +85,10 @@ Spec 0010 builds this.
 
 `docs/08-making-changes.md` says how a fork's pull request is handled, and
 `README.md` tells anyone offering a change; no workflow has a
-`pull_request` or `pull_request_target` trigger (a search of
-`.github/workflows/` finds none); each pull request brought in names the
+`pull_request` or `pull_request_target` trigger (`git grep -n -E
+'^[[:space:]]+pull_request(_target)?:|^on:.*pull_request' --
+.github/workflows` exits 1; the word appears there only in comments
+saying there is no such trigger); each pull request brought in names the
 fork's pull request it came from.
 
 ## Pros and Cons of the Options
