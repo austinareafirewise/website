@@ -9,21 +9,47 @@
     `pull_request_target`, or forks' pull requests being turned away
     (ADR 0020).
   - By Claude, 2026-12-09, open to review:
-    - The author of a fork's change is credited by keeping their commits
-      unchanged on the branch, by their GitHub username in the new pull
-      request's description and in its CHANGELOG.md entry, and by a
-      `Co-authored-by:` line in the squash message using only the
-      address GitHub gives them for this (`<id>+<username>@users.noreply.github.com`),
-      never another email address (CLAUDE.md, "Treat the repository as
-      public").
     - The ruleset's required checks are kept in step with
       `docs/08-making-changes.md` §2.4 by a read-only script, run at the
       start of every pull request beside `scripts/check-claude-setup.py`,
       rather than by a step someone has to remember (CLAUDE.md, "A check
       is code").
     - This spec and spec 0009 (the security policy) are separate specs,
-      since they share no file or rule, though they merge in one pull
+      since they set no rule in common, though they merge in one pull
       request of specs and ADRs.
+  - By the maintainer, 2026-12-09, after the builder check of this draft
+    (spec 0008, R1):
+    - The author of a fork's change is credited by their GitHub username
+      only, in the new pull request's description and its CHANGELOG.md
+      entry. The squash message carries no `Co-authored-by:` line, so no
+      address of theirs, GitHub's or their own, reaches `main`, and
+      `.gitleaks.toml` is unchanged. Their commits are pushed unchanged,
+      so the branch keeps their authorship until it is deleted at the
+      merge. Until this answer the draft credited them with a
+      `Co-authored-by:` line using GitHub's address for them; the
+      builder check found that three such lines in one message trip the
+      `email-address-list` rule in `.gitleaks.toml` (exit 3; one line
+      doesn't).
+    - R5's script, comparing the ruleset with §2.4, is kept.
+  - By Claude, 2026-12-09, open to review, answering the same builder
+    check:
+    - R1's script takes the fork's pull request number, the head commit
+      the maintainer read, and the new branch's name; it refuses when the
+      pull request's head has moved since, or the name breaks CLAUDE.md's
+      naming rule. It fetches, pushes and prints each commit's author's
+      GitHub username, and nothing more: the new pull request is opened
+      with `gh pr create`, and the fork's is closed after the merge.
+    - §2.4's required checks become a list of one name per line, which
+      R5's script finds by its heading.
+    - R5's script reads the rules GitHub applies to `main`, from every
+      ruleset at once, and classic branch protection as well; it
+      compares names as sets, so order doesn't matter, and reports a
+      name listed twice in §2.4, or a check required from an app other
+      than GitHub Actions, as a difference.
+    - R5's exit 2 stops the session, which tells the maintainer, as
+      `scripts/check-claude-setup.py`'s does; its exit 1 is cleared by
+      the ruleset or §2.4 being put right before the pull request's own
+      work.
 
 ## Problem
 
@@ -63,37 +89,39 @@ names.
   `docs/08-making-changes.md` §2 says what a maintainer does with a
   pull request from a fork, as ADR 0020 decides: read every commit
   (changes and messages; a change to a workflow, a check or its scripts
-  line by line) before anything else; push the commits, unchanged, to a
-  branch named as CLAUDE.md's "Ground rules" say, from GitHub's
-  `refs/pull/<n>/head` for the fork's pull request; open a pull request
-  from that branch, naming the fork's pull request and its author by
-  GitHub username; carry it through its spec or scope, review rounds and
-  merge like any other; and close the fork's pull request with a link to
-  the new one. The steps that take more than one command are a script
-  the section names (CLAUDE.md, "No code in documents"), which refuses
-  to push unless the pull request is from a fork and the branch name is
-  new.
+  line by line) before anything else, noting the head commit read; run
+  the script below; open a pull request from the new branch with `gh pr
+  create`, naming the fork's pull request and its author by GitHub
+  username; carry it through its spec or scope, review rounds and merge
+  like any other; and, once it merges, close the fork's pull request
+  with a link to the new one. The script (CLAUDE.md, "No code in
+  documents") takes the fork's pull request number, the head commit the
+  maintainer read, and the new branch's name. It refuses, with exit 2
+  and its own message, before pushing anything: a pull request that
+  isn't from a fork; one whose head on GitHub isn't the commit given
+  (pushed to since it was read); a branch name that breaks CLAUDE.md's
+  naming rule (`<github-username>/<type>/<YYYY-MM-DD>-<description>`,
+  `<type>` one of those listed there) or is already on GitHub; and a
+  missing or malformed argument. Otherwise it fetches
+  `refs/pull/<n>/head`, pushes those commits, unchanged, to the new
+  branch, and prints each commit's author's GitHub username (the commits
+  API's `author.login`), or says that a commit has none (F4).
   - *Check:* read §2's new passage: each step is there, and it points to
-    ADR 0020 for why; run the script's tests: it refuses a pull request
-    that isn't from a fork, a branch name already on GitHub, and a
-    missing or malformed pull request number, each with exit 2 and its
-    own message, and with a made-up fork pull request pushes its commits
-    unchanged (the same commit IDs) to the new branch. Seen in the
-    repository as the pull request that builds it leaves it.
+    ADR 0020 for why; run the script's tests (Python's standard library,
+    stand-ins for `git` and `gh`, no network): it refuses each case
+    above with exit 2 and its own message, pushing nothing; and with a
+    made-up fork pull request it pushes its commits unchanged (the same
+    commit IDs) to the new branch, exits 0, and prints each author's
+    username, or that a commit has none. Seen in the repository as the
+    pull request that builds it leaves it.
 - **R2. The author keeps the credit.** The new pull request's
-  description and its CHANGELOG.md entry name the fork's author by
-  GitHub username, and its squash message ends with a `Co-authored-by:`
-  line for each author of the fork's commits, using only the address
-  GitHub gives for this (`<id>+<username>@users.noreply.github.com`),
-  never an address from the commits themselves, which may be a personal
-  one. The squash message is checked against both rule files before the
-  merge, as every squash message is (CLAUDE.md, "Ground rules").
-  - *Check:* §2's passage says so; gitleaks, run with both rule files on
-    a message ending in a `Co-authored-by:` line of that form, reports
-    nothing, and on the same message with a consumer mailbox's address
-    reports it (both run in the build, exit codes and output recorded in
-    its description). Seen in the repository as the pull request that
-    builds it leaves it, and in that description.
+  description and its CHANGELOG.md entry name the fork's author, or
+  authors, by GitHub username. The squash message, written and checked
+  as every squash message is (CLAUDE.md, "Ground rules"), has no
+  `Co-authored-by:` line, and nothing anywhere names an author's email
+  address.
+  - *Check:* §2's passage says so. Seen in the repository as the pull
+    request that builds it leaves it.
 - **R3. Contributors are told.** `README.md`, where it says how changes
   are made, tells anyone offering a change from a fork that a maintainer
   brings it in, and that its checks run then; it points to §2 rather than
@@ -110,25 +138,39 @@ names.
   longer runs.
   - *Check:* read both passages. Seen in the repository as the pull
     request that builds it leaves it.
-- **R5. A script compares the ruleset with §2.4.** A read-only script
-  reads the required status checks of every active ruleset on `main`
-  through GitHub's API and the list in §2.4, and compares them both
-  ways: a check required but not listed, or listed but not required, is
-  a difference. It exits 0 only when it has read both and found none, 1
-  with each difference named when it finds one, and 2, with its own
-  message, when it can't look (no ruleset on `main`, an API error, or
-  §2.4's list not found or empty). Every pull request runs it at its
-  start, beside `scripts/check-claude-setup.py` (CLAUDE.md, "Nothing
-  waits outside the repository"), and a difference is cleared by the
-  step R4 names.
+- **R5. A script compares the ruleset with §2.4.** §2.4 lists the
+  required checks one name per line, under a heading of its own. A
+  read-only script reads the required status checks GitHub applies to
+  `main`, from every ruleset at once (`GET
+  repos/<owner>/<repo>/rules/branches/main`), and the branch's classic
+  protection, and the list in §2.4, and compares the names as sets, both
+  ways. A difference is: a check required but not listed, or listed but
+  not required; a name listed twice in §2.4; a required check whose app
+  isn't GitHub Actions (`integration_id` other than 15368); and any
+  check classic protection requires, which §2.4 doesn't record. It exits
+  0 only when it has read all three and found none; 1 with each
+  difference named when it finds one; and 2, with its own message, when
+  it can't look: an API error, an answer that isn't the list it asked
+  for, classic protection answering anything but a list of its checks
+  or a 404 saying the branch isn't protected, or §2.4's list not found
+  or empty. No ruleset requiring checks on `main` is a difference (1):
+  everything §2.4 lists is then listed but not required. Every pull
+  request runs it at its start, beside `scripts/check-claude-setup.py`
+  (CLAUDE.md, "Nothing waits outside the repository"). Exit 2 stops the
+  session, which tells the maintainer, before the pull request's own
+  work; exit 1 is cleared before that work by the step R4 names, or by
+  §2.4 being corrected when it is the list that is wrong.
   - *Check:* run its tests (Python's standard library, a stand-in for
-    `gh`, no network): matching lists (0); a check required and not
-    listed, and one listed and not required (1 each, naming it); a
-    check listed twice (1); no ruleset, an API failure, and §2.4's list
-    missing (2 each, its own message); then the script on the
-    maintainer's computer: 0, recorded in the build's description. Seen
-    in the repository as the pull request that builds it leaves it,
-    and in that description.
+    `gh`, no network): matching lists, in a different order (0); a check
+    required and not listed, and one listed and not required (1 each,
+    naming it); a name listed twice (1); a check required from another
+    app (1); a check classic protection requires (1); no required checks
+    on `main` (1); classic protection's 404 "Branch not protected" (0
+    with the lists matching); an API failure, an unexpected answer, and
+    §2.4's list missing or empty (2 each, its own message); then the
+    script on the maintainer's computer: 0, recorded in the build's
+    description. Seen in the repository as the pull request that builds
+    it leaves it, and in that description.
 
 ## Failure cases
 
@@ -150,24 +192,42 @@ names.
 - **F3.** The fork's pull request is from a branch of this repository,
   not a fork. It gets its checks already; the script refuses it (R1's
   check).
-- **F4.** A commit's author has no GitHub account, or keeps it private,
-  so there is no address GitHub gives for co-authors. The author is
-  named in the description and CHANGELOG.md entry only, with no
-  `Co-authored-by:` line. Under R2.
-  - *Check:* §2's passage names this case.
-- **F5.** Two active rulesets target `main`, or the ruleset uses
-  conditions R5's script doesn't read. The script reads the required
-  checks of every active ruleset that targets the default branch, and
-  says it can't look (2) when a ruleset's target can't be told. Under
-  R5.
-  - *Check:* a test with two rulesets, their checks joined (0 when they
-    match §2.4), and one whose target the script can't read (2).
+- **F4.** A commit's author has no GitHub account linked to the commit
+  (the commits API's `author.login` is null), so there is no username to
+  credit. The script says so for that commit (R1), and the description
+  and CHANGELOG.md entry say a contributor without a linked GitHub
+  account made it, naming no one: the name and address git records for
+  the commit may be personal, and aren't copied. Under R1 and R2.
+  - *Check:* R1's tests (a commit with no `author.login`); §2's passage
+    names this case.
+- **F5.** Two rulesets require checks on `main`, or one targets it by a
+  condition other than the default branch. GitHub's answer of the rules
+  that apply to `main` joins them, whatever their conditions, so the
+  script reads their checks together, as one set. Under R5.
+  - *Check:* a test with two `required_status_checks` rules, their
+    checks joined (0 when they match §2.4).
 - **F6.** GitHub's API answers without the scope or the access the
   script needs, which `gh` may report as "Not Found (HTTP 404)" (CLAUDE.md,
   lesson on `gh api` and scopes). Any answer other than a ruleset list is
   "can't look" (2), never "no ruleset, nothing to compare". Under R5.
   - *Check:* a test where the stand-in for `gh` answers 404 with a scope
     hint: 2.
+- **F7.** The fork's pull request is pushed to after the maintainer read
+  it, so the commits fetched aren't those read. The script compares the
+  head on GitHub with the commit given and refuses (2), and the
+  maintainer reads the new commits before running it again. Under R1.
+  - *Check:* R1's tests (a head that isn't the commit given: 2, nothing
+    pushed).
+- **F8.** GitHub adds `Co-authored-by:` lines of its own to a squash
+  message when a pull request's commits have several authors (CLAUDE.md,
+  lesson on `gh pr merge --subject … --body-file …`), which could put an
+  author's address on `main` though R2 adds none. After the merge, the
+  recorded message is compared with the one checked, as after every
+  merge (CLAUDE.md, "Ground rules"); a line GitHub added is a difference
+  the maintainer is told of at once, and `main`'s history is rewritten,
+  if at all, by a person. Under R2.
+  - *Check:* §2's passage names this case and points to the comparison
+    rather than restating it.
 
 ## Threat model
 
@@ -183,7 +243,7 @@ ruleset's settings are theirs to change.
 
 - CLAUDE.md "Ground rules": every change through a pull request, with
   the checks passing on the head commit (R1); "Treat the repository as
-  public" (R2's address form, F2).
+  public" (R2's username only, F2, F4, F8).
 - "A check that reports success must have looked" and "Compare from both
   sides" (CLAUDE.md, lessons): R5's exit codes, F5, F6.
 - "No code in documents": R1's script.
@@ -194,16 +254,15 @@ ruleset's settings are theirs to change.
 ## Design
 
 ADR 0020 records the choice of bringing a fork's pull request in; it
-adds to ADR 0013 (every check required before a merge) and ADR 0014
-(squash merges, with the message checked first), and changes neither.
+adds to ADR 0013 (every check required before a merge), and doesn't
+change it.
 R4 adds to ADR 0013's Confirmation, which names the ruleset's required
 checks as §2.4 lists them, the step that keeps the two in step. GitHub
 keeps a ref, `refs/pull/<n>/head`, in the base repository for each pull
 request, a fork's included, so a maintainer can fetch a fork's commits
 without adding the fork as a remote; pushing them to a new branch here
-keeps their commit IDs, and so their authorship. R5's script reads the
-rulesets through `gh api`, as the rest of the repository's scripts do
-for GitHub.
+keeps their commit IDs, and so their authorship. Both scripts read
+GitHub through `gh api`.
 
 ## What it relies on
 
@@ -223,18 +282,27 @@ for GitHub.
   rulesets ("About rulesets"), as known to the author; the build confirms
   the maintainer can edit it, and if only an organization owner can,
   TODO.md's T3 row keeps its "Org owner" need.
-- **GitHub's address for co-authors.** R2 relies on GitHub crediting a
-  `Co-authored-by:` line that uses `<id>+<username>@users.noreply.github.com`
-  to that account. Evidence, 2026-12-09: GitHub's documentation
-  ("Creating a commit with multiple authors"), as known to the author;
-  the build reads it again and records the date.
-- **The rulesets API.** R5 relies on `GET
-  repos/<owner>/<repo>/rulesets` listing the repository's rulesets and
-  `GET repos/<owner>/<repo>/rulesets/<id>` giving each one's target,
-  enforcement and `required_status_checks` rule with each check's
-  `context`. Evidence, 2026-12-09: both run with `gh` on this
-  repository, answering ruleset 28977416 (`main`, `active`) with ten
-  contexts, the §2.4 names.
+- **The commits API names a commit's GitHub author.** R1 and F4 rely
+  on `GET repos/<owner>/<repo>/commits/<sha>` giving `author.login` for
+  a commit GitHub links to an account, and null for one it doesn't.
+  Evidence, 2026-12-09: run with `gh` on this branch's head, 02febf6, it
+  gave the maintainer's username; a null login is GitHub's documented
+  answer for an unlinked commit, as known to the author, and the build
+  confirms it on a commit with an unregistered address in a throwaway
+  repository.
+- **The rules GitHub applies to a branch.** R5 relies on `GET
+  repos/<owner>/<repo>/rules/branches/main` giving every active rule
+  that applies to `main`, from every ruleset, each
+  `required_status_checks` rule listing its checks with `context` and
+  `integration_id`. Evidence, 2026-12-09: run with `gh` on this
+  repository, it gave one such rule, from ruleset 28977416, with the ten
+  §2.4 names, each with `integration_id` 15368, GitHub Actions'.
+- **Classic branch protection.** R5 relies on `GET
+  repos/<owner>/<repo>/branches/main/protection` answering 404 with the
+  message "Branch not protected" when there is none. Evidence,
+  2026-12-09: run with `gh` on this repository, it exited 1 with that
+  message in the API's own answer, which tells it apart from a 404 for a
+  missing scope (CLAUDE.md, lessons on `gh api`).
 
 ## Files and documents affected
 
@@ -256,8 +324,7 @@ for GitHub.
 - R1, R5: each script's tests, each failing case seen to fail for its
   own reason, by exit code and output; R5's script on the maintainer's
   computer.
-- R2: gitleaks on the two messages R2's check names.
-- R1, R3, R4, F1, F2, F4: read each passage named.
+- R1, R2, R3, R4, F1, F2, F4, F8: read each passage named.
 
 ## Rollout and rollback
 

@@ -115,7 +115,15 @@
     status stays *implemented*, since CLAUDE.md ("Reviewing a spec") and
     `docs/reviewing/spec-review.md` already say this, so there is nothing
     left to build; the "Failure cases" and "What it relies on" sections
-    spec 0008 asks of an amendment are added for R7 and R11 as amended.
+    spec 0008 asks of an amendment are added for R7, R11 and R20's check
+    as amended.
+  - 2026-12-09, by Claude, open to review, answering the builder check
+    of this amendment (spec 0008, R1): with nothing left to build, this
+    pull request clears T141, removing its row from TODO.md; R20's check
+    names every place CLAUDE.md now uses the word "nit", so a fifth is
+    out of step; and F1's check is met by the two documents saying such
+    text is left out, since text never reported never counts toward the
+    cap or the stop rules (ADR 0004, Consequences).
 
 ## Problem
 
@@ -543,21 +551,31 @@ check: how a reviewer tells it is met.
   - *Check:* each named place says so, and a search of the repository for
     "scope and threat model", "reviewer's brief" and "every material
     finding", and of CLAUDE.md for the word "nit" in any case (which
-    catches its review step 4 and its note of how rounds were run
-    before, however they are formatted or wrapped), finds nothing out of
-    step. Until 2026-12-09 this named step 6 and "nit fixes" under "When
-    to stop" too, which no longer use the word (TODO.md, T141).
+    catches the SeniorGate bullet under "Recording decisions", review
+    step 4's "No nits", and step 4's note of how rounds were run before,
+    which uses the word twice, however they are formatted or wrapped),
+    finds nothing out of step, and the word nowhere else. Until
+    2026-12-09 this named step 6 and "nit fixes" under "When to stop"
+    too, which no longer use the word (TODO.md, T141).
 
 ## Failure cases
 
-For R7 and R11 as amended on 2026-12-09 (spec 0008, R3); the rest of
-this spec was approved before that section existed.
+For R7, R11 and R20's check as amended on 2026-12-09 (spec 0008, R3);
+the rest of this spec was approved before that section existed.
 
 - **F1.** A reviewer finds extraneous text that wouldn't make the change
-  bigger. It is left out of the round's findings, as a nit would be, and
-  doesn't count toward the cap or the stop rules. Under R7.
-  - *Check:* R7's check covers it: CLAUDE.md ("Reviewing a spec") and
-    `docs/reviewing/spec-review.md` say so.
+  bigger. It is left out of the round's findings, as a nit would be, so
+  it never counts toward the cap or the stop rules. Under R7.
+  - *Check:* CLAUDE.md ("Reviewing a spec") and
+    `docs/reviewing/spec-review.md` say such text is left out; text never
+    reported isn't counted (ADR 0004, Consequences), so neither needs to
+    say more.
+- **F2.** The search R20's check runs fails rather than finding nothing:
+  a grep that exits 2 (CLAUDE.md's lessons record two such failures)
+  prints no match, which would read as "nothing out of step". Under R20.
+  - *Check:* the search is run with `git grep -n -i -w`, and its exit
+    status read with its output: 0 with the places named, or 1 for none;
+    2, or no exit status, is "couldn't look", and the check isn't met.
 
 ## Threat model
 
@@ -598,8 +616,17 @@ a spec now gives.
 
 ## What it relies on
 
-None, for R7 and R11 as amended on 2026-12-09: both describe this
-repository's own rules and briefs, and rely on nothing outside it.
+For R7, R11 and R20's check as amended on 2026-12-09. R7 and R11
+describe this repository's own rules and briefs, and rely on nothing
+outside it. R20's check relies on one tool:
+
+- **`git grep -i -w` finds a word whatever its case, and tells "none"
+  from a failure by its exit status** (1 for no match, 2 for an error),
+  where `git grep -E` loses `\b` (CLAUDE.md's lessons). Evidence: `git
+  grep -n -i -w -E 'nits?' CLAUDE.md`, run 2026-12-09 (Apple Git
+  2.54.0), exited 0 and named lines 648, 855, 872 and 874, the four
+  places R20's check names; the same search for a word not in the file
+  exited 1.
 
 ## Files and documents affected
 

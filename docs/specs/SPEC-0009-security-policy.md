@@ -18,8 +18,27 @@
       repository, where GitHub looks for it first and where a reader of
       the repository's front page sees it beside `README.md`.
     - This spec and spec 0010 (how pull requests from forks are checked)
-      are separate specs, since they share no file or rule, though they
+      are separate specs, since they set no rule in common, though they
       merge in one pull request of specs and ADRs.
+  - By Claude, 2026-12-09, open to review, answering the builder check
+    of this draft (spec 0008, R1):
+    - This spec and spec 0010 are built together, in one pull request,
+      since both change `README.md`, `docs/08-making-changes.md` §2 and
+      §2.4, and CLAUDE.md (CLAUDE.md, "Clear items together"). The line
+      F1 adds to §2.4 sits outside the list of required checks that spec
+      0010's script reads.
+    - The Alliance's own configuration of the AWS services the site uses
+      (its API, its sign-in and its upload storage) is in scope; AWS's
+      platform itself is not. The policy names them in general terms,
+      not by address.
+    - The link to private reporting is the absolute address GitHub
+      documents for it,
+      `https://github.com/austinareafirewise/website/security/advisories/new`.
+    - F2's steps are named in the spec, and what GitHub does with a
+      deleted or edited issue is a relies-on entry, confirmed from
+      GitHub's documentation at the build.
+    - §2.4 names the setting and the one command that reads it; its menu
+      path is confirmed at the build.
 
 ## Problem
 
@@ -56,16 +75,20 @@ before anyone could act.
   plain language:
   - to report a weakness only through GitHub's private vulnerability
     reporting (the repository's **Security** tab, **Report a
-    vulnerability**), with a link to it, and never in an issue, a pull
-    request, a discussion or any other public place;
+    vulnerability**), with a link to
+    `https://github.com/austinareafirewise/website/security/advisories/new`,
+    and never in an issue, a pull request, a discussion or any other
+    public place;
   - what to include: what was found, where, how to see it again, and its
     likely effect;
   - what is in scope: the website at austinareafirewise.org, its API, the
-    admin pages, and the code and configuration in this repository; and
-    what isn't: services the Alliance doesn't run (AWS's, GitHub's,
-    Google's and other third parties' own systems, which have their own
-    reporting routes), and findings that need a person's own device or
-    account to be compromised first;
+    admin pages and their sign-in, the Alliance's own configuration of
+    the AWS services the site uses (named in general terms, never by
+    address), and the code and configuration in this repository; and
+    what isn't: the platforms of services the Alliance doesn't run
+    (AWS's, GitHub's, Google's and other third parties' own systems,
+    which have their own reporting routes), and findings that need a
+    person's own device or account to be compromised first;
   - that there is one version, the live site and the `main` branch, and
     no older version is supported;
   - the testing welcome, as the maintainer decided (Decisions): in good
@@ -80,7 +103,8 @@ before anyone could act.
   - that there is no bounty or payment.
   - *Check:* read `SECURITY.md`: each point above is there, and nothing
     in it contradicts CLAUDE.md, TODO.md or the other documents; its
-    link goes to the repository's private reporting page. Seen in the
+    link is the address above, and opening it, signed in, shows GitHub's
+    form for a private report. Seen in the
     repository as the pull request that builds it leaves it.
 - **R2. Nothing in the policy describes a weakness.** `SECURITY.md`
   names no weakness, fixed or not, and holds no personal data: no
@@ -107,20 +131,29 @@ before anyone could act.
   policy sends them nowhere. The setting is checked before the build
   merges, and `docs/08-making-changes.md` §2.4, which lists the GitHub
   settings a maintainer applies, names it, so a new maintainer turns it
-  on. Under R1.
-  - *Check:* `gh api repos/austinareafirewise/website/private-vulnerability-reporting`
-    answers `{"enabled":true}` (it did on 2026-12-09), run again in the
-    build and its answer recorded in its description; §2.4 names the
-    setting. Seen in the repository as the pull request that builds it
-    leaves it, and in that description.
+  on: the setting's name, where it is in the repository's settings (the
+  menu path confirmed at the build), and the one command that reads it,
+  `gh api repos/austinareafirewise/website/private-vulnerability-reporting`,
+  which answers `{"enabled":true}` when it is on. That line sits outside
+  §2.4's list of required checks (spec 0010, R5). Under R1.
+  - *Check:* the command answers `{"enabled":true}` (it did on
+    2026-12-09), run again in the build and its answer recorded in its
+    description; §2.4 names the setting, its menu path and the command,
+    outside the list of required checks. Seen in the repository as the
+    pull request that builds it leaves it, and in that description.
 - **F2.** A report arrives in a public issue anyway. The policy can't
   prevent it; the maintainer handles it as CLAUDE.md's rule on a
-  weakness that isn't fixed says, and `docs/05-runbook.md` says what to
-  do: hide or delete the issue's text where GitHub allows, and carry on
-  through a private report or advisory. Under R3.
-  - *Check:* read the runbook's passage: it says what to do and points
-    to CLAUDE.md's rule rather than restating it. Seen in the repository
-    as the pull request that builds it leaves it.
+  weakness that isn't fixed says, and `docs/05-runbook.md` gives the
+  steps: delete the issue, as a repository admin can; where it isn't
+  deleted, edit its text out and delete the edit history's earlier
+  revisions; lock it; and carry on privately, through a draft security
+  advisory or by asking the reporter to report it privately. It also
+  says that notifications GitHub has already sent, by email among
+  others, can't be recalled. Under R3.
+  - *Check:* read the runbook's passage: it gives each step above and
+    the note on notifications, and points to CLAUDE.md's rule rather
+    than restating it. Seen in the repository as the pull request that
+    builds it leaves it.
 
 ## Threat model
 
@@ -158,6 +191,26 @@ that nothing else depends on (CLAUDE.md, "When one is needed").
   "Privately reporting a security vulnerability"), as known to the
   author; the build reads both pages again and records the date (F1's
   check covers the setting).
+- **The private reporting page's address.** R1 relies on
+  `https://github.com/<owner>/<repo>/security/advisories/new` opening
+  GitHub's form for a private report. Evidence: GitHub's documentation
+  of private vulnerability reporting, as known to the author; the build
+  opens the address, signed in, and records what it shows.
+- **Where the setting is, and how it is read.** F1 relies on the
+  repository's settings holding a switch for private vulnerability
+  reporting and on the API answering whether it is on. Evidence,
+  2026-12-09: the command in F1 answered `{"enabled":true}`; the menu
+  path is from GitHub's documentation as known to the author, confirmed
+  at the build.
+- **What GitHub keeps of an issue.** F2 relies on a repository admin
+  being able to delete an issue, on an issue's edit history keeping
+  earlier text until each revision is deleted, on an issue being
+  lockable, and on notifications already sent staying sent. Evidence:
+  GitHub's documentation (docs.github.com, "Deleting an issue",
+  "Tracking changes in a comment", "Locking conversations"), as known
+  to the author; the build reads each page and records the date, and a
+  step GitHub doesn't offer is left out of the runbook and named in the
+  build's description.
 
 ## Files and documents affected
 

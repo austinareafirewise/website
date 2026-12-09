@@ -57,9 +57,10 @@ branch of this repository named as any other (CLAUDE.md, "Ground
 rules"); and opens a pull request from that branch, which names the
 fork's pull request and its author by their GitHub username. That pull
 request gets every check, its spec or scope, review rounds and the
-merge steps like any other, and its squash message credits the author.
-The fork's pull request is closed with a link to the new one. Spec 0010
-builds this.
+merge steps like any other, and its CHANGELOG.md entry credits the
+author by username; no address of theirs is copied anywhere. Once it
+merges, the fork's pull request is closed with a link to the new one.
+Spec 0010 builds this.
 
 ### Consequences
 
@@ -68,7 +69,7 @@ builds this.
 - Good, because no workflow, trigger or token changes, and spec 0003's
   skip decision is untouched.
 - Good, because the author's commits keep their authorship on the branch,
-  and the merged change credits them.
+  and the merged change's CHANGELOG.md entry credits them by username.
 - Bad, because each fork pull request waits for a maintainer to bring it
   in, and its discussion moves to a second pull request.
 - Bad, because the maintainer who brings it in can miss something in
@@ -133,9 +134,9 @@ fork's workflows.
 Spec 0010 builds this, with the rule that a check made required is
 added to the ruleset when it is added. This ADR adds to ADR 0013, which
 made every check a condition of the merge and left how a fork's pull
-request is checked to TODO.md's T3, and to ADR 0014, whose squash
-merges, with a message written and checked before the merge, a fork's
-change takes like any other; it changes neither. TODO.md's T15 (an automated
+request is checked to TODO.md's T3; it doesn't change it. A fork's
+change is squash-merged like any other (ADR 0014), which this ADR
+leaves as it is. TODO.md's T15 (an automated
 review in GitHub Actions) depends on this decision; it adds to it, and
 doesn't change it, if an automated reviewer later reads pull requests a
 maintainer has brought in. Look at this again if pull requests from
