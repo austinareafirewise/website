@@ -25,8 +25,10 @@ Write your plan to `.claude/state/agent-<PR>-review-<N>.md` in the
 checkout before you start, and your progress there as you go. If you were
 started to replace an earlier reviewer of this round, read that file first
 and carry on from it. It is the only file you may write in the checkout,
-and the only file in `.claude/state/` you may read<, apart from the details
-file `.claude/state/specs/SPEC-NNNN-details.md`, which holds what the spec keeps
+and the only file in `.claude/state/` you may read, apart from the samples
+the spec names in its "What it relies on" section (under
+`.claude/state/<work>/samples/`, spec 0008, R2)<, and the details file
+`.claude/state/specs/SPEC-NNNN-details.md`, which holds what the spec keeps
 out of public text (spec 0001, R5)>.
 
 ## Read first
@@ -46,9 +48,17 @@ it again): <TODO.md IDs, or "none">.
 
 ## Given as fact
 
-The decisions in the spec's header were made by the people it names; don't
-re-argue them. <Also: what the maintainer saw for themself that you can't
-repeat. Or "Nothing more.">
+The decisions in the spec's header that it says the maintainer made;
+don't re-argue them. A decision it marks as the author's (Claude's),
+including one settled from the builder check (spec 0008, R1), is open to
+review like the rest of the spec. <Also: what the maintainer saw for
+themself that you can't repeat. Or "Nothing more.">
+
+Until the pull request that built spec 0008 (2026-12-09), every decision
+in the header was given as fact, whoever made it. Since then Claude
+settles some of the builder check's questions as its own calls (spec
+0008, R1), and a call no one has checked shouldn't bind a reviewer, so
+only the maintainer's decisions are given as fact.
 
 ## What you are judging
 
@@ -68,7 +78,32 @@ Classify each finding as:
 
 Check the spec's layout too: every section the template has is present, in
 its order, with "None" where it doesn't apply. A section left out is
-*missing*.
+*missing*. For a spec whose pull request was opened before the pull request
+that built spec 0008 merged, the template's "Failure cases" and "What it
+relies on" sections aren't asked for; after it, they are asked for in full
+of a new spec, and of an amendment that adds or alters a requirement, for
+what it adds or alters (spec 0008, R2), but not of a spec that only gains
+a pointer to another under spec 0008's R6, which adds neither section.
+
+Three checks of the spec's content, each with the kind of finding its
+failure is:
+
+- **What it relies on** (spec 0008, R2): every behaviour or format of
+  something outside this repository that a requirement relies on is
+  listed, and each listed one's evidence shows what the spec says. Read
+  the samples it names. Report, as a finding, any personal data you see in
+  a named sample or in what the spec quotes from one.
+- **Failure cases** (spec 0008, R3): judge the list complete against the
+  requirements and what they rely on. A case a builder would meet that
+  isn't listed, or one listed without a check, is missing.
+- **Other specs and ADRs** (spec 0008, R6): the author searched every
+  other spec and ADR for each rule this one sets or changes. Their list
+  follows; check that the search was done and the list is complete. A
+  disagreement it missed is *contradictory*.
+
+  <The list from the description's "Other specs and ADRs" section: each
+  search (its pattern and the files it covered), each place found, and
+  what was done with it.>
 
 A missing, ambiguous or contradictory point a builder would act on is
 **should fix** or **blocking**. Extraneous text is should fix when it would

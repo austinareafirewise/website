@@ -50,6 +50,10 @@ it again): <TODO.md IDs, or "none">.
 <The maintainer's decisions, and what they saw for themself, that the ADR
 records; don't re-argue them. Or "Nothing.">
 
+Only the maintainer's decisions are given as fact. A choice the ADR or its
+spec marks as the author's (Claude's) is open to review like the rest of it
+(spec 0008, R1).
+
 ## What you are judging
 
 Whether the ADR records a real decision truthfully, and agrees with the
@@ -88,6 +92,20 @@ goes in a separate "Elsewhere in the repository" list.
 - **It agrees** with the spec that led to it, if any, the other accepted
   ADRs, and CLAUDE.md; or it says which one it supersedes. An accepted ADR is
   never rewritten: a pull request may change only its status line.
+
+## Other specs and ADRs
+
+<Keep this section only for an ADR in a pull request of its own; when
+the ADR comes with a spec, spec-review.md carries the list.>
+
+The author searched every spec and every other ADR for each rule this ADR
+sets or changes (spec 0008, R6). Their list follows; check that the search
+was done and the list is complete. A disagreement it missed is a
+*contradictory* finding (spec 0008, R6).
+
+<The list from the description's "Other specs and ADRs" section: each
+search (its pattern and the files it covered), each place found, and what
+was done with it.>
 
 ## How to write findings
 

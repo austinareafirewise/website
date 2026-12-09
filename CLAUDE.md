@@ -223,8 +223,10 @@ work is written down locally as it happens.
   published (a pull request description, drafted from
   `.github/pull_request_template.md`, and a squash message), and each
   agent's filled-in brief (the templates are tracked, in
-  `docs/reviewing/`). A temporary folder is only for what can be rebuilt,
-  and `session.md` says how to rebuild it.
+  `docs/reviewing/`). A build's plan lives there too, in the work's own
+  folder (spec 0008, R4; **Building against a spec** in [Specifying a
+  change](#specifying-a-change)). A temporary folder is only for what can
+  be rebuilt, and `session.md` says how to rebuild it.
 - **Before a compaction, check nothing needed is only in the
   conversation**: a decision, a reason, a file in a temporary folder.
 - **After a compaction or crash**, read `session.md` and the files it points
@@ -461,7 +463,39 @@ every review round a settled yardstick.
   asks the maintainer every question the draft leaves open before the first
   review round, so a spec goes to review with no open questions. A question
   that comes up during review is asked too. Each answer goes in the spec's
-  header as a decision, with who made it and when.
+  header as a decision, with who made it and when. In a pull request of
+  specs and ADRs opened after spec 0008 was built (2026-12-09), an
+  amendment that adds or alters a requirement, to any spec, adds the
+  template's "What it relies on" and "Failure cases" sections, filled in
+  for what it adds or alters (spec 0008, R2 and R3), and two steps come
+  first, in this order: the search, before the builder check and before
+  review round 1, in every such pull request, one holding only an ADR
+  included; then the builder check, before those questions are asked:
+  - *Other specs and ADRs.* Claude searches every other spec and ADR,
+    lines joined, for each rule the new or changed text sets or changes;
+    a spec that would disagree is brought into line in the same pull
+    request, an accepted ADR is named as one the change adds to or
+    supersedes, and the searches and what they found are listed as spec
+    0008's R6 says.
+  - *The builder check.* Where spec 0008's R1 says one runs (it says
+    when, when it doesn't, and what it reads), a fresh subagent reads the
+    draft as the person who must build it, from the brief
+    `docs/reviewing/builder-check.md`, and reports where it would have to
+    guess. Claude sorts each question: *answered already*, and
+    the answer goes into the spec; *Claude's call*, which a sensible
+    builder could settle without changing what gets built, added to the
+    spec's decisions as Claude's, with the date, and open to review; or
+    *the maintainer's*, asked with the draft's other open questions. A
+    question Claude can't place is the maintainer's. The check goes in the
+    review log above round 1: how many questions of each kind, and that
+    the maintainer's were answered. It isn't a review round, has no cap,
+    and doesn't count toward [When to stop](#when-to-stop).
+
+  Until the pull request that built spec 0008, a draft went to review
+  round 1 read by no one who would build it, and nothing asked for the
+  search: in #35 the rounds found a builder's gaps a few at a time, and in
+  #36 they found other specs still stating rules the new one changed
+  (spec 0008, Problem).
 - **A spec about a weakness that isn't fixed** names the area that needs
   work in general terms only, as TODO.md does, and its requirements and
   checks are written so they don't describe the weakness. The details live in
@@ -489,7 +523,10 @@ every review round a settled yardstick.
   A missing, ambiguous or contradictory point a builder would act on is
   should fix or blocking; extraneous text is should fix when it would make
   the change bigger, and otherwise left out. A claim about the repository as
-  it stands is tested, not assumed.
+  it stands is tested, not assumed. The brief also asks for the checks spec
+  0008 sets: that what the spec relies on is listed with its evidence (R2),
+  that its failure cases are complete (R3), and that the search of other
+  specs and ADRs was done and its list is complete (R6).
 - **Status.** A spec's first lines give its status: *draft*; *approved*;
   *implemented*; *withdrawn* (with the reason); or *superseded by NNNN*. Its
   own pull request sets *approved*, in the spec and in the index, after its
@@ -519,19 +556,32 @@ every review round a settled yardstick.
   or alters a requirement gets review rounds; one that only corrects wording
   or facts, or adds the details a spec held back, gets a check of its factual
   claims. A pull request that merges a spec as *withdrawn* needs the
-  maintainer's approval and a check of its factual claims.
+  maintainer's approval and a check of its factual claims. A pointer added
+  to another spec because a new or changed one would otherwise disagree
+  with it (**Writing one** above) is covered by the builder check and the
+  review of the pull request that caused it, and adds no template section
+  to the spec it points from (spec 0008, R6).
 - **Building against a spec.** An implementation pull request names its
-  spec and the requirement IDs it builds, and its reviewers get the spec and
-  the accepted ADRs it names as their yardstick
-  (`docs/reviewing/code-review.md`). When a finding may show the spec wrong
+  spec and the requirement IDs it builds, and the failure cases, by ID
+  where they have one, and its reviewers get the spec, those requirements
+  and failure cases, and the accepted ADRs it names as their yardstick (`docs/reviewing/code-review.md`). When a finding may show the spec wrong
   rather than the code, the maintainer decides which; if the spec is wrong,
   work stops until a pull request changing it merges. A finding outside the
   spec becomes a TODO.md item and goes in the pull request's follow-up list;
   the spec's own Follow-ups section isn't edited after approval. Before
-  asking for approval, the pull request's description lists each
-  requirement it builds with the evidence it is met (a test, a check's
-  output, a commit). The pull request that builds a spec's last requirement
-  sets its status to *implemented*.
+  the first commit that builds the spec, Claude writes a plan in the
+  work's local state file, and keeps it up to date as the build changes;
+  spec 0008, R4, sets what the plan holds and how it is checked. A
+  requirement the plan finds no
+  possible test for is a finding that the spec may be wrong, for the
+  maintainer to decide, as above. Before asking for approval, the pull
+  request's description lists each requirement and failure case it builds
+  with the evidence it is met (a test, a check's output, a commit), drawn
+  from the plan. The pull request that builds a spec's last requirement
+  sets its status to *implemented*. Until the pull request that built spec
+  0008 (2026-12-09), no plan was written before a build, so a requirement
+  with no test was found only when the evidence list was written, at the
+  end.
 
 ## Recording decisions
 
@@ -564,8 +614,11 @@ weighed could only be weighed again.
   that needs it, or in another pull request of specs and ADRs ([Approval
   and changes](#specifying-a-change)), and is reviewed in the same
   rounds by the same reviewer: one reviewer a round, whose brief adds
-  `docs/reviewing/adr-review.md`. Its status is *proposed* until its final
-  check of facts, then *accepted*, in the ADR and in the index, in a
+  `docs/reviewing/adr-review.md`. Before the first round, other specs and
+  ADRs are searched as **Writing one** in [Specifying a
+  change](#specifying-a-change) says (spec 0008, R6). Its status is
+  *proposed* until its final check of facts, then *accepted*, in the ADR
+  and in the index, in a
   status-only commit (its spec's, when it comes with one), becoming true at
   the merge; one that won't be accepted merges as
   *rejected*, with a check of its factual claims. An accepted ADR is never
@@ -576,7 +629,10 @@ weighed could only be weighed again.
   needs an ADR, propose one; if that happens during an implementation pull
   request, work on that part stops until the ADR merges in a pull request of
   specs and ADRs ([Approval and changes](#specifying-a-change)). A change that contradicts an accepted ADR, without one superseding
-  it, is a should-fix or blocking finding.
+  it, is a should-fix or blocking finding. A new or changed spec or ADR
+  that adds to an accepted ADR names it as one it adds to, and the
+  accepted ADR isn't edited (spec 0008, R6; **Writing one** in [Specifying
+  a change](#specifying-a-change)).
 - **No ADR describes a weakness that isn't fixed.** One for such a decision
   is written after the fix merges.
 - **SeniorGate's skills** are copied into `.claude/skills/`, pinned, and
@@ -642,8 +698,10 @@ How a session shares its work with agents (spec 0004, ADR 0007):
   in the main session, and the maintainer may tell a session to do
   something itself.
 - **Fresh subagents keep** review rounds and checks of facts ([One
-  round](#one-round), step 1), and reading a large third-party copy in
-  full, where a small, independent context is the point.
+  round](#one-round), step 1), the builder check of a draft spec (spec
+  0008, R1), and reading a large third-party copy in full, where a small,
+  independent context is the point. A builder check reads the checkout,
+  and is watched, as a fresh reviewer is (below).
 - **One agent each.** Commits and pushes stay with the main session. A
   file two agents could both change is given to one of them, the main
   session counting as one: while a fork holds a file, the main session
@@ -654,11 +712,12 @@ How a session shares its work with agents (spec 0004, ADR 0007):
   like) stay with the main session too: a fork that needs one asks the
   main session to run it. A throwaway clone under the scratch folder,
   which no one else uses, is outside this rule. While a fresh reviewer
-  reads the checkout (a review round or a check of facts), no one changes
-  it: no commit, no edit to a tracked file, and none of those git
-  commands; files under `.claude/state/`, which git ignores, are outside
-  this. A lesson or TODO.md item found meanwhile is noted in
-  `.claude/state/session.md` and committed once the round ends, as under
+  reads the checkout (a review round, a check of facts, or a builder
+  check, spec 0008, R1), no one changes it: no commit, no edit to a
+  tracked file, and none of those git commands; files under
+  `.claude/state/`, which git ignores, are outside this. A lesson or
+  TODO.md item found meanwhile is noted in `.claude/state/session.md` and
+  committed once that reading ends, as under
   a fork's hold. Until 2026-12-08 this part said nothing of a reviewer,
   and a lesson committed during a round of #27 changed the file under the
   reviewer (spec 0004, R5).
@@ -719,7 +778,9 @@ determined insider". Every round's reviewer gets the spec and the accepted
 ADRs it names, or the description's statement, along with the code. It isn't
 a hint about findings; it is the yardstick for what the pull request must
 cover. Without it each round
-raises the bar, and the rounds never end. (How well it is done is
+raises the bar, and the rounds never end. A draft spec has its builder
+check before round 1 where spec 0008's R1 says one runs ([Writing
+one](#specifying-a-change)); its questions aren't given to any reviewer. (How well it is done is
 [the standard](#the-standard), which every changed line must meet.)
 
 A finding outside the stated scope is still worth having: it becomes a
@@ -1116,6 +1177,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   `/usr/bin/grep`, whose `-Z` decompresses. So a search tried at the
   prompt can behave differently in a script: when a result depends on
   grep, try it as the script will run it.
+- **The shell's grep can fail on a pattern with bounded repeats, and the
+  failure can pass for "nothing found".** In Claude Code's shell, `grep
+  -o -i -E '.{0,110}(builder check|open question).{0,110}' CLAUDE.md`
+  printed no match, only ugrep's "exceeds complexity limits" error, and
+  exited 2 (ugrep 7.8.4, 2026-12-09; found in #37's round 1);
+  `/usr/bin/grep` and `perl` handled it. Check a search's exit status as
+  well as its output: 1 is "no match", 2 is an error.
 - **Build a file's new text before opening it for writing.** Python's
   `open(path, 'w')` empties the file as it opens it, so a script written
   `open(p, 'w').write(s[:m.start()] + …)` emptied CLAUDE.md when its

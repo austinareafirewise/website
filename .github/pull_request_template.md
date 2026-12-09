@@ -13,8 +13,10 @@ a change" and "Reviewing a pull request".
 <!--
 For a pull request that builds a spec: the spec, the requirement IDs it
 builds, and, before approval is asked for, the evidence each is met (a
-test, a check's output, a commit). CLAUDE.md, "Specifying a change", under
-"Building against a spec". Remove this section if it doesn't apply.
+test, a check's output, a commit), and the same for each failure case it
+builds, by its ID where it has one (spec 0008, R4). CLAUDE.md, "Specifying
+a change", under "Building against a spec". Remove this section if it
+doesn't apply.
 -->
 
 ## Scope and threat model
@@ -32,6 +34,18 @@ section if it doesn't apply.
 For a correction (CLAUDE.md, "Specifying a change", under "A
 correction"): each change, with its source. Remove this section if it
 doesn't apply.
+-->
+
+## Other specs and ADRs
+
+<!--
+For a pull request of specs and ADRs (CLAUDE.md, "Specifying a change",
+under "Approval and changes"): the search of every other spec and ADR for
+each rule it sets or changes, made before review round 1 (spec 0008, R6):
+each search, its pattern and the files it covered; each place found; and
+what was done with it, places judged to agree included. A search that
+found nothing still lists the searches run. The same list is copied into
+each review round's brief. Every other pull request removes this section.
 -->
 
 ## TODO.md items cleared
@@ -55,7 +69,10 @@ request"). Or "None".
 <!--
 Each review round, or the check of facts: counts by rank, verified or
 not reproduced, fixed or declined (CLAUDE.md, "Reviewing a pull request",
-step 7).
+step 7). Where a builder check ran (spec 0008, R1, says when it runs and
+when it doesn't), first that check, above round 1: how many of its
+questions were answered already, the author's calls and the maintainer's,
+and that the maintainer's were answered.
 -->
 
 <!--

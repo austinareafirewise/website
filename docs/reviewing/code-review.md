@@ -21,8 +21,10 @@ Write your plan to `.claude/state/agent-<PR>-review-<N>.md` in the
 checkout before you start, and your progress there as you go. If you were
 started to replace an earlier reviewer of this round, read that file first
 and carry on from it. It is the only file you may write in the checkout,
-and the only file in `.claude/state/` you may read<, apart from the details
-file named under "What it builds">.
+and the only file in `.claude/state/` you may read, apart from the samples
+the spec names in its "What it relies on" section (under
+`.claude/state/<work>/samples/`, spec 0008, R2)<, and the details file
+named under "What it builds">.
 
 ## Read first
 
@@ -37,9 +39,12 @@ them is in this brief.
 ## What it builds
 
 <One of:
-- "Spec NNNN (`docs/specs/SPEC-NNNN-<slug>.md`), requirements <IDs>, and the
-  accepted ADRs it names: <ADR numbers>. The spec's requirements and their
-  acceptance checks are your yardstick." Name any details file R5 holds
+- "Spec NNNN (`docs/specs/SPEC-NNNN-<slug>.md`), requirements <IDs>,
+  failure cases <F IDs; for a spec without a "Failure cases" section,
+  each one the build's plan lists from the spec's requirements and Test
+  plan, described in a line (spec 0008, R4); or "none">, and the accepted
+  ADRs it names: <ADR numbers>. The spec's requirements and failure cases, and their
+  acceptance checks, are your yardstick." Name any details file R5 holds
   back, as readable: `.claude/state/specs/SPEC-NNNN-details.md`.
 - or, for a pull request without a spec that has review rounds (spec
   0001, R4), its scope and threat model, pasted here in full. A

@@ -64,10 +64,15 @@ fix that changes no meaning, a revert, a TODO.md-only update, a correction
 that brings a document's prose into line with what it describes, and a few
 more), the session doesn't start on the code.
 It first writes a **spec** — what the change must do, what it guards
-against, and what it leaves out — in `docs/specs/`, and asks you every
-question the draft leaves open. Fresh reviewers then check the spec in
-rounds, as they check code, and you approve it by approving its pull
-request. Only then is the code written, in a pull request of its own that
+against, and what it leaves out — in `docs/specs/`. It searches the other
+specs and decisions for any that the new one would contradict: it brings
+any such spec into line, and names any decision the new one adds to or
+replaces, since a decision, once accepted, is never rewritten. A fresh
+agent then reads the draft as the person who must build it, where spec
+0008's R1 says one does, and says where it would have to guess; the session answers what it
+can and asks you the rest, with every other question the draft leaves open.
+Fresh reviewers then check the spec in rounds, as they check code, and you
+approve it by approving its pull request. Only then is the code written, in a pull request of its own that
 shows each requirement met. A decision that shapes the site or how we work
 is recorded alongside it as an ADR in `docs/decisions/`. Which changes need
 a spec, and how it all works, is in CLAUDE.md ("Specifying a change",
@@ -75,7 +80,10 @@ a spec, and how it all works, is in CLAUDE.md ("Specifying a change",
 from the request, with its scope written into the pull request beside the
 code, so what the change had to do was first reviewed at the same time as
 the code; agreeing it first means review checks the code against something
-already settled.
+already settled. Until the pull request that built spec 0008 (2026-12-09)
+nobody read a draft as its builder, and
+nothing asked for the search of other specs, before review began, so the
+rounds found those gaps a few at a time (spec 0008).
 
 Two phrases worth using often:
 
@@ -178,8 +186,11 @@ a name that describes a weakness before it is fixed.
 
 What the pull request's description carries depends on the change. One
 that builds a spec names the spec and the requirement IDs it builds, and
-before you are asked to approve it, lists each requirement with the evidence
-it is met. A correction, which brings a document's prose into line with
+before you are asked to approve it, lists each requirement, and each
+failure case it builds, with the evidence it is met, drawn from a plan the
+session wrote before building (spec 0008, R4). One of specs and decisions
+lists the search it made of the other specs and decisions (spec 0008,
+R6). A correction, which brings a document's prose into line with
 what it describes (CLAUDE.md, "Specifying a change"), names the source of
 each change. Another that needs no spec (a typo fix, a revert, a TODO.md
 update and the other exceptions CLAUDE.md lists) says instead what it is
