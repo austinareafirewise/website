@@ -1093,6 +1093,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   (uv 0.13.13, 2026-12-08), while a compile into an empty path at the
   first gave a different file. Record each move's cutoff when it is
   made; the file can't be made to tell it later.
+- `uv pip compile --upgrade-package <name>` exits 0, and changes
+  nothing, when `<name>` isn't a package in the resolution (uv 0.13.13,
+  tried 2026-12-09 on a copy of `bandit.txt`). A script that asks for a
+  dependency to be refreshed must check that the name is there itself,
+  and its test of a wrong name can't rely on uv failing.
 - Closing a Dependabot security update and regenerating with `uv pip
   compile -o <file>` doesn't apply its fix: uv keeps the old version as a
   preference unless the tool's own requirements move it. With
@@ -1279,6 +1284,10 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   ordinary release, TruffleHog's files landed 13 to 20 minutes after
   `published_at` (3.99.7, 3.100.0 and 3.100.1). A wait judged by `published_at` says nothing about when
   a given file appeared.
+  It can be the other way round too: gitleaks 8.30.1's checksums file
+  was created at 02:17:03 UTC, before its `published_at` of 02:17:58
+  (2026-03-21). Compare each file's own dates with the cutoff, not
+  with `published_at`.
 - `gh pr create` starts a description from
   `.github/pull_request_template.md` only when it asks for the body
   itself, at a terminal, or is given `--template` there; with `--body`
@@ -1539,3 +1548,14 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   0002, R5) doesn't cover one deleted. So what a check counts from the
   transcripts (tools used, the newest Claude Code version) is only what
   the sessions still there show; record what must last when it is seen.
+- **Find typed commands in a transcript by the entry, not the tag.**
+  A command typed in a session (`/model`) is stored as a user entry
+  whose `message.content` is a string holding the command's name in a
+  `command-name` tag. That tag also turns up in other entries whenever
+  a session reads text quoting it: on 2026-12-09 this checkout's
+  transcript held it in the 3 typed commands' own entries and in 57 others
+  (`assistant`, `attachment`, `api-request-shape`, `api-request-blob`).
+  And a transcript's lines aren't in time order: 1,486 entries carried
+  a `timestamp` earlier than the line before. Key a search on the
+  entry's type and the shape of its content, and decide "newest" by
+  `timestamp`, never by line position.
