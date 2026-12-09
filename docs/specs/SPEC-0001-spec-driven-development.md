@@ -1,6 +1,6 @@
 # Spec 0001: Specify a change, and record its decisions, before building it
 
-- **Status:** implemented
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-07
 - **Decisions** (all by the maintainer, 2026-12-07):
   - an in-repo process of our own, not GitHub Spec Kit;
@@ -91,6 +91,12 @@
     (R5). This spec's status goes
     back to *approved* when that change merges, and to *implemented* when
     the pull request that builds spec 0005 merges.
+  - 2026-12-09, in the pull request of spec 0008 (ADR 0019), with review
+    rounds: R3 and R11 point to spec 0008, which adds two sections to
+    the template ("What it relies on", "Failure cases") and a fifth brief
+    template, for a builder check; spec 0008 holds those rules. This
+    spec's status goes back to *approved* when that change merges, and
+    to *implemented* when the pull request that builds spec 0008 merges.
 
 ## Problem
 
@@ -176,11 +182,15 @@ check: how a reviewer tells it is met.
   amended, from the pull request of spec 0005 on, says whether it can be
   seen in the repository as the pull request leaves it, or only after the
   merge, and, for one seen only after the merge, where its evidence will
-  be recorded; checks written before then are left as they are.
+  be recorded; checks written before then are left as they are. Spec
+  0008 adds two sections to the template, "What it relies on" and
+  "Failure cases", and says from when and where they apply (its R2 and
+  R3).
   - *Check:* the template exists with that header and those sections, and
     asks each acceptance check when it can be seen; this spec follows it,
     and each check added or amended in the pull request of spec 0005 says
-    when it can be seen. Seen in the repository as the pull request that builds it leaves it.
+    when it can be seen; spec 0008's two sections are checked by its own
+    R2 and R3. Seen in the repository as the pull request that builds it leaves it.
 - **R4. When a spec is needed.** Every change needs an approved spec before
   its code is written, except: a typo or wording fix that changes no meaning;
   a revert of a merged change (docs/08 §2.5); a commit brought in under
@@ -368,7 +378,10 @@ check: how a reviewer tells it is met.
   says the same where it ranks findings (step 4), has nits fixed or
   declined (step 6) and records counts by severity (step 7): in code,
   spec and ADR rounds there are no nits, and in a check of facts no cap.
-  - *Check:* the four templates exist; each is checked against those two
+  Spec 0008 adds a fifth template, `docs/reviewing/builder-check.md`, for
+  the builder check that comes before a spec's first review round, and
+  sets what it holds (its R1).
+  - *Check:* the four templates exist (spec 0008's R1 checks the fifth); each is checked against those two
     CLAUDE.md passages and "No code in documents"; the review templates
     state the cap, what counts toward it, the leaving out of nits, our
     severity scale, and what is set aside; the fact-check template states
@@ -563,6 +576,11 @@ opening and "When to stop" of "Reviewing a pull request"); README.md's
 to *implemented*. T87 (what is set), T91 and T92 then come as
 corrections, in one pull request; why each rule is on, and how a branch
 is brought up to date, go the normal route (T101).
+
+The later pointers to spec 0008, in its pull request of specs and ADRs:
+R3, R11, a later decision, and this spec's status, back to *approved*
+(and to *implemented* when the pull request that builds spec 0008
+merges).
 
 ## Test plan
 

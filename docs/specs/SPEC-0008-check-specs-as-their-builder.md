@@ -4,8 +4,7 @@
 - **Asked for by:** the maintainer, 2026-12-09; TODO.md, T139
 - **Decisions** (each with who made it and when):
   - The four ideas come as a new spec, this one, rather than as an
-    amendment to spec 0001, which stays *implemented* (the maintainer,
-    2026-12-09).
+    amendment to spec 0001 (the maintainer, 2026-12-09).
   - The builder check (R1) runs on every new spec, and on every amendment
     that adds or alters a requirement (the maintainer, 2026-12-09).
   - The plan before building (R4) lives in the work's local state file;
@@ -37,6 +36,16 @@
     each, given the ADRs proposed beside it as well as the accepted ones
     it names (R1); and the builder check of a spec about a weakness that
     isn't fixed reads its details file, as its reviewers do (R1).
+  - After review round 1 (the maintainer, 2026-12-09): spec 0001 is
+    amended in this pull request too, as #28 amended it for spec 0005,
+    so that its R3 (the template's sections) and R11 (four brief
+    templates) point to this spec's additions rather than contradict
+    them; spec 0001 goes back to *approved* when this pull request
+    merges, and to *implemented* when the pull request that builds this
+    spec merges.
+  - After review round 1 (Claude, 2026-12-09, open to review): R1 to R4
+    apply from the same point, to spec pull requests opened after the pull request that builds this spec merges (R1, R2, R3) or build pull requests opened
+    after it merges (R4).
   - The author's calls, each open to review (R1): where the template's two
     new sections go (R2, R3); that the builder check runs after the draft
     is written and before the maintainer is asked its open questions, so
@@ -96,7 +105,9 @@ ADR 0019 weighs adopting the builder check.
 - **G3.** The failure cases the author expects are written down with their
   checks, so review judges a list instead of finding cases one at a time.
 - **G4.** Before a spec's build starts, every requirement and failure case
-  has a planned test and command, so none is found untested at the end.
+  has a planned check (a test or command with the result that means a
+  pass, or what to read and what it must say), so none is found unchecked
+  at the end.
 
 ## Non-goals
 
@@ -130,6 +141,7 @@ check: how a reviewer tells it is met, and when it can be seen.
   would have to guess and a wrong guess would matter: for each, the
   spec's line, the question, and what the answer would change, ranked by
   importance; or that nothing important is left.
+  - It applies to spec pull requests opened after the pull request that builds this spec merges.
   - It runs once the draft is committed and its pull request is open, and
     reads the branch pinned to that head commit. A pull request with
     several specs, or amendments, gets one builder check for each.
@@ -172,8 +184,9 @@ check: how a reviewer tells it is met, and when it can be seen.
     `docs/reviewing/README.md` state when it runs and how its result is
     sorted and recorded; `.github/pull_request_template.md`'s review log
     names it. Seen in the repository as the pull request that builds this
-    spec leaves it. That it is followed is seen only after the merge, in
-    the review log of the first spec pull request opened after it.
+    spec leaves it. That it is followed is seen only after that pull request
+    merges, in the review log of the first spec pull request opened after
+    it.
 - **R2. What a spec relies on, with its evidence.**
   `docs/specs/TEMPLATE.md` gains a section, "What it relies on", after
   Design, listing each behaviour or format of something outside this
@@ -182,8 +195,9 @@ check: how a reviewer tells it is met, and when it can be seen.
   relies on it doing, the requirements that rely on it, and the evidence
   with its date: a sample, its source read at a named version (file and
   version or commit), or a run (the command, the version, and its
-  result). "None." where nothing is relied on. A sample is kept masked
-  (no personal data, as the setup check masks its output) in
+  result). "None." where nothing is relied on. A sample is masked before it
+  is kept (no personal data, as the setup check masks its output), and is
+  kept in
   `.claude/state/<work>/samples/`, which git ignores, so it is never
   pushed; the spec names the file. The builder-check brief (R1) and each
   reviewer's brief (`docs/reviewing/spec-review.md`, `code-review.md` and
@@ -193,17 +207,22 @@ check: how a reviewer tells it is met, and when it can be seen.
   (`docs/reviewing/spec-review.md`) asks each reviewer to check that every
   such reliance in the spec is listed, and that each listed one's evidence
   shows what the spec says; one missing, or not shown, is a *missing*
-  finding.
-  - An amendment to any spec, one approved before this spec included,
-    adds this section and R3's, filled in for the requirements it adds or
-    alters; the rest of the spec isn't revisited. The spec-review brief's
-    layout check (every template section present, one left out is
-    *missing*) applies to a spec written after this one, and to an
-    amendment's two sections for what it adds or alters.
+  finding. It also asks each reviewer to report, as a finding, any
+  personal data seen in a sample the spec names, or in what the spec
+  quotes from one.
+  - R2 and R3 apply to spec pull requests opened after the pull request that builds this spec merges. In such a pull request, an amendment to any spec, one
+    approved before this spec included, adds this section and R3's,
+    filled in for the requirements it adds or alters; the rest of the
+    spec isn't revisited. The spec-review brief's layout check (every
+    template section present, one left out is *missing*) applies in full
+    to a new spec in such a pull request, and to an amendment's two
+    sections for what it adds or alters.
   - *Check:* the template has the section, in that place, with its
-    guidance, including where samples are kept; the spec-review brief
-    asks for the check and states how its layout check applies to an
-    amendment; the builder-check brief and the three reviewer briefs let
+    guidance, including that a sample is masked before it is kept and
+    where samples are kept; the spec-review brief asks for the check,
+    asks reviewers to report personal data seen in a named sample or in
+    what the spec quotes from one, and states from when and how its
+    layout check applies; the builder-check brief and the three reviewer briefs let
     the agent read the named samples. Seen in the repository as the pull request that builds this
     spec leaves it.
 - **R3. The failure cases the author expects.** `docs/specs/TEMPLATE.md`
@@ -218,6 +237,7 @@ check: how a reviewer tells it is met, and when it can be seen.
   the requirements and what they rely on (R2): a case a builder would meet
   that isn't listed, or one listed without a check, is a *missing*
   finding.
+  - It applies from the same point as R2.
   - *Check:* the template has the section, in that place, with its
     guidance and the numbering; the spec-review brief asks for the
     judgement. Seen in the repository as the pull request that builds
@@ -226,15 +246,17 @@ check: how a reviewer tells it is met, and when it can be seen.
   spec, the author writes a plan in the work's local state file
   (`.claude/state/<work>/`, CLAUDE.md, "Keeping state on local disk"): for
   each requirement and failure case the pull request builds, the files it
-  changes, the test that shows it met, and the command that runs it with
-  the result that means a pass. A failure case whose check is a
+  changes and its check, worded as the template words an acceptance
+  check: a test or command with the result that means a pass, or what to
+  read and what it must say. A failure case whose check is a
   requirement's still has a row, which points to that requirement's. The
   author then checks by hand that every one of those IDs in the spec has
   a row, and records the result in the
   plan; a missing row is added before building. The plan is updated when
   the build changes it, and the description's evidence list (spec 0001,
   R10) is drawn from it. It stays local, so reviewers never see it.
-  Every build pull request opened after this spec is built writes one,
+  Every build pull request opened after the pull request that builds this
+  spec merges writes one,
   whatever the age of the spec it builds.
   - *Check:* CLAUDE.md ("Specifying a change", under "Building against a
     spec"; "Keeping state on local disk") states it. Seen in the repository
@@ -253,7 +275,9 @@ check: how a reviewer tells it is met, and when it can be seen.
   local memory note on spec-driven development is updated too.
   - *Check:* a search of the repository, lines joined, for the steps of
     writing, reviewing and building a spec finds no document that
-    disagrees with R1 to R4; the pull request lists the places it
+    disagrees with R1 to R4, apart from records of an earlier date that
+    aren't rewritten (CHANGELOG.md entries, accepted ADRs, and notes of a
+    retired practice); the pull request lists the places it
     changed. Seen in the repository as the pull request that builds this
     spec leaves it.
 
@@ -304,6 +328,11 @@ creates ADR 0019, and relies on ADRs 0002 (specs before building), 0004,
 
 ## Files and documents affected
 
+By this pull request: this spec, ADR 0019, spec 0001 (its R3 and R11
+point to this spec, a later decision, its Files and documents affected,
+and its status, back to *approved*), `docs/specs/README.md`,
+`docs/decisions/README.md` and `CHANGELOG.md`.
+
 By the pull request that builds this spec:
 
 - `docs/reviewing/builder-check.md`: new (R1).
@@ -319,8 +348,10 @@ By the pull request that builds this spec:
 - `.github/pull_request_template.md`: the review log's comment (R1).
 - `docs/08-making-changes.md`: its account of how a spec is written and
   reviewed (R5).
-- `docs/specs/README.md`, `CHANGELOG.md` and `TODO.md` (T139's row
-  removed), as every build does.
+- `docs/specs/README.md` (this spec's status, and spec 0001's back to
+  *implemented*), `CHANGELOG.md` and `TODO.md` (T139's row removed), as
+  every build does.
+- Spec 0001's status line, back to *implemented* (a decision above).
 - Any other document R5's search finds.
 
 Outside the repository: the maintainer's memory note (R5).
