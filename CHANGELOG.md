@@ -8,6 +8,29 @@ Work from before this file started is in the git history.
 
 ## 2026-12-09
 
+- **Build spec 0008: check a spec as its builder would, name what it
+  relies on, list its failure cases, and plan its build**
+  ([#NN](https://github.com/austinareafirewise/website/pull/NN)). A new
+  brief, `docs/reviewing/builder-check.md`, for the builder check a fresh
+  subagent makes of each new spec and each amendment that adds or alters a
+  requirement, before review round 1; CLAUDE.md says when it runs and how
+  its questions are sorted (answered already, Claude's call, the
+  maintainer's) and recorded, above round 1 in the review log (R1). The
+  spec template gains "Failure cases" and "What it relies on" sections
+  (R2, R3). Before building, a plan in the work's local state file gives
+  each requirement and failure case its files and check, and the
+  description's evidence list covers the failure cases too (R4). Before
+  review round 1, a pull request of specs and ADRs searches every other
+  spec and ADR, and lists the searches in a new pull request template
+  section, "Other specs and ADRs", copied into each reviewer's brief (R6).
+  The spec-review, ADR-review, code-review and fact-check briefs, the
+  pull request template, `docs/08-making-changes.md`,
+  `docs/reviewing/README.md` and `docs/README.md` say the same, each
+  pointing to where the rule is set (R5). The spec-review and ADR-review
+  briefs give only the maintainer's decisions as fact. Spec 0008 is
+  *implemented*, and specs 0001, 0004 and 0005 are *implemented* again.
+  Closes T139.
+
 - **Spec 0008 and ADR 0019: check a spec as its builder would, name what
   it relies on, list its failure cases, and plan its build**
   ([#36](https://github.com/austinareafirewise/website/pull/36)). Spec

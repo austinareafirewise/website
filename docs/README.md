@@ -47,7 +47,7 @@ set up:
 | --- | --- |
 | [specs/](specs/README.md) | What each change must do, agreed and reviewed before its code is written |
 | [decisions/](decisions/README.md) | Architectural decisions (ADRs): each significant choice, the options weighed, and why |
-| [reviewing/](reviewing/README.md) | The briefs given to the independent reviewers of a pull request |
+| [reviewing/](reviewing/README.md) | The briefs given to the fresh agents that check a pull request: its reviewers, its checks of facts, and a draft spec's builder check |
 
 [`infra/site-stack.yaml`](../infra/site-stack.yaml) is the template. It is
 commented throughout, and the comments explain *why*, not just what — it is

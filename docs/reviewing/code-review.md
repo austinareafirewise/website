@@ -21,8 +21,10 @@ Write your plan to `.claude/state/agent-<PR>-review-<N>.md` in the
 checkout before you start, and your progress there as you go. If you were
 started to replace an earlier reviewer of this round, read that file first
 and carry on from it. It is the only file you may write in the checkout,
-and the only file in `.claude/state/` you may read<, apart from the details
-file named under "What it builds">.
+and the only file in `.claude/state/` you may read, apart from the samples
+the spec names in its "What it relies on" section (under
+`.claude/state/<work>/samples/`, spec 0008, R2)<, and the details file
+named under "What it builds">.
 
 ## Read first
 

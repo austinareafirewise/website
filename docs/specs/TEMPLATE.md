@@ -17,6 +17,12 @@ Until 2026-12-08 this template didn't ask when each acceptance check can be
 seen, and a check that could only be seen after the merge was found only
 in review (spec 0005, R4); before then spec files were named
 NNNN-<slug>.md, and details files NNNN-details.md (spec 0005, R3).
+Until the pull request that built spec 0008 (2026-12-09) it had no
+"Failure cases" or "What it relies on" section: in #35 a rule resting on
+an unchecked belief about another party's tool changed in four of its five
+review rounds, and round 5 found failure cases nobody had listed (spec
+0008, Problem). An amendment that adds or alters a requirement adds both
+sections, filled in for what it adds or alters.
 -->
 
 - **Status:** draft
@@ -50,6 +56,19 @@ check: how a reviewer tells it is met, and when it can be seen.
     repository as the pull request leaves it", or "Seen only after the
     merge", saying where its evidence will be recorded (spec 0001, R3).>
 
+## Failure cases
+
+<Each case you expect a builder to meet where something goes wrong or
+differs from the usual (a missing file, an input of another shape, a tool
+that fails, an empty result), numbered so later pull requests and the
+build's plan can cite it (spec 0008, R3 and R4):>
+
+- **F1.** <What happens, and what must happen then.> Under R<n>.
+  - *Check:* <its own acceptance check, worded as a requirement's, or "R<n>'s
+    check covers it">.
+
+<Or "None.", with the reason no case applies.>
+
 ## Threat model
 
 <What the change guards against, and what it deliberately doesn't: for
@@ -65,6 +84,26 @@ touches, and the requirements that meet each.>
 
 <How it will be built, as far as the requirements need. Name each ADR it
 relies on or creates (spec 0001, R16).>
+
+## What it relies on
+
+<Each behaviour or format of something outside this repository (a tool, a
+service, Claude Code, GitHub, AWS) that a requirement relies on (spec
+0008, R2):>
+
+- **<The thing, and its version.>** <What the requirement relies on it
+  doing.> Relied on by R<n>. Evidence, <YYYY-MM-DD>: <a sample (its file
+  under `.claude/state/<work>/samples/`); its source read at a named
+  version (file and version or commit); or a run (the command, the
+  version, and its result)>.
+
+<Or "None.", with the reason nothing is relied on. A sample is masked of
+all personal data (names, email addresses, account ids, home paths and the
+like) before it is kept, and is kept under `.claude/state/<work>/samples/`,
+which git ignores, so it is never pushed. A reliance without evidence, or
+whose sample can't be masked without losing what it shows, is an open
+question for the maintainer before the first review round, not a
+requirement.>
 
 ## Files and documents affected
 

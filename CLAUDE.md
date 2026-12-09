@@ -223,8 +223,10 @@ work is written down locally as it happens.
   published (a pull request description, drafted from
   `.github/pull_request_template.md`, and a squash message), and each
   agent's filled-in brief (the templates are tracked, in
-  `docs/reviewing/`). A temporary folder is only for what can be rebuilt,
-  and `session.md` says how to rebuild it.
+  `docs/reviewing/`). A build's plan lives there too, in the work's own
+  folder (spec 0008, R4; **Building against a spec** in [Specifying a
+  change](#specifying-a-change)). A temporary folder is only for what can
+  be rebuilt, and `session.md` says how to rebuild it.
 - **Before a compaction, check nothing needed is only in the
   conversation**: a decision, a reason, a file in a temporary folder.
 - **After a compaction or crash**, read `session.md` and the files it points
@@ -461,7 +463,35 @@ every review round a settled yardstick.
   asks the maintainer every question the draft leaves open before the first
   review round, so a spec goes to review with no open questions. A question
   that comes up during review is asked too. Each answer goes in the spec's
-  header as a decision, with who made it and when.
+  header as a decision, with who made it and when. Two steps come before
+  those questions are asked, in a pull request of specs and ADRs opened
+  after spec 0008 was built (2026-12-09):
+  - *Other specs and ADRs.* Claude searches every other spec and ADR,
+    lines joined, for each rule the new or changed text sets or changes;
+    a spec that would disagree is brought into line in the same pull
+    request, an accepted ADR is named as one the change adds to or
+    supersedes, and the searches and what they found are listed as spec
+    0008's R6 says.
+  - *The builder check.* Once the draft is committed and its pull request
+    is open, a fresh subagent reads each new spec, and each amendment that
+    adds or alters a requirement, as the person who must build it, from
+    the brief `docs/reviewing/builder-check.md`, and reports where it
+    would have to guess (spec 0008, R1, which says what it reads and when
+    it doesn't run). Claude sorts each question: *answered already*, and
+    the answer goes into the spec; *Claude's call*, which a sensible
+    builder could settle without changing what gets built, added to the
+    spec's decisions as Claude's, with the date, and open to review; or
+    *the maintainer's*, asked with the draft's other open questions. A
+    question Claude can't place is the maintainer's. The check goes in the
+    review log above round 1: how many questions of each kind, and that
+    the maintainer's were answered. It isn't a review round, has no cap,
+    and doesn't count toward [When to stop](#when-to-stop).
+
+  Until the pull request that built spec 0008, a draft went to review
+  round 1 read by no one who would build it, and nothing asked for the
+  search: in #35 the rounds found a builder's gaps a few at a time, and in
+  #36 they found other specs still stating rules the new one changed
+  (spec 0008, Problem).
 - **A spec about a weakness that isn't fixed** names the area that needs
   work in general terms only, as TODO.md does, and its requirements and
   checks are written so they don't describe the weakness. The details live in
@@ -489,7 +519,10 @@ every review round a settled yardstick.
   A missing, ambiguous or contradictory point a builder would act on is
   should fix or blocking; extraneous text is should fix when it would make
   the change bigger, and otherwise left out. A claim about the repository as
-  it stands is tested, not assumed.
+  it stands is tested, not assumed. The brief also asks for the checks spec
+  0008 sets: that what the spec relies on is listed with its evidence (R2),
+  that its failure cases are complete (R3), and that the search of other
+  specs and ADRs was done and its list is complete (R6).
 - **Status.** A spec's first lines give its status: *draft*; *approved*;
   *implemented*; *withdrawn* (with the reason); or *superseded by NNNN*. Its
   own pull request sets *approved*, in the spec and in the index, after its
@@ -519,7 +552,11 @@ every review round a settled yardstick.
   or alters a requirement gets review rounds; one that only corrects wording
   or facts, or adds the details a spec held back, gets a check of its factual
   claims. A pull request that merges a spec as *withdrawn* needs the
-  maintainer's approval and a check of its factual claims.
+  maintainer's approval and a check of its factual claims. A pointer added
+  to another spec because a new or changed one would otherwise disagree
+  with it (**Writing one** above) is covered by the builder check and the
+  review of the pull request that caused it, and adds no template section
+  to the spec it points from (spec 0008, R6).
 - **Building against a spec.** An implementation pull request names its
   spec and the requirement IDs it builds, and its reviewers get the spec and
   the accepted ADRs it names as their yardstick
@@ -528,10 +565,20 @@ every review round a settled yardstick.
   work stops until a pull request changing it merges. A finding outside the
   spec becomes a TODO.md item and goes in the pull request's follow-up list;
   the spec's own Follow-ups section isn't edited after approval. Before
-  asking for approval, the pull request's description lists each
-  requirement it builds with the evidence it is met (a test, a check's
-  output, a commit). The pull request that builds a spec's last requirement
-  sets its status to *implemented*.
+  the first commit that builds the spec, Claude writes a plan in the
+  work's local state file: for each requirement and failure case it
+  builds, the files it changes and its check, then a check by hand that
+  each has a row (spec 0008, R4, which says what the plan lists for a
+  spec with no "Failure cases" section). A requirement the plan finds no
+  possible test for is a finding that the spec may be wrong, for the
+  maintainer to decide, as above. Before asking for approval, the pull
+  request's description lists each requirement and failure case it builds
+  with the evidence it is met (a test, a check's output, a commit), drawn
+  from the plan. The pull request that builds a spec's last requirement
+  sets its status to *implemented*. Until the pull request that built spec
+  0008 (2026-12-09), no plan was written before a build, so a requirement
+  with no test was found only when the evidence list was written, at the
+  end.
 
 ## Recording decisions
 
@@ -576,7 +623,10 @@ weighed could only be weighed again.
   needs an ADR, propose one; if that happens during an implementation pull
   request, work on that part stops until the ADR merges in a pull request of
   specs and ADRs ([Approval and changes](#specifying-a-change)). A change that contradicts an accepted ADR, without one superseding
-  it, is a should-fix or blocking finding.
+  it, is a should-fix or blocking finding. A new or changed spec or ADR
+  that adds to an accepted ADR names it as one it adds to, and the
+  accepted ADR isn't edited (spec 0008, R6; **Writing one** in [Specifying
+  a change](#specifying-a-change)).
 - **No ADR describes a weakness that isn't fixed.** One for such a decision
   is written after the fix merges.
 - **SeniorGate's skills** are copied into `.claude/skills/`, pinned, and
@@ -642,8 +692,10 @@ How a session shares its work with agents (spec 0004, ADR 0007):
   in the main session, and the maintainer may tell a session to do
   something itself.
 - **Fresh subagents keep** review rounds and checks of facts ([One
-  round](#one-round), step 1), and reading a large third-party copy in
-  full, where a small, independent context is the point.
+  round](#one-round), step 1), the builder check of a draft spec (spec
+  0008, R1), and reading a large third-party copy in full, where a small,
+  independent context is the point. A builder check reads the checkout,
+  and is watched, as a fresh reviewer is (below).
 - **One agent each.** Commits and pushes stay with the main session. A
   file two agents could both change is given to one of them, the main
   session counting as one: while a fork holds a file, the main session
@@ -719,7 +771,9 @@ determined insider". Every round's reviewer gets the spec and the accepted
 ADRs it names, or the description's statement, along with the code. It isn't
 a hint about findings; it is the yardstick for what the pull request must
 cover. Without it each round
-raises the bar, and the rounds never end. (How well it is done is
+raises the bar, and the rounds never end. A new spec, or an amendment that
+adds or alters a requirement, has its builder check before round 1 ([Writing
+one](#specifying-a-change)); its questions aren't given to any reviewer. (How well it is done is
 [the standard](#the-standard), which every changed line must meet.)
 
 A finding outside the stated scope is still worth having: it becomes a

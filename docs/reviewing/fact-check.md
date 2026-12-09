@@ -74,9 +74,10 @@ Write your plan to `.claude/state/agent-<PR>-factcheck<-N>.md` in the
 checkout before you start, and your progress there as you go. If you were
 started to replace an earlier checker, read that file first. It is the only
 file you may write in the checkout, and the only file in `.claude/state/`
-you may read<, apart from the details file
-`.claude/state/specs/SPEC-NNNN-details.md`, which holds what a spec keeps out of
-public text>. Read CLAUDE.md for the repository's
+you may read, apart from the samples a spec names in its "What it relies
+on" section (under `.claude/state/<work>/samples/`, spec 0008, R2)<, and
+the details file `.claude/state/specs/SPEC-NNNN-details.md`, which holds
+what a spec keeps out of public text>. Read CLAUDE.md for the repository's
 rules; its "Lessons learned" apply to how you check.
 
 ## How
