@@ -68,6 +68,13 @@ if os.environ.get("FAKE_UV_FAIL"):
     sys.exit(1)
 src = args[-3]
 out = args[-1]
+if os.environ.get("FAKE_UV_OUT"):
+    # The file a real uv would write for this test's case.
+    with open(os.environ["FAKE_UV_OUT"]) as f:
+        body = f.read()
+    with open(out, "w") as f:
+        f.write(body)
+    sys.exit(0)
 cut = args[args.index("--exclude-newer") + 1]
 with open(src) as f:
     body = f.read()
@@ -101,29 +108,46 @@ class World:
     # GitHub releases
     def gh_release(self, tool, version, when, prerelease=False, draft=False,
                    digest=True, body=None, checksums_body=None,
-                   digest_value=None):
+                   digest_value=None, file_dates=None, sums_dates=None,
+                   no_file=False, no_sums=False):
+        """A release; its files' created_at and updated_at are its own
+        time unless file_dates or sums_dates (created, updated) say
+        otherwise ("undated" for a file with no dates; None, the default,
+        for the release's own time); no_file and no_sums leave a file out."""
         repo, asset_fmt, sums_fmt, _, _ = GH_TOOLS[tool]
         tag = f"v{version}"
         name = asset_fmt.format(v=version)
         data = body if body is not None else f"{tool} {version}".encode()
         url = f"https://github.com/{repo}/releases/download/{tag}/{name}"
         self.serve(url, data)
+        dated = when or OLD
         asset = {"name": name, "browser_download_url": url}
+        asset.update(self.dates(file_dates, dated))
         if digest:
             asset["digest"] = "sha256:" + (digest_value or sha(data))
-        assets = [asset]
-        if sums_fmt:
+        assets = [] if no_file else [asset]
+        if sums_fmt and not no_sums:
             sname = sums_fmt.format(v=version)
             surl = f"https://github.com/{repo}/releases/download/{tag}/{sname}"
             text = checksums_body if checksums_body is not None else \
                 f"{sha(b'other')}  other.zip\n{sha(data)}  {name}\n"
             self.serve(surl, text.encode())
-            assets.append({"name": sname, "browser_download_url": surl,
-                           "digest": "sha256:" + sha(text.encode())})
+            sums = {"name": sname, "browser_download_url": surl,
+                    "digest": "sha256:" + sha(text.encode())}
+            sums.update(self.dates(sums_dates, dated))
+            assets.append(sums)
         self.gh.setdefault(repo, []).insert(0, {
             "tag_name": tag, "published_at": None if draft else when,
             "prerelease": prerelease, "draft": draft, "assets": assets})
         return data
+
+    @staticmethod
+    def dates(given, default):
+        if given is None:
+            return {"created_at": default, "updated_at": default}
+        if given == "undated":
+            return {}
+        return {"created_at": given[0], "updated_at": given[1]}
 
     # PyPI
     def py_release(self, project, version, when, yanked=False):
@@ -260,7 +284,7 @@ class ScannerPinsTest(unittest.TestCase):
         return {p.relative_to(self.root).as_posix(): p.read_bytes()
                 for p in self.root.rglob("*") if p.is_file()}
 
-    def run_script(self, *args, uv_fail=False):
+    def run_script(self, *args, uv_fail=False, uv_out=None):
         self.w.write()
         env = {k: v for k, v in os.environ.items()
                if k not in ("GH_TOKEN", "GITHUB_TOKEN")}
@@ -269,6 +293,10 @@ class ScannerPinsTest(unittest.TestCase):
                    PATH=f"{self.bin}{os.pathsep}{os.environ['PATH']}")
         if uv_fail:
             env["FAKE_UV_FAIL"] = "1"
+        if uv_out is not None:
+            out_file = self.fixtures.parent / "uv-out.txt"
+            out_file.write_text(uv_out)
+            env["FAKE_UV_OUT"] = str(out_file)
         r = subprocess.run([sys.executable, "-I",
                             str(self.root / ".github/scripts/scanner-pins.py"),
                             *args], cwd=self.root, env=env,
@@ -752,6 +780,335 @@ class ScannerPinsTest(unittest.TestCase):
         code, out = self.run_script("move", "actionlint")
         self.assert_unchanged_after(before, code, out, 2)
         self.assertNotIn(sha(data), out)
+
+    # ============ release files' own dates (R1 and R3, T136) =============
+    def test_release_file_too_new_skipped(self):
+        # The newest release was published before the cutoff, but a file a
+        # move would read was added or changed after it: the next older
+        # release whose files are all past the wait is the newest.
+        cases = {
+            "file created": dict(file_dates=(TOO_NEW, TOO_NEW)),
+            "file updated": dict(file_dates=(NEWER_OK, CUTOFF_DAY)),
+            "checksums created": dict(sums_dates=(TOO_NEW, TOO_NEW)),
+            "checksums updated": dict(sums_dates=(NEWER_OK, TOO_NEW)),
+        }
+        for name, kw in cases.items():
+            with self.subTest(name):
+                self.setUp()
+                self.w.gh_release("trufflehog", "3.100.0", NEWER_OK)
+                self.w.gh_release("trufflehog", "3.100.1", NEWER_OK, **kw)
+                code, out = self.report()
+                self.assertEqual(code, 1, out)
+                self.assert_line(out, r"^trufflehog: behind: 3\.99\.7 "
+                                      r"\(2026-10-01\); newest past the wait "
+                                      r"3\.100\.0 \(2026-11-20\)$")
+                self.assertNotIn("3.100.1", out)
+
+    def test_newest_lacks_file_couldnt_look(self):
+        cases = {
+            "file": (dict(no_file=True),
+                     r"^trufflehog: couldn't look: 3\.100\.1, the newest "
+                     r"release past the wait, lacks "
+                     r"trufflehog_3\.100\.1_linux_amd64\.tar\.gz$"),
+            "checksums": (dict(no_sums=True),
+                          r"^trufflehog: couldn't look: 3\.100\.1, the newest "
+                          r"release past the wait, lacks "
+                          r"trufflehog_3\.100\.1_checksums\.txt$"),
+        }
+        for name, (kw, pattern) in cases.items():
+            with self.subTest(name):
+                self.setUp()
+                self.w.gh_release("trufflehog", "3.100.1", NEWER_OK, **kw)
+                code, out = self.report()
+                self.assertEqual(code, 2, out)
+                self.assert_line(out, pattern)
+                self.assert_line(out, r"^result: 10 current, 0 behind, 0 held, "
+                                      r"1 couldn't look$")
+
+    def _replace_pin_release(self, tool, version, **kw):
+        """The pinned release again, with its files as kw says."""
+        repo = GH_TOOLS[tool][0]
+        self.w.gh[repo] = [r for r in self.w.gh[repo]
+                           if r["tag_name"] != f"v{version}"]
+        data = self.w.gh_release(tool, version, OLD, **kw)
+        self.set_pin(tool, version, sha(data))
+
+    def test_pin_file_too_new_couldnt_look(self):
+        cases = {
+            "file created": ("gitleaks", "8.30.1",
+                             dict(file_dates=(TOO_NEW, TOO_NEW)),
+                             "gitleaks_8.30.1_linux_x64.tar.gz"),
+            "file updated": ("shellcheck", "0.11.0",
+                             dict(file_dates=(OLD, CUTOFF_DAY)),
+                             "shellcheck-v0.11.0.linux.x86_64.tar.xz"),
+            "checksums": ("actionlint", "1.7.12",
+                          dict(sums_dates=(OLD, TOO_NEW)),
+                          "actionlint_1.7.12_checksums.txt"),
+        }
+        for name, (tool, version, kw, fname) in cases.items():
+            with self.subTest(name):
+                self.setUp()
+                self._replace_pin_release(tool, version, **kw)
+                code, out = self.report()
+                self.assertEqual(code, 2, out)
+                self.assert_line(out, rf"^{tool}: couldn't look: "
+                                      rf"{re.escape(version)} isn't past the "
+                                      rf"wait: {re.escape(fname)} was added or "
+                                      r"changed 2026-12-0\d")
+                self.assert_line(out, r"^result: 10 current, 0 behind, 0 held, "
+                                      r"1 couldn't look$")
+
+    def test_pin_file_missing_or_undated(self):
+        cases = {
+            "missing": (dict(no_file=True),
+                        r"^actionlint: couldn't look: 1\.7\.12 lacks "
+                        r"actionlint_1\.7\.12_linux_amd64\.tar\.gz$"),
+            "undated": (dict(sums_dates="undated"),
+                        r"^actionlint: couldn't look: "
+                        r"actionlint_1\.7\.12_checksums\.txt has no dates on "
+                        r"GitHub$"),
+        }
+        for name, (kw, pattern) in cases.items():
+            with self.subTest(name):
+                self.setUp()
+                self._replace_pin_release("actionlint", "1.7.12", **kw)
+                code, out = self.report()
+                self.assertEqual(code, 2, out)
+                self.assert_line(out, pattern)
+
+    def test_move_named_file_too_new_refused(self):
+        cases = {
+            "file": dict(file_dates=(NEWER_OK, TOO_NEW)),
+            "checksums": dict(sums_dates=(CUTOFF_DAY, CUTOFF_DAY)),
+        }
+        for name, kw in cases.items():
+            with self.subTest(name):
+                self.setUp()
+                self.w.gh_release("gitleaks", "8.30.2", NEWER_OK, **kw)
+                before = self.snapshot()
+                code, out = self.run_script("move", "gitleaks", "8.30.2")
+                self.assert_unchanged_after(before, code, out, 1)
+                self.assert_line(out, r"^refused: gitleaks: 8\.30\.2 isn't past "
+                                      r"the wait: gitleaks_8\.30\.2_\S+ was "
+                                      r"added or changed 2026-12-0\d")
+
+    def test_move_default_skips_file_too_new(self):
+        data = self.w.gh_release("actionlint", "1.7.13", NEWER_OK)
+        self.w.gh_release("actionlint", "1.7.14", NEWER_OK,
+                          file_dates=(TOO_NEW, TOO_NEW))
+        self.w.gh_release("actionlint", "1.7.15", NEWER_OK,
+                          sums_dates=(NEWER_OK, TOO_NEW))
+        code, out = self.run_script("move", "actionlint")
+        self.assertEqual(code, 0, out)
+        self.assert_line(out, r"^moved actionlint: 1\.7\.12 -> 1\.7\.13$")
+        env = (self.root / ".github/scan/tools.env").read_text()
+        self.assertIn(f"ACTIONLINT_SHA256={sha(data)}\n", env)
+
+    def test_move_lacking_file_couldnt(self):
+        cases = {
+            "named, file": (dict(no_file=True), "3.100.1",
+                            r"3\.100\.1 lacks trufflehog_3\.100\.1_linux_amd64"),
+            "named, checksums": (dict(no_sums=True), "3.100.1",
+                                 r"3\.100\.1 lacks trufflehog_3\.100\.1_checksums"),
+            "chosen": (dict(no_file=True), None,
+                       r"3\.100\.1, the newest release past the wait, lacks "
+                       r"trufflehog_3\.100\.1_linux_amd64"),
+        }
+        for name, (kw, version, pattern) in cases.items():
+            with self.subTest(name):
+                self.setUp()
+                self.w.gh_release("trufflehog", "3.100.1", NEWER_OK, **kw)
+                before = self.snapshot()
+                args = ("move", "trufflehog") + ((version,) if version else ())
+                code, out = self.run_script(*args)
+                self.assert_unchanged_after(before, code, out, 2)
+                self.assert_line(out, r"^couldn't: trufflehog: " + pattern)
+
+    # ============ refreshing named dependencies (R3, T135) ===============
+    TXT = ("checkov==1.0.0 \\\n    --hash=sha256:aa\n"
+           "    # via -r .github/scan/requirements/checkov.in\n"
+           "commonmark==0.9.1 \\\n    --hash=sha256:dd\n    # via rich\n"
+           "pygments==2.10.0 \\\n    --hash=sha256:cc\n    # via rich\n"
+           "pywin32==311 ; sys_platform == 'win32' \\\n    --hash=sha256:ff\n"
+           "rich==12.6.0 \\\n    --hash=sha256:bb\n    # via checkov\n"
+           "soupsieve==3.0.4 \\\n    --hash=sha256:ee\n    # via checkov\n")
+
+    def refresh_world(self):
+        (self.root / ".github/scan/requirements/checkov.txt").write_text(
+            self.TXT)
+
+    def uv_args(self):
+        return self.uv_log.read_text().split()
+
+    def test_refresh_one(self):
+        self.refresh_world()
+        new = self.TXT.replace("soupsieve==3.0.4 \\\n    --hash=sha256:ee",
+                               "soupsieve==3.1.0 \\\n    --hash=sha256:e1")
+        in_before = (self.root / ".github/scan/requirements/checkov.in"
+                     ).read_bytes()
+        code, out = self.run_script("move", "checkov", "1.0.0",
+                                    "--refresh", "soupsieve", uv_out=new)
+        self.assertEqual(code, 0, out)
+        self.assert_line(out, r"^moved checkov: 1\.0\.0 -> 1\.0\.0$")
+        self.assert_line(out, r"^  moved soupsieve: 3\.0\.4 -> 3\.1\.0$")
+        self.assertEqual(len(re.findall(r"(?m)^  (moved|added|removed) ",
+                                        out)), 1, out)
+        req = self.root / ".github/scan/requirements"
+        self.assertEqual((req / "checkov.in").read_bytes(), in_before)
+        self.assertEqual((req / "checkov.txt").read_text(), new)
+        args = self.uv_args()
+        self.assertEqual(args[args.index("--upgrade-package") + 1],
+                         "soupsieve")
+        self.assertEqual(args[args.index("--exclude-newer") + 1], CUTOFF)
+        self.assert_line(out, r"compiled with: .*--upgrade-package soupsieve")
+
+    def test_refresh_moves_and_drops_others(self):
+        self.refresh_world()
+        new = (self.TXT
+               .replace("rich==12.6.0", "rich==15.0.0")
+               .replace("pygments==2.10.0", "pygments==2.21.0")
+               .replace("commonmark==0.9.1 \\\n    --hash=sha256:dd\n"
+                        "    # via rich\n", "")
+               + "markdown-it-py==3.0.0 \\\n    --hash=sha256:11\n")
+        code, out = self.run_script("move", "checkov", "1.0.0",
+                                    "--refresh", "rich", uv_out=new)
+        self.assertEqual(code, 0, out)
+        self.assert_line(out, r"^  moved rich: 12\.6\.0 -> 15\.0\.0$")
+        self.assert_line(out, r"^  moved pygments: 2\.10\.0 -> 2\.21\.0$")
+        self.assert_line(out, r"^  removed commonmark: 0\.9\.1$")
+        self.assert_line(out, r"^  added markdown-it-py: 3\.0\.0$")
+        self.assertNotRegex(out, r"(?m)^  \w+ soupsieve")
+
+    def test_refresh_two(self):
+        self.refresh_world()
+        new = (self.TXT.replace("soupsieve==3.0.4", "soupsieve==3.1.0")
+               .replace("pywin32==311", "pywin32==312"))
+        code, out = self.run_script("move", "checkov", "1.0.0",
+                                    "--refresh", "soupsieve",
+                                    "--refresh", "pywin32", uv_out=new)
+        self.assertEqual(code, 0, out)
+        self.assert_line(out, r"^  moved soupsieve: 3\.0\.4 -> 3\.1\.0$")
+        self.assert_line(out, r"^  moved pywin32: 311 -> 312$")
+        args = self.uv_args()
+        named = [args[i + 1] for i, a in enumerate(args)
+                 if a == "--upgrade-package"]
+        self.assertEqual(sorted(named), ["pywin32", "soupsieve"])
+
+    def test_marker_only_changes_listed(self):
+        # A line whose platform markers change while its version stays is
+        # a line of <tool>.txt that changed, as #16's pycparser was: the
+        # move lists it, old and new, and counts it.
+        self.refresh_world()
+        new = (self.TXT
+               .replace("soupsieve==3.0.4", "soupsieve==3.1.0")
+               .replace("pywin32==311 ; sys_platform == 'win32'",
+                        "pywin32==311"))
+        code, out = self.run_script("move", "checkov", "1.0.0",
+                                    "--refresh", "soupsieve", uv_out=new)
+        self.assertEqual(code, 0, out)
+        self.assert_line(out, r"^  lines of checkov\.txt that changed: 2$")
+        self.assert_line(out, r"^  moved soupsieve: 3\.0\.4 -> 3\.1\.0$")
+        self.assert_line(out, r"^  changed pywin32: 311 ; sys_platform == "
+                              r"'win32' -> 311$")
+
+    def test_same_version_lines_markers_listed(self):
+        # Two lines of one package at one version, told apart only by
+        # their markers: losing one is listed, though the set of versions
+        # is the same.
+        old = self.TXT.replace(
+            "pywin32==311 ; sys_platform == 'win32' \\\n    --hash=sha256:ff\n",
+            "pywin32==311 ; sys_platform == 'win32' \\\n    --hash=sha256:ff\n"
+            "pywin32==311 ; sys_platform == 'cygwin' \\\n    --hash=sha256:ff\n")
+        self.assertNotEqual(old, self.TXT)
+        (self.root / ".github/scan/requirements/checkov.txt").write_text(old)
+        new = self.TXT.replace("soupsieve==3.0.4", "soupsieve==3.1.0")
+        code, out = self.run_script("move", "checkov", "1.0.0",
+                                    "--refresh", "soupsieve", uv_out=new)
+        self.assertEqual(code, 0, out)
+        self.assert_line(out, r"^  lines of checkov\.txt that changed: 2$")
+        self.assert_line(out, r"^  changed pywin32: 311 ; sys_platform == "
+                              r"'cygwin', 311 ; sys_platform == 'win32' -> "
+                              r"311 ; sys_platform == 'win32'$")
+
+    def test_hash_only_change_listed(self):
+        # A line whose version and markers stay while its hashes change (a
+        # file uploaded later to the same release) is a line of <tool>.txt
+        # that changed: the move lists it, with how many hashes it gained
+        # and lost, and counts it; it prints no hash.
+        self.refresh_world()
+        new = (self.TXT
+               .replace("soupsieve==3.0.4", "soupsieve==3.1.0")
+               .replace("rich==12.6.0 \\\n    --hash=sha256:bb\n",
+                        "rich==12.6.0 \\\n    --hash=sha256:bb \\\n"
+                        "    --hash=sha256:b2\n"))
+        self.assertIn("sha256:b2", new)
+        code, out = self.run_script("move", "checkov", "1.0.0",
+                                    "--refresh", "soupsieve", uv_out=new)
+        self.assertEqual(code, 0, out)
+        self.assert_line(out, r"^  lines of checkov\.txt that changed: 2$")
+        self.assert_line(out, r"^  rehashed rich: 12\.6\.0 \(1 hash added, "
+                              r"0 removed\)$")
+        self.assertNotIn("sha256:b2", out)
+
+    def test_refresh_refused(self):
+        unchanged = self.TXT
+        partly = self.TXT.replace("soupsieve==3.0.4", "soupsieve==3.1.0")
+        cases = {
+            "not in txt": (("move", "checkov", "1.0.0", "--refresh", "six"),
+                           None, r"^refused: checkov: six isn't pinned in "
+                                 r"\.github/scan/requirements/checkov\.txt; "
+                                 r"nothing changed$", False),
+            "no newer": (("move", "checkov", "1.0.0", "--refresh",
+                          "soupsieve"), unchanged,
+                         r"^refused: checkov: soupsieve stays at 3\.0\.4: no "
+                         r"newer release past the wait, or none the tool's own "
+                         r"requirements allow; nothing changed$", True),
+            # uv leaves a dependency where the tool's own pins hold it,
+            # which looks the same to the script as no newer release.
+            "blocked, one of two": (("move", "checkov", "1.0.0", "--refresh",
+                                     "soupsieve", "--refresh", "rich"),
+                                    partly,
+                                    r"^refused: checkov: rich stays at "
+                                    r"12\.6\.0: ", True),
+            "not python": (("move", "actionlint", "--refresh", "six"), None,
+                           r"^refused: actionlint: --refresh is only for a "
+                           r"Python tool's dependencies; nothing changed$",
+                           False),
+            "tool itself": (("move", "checkov", "--refresh", "checkov"), None,
+                            r"^refused: checkov: checkov is the tool itself, "
+                            r"not a dependency: give its version instead; "
+                            r"nothing changed$", False),
+        }
+        for name, (args, uv_out, pattern, uv_ran) in cases.items():
+            with self.subTest(name):
+                self.setUp()
+                self.refresh_world()
+                before = self.snapshot()
+                code, out = self.run_script(*args, uv_out=uv_out)
+                self.assert_unchanged_after(before, code, out, 1)
+                self.assert_line(out, pattern)
+                self.assertEqual(self.uv_log.exists(), uv_ran)
+
+    def test_refresh_usage(self):
+        for args in (("move", "checkov", "--refresh"),
+                     ("move", "checkov", "1.0.0", "--refresh", "a", "extra"),
+                     ("move", "checkov", "--refresh", "--refresh")):
+            with self.subTest(args):
+                self.setUp()
+                before = self.snapshot()
+                code, out = self.run_script(*args)
+                self.assertEqual(code, 2, out)
+                self.assert_line(out, r"^usage: scanner-pins\.py report$")
+                self.assertEqual(self.snapshot(), before)
+                self.assertFalse(self.uv_log.exists())
+
+    def test_refresh_uv_fails(self):
+        self.refresh_world()
+        before = self.snapshot()
+        code, out = self.run_script("move", "checkov", "1.0.0", "--refresh",
+                                    "soupsieve", uv_fail=True)
+        self.assert_unchanged_after(before, code, out, 2)
+        self.assert_line(out, r"^couldn't: checkov: uv couldn't compile")
 
 
 if __name__ == "__main__":

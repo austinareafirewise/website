@@ -8,6 +8,37 @@ Work from before this file started is in the git history.
 
 ## 2026-12-09
 
+- **Build spec 0006's amendments: refresh a named dependency, and judge
+  a release file by its own dates**
+  ([#38](https://github.com/austinareafirewise/website/pull/38)).
+  `.github/scripts/scanner-pins.py move <tool> [<version>] --refresh
+  <dependency>` (the option repeated for each) now moves a Python
+  scanner's named dependencies to their newest releases past the
+  seven-day wait that the tool's own requirements allow (uv's
+  `--upgrade-package`, with the same cutoff), whether or not the tool's
+  own version changes, so that the fix a closed Dependabot security
+  update carried can be applied; every Python move lists the lines of
+  `<tool>.txt` that changed, added, removed or moved, with old and new
+  versions, or changed in their platform markers or their hashes
+  alone. A name not pinned in `<tool>.txt`, the tool's own name, the
+  option on a pin that isn't a Python tool, and a refresh that leaves its
+  dependency where it was are refused, with nothing changed (spec 0006,
+  R3). For a release on GitHub, the report and `move` now judge the wait
+  by the `created_at` and `updated_at` of the file a move reads, and of
+  its checksums file, as well as the release's `published_at`: a release
+  with such a file too new is passed over for the next older one, or
+  refused when named; the newest release past the wait lacking one of
+  those files is "couldn't look" in the report and "couldn't" in a move;
+  and a pin whose own file is too new, missing or undated is "couldn't
+  look" (R1, R3). `.github/scan/README.md` ("Moving a pin" and
+  "Dependabot's pull requests on these files") says so, and what each
+  replaced (R6). `scripts/tests/test_scanner_pins.py` gains 16 tests (32
+  cases).
+  Spec 0006 stays *approved*: its R7 (T103) is not yet built. CLAUDE.md
+  gains a lesson: `/usr/bin/grep` refuses a bounded repeat over 255.
+  TODO.md gains T142 (whether a move may go to an older release). Closes
+  T135 and T136.
+
 - **Build spec 0008: check a spec as its builder would, name what it
   relies on, list its failure cases, and plan its build**
   ([#37](https://github.com/austinareafirewise/website/pull/37)). A new
