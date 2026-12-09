@@ -1066,6 +1066,43 @@ class CheckClaudeSetupTest(unittest.TestCase):
         settings.unlink()
         self.assertDifference("command place recorded but no longer read: added: ~/shared")
 
+    def test_two_added_folders_shown_alike(self) -> None:
+        # Outside the home folder and the checkout, an added folder is shown
+        # by its last name only: two such folders must not hide each other.
+        first, second = self.f.root / "a" / "shared", self.f.root / "b" / "shared"
+        write(first / ".claude" / "commands" / "x.md", "x\n")
+        write(second / ".claude" / "commands" / "y.md", "y\n")
+        write(self.f.checkout / ".claude" / "settings.json", json.dumps(
+            {"permissions": {"additionalDirectories": [str(first), str(second)]}}))
+        status, output = self.run_check()
+        self.assertEqual(status, 2, output)
+        self.assertIn('two command places are both shown as "added: shared"', output)
+        self.assertNotIn(str(self.f.root), output)
+
+    def test_added_folder_from_a_managed_drop_in(self) -> None:
+        added = self.f.root / "dropped"
+        write(self.f.root / "managed" / "managed-settings.d" / "10-folders.json", json.dumps(
+            {"permissions": {"additionalDirectories": [str(added)]}}))
+        # Not drop-ins, as Claude Code reads them: a hidden file, another kind.
+        write(self.f.root / "managed" / "managed-settings.d" / ".20-hidden.json", json.dumps(
+            {"permissions": {"additionalDirectories": [str(self.f.root / "hidden")]}}))
+        write(self.f.root / "managed" / "managed-settings.d" / "30-notes.txt", "{}")
+        write(added / ".claude" / "commands" / "x.md", "x\n")
+        self.assertDifference("command not recorded: x (added: dropped)")
+        self.f.write_document()
+        text = (self.f.checkout / "docs" / "claude-code-setup.md").read_text()
+        self.assertNotIn("added: hidden", text)
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        self.assertIn("no differences", output)
+
+    def test_managed_drop_in_that_cant_be_parsed(self) -> None:
+        write(self.f.root / "managed" / "managed-settings.d" / "10-folders.json", "{not json")
+        status, output = self.run_check()
+        self.assertEqual(status, 2, output)
+        self.assertIn("can't parse a settings file (10-folders.json)", output)
+        self.assertNotIn(str(self.f.root), output)
+
     def test_typed_command_from_a_place(self) -> None:
         write(self.f.place("user") / "sub" / "x.md", "x\n")
         self.f.write_document()

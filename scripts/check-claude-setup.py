@@ -481,6 +481,27 @@ def repo_skills(context: Context, found: Found) -> None:
     found.repo_skills = {s.parent.name for s in folder.glob("*/SKILL.md")} if folder.is_dir() else set()
 
 
+def managed_drop_ins(context: Context) -> list[Path]:
+    """The managed settings drop-ins, in the order Claude Code 2.1.337 reads them.
+
+    Read in its binary: after `managed-settings.json`, each entry of the
+    managed folder's `managed-settings.d/` that is a file or a link, whose
+    name ends `.json` and doesn't start with `.`, sorted by name; a folder
+    that isn't there (or isn't a folder) holds none.
+    """
+    folder = context.managed / "managed-settings.d"
+    try:
+        entries = list(os.scandir(folder))
+    except (FileNotFoundError, NotADirectoryError):
+        return []
+    except OSError as error:
+        raise CantLook(f"can't list the managed settings drop-ins: {type(error).__name__}") from error
+    names = sorted(entry.name for entry in entries
+                   if (entry.is_file(follow_symlinks=False) or entry.is_symlink())
+                   and entry.name.endswith(".json") and not entry.name.startswith("."))
+    return [folder / name for name in names]
+
+
 def added_directories(context: Context, main: Path) -> list[Path]:
     """The folders `permissions.additionalDirectories` adds, in the settings a session here reads."""
     settings = [
@@ -488,6 +509,7 @@ def added_directories(context: Context, main: Path) -> list[Path]:
         main / ".claude" / "settings.json",
         main / ".claude" / "settings.local.json",
         context.managed / "managed-settings.json",
+        *managed_drop_ins(context),
     ]
     added: list[Path] = []
     for path in settings:
@@ -569,7 +591,10 @@ def commands_in(label: str, folder: Path) -> list[tuple[str, str, Path]]:
 def commands(context: Context, found: Found) -> None:
     for label, folder in command_places(context):
         if label in found.command_places:
-            continue
+            # Two folders shown alike (an added folder outside the home folder
+            # and the checkout is shown by its last name only): one would hide
+            # the other, and naming either in full would print a path.
+            raise CantLook(f"two command places are both shown as \"{label}\"")
         present = folder.exists() or folder.is_symlink()
         if present and not folder.is_dir():
             raise CantLook(f"the {label} commands folder isn't a folder")

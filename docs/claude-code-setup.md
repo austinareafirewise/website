@@ -156,8 +156,13 @@ What the script reads, and what it can't see:
   Support/ClaudeCode` on macOS (`managed`); and that of each folder that
   `permissions.additionalDirectories` adds in the settings a session here
   reads (`~/.claude/settings.json`, the checkout's `.claude/settings.json`
-  and `.claude/settings.local.json`, and the managed
-  `managed-settings.json`), labelled `added: <folder>`. A folder added
+  and `.claude/settings.local.json`, the managed `managed-settings.json`,
+  and after it each managed drop-in: a file or link in the managed
+  folder's `managed-settings.d/` whose name ends `.json` and doesn't start
+  with `.`, in order of name), labelled `added: <folder>`. Two added
+  folders shown alike (one outside the home folder and the checkout is
+  shown by its last name only) are "couldn't look", since one would hide
+  the other and naming either in full would print a path. A folder added
   for one session only (`--add-dir`) can't be known ahead: a command typed
   from one matches nothing recorded. A command is named as Claude Code
   names it: every `.md` file below the place, folders joined with `:`
