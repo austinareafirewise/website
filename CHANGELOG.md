@@ -17,7 +17,8 @@ Work from before this file started is in the git history.
   within 7 days, with no promise of a fix date; and no bounty (T64).
   ADR 0020 decides that a maintainer brings a pull request from a fork
   into the repository, reading it first, so it gets every check and
-  review there and no workflow runs a fork's code, and credits its author
+  review there and no workflow runs a fork's code before a maintainer
+  has read it, and credits its author
   by GitHub username only; running the checks on
   forks' pull requests, `pull_request_target`, and turning such pull
   requests away were weighed and not chosen. Spec 0010 builds that, and

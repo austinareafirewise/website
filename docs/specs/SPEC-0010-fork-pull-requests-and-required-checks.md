@@ -22,10 +22,12 @@
     - The author of a fork's change is credited by their GitHub username
       only, in the new pull request's description and its CHANGELOG.md
       entry. The squash message carries no `Co-authored-by:` line, so no
-      address of theirs, GitHub's or their own, reaches `main`, and
-      `.gitleaks.toml` is unchanged. Their commits are pushed unchanged,
-      so the branch keeps their authorship until it is deleted at the
-      merge. Until this answer the draft credited them with a
+      text we write names an address of theirs, GitHub's or their own,
+      and `.gitleaks.toml` is unchanged. Their commits are pushed
+      unchanged, so they keep their authorship: the name and address git
+      recorded for each commit are already in this repository under the
+      fork's pull request ref, and stay under the new pull request's ref
+      after its branch is deleted at the merge. Until this answer the draft credited them with a
       `Co-authored-by:` line using GitHub's address for them; the
       builder check found that three such lines in one message trip the
       `email-address-list` rule in `.gitleaks.toml` (exit 3; one line
@@ -131,9 +133,17 @@ names.
   description and its CHANGELOG.md entry name the fork's author, or
   authors, by GitHub username. The squash message, written and checked
   as every squash message is (CLAUDE.md, "Ground rules"), has no
-  `Co-authored-by:` line, and nothing anywhere names an author's email
-  address.
-  - *Check:* §2's passage says so. Seen in the repository as the pull
+  `Co-authored-by:` line, and none of these texts we write (the
+  description, the CHANGELOG.md entry and the squash message) names an
+  author's email address. The commits themselves, pushed unchanged
+  (R1), carry the name and address git recorded for them; those are
+  already in this repository under the fork's pull request ref
+  (`refs/pull/<n>/head`), and stay under the new pull request's ref
+  after its branch is deleted (on 2026-12-09, `git ls-remote origin
+  'refs/pull/38/*'` still listed `refs/pull/38/head`, though #38's
+  branch was deleted at its merge).
+  - *Check:* §2's passage says so, both what we write and what the
+    commits carry. Seen in the repository as the pull
     request that builds it leaves it.
 - **R3. Contributors are told.** `README.md`, where it says how changes
   are made, tells anyone offering a change from a fork that a maintainer
@@ -175,7 +185,8 @@ names.
   §2.4's list not found or empty. No ruleset requiring checks on `main` is a difference (1):
   everything §2.4 lists is then listed but not required. Every pull
   request runs it at its start, beside `scripts/check-claude-setup.py`
-  (CLAUDE.md, "Nothing waits outside the repository"). Exit 2 stops the
+  (CLAUDE.md, "Nothing waits outside the repository", and
+  `docs/08-making-changes.md` §2.3, which both describe that start). Exit 2 stops the
   session, which tells the maintainer, before the pull request's own
   work; exit 1 is cleared before that work by the step R4 names, or by
   §2.4 being corrected when it is the list that is wrong, or, on a
@@ -191,7 +202,9 @@ names.
     the lists matching); an API failure, an unexpected answer, and
     §2.4's list missing or empty (2 each, its own message); then the
     script on the maintainer's computer: 0, recorded in the build's
-    description. Seen in the repository as the pull request that builds
+    description; and read CLAUDE.md's "Nothing waits outside the
+    repository" and `docs/08-making-changes.md` §2.3: each names the
+    script beside `scripts/check-claude-setup.py`. Seen in the repository as the pull request that builds
     it leaves it, and in that description.
 
 ## Failure cases
@@ -203,7 +216,9 @@ names.
   description that it changes a check, so its review reads it too.
   Under R1.
   - *Check:* §2's passage names this case and what is done.
-- **F2.** The fork's commits hold a secret or personal data. They are
+- **F2.** The fork's commits hold a secret or personal data in what
+  they change or in their messages (the name and address git records
+  as a commit's author are R2's, not this case's). They are
   already public in the fork and in the pull request's ref here, but
   pushing them to a branch puts them in this repository's branches too.
   The maintainer doesn't push them: the fork's pull request is closed
@@ -221,7 +236,8 @@ names.
   credit. The script says so for that commit (R1), and the description
   and CHANGELOG.md entry say a contributor without a linked GitHub
   account made it, naming no one: the name and address git records for
-  the commit may be personal, and aren't copied. Under R1 and R2.
+  the commit may be personal, and aren't copied into any text we write;
+  the commit itself carries them, as R2 says. Under R1 and R2.
   - *Check:* R1's tests (a commit with no `author.login`); §2's passage
     names this case.
 - **F5.** Two rulesets require checks on `main`, or one targets it by a
@@ -401,10 +417,14 @@ GitHub through `gh api`.
 
 - New: the script R1 names, and the script R5 names, each with tests
   (under `scripts/`, with their tests in `scripts/tests/`).
-- Changed: `docs/08-making-changes.md` §2 (R1, R2, F1, F2, F4) and §2.4
-  (R4); `README.md` (R3); CLAUDE.md "Ground rules" or "Tracking work",
+- Changed: `docs/08-making-changes.md` §2 (R1, R2, F1, F2, F4), §2.3
+  (R5), where the start of every pull request is described beside
+  `scripts/check-claude-setup.py`, and §2.4 (R4, R5), including its
+  opening, which says an organization owner sets the ruleset (a
+  repository admin can, What it relies on); `README.md` (R3); CLAUDE.md "Ground rules" or "Tracking work",
   where the start of every pull request is described (R4, R5); TODO.md (T3 removed; T15's and T31's text, which name T3,
-  checked); CHANGELOG.md; this spec's status line and
+  checked, and T31's "Org owner (ruleset)" need, which a repository
+  admin meets); CHANGELOG.md; this spec's status line and
   `docs/specs/README.md`; ADR 0020's status is set by this spec's own
   pull request.
 - Searched, changed only if they say how a pull request is checked or

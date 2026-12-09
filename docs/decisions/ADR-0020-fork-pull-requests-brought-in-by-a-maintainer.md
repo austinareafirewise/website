@@ -58,7 +58,11 @@ rules"); and opens a pull request from that branch, which names the
 fork's pull request and its author by their GitHub username. That pull
 request gets every check, its spec or scope, review rounds and the
 merge steps like any other, and its CHANGELOG.md entry credits the
-author by username; no address of theirs is copied anywhere. Once it
+author by username; no text we write (the description, the CHANGELOG.md
+entry, the squash message) names an address of theirs. The commits
+themselves, pushed unchanged, carry the name and address git recorded
+for them, which are already in this repository under the fork's pull
+request ref and stay under the new pull request's ref. Once it
 merges, the fork's pull request is closed with a link to the new one.
 Spec 0010 builds this.
 
@@ -86,9 +90,10 @@ Spec 0010 builds this.
 `docs/08-making-changes.md` says how a fork's pull request is handled, and
 `README.md` tells anyone offering a change; no workflow has a
 `pull_request` or `pull_request_target` trigger (`git grep -n -E
-'^[[:space:]]+pull_request(_target)?:|^on:.*pull_request' --
-.github/workflows` exits 1; the word appears there only in comments
-saying there is no such trigger); each pull request brought in names the
+'^[^#]*pull_request' -- .github/workflows` exits 1: no line outside a
+comment names the event, in any form YAML allows; tried on 2026-12-09
+on workflows that name it as a key, as a list item (`- pull_request`)
+and quoted (`"pull_request":`), where it exits 0 and finds each); each pull request brought in names the
 fork's pull request it came from.
 
 ## Pros and Cons of the Options
