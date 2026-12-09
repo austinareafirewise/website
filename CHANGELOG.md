@@ -32,7 +32,13 @@ Work from before this file started is in the git history.
   moves at midnight UTC; `uv pip compile` reads the file it replaces as
   preferences; and MetaCPAN's search API refuses `fields`. The lesson on
   testing a new check on the branch as it will be pushed now says the
-  scans read only the files git tracks.
+  scans read only the files git tracks. The README also says that a move
+  doesn't carry a closed Dependabot security update's fix. T135 added
+  (letting `move` refresh one named dependency within the wait) and T136
+  (judging a GitHub release file's wait by its own dates too), each
+  needing an amendment to spec 0006; and two more lessons: regenerating
+  with uv doesn't apply a closed Dependabot update's fix, and a GitHub
+  release's files have dates of their own.
 - **Specs 0006 and 0007, ADRs 0017 and 0018: keeping the scanners' pins
   current** ([#32](https://github.com/austinareafirewise/website/pull/32)).
   Spec 0006 asks for a report of how far behind each of the scanners' pins
