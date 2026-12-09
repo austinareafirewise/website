@@ -8,6 +8,28 @@ Work from before this file started is in the git history.
 
 ## 2026-12-09
 
+- **Specs 0009 and 0010, ADR 0020, and amendments to specs 0001 and
+  0002: a security policy, fork pull requests, command folders, review
+  wording** ([#NN](https://github.com/austinareafirewise/website/pull/NN)).
+  Spec 0009 sets what `SECURITY.md` will say: report a weakness only
+  through GitHub's private vulnerability reporting, never in public;
+  what is in scope; testing in good faith within limits; a first answer
+  within 7 days, with no promise of a fix date; and no bounty (T64).
+  ADR 0020 decides that a maintainer brings a pull request from a fork
+  into the repository, reading it first, so it gets every check and
+  review there and no workflow runs a fork's code; running the checks on
+  forks' pull requests, `pull_request_target`, and turning such pull
+  requests away were weighed and not chosen. Spec 0010 builds that, and
+  has a check made required added to the ruleset when it is added, with
+  a script comparing the ruleset with `docs/08-making-changes.md` §2.4
+  (T3). Spec 0002 now takes `~/.claude/commands/` and the repository's
+  `.claude/commands/` into the record and its check, like
+  `~/.claude/skills/` (T140). Spec 0001's R7 leaves out extraneous text
+  that wouldn't make a change bigger, rather than calling it a nit, and
+  its R11 no longer says nits are fixed or declined in step 6 (T141).
+  Specs 0009 and 0010 are *draft* and ADR 0020 *proposed* until this
+  merges; nothing is built yet, so no TODO.md item closes.
+
 - **Build spec 0006's amendments: refresh a named dependency, and judge
   a release file by its own dates**
   ([#38](https://github.com/austinareafirewise/website/pull/38)).

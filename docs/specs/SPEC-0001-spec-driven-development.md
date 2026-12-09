@@ -102,6 +102,20 @@
     those rules. This
     spec's status goes back to *approved* when that change merges, and
     to *implemented* when the pull request that builds spec 0008 merges.
+  - 2026-12-09, by the maintainer, in a pull request of specs and ADRs,
+    with review rounds, as R8 asks of a change that alters a requirement
+    (TODO.md, T141): R7's severity rule leaves out extraneous text that
+    wouldn't make the change bigger, rather than calling it a nit, since
+    reviews have left nits out since ADR 0004; and R11 says CLAUDE.md's
+    "One round" has findings fixed or declined in step 6, where it said
+    nits, which step 6 no longer names, and its check looks for the cap
+    and the leaving out of nits in step 4 only, where CLAUDE.md states
+    them; R20's check, likewise, no longer names step 6 or "When to
+    stop" as places the word "nit" is found. By Claude, open to review: the
+    status stays *implemented*, since CLAUDE.md ("Reviewing a spec") and
+    `docs/reviewing/spec-review.md` already say this, so there is nothing
+    left to build; the "Failure cases" and "What it relies on" sections
+    spec 0008 asks of an amendment are added for R7 and R11 as amended.
 
 ## Problem
 
@@ -321,8 +335,10 @@ check: how a reviewer tells it is met.
 
   A missing, ambiguous or contradictory point a builder would act on is
   should-fix or blocking; extraneous text is should-fix when it would make
-  the change bigger, and a nit otherwise. A claim about the repository as
-  it stands is tested, not assumed.
+  the change bigger, and otherwise left out. A claim about the repository
+  as it stands is tested, not assumed. Until 2026-12-09 this said "a nit
+  otherwise", from before ADR 0004 left nits out of every review round
+  (TODO.md, T141).
   - *Check:* CLAUDE.md and the spec brief give this yardstick and
     severity rule.
 - **R8. Approval and changes.** A spec is approved by merging its pull
@@ -391,7 +407,7 @@ check: how a reviewer tells it is met.
   template's additions. A round that reached the cap (reported five
   findings) doesn't count toward CLAUDE.md's stop rule that the count
   "doesn't fall from one round to the next". CLAUDE.md's "One round"
-  says the same where it ranks findings (step 4), has nits fixed or
+  says the same where it ranks findings (step 4), has findings fixed or
   declined (step 6) and records counts by severity (step 7): in code,
   spec and ADR rounds there are no nits, and in a check of facts no cap.
   Spec 0008 adds a fifth template, `docs/reviewing/builder-check.md`, for
@@ -401,9 +417,8 @@ check: how a reviewer tells it is met.
     CLAUDE.md passages and "No code in documents"; the review templates
     state the cap, what counts toward it, the leaving out of nits, our
     severity scale, and what is set aside; the fact-check template states
-    it is uncapped; CLAUDE.md's "One round", steps 4, 6 and 7, state the
-    cap and the leaving out of nits, and "When to stop" the stop-rule
-    exception.
+    it is uncapped; CLAUDE.md's "One round", step 4, states the cap and
+    the leaving out of nits, and "When to stop" the stop-rule exception.
 
 ### SeniorGate
 
@@ -528,9 +543,21 @@ check: how a reviewer tells it is met.
   - *Check:* each named place says so, and a search of the repository for
     "scope and threat model", "reviewer's brief" and "every material
     finding", and of CLAUDE.md for the word "nit" in any case (which
-    catches its review steps 4 and 6 and "nit fixes" under "When to
-    stop", however they are formatted or wrapped), finds nothing out of
-    step.
+    catches its review step 4 and its note of how rounds were run
+    before, however they are formatted or wrapped), finds nothing out of
+    step. Until 2026-12-09 this named step 6 and "nit fixes" under "When
+    to stop" too, which no longer use the word (TODO.md, T141).
+
+## Failure cases
+
+For R7 and R11 as amended on 2026-12-09 (spec 0008, R3); the rest of
+this spec was approved before that section existed.
+
+- **F1.** A reviewer finds extraneous text that wouldn't make the change
+  bigger. It is left out of the round's findings, as a nit would be, and
+  doesn't count toward the cap or the stop rules. Under R7.
+  - *Check:* R7's check covers it: CLAUDE.md ("Reviewing a spec") and
+    `docs/reviewing/spec-review.md` say so.
 
 ## Threat model
 
@@ -568,6 +595,11 @@ a spec now gives.
 - **Copy SeniorGate's skills, pinned, with its review cap, without its
   hooks, gate script or benchmark, with CLAUDE.md taking precedence
   elsewhere** (ADR 0004).
+
+## What it relies on
+
+None, for R7 and R11 as amended on 2026-12-09: both describe this
+repository's own rules and briefs, and rely on nothing outside it.
 
 ## Files and documents affected
 
