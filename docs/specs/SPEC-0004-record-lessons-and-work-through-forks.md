@@ -1,6 +1,6 @@
 # Spec 0004: Record every surprise as a lesson, and do the work in forked agents
 
-- **Status:** implemented
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-08 (TODO.md, T112 during #25,
   T113 during #24)
 - **Decisions** (each with who made it and when):
@@ -49,6 +49,16 @@
     its round ends, rather than each reviewer getting a clone of its own
     (the maintainer, 2026-12-08, before the first review round of that
     change, as Claude recommended).
+  - 2026-12-09, in the pull request of spec 0008 (ADR 0019), with review
+    rounds, as spec 0001's R8 asks of a change that alters requirements
+    (the maintainer, after that pull request's review round 3): R3, R5,
+    R6 and R7 point to spec 0008, whose builder check, run before a
+    spec's first review round, is a fresh subagent like a reviewer: it
+    keeps a fresh subagent, the checkout isn't changed while it reads,
+    it is watched as a reviewer is, and its report ends with a
+    "Lessons" heading. Spec 0008 holds those rules. This spec's status
+    goes back to *approved* when that change merges, and to
+    *implemented* when the pull request that builds spec 0008 merges.
 
 ## Problem
 
@@ -124,7 +134,8 @@ working aids, not records.
   the "Lessons" list beside the "Elsewhere in the repository" list as
   outside a round's cap of five, and says a lesson is a behaviour nobody
   expected, never a finding against the pull request; the brief
-  templates in `docs/reviewing/` and its README follow step 4.
+  templates in `docs/reviewing/` and its README follow step 4. Spec
+  0008's builder-check brief asks for a "Lessons" heading too (its R1).
   - *Check:* CLAUDE.md says so, where it describes agents (R4) and in
     step 4; each of `spec-review.md`, `adr-review.md`, `code-review.md`
     and `fact-check.md` asks for a "Lessons" heading, and the templates
@@ -151,7 +162,8 @@ working aids, not records.
   one else uses, is outside this rule. While a fresh reviewer reads the
   checkout (a review round or a check of facts), no one changes it: no
   commit, no edit to a tracked file, and none of those git commands;
-  files under `.claude/state/`, which git ignores, are outside this. A
+  files under `.claude/state/`, which git ignores, are outside this. The
+  same holds while spec 0008's builder check reads it (its R1). A
   lesson or TODO.md item found
   meanwhile is noted in `.claude/state/session.md` and committed once
   the round ends, as under a fork's hold.
@@ -161,7 +173,9 @@ working aids, not records.
   rounds and checks of facts are not forked, pointing to "Reviewing a pull
   request", step 1, rather than restating its rule, and that reading a
   large third-party copy in full stays with fresh subagents too, where a
-  small, independent context is the point.
+  small, independent context is the point. Spec 0008's builder check,
+  before a spec's first review round, stays with a fresh subagent too
+  (its R1).
   - *Check:* the part says both and points to step 1; step 1 is
     unchanged.
 - **R7. How often to watch, what to show, and when to report.** The
@@ -173,7 +187,8 @@ working aids, not records.
     state file's length in lines and bytes and how long since it last
     wrote, how many scratch files it has made, whether the checkout has
     changed, and whether the pull request's head has moved; never what
-    its state file says ("Keeping state on local disk");
+    its state file says ("Keeping state on local disk"); spec 0008's
+    builder check is watched the same way (its R1);
   - a command: the last lines of its log;
   - CI: each check's result as it finishes.
 
@@ -256,6 +271,10 @@ creates.
 - `CHANGELOG.md`: the building pull request's entry.
 - `docs/specs/README.md`, `docs/decisions/README.md`: this spec and ADR
   0007, and their status.
+- Later, in the pull request of spec 0008: R3, R5, R6 and R7 point to
+  it, with a later decision, and this spec's status goes back to
+  *approved* (and to *implemented* when the pull request that builds
+  spec 0008 merges).
 - Outside the repository: the auto-memory notes that hold these rules
   today are working aids (CLAUDE.md, "Claude Code sessions") and are left
   as they are.

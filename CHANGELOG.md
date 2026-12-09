@@ -8,6 +8,35 @@ Work from before this file started is in the git history.
 
 ## 2026-12-09
 
+- **Spec 0008 and ADR 0019: check a spec as its builder would, name what
+  it relies on, list its failure cases, and plan its build**
+  ([#36](https://github.com/austinareafirewise/website/pull/36)). Spec
+  0008 sets six rules for the pull request that builds it, and from its
+  merge: a builder check, by a fresh subagent from a new brief, of every
+  new spec and every amendment that adds or alters a requirement, before
+  review round 1, its questions sorted into answered, the author's call
+  and the maintainer's (R1); a section of the spec template naming each
+  behaviour or format of another party's tool a requirement relies on,
+  with its evidence (R2); a section listing the failure cases the author
+  expects, each with its check (R3); a plan, in the work's local state
+  file, giving each requirement and failure case its files and its check
+  before the build starts (R4); every document that describes writing,
+  reviewing or building a spec brought into step (R5); and, before the
+  builder check, a search of every other spec and ADR for the rules a
+  spec pull request sets or changes, each spec that would disagree
+  pointing to it in the same pull request, the searches listed in the
+  description and in each reviewer's brief (R6). ADR 0019 records why
+  the builder check was chosen, and what it adds to ADRs 0002, 0004,
+  0007 and 0015. Specs 0001 (R3, R6, R10, R11), 0004 (R3, R5, R6, R7)
+  and 0005 (R5) now point to spec 0008 where it changes what they say,
+  so all three are *approved* again until spec 0008 is built. Closes
+  none: T139 waits for the build. T141 added (spec 0001's R7 still
+  speaks of nits). Lessons recorded: the desktop app keeps a plugin in
+  a folder named by an id, not by the plugin's name; a new or changed
+  spec can change what other specs and ADRs say; search for the files a
+  rule touches, and record the searches; build a file's new text before
+  opening it for writing.
+
 - **Amend specs 0006 and 0002: dependency refresh, release file dates,
   typed skills, Claude Code's version**
   ([#35](https://github.com/austinareafirewise/website/pull/35)). Spec

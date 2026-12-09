@@ -27,3 +27,4 @@ an accepted one is never rewritten, only superseded. A new ADR starts from
 | [0016](ADR-0016-infrastructure-as-cloudformation.md) | Describe the site's AWS infrastructure as CloudFormation templates, rather than CDK or Terraform | accepted |
 | [0017](ADR-0017-scanner-pins-by-report-and-script.md) | Keep the scanners' pins current with a scheduled report and a script that moves them, not Dependabot | accepted |
 | [0018](ADR-0018-keep-scanners-own-dependency-pins.md) | Keep each scanner's own dependency pins, and dismiss with a recorded reason the alerts our scans don't reach | accepted |
+| [0019](ADR-0019-check-specs-as-their-builder.md) | Check each draft spec once, as its builder would, before its first review round | accepted |

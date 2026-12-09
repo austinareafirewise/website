@@ -1116,6 +1116,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   `/usr/bin/grep`, whose `-Z` decompresses. So a search tried at the
   prompt can behave differently in a script: when a result depends on
   grep, try it as the script will run it.
+- **Build a file's new text before opening it for writing.** Python's
+  `open(path, 'w')` empties the file as it opens it, so a script written
+  `open(p, 'w').write(s[:m.start()] + …)` emptied CLAUDE.md when its
+  search found nothing and `m.start()` failed, and the empty file was
+  then committed (#36, 2026-12-09; caught before the push and undone).
+  Compute the whole new text, check it (that the search matched, that it
+  isn't much shorter), and only then open the file.
 - Closing a Dependabot security update and regenerating with `uv pip
   compile -o <file>` doesn't apply its fix: uv keeps the old version as a
   preference unless the tool's own requirements move it. With
@@ -1600,3 +1607,33 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   session lists it among its skills
   (`claude-md-management:revise-claude-md`); `check-claude-setup.py`
   finds skills only by `skills/*/SKILL.md`, so it never sees one.
+- **The desktop app keeps a plugin under a folder named by an id.**
+  Its plugins sit in `rpm/plugin_<id>/` under
+  `~/Library/Application Support/Claude/local-agent-mode-sessions/`, not
+  in a folder named after the plugin, so a path search for the plugin's
+  name (`find … -path '*superpowers*'`) finds only paths in which the
+  name appears, and everything under them: on 2026-12-09, in superpowers
+  7.0.2, two skill folders, a test folder, a docs folder, an image and
+  two other tools' plugin files, and not `skills/brainstorming/`. Search for a file the plugin is known to hold, or
+  read each `plugin_<id>/.claude-plugin/plugin.json` for its name.
+- **A new or changed spec can change what other specs and ADRs say.**
+  Spec 0008 changed how specs are written, reviewed and built, and
+  rounds 1 and 3 of #36 each found an approved or implemented spec still
+  stating the old rule (spec 0001's R3, R11 and R6; spec 0004's R6),
+  which a sweep then found more of (spec 0001's R10; spec 0004's R3, R5
+  and R7) and three accepted ADRs it adds to (0004, 0007, 0015). So
+  whenever a spec or ADR is added or changed, search every other spec
+  and ADR, lines joined, for each rule it sets or changes, before its
+  first review round: a spec that would disagree gets a pointer in the
+  same pull request, and an accepted ADR, which isn't rewritten, is
+  named as one the new ADR adds to or supersedes. The maintainer asked
+  for this on 2026-12-09.
+- **Search for the files a rule touches, and record the searches.** The
+  sweep for the rules spec 0008 changes (#36, round 3) brought spec
+  0001's R10 into line, which says what a build's description gives, yet
+  missed spec 0005's R5, which says what
+  `.github/pull_request_template.md` gives, in other words; round 6
+  found it. The sweep's record named the topics it covered but not the
+  searches it ran, so the miss couldn't be traced. Search too for each
+  file the change affects, by name, read every passage that names one,
+  and record each search and what it found.
