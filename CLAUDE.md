@@ -1604,9 +1604,10 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   Its plugins sit in `rpm/plugin_<id>/` under
   `~/Library/Application Support/Claude/local-agent-mode-sessions/`, not
   in a folder named after the plugin, so a path search for the plugin's
-  name (`find … -path '*superpowers*'`) finds only files whose own names
-  hold it (on 2026-12-09, two of superpowers 7.0.2's skills, and missed
-  `brainstorming/`). Search for a file the plugin is known to hold, or
+  name (`find … -path '*superpowers*'`) finds only paths in which the
+  name appears, and everything under them: on 2026-12-09, in superpowers
+  7.0.2, two skill folders, a test folder, a docs folder, an image and
+  two other tools' plugin files, and not `skills/brainstorming/`. Search for a file the plugin is known to hold, or
   read each `plugin_<id>/.claude-plugin/plugin.json` for its name.
 - **A new or changed spec can change what other specs and ADRs say.**
   Spec 0008 changed how specs are written, reviewed and built, and
