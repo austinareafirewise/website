@@ -20,13 +20,16 @@ Work from before this file started is in the git history.
   evidence (R2); a section listing the failure cases the author expects,
   each with its check (R3); and a plan, in the work's local state file,
   giving each requirement and failure case its files and its check
-  before the build starts (R4). ADR 0019 records why the builder check
-  was chosen. Specs 0001 (R3, R6, R10, R11) and 0004 (R3, R5, R6, R7)
+  before the build starts (R4); and, before the builder check, a search
+  of every other spec and ADR for the rules a spec pull request sets or
+  changes, each spec that would disagree pointing to it in the same pull
+  request (R6). ADR 0019 records why the builder check was chosen. Specs 0001 (R3, R6, R10, R11) and 0004 (R3, R5, R6, R7)
   now point to spec 0008 where it changes what they say, so both are
   *approved* again until spec 0008 is built. Closes none: T139 waits
   for the build. T141 added (spec 0001's R7 still speaks of nits).
   Lesson recorded: the desktop app keeps a plugin in a folder named by
-  an id, not by the plugin's name.
+  an id, not by the plugin's name; a new or changed spec can change what
+  other specs and ADRs say.
 
 - **Amend specs 0006 and 0002: dependency refresh, release file dates,
   typed skills, Claude Code's version**
