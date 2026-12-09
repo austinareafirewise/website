@@ -1621,10 +1621,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   same pull request, and an accepted ADR, which isn't rewritten, is
   named as one the new ADR adds to or supersedes. The maintainer asked
   for this on 2026-12-09.
-- **Search for the files a rule touches, not only its words.** A sweep
-  of the other specs for the rules spec 0008 changes, searched by the
-  rules' words ("builder check", "brief", "evidence"), missed spec
-  0005's R5, which describes what `.github/pull_request_template.md`
-  gives in other words; round 6 of #36 found it. Search too for each
-  file the change affects, by name, and read every passage that names
-  one.
+- **Search for the files a rule touches, and record the searches.** The
+  sweep for the rules spec 0008 changes (#36, round 3) brought spec
+  0001's R10 into line, which says what a build's description gives, yet
+  missed spec 0005's R5, which says what
+  `.github/pull_request_template.md` gives, in other words; round 6
+  found it. The sweep's record named the topics it covered but not the
+  searches it ran, so the miss couldn't be traced. Search too for each
+  file the change affects, by name, read every passage that names one,
+  and record each search and what it found.
