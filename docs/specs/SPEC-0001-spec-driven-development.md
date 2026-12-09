@@ -299,8 +299,9 @@ check: how a reviewer tells it is met.
   settle, as its own call marked in the spec's Decisions and open to
   review, a question the check raises that a sensible builder could
   settle without changing what gets built; every other open question
-  is still the maintainer's (its R1). Before that check, the author
-  searches every other spec and ADR for the rules the draft sets or
+  is still the maintainer's (its R1). Before the first round, and
+  before that check where there is one, the author searches every other
+  spec and ADR for the rules the draft sets or
   changes, and brings each that would disagree into line in the same
   pull request (spec 0008, R6).
   - *Check:* CLAUDE.md states it.

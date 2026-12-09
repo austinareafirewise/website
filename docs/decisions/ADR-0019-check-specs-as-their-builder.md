@@ -82,9 +82,9 @@ rounds, a check with no cap, as it isn't a round.
 ### Confirmation
 
 `docs/reviewing/builder-check.md` exists, and CLAUDE.md, "Specifying a
-change", names the check; each spec pull request's review log records the
-builder check above round 1; each spec's Decisions marks the author's
-calls as Claude's.
+change", names the check; each spec pull request that spec 0008's R1
+covers records the builder check in its review log, above round 1; each
+spec's Decisions marks the author's calls as Claude's.
 
 ## Pros and Cons of the Options
 

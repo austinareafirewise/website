@@ -139,7 +139,8 @@ ADR 0019 weighs adopting the builder check.
   has a planned check (a test or command with the result that means a
   pass, or what to read and what it must say), so none is found unchecked
   at the end.
-- **G5.** Before review round 1, every other spec and ADR that a new or
+- **G5.** Before review round 1 (and before the builder check, where
+  there is one), every other spec and ADR that a new or
   changed spec or ADR would contradict is found and brought into line,
   so review doesn't find such disagreements one round at a time.
 
@@ -179,6 +180,8 @@ check: how a reviewer tells it is met, and when it can be seen.
   work" asks of every agent's report; a lesson there is recorded as any
   agent's is.
   - It applies to spec pull requests opened after the pull request that builds this spec merges.
+    A spec pull request, here and in R2 to R6, is any pull request of
+    specs and ADRs (CLAUDE.md, "Approval and changes").
   - It runs once the draft is committed and its pull request is open, and
     reads the branch pinned to that head commit. A pull request with
     several specs, or amendments, gets one builder check for each.
@@ -209,7 +212,9 @@ check: how a reviewer tells it is met, and when it can be seen.
     toward the five rounds or the other stop rules of "When to stop", and
     runs once. It doesn't run for a correction, a status change, a change
     that only corrects wording or facts or adds held-back details, a spec
-    owed by an urgent fix, or a spec merged as *withdrawn*.
+    owed by an urgent fix, a spec merged as *withdrawn*, or a pointer
+    added to another spec under R6, which the builder check of the spec
+    that caused it covers.
   - It is recorded in the pull request description's review log, above
     round 1: how many questions in each of the three, and that the
     maintainer's were answered. Its questions aren't given to any
@@ -291,13 +296,14 @@ check: how a reviewer tells it is met, and when it can be seen.
   check: a test or command with the result that means a pass, or what to
   read and what it must say. A failure case whose check is a
   requirement's still has a row, which points to that requirement's. The
-  author then checks by hand that every one of those IDs in the spec has
-  a row, and records the result in the
-  plan; a missing row is added before building. For any requirement the
-  spec's "Failure cases" section doesn't cover (in a spec with no such
-  section, every requirement; in an amended one, those the amendment
-  left alone), the plan has a row of its own for each failure case the
-  spec's requirements and Test plan name. The plan is updated when the
+  For any requirement the spec's "Failure cases" section doesn't cover
+  (in a spec with no such section, every requirement; in an amended one,
+  those the amendment left alone), the plan first lists the failure
+  cases the spec's requirements and Test plan name for it, each to get a
+  row of its own. The author then checks by hand that every one of those
+  IDs in the spec, and every failure case so listed, has a row, and
+  records the result in the plan; a missing row is added before
+  building. The plan is updated when the
   build changes it, and the description's evidence list (spec 0001, R10)
   is drawn from it: it names each requirement ID and each failure case
   the pull request builds, by its ID where it has one, with the evidence
@@ -331,23 +337,28 @@ check: how a reviewer tells it is met, and when it can be seen.
     changed. Seen in the repository as the pull request that builds this
     spec leaves it.
 - **R6. Other specs and ADRs in step.** Whenever a spec pull request adds
-  or changes a spec or an ADR, the author, before its builder check (R1),
-  searches every other spec and every ADR, with lines joined, for each
+  or changes a spec or an ADR, the author, before review round 1, and
+  before the builder check (R1) where there is one, searches every other spec and every ADR, with lines joined, for each
   rule the new or changed text sets or changes. A spec that would
   disagree once the change is built is brought into line in the same
   pull request, with a pointer to where the rule is now set, a later
   decision and its status as spec 0001, R2, sets it (as specs 0001 and 0004
-  were in #36). An accepted ADR isn't rewritten (spec 0001, R17): the
+  were in #36). Such a pointer is covered by the builder check and review
+  of the pull request that caused it: it gets no builder check of its
+  own (R1), and adds neither of R2's and R3's sections to the spec it
+  points from. An accepted ADR isn't rewritten (spec 0001, R17): the
   new spec or ADR names it as one it adds to or supersedes. The pull
   request's description lists the searches run, each place found, and
   what was done with it, including places judged to agree. The
-  spec-review brief asks each reviewer to check that the search was done
+  spec-review brief, and the ADR-review brief for an ADR in a pull
+  request of its own, ask each reviewer to check that the search was done
   and its list is complete; a disagreement it missed is a
   *contradictory* finding, as today (spec 0001, R7).
   - It applies from the same point as R1.
   - *Check:* CLAUDE.md ("Specifying a change", under "Writing one" and
     "Approval and changes"; "Recording decisions") states it;
-    `docs/reviewing/spec-review.md` asks for the check;
+    `docs/reviewing/spec-review.md` and `docs/reviewing/adr-review.md` ask
+    for the check;
     `.github/pull_request_template.md` has a comment asking a spec pull
     request for the list; `docs/08-making-changes.md`'s account of how a
     spec is written names the step. Seen in the repository as the pull
@@ -432,7 +443,8 @@ By the pull request that builds this spec:
   fact and leaves Claude's calls open (R1); and the check of the search
   of other specs and ADRs (R6).
 - `docs/reviewing/adr-review.md`: its "Given as fact" section, as
-  spec-review.md's (R1).
+  spec-review.md's (R1), and the check of the search of other specs and
+  ADRs, for an ADR in a pull request of its own (R6).
 - `docs/reviewing/code-review.md` and `docs/reviewing/fact-check.md`:
   reading named samples (R2).
 - `docs/specs/TEMPLATE.md`: the two new sections (R2, R3).
