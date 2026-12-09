@@ -31,6 +31,14 @@
       `email-address-list` rule in `.gitleaks.toml` (exit 3; one line
       doesn't).
     - R5's script, comparing the ruleset with §2.4, is kept.
+    - Whether a squash merge adds an author's address (F8) is settled
+      by a test before the rest of the build: a squash merge, with our
+      own subject and message, of a pull request whose commits are by a
+      second account, in a throwaway repository. If GitHub adds an
+      address to the message or takes the squash commit's author from
+      those commits, the build stops, and a step before the merge is
+      settled in an amendment of this spec, through a pull request of
+      specs and ADRs.
   - By Claude, 2026-12-09, open to review, answering the same builder
     check:
     - R1's script takes the fork's pull request number, the head commit
@@ -222,15 +230,19 @@ names.
   message, or records an author's address as the squash commit's author,
   when the pull request's commits are by another account, which would
   put that address on `main` though R2 adds none. Its documentation
-  doesn't settle either (What it relies on), so whether a step before
-  the merge is needed, and which, is the maintainer's question, asked
-  before this spec is approved. Whatever the answer, after the merge
+  doesn't settle either (What it relies on), so the build's first step
+  is the maintainer's test (see the decisions): if GitHub adds an
+  address, the build stops until an amendment sets a step before the
+  merge. Whatever the test shows, after the merge
   the recorded message and author are compared with the ones checked,
   as after every merge (CLAUDE.md, "Ground rules"); a difference is one
   the maintainer is told of at once, and `main`'s history is rewritten,
   if at all, by a person. Under R2.
-  - *Check:* §2's passage names this case and the step the maintainer's
-    answer sets, and points to the comparison rather than restating it.
+  - *Check:* the test's result, with the repository's recorded squash
+    commit (message, author and committer, any email shown masked), is
+    in the build's state file before any other commit of the build, and
+    the build's description quotes it; §2's passage names this case and
+    points to the comparison rather than restating it.
 
 ## Threat model
 
@@ -315,7 +327,8 @@ GitHub through `gh api`.
   (`github/rest-api-description` at commit 9fa2dcfc65) calls the merge's
   `commit_message` "Extra detail to append to automatic commit
   message". Neither is settled for a pull request whose commits are by
-  another account: that is the maintainer's question (F8).
+  another account: the build's first step settles it by a test (F8,
+  and the decisions).
 - **The rules GitHub applies to a branch.** R5 relies on `GET
   repos/<owner>/<repo>/rules/branches/main` giving every active rule
   that applies to `main`, from every ruleset, each
