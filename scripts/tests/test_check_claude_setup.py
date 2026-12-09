@@ -53,10 +53,10 @@ def typed_entry(name: str, shape: str = "skill", **extra: object) -> dict:
 
     "own" is the shape of the maintainer's sample of 2026-12-08 (`/model`,
     Claude Code 2.1.335); "skill" that of the samples of 2026-12-09 (a
-    plugin's skill and a plugin's command, 2.1.337); "list" the second
-    shape with the content as a list of text blocks.
+    plugin's skill and a plugin's command, 2.1.337); "list" and
+    "own-list" those shapes with the content as a list of text blocks.
     """
-    if shape == "own":
+    if shape in ("own", "own-list"):
         content: object = (f"<command-name>/{name}</command-name>\n            "
                            f"<command-message>{name}</command-message>\n            "
                            "<command-args>x</command-args>")
@@ -64,6 +64,8 @@ def typed_entry(name: str, shape: str = "skill", **extra: object) -> dict:
         content = f"<command-message>{name}</command-message>\n<command-name>/{name}</command-name>"
         if shape == "list":
             content = [{"type": "text", "text": content}]
+    if shape == "own-list":
+        content = [{"type": "text", "text": content}]
     return {"type": "user", "message": {"role": "user", "content": content}, **extra}
 
 
@@ -961,7 +963,7 @@ class CheckClaudeSetupTest(unittest.TestCase):
         self.assertDifference("typed name matches 2 skills: /claude-api (claude-api (bundled), claude-api (installed))")
 
     def test_typed_entries_of_both_shapes_are_read(self) -> None:
-        for shape in ("own", "skill", "list"):
+        for shape in ("own", "skill", "list", "own-list"):
             with self.subTest(shape=shape):
                 self.type_names(typed_entry("hooked:guide", shape))
                 self.assertDifference("used but not recorded: skill hooked:guide")
