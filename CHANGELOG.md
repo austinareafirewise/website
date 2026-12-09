@@ -8,6 +8,21 @@ Work from before this file started is in the git history.
 
 ## 2026-12-09
 
+- **Spec 0008 and ADR 0019: check a spec as its builder would, name what
+  it relies on, list its failure cases, and plan its build**
+  ([#NN](https://github.com/austinareafirewise/website/pull/NN)). Spec
+  0008 sets four rules for the pull request that builds it: a builder
+  check, by a fresh subagent from a new brief, of every new spec and every
+  amendment that adds or alters a requirement, before review round 1,
+  its questions sorted into answered, the author's call and the
+  maintainer's (R1); a section of the spec template naming each behaviour
+  or format of another party's tool a requirement relies on, with its
+  evidence (R2); a section listing the failure cases the author expects,
+  each with its check (R3); and a plan, in the work's local state file,
+  mapping each requirement to its files, test and command before the
+  build starts (R4). ADR 0019 records why the builder check was chosen.
+  Closes none: T139 waits for the build.
+
 - **Amend specs 0006 and 0002: dependency refresh, release file dates,
   typed skills, Claude Code's version**
   ([#35](https://github.com/austinareafirewise/website/pull/35)). Spec
