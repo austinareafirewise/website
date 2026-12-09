@@ -168,11 +168,12 @@ names.
   required checks one name per line, under a heading of its own. A
   read-only script reads the required status checks GitHub applies to
   `main`, from every ruleset at once (`GET
-  repos/<owner>/<repo>/rules/branches/main`), and the branch's classic
+  repos/<owner>/<repo>/rules/branches/main`, every page of it), and the branch's classic
   protection, and the list in §2.4, and compares the names as sets, both
   ways. A difference is: a check required but not listed, or listed but
   not required; a name listed twice in §2.4; a required check whose app
-  isn't GitHub Actions (`integration_id` other than 15368); and any
+  isn't GitHub Actions (`integration_id` other than 15368, or none,
+  which lets any source meet the check); and any
   check classic protection requires, which §2.4 doesn't record. It exits
   0 only when it has read all three and found none; 1 with each
   difference named when it finds one; and 2, with its own message, when
@@ -196,7 +197,9 @@ names.
     `gh`, no network): matching lists, in a different order (0); a check
     required and not listed, and one listed and not required (1 each,
     naming it); a name listed twice (1); a check required from another
-    app (1); a check classic protection requires (1); no required checks
+    app (1); a required check with no `integration_id` (1); the
+    status-check rule on the second page of the rules (read: 0 when it
+    matches); a check classic protection requires (1); no required checks
     on `main` (1); classic protection's 404 "Branch not protected", and
     classic protection without `required_status_checks` (0 each, with
     the lists matching); an API failure, an unexpected answer, and
@@ -376,9 +379,13 @@ GitHub through `gh api`.
   and the decisions).
 - **The rules GitHub applies to a branch.** R5 relies on `GET
   repos/<owner>/<repo>/rules/branches/main` giving every active rule
-  that applies to `main`, from every ruleset, each
-  `required_status_checks` rule listing its checks with `context` and
-  `integration_id`. Evidence, 2026-12-09: run with `gh` on this
+  that applies to `main`, from every ruleset, across its pages, each
+  `required_status_checks` rule listing its checks by `context`, with
+  an `integration_id` only when the check is tied to one app. Evidence,
+  2026-12-09: GitHub's REST description (`github/rest-api-description`
+  at commit 9fa2dcfc65) gives the operation `per-page` (default 30) and
+  `page` parameters, and its status-check schema requires only
+  `context`, calling `integration_id` "optional"; run with `gh` on this
   repository, it gave one such rule, from ruleset 28977416, with the ten
   §2.4 names, each with `integration_id` 15368, GitHub Actions'.
 - **Classic branch protection.** R5 relies on `GET
