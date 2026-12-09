@@ -15,6 +15,28 @@
     round, from a draft of the brief R1 asks for, kept under
     `.claude/state/` until the pull request that builds this spec adds it
     (the maintainer, 2026-12-09).
+  - After the builder check of this spec's draft (the maintainer,
+    2026-12-09):
+    - an amendment's builder check reads the whole spec but asks only
+      about the requirements the amendment adds or alters and what they
+      depend on; approved text it doesn't touch isn't reopened (R1);
+    - an amendment to any spec, one approved before this spec included,
+      adds the two new template sections, filled in for the requirements
+      it adds or alters; the rest of the spec isn't revisited (R2, R3);
+    - a sample given as evidence is kept masked, in the work's local
+      state, where the spec names it and a reviewer's brief lets the
+      reviewer read it; it is never pushed (R2);
+    - every build pull request opened after this spec is built writes the
+      plan, whatever the age of the spec it builds (R4).
+  - The author's calls after that builder check, each open to review
+    (Claude, 2026-12-09): failure cases are numbered F1, F2 and so on, and
+    each has a plan row, which may point to the requirement whose check
+    covers it (R3, R4); the builder check runs once the draft is
+    committed and its pull request is open, pinned to the head commit
+    (R1); a pull request with several specs gets one builder check for
+    each, given the ADRs proposed beside it as well as the accepted ones
+    it names (R1); and the builder check of a spec about a weakness that
+    isn't fixed reads its details file, as its reviewers do (R1).
   - The author's calls, each open to review (R1): where the template's two
     new sections go (R2, R3); that the builder check runs after the draft
     is written and before the maintainer is asked its open questions, so
@@ -85,7 +107,9 @@ ADR 0019 weighs adopting the builder check.
   skills as our rules (ADR 0019 weighs this; CLAUDE.md, "Claude Code
   sessions", keeps any skill as guidance at most).
 - Going back over specs already approved or implemented: their missing
-  sections aren't filled in, and their builds aren't re-planned.
+  sections aren't filled in except where an amendment adds or alters a
+  requirement (R2, R3), and a build pull request already open when this
+  spec is built isn't re-planned (R4).
 - A builder check for a pull request without a spec (its scope statement),
   for an ADR on its own, or for code.
 - Automating any of this in GitHub Actions (TODO.md, T15, automates review
@@ -106,11 +130,20 @@ check: how a reviewer tells it is met, and when it can be seen.
   would have to guess and a wrong guess would matter: for each, the
   spec's line, the question, and what the answer would change, ranked by
   importance; or that nothing important is left.
+  - It runs once the draft is committed and its pull request is open, and
+    reads the branch pinned to that head commit. A pull request with
+    several specs, or amendments, gets one builder check for each.
+  - For an amendment, it reads the whole spec but asks only about the
+    requirements the amendment adds or alters and what they depend on;
+    approved text the amendment doesn't touch isn't reopened. Its brief
+    names the requirements the amendment adds or alters.
   - Its brief gives it the draft, the template, CLAUDE.md, TODO.md, the
-    accepted ADRs the draft names and the files it changes, and nothing of
-    the author's: not the work's state files, the conversation or the
-    author's notes. It reads the checkout under the same rules as a
-    reviewer (CLAUDE.md, "Dividing the work": no one changes the checkout
+    accepted ADRs the draft names, the ADRs proposed in the same pull
+    request, the files it changes, and, for a spec about a weakness that
+    isn't fixed, the details file its reviewers read (spec 0001, R5); and
+    nothing of the author's: not the work's other state files, the
+    conversation or the author's notes. It reads the checkout under the
+    same rules as a reviewer (CLAUDE.md, "Dividing the work": no one changes the checkout
     while it reads, and the main session watches it as it watches a
     reviewer), and writes only its own state file, which the author doesn't
     read.
@@ -132,7 +165,9 @@ check: how a reviewer tells it is met, and when it can be seen.
     round 1: how many questions in each of the three, and that the
     maintainer's were answered. Its questions aren't given to any
     reviewer.
-  - *Check:* `docs/reviewing/builder-check.md` exists and holds the above;
+  - *Check:* `docs/reviewing/builder-check.md` exists and holds the above,
+    with a place for an amendment's requirements, the proposed ADRs and
+    the details file;
     CLAUDE.md ("Specifying a change", "Dividing the work") and
     `docs/reviewing/README.md` state when it runs and how its result is
     sorted and recorded; `.github/pull_request_template.md`'s review log
@@ -145,23 +180,38 @@ check: how a reviewer tells it is met, and when it can be seen.
   repository (a tool, a service, Claude Code, GitHub, AWS) that a
   requirement relies on: the thing and its version, what the requirement
   relies on it doing, the requirements that rely on it, and the evidence
-  with its date: a sample (where it is kept, with no personal data in the
-  repository), its source read at a named version (file and version or
-  commit), or a run (the command, the version, and its result). "None."
-  where nothing is relied on. A reliance without evidence is an open
+  with its date: a sample, its source read at a named version (file and
+  version or commit), or a run (the command, the version, and its
+  result). "None." where nothing is relied on. A sample is kept masked
+  (no personal data, as the setup check masks its output) in
+  `.claude/state/<work>/samples/`, which git ignores, so it is never
+  pushed; the spec names the file. The builder-check brief (R1) and each
+  reviewer's brief (`docs/reviewing/spec-review.md`, `code-review.md` and
+  `fact-check.md`) let the agent read the samples the spec names, besides
+  its own state file and the details file. A reliance without evidence is an open
   question before review round 1, not a requirement. The spec-review brief
   (`docs/reviewing/spec-review.md`) asks each reviewer to check that every
   such reliance in the spec is listed, and that each listed one's evidence
   shows what the spec says; one missing, or not shown, is a *missing*
   finding.
+  - An amendment to any spec, one approved before this spec included,
+    adds this section and R3's, filled in for the requirements it adds or
+    alters; the rest of the spec isn't revisited. The spec-review brief's
+    layout check (every template section present, one left out is
+    *missing*) applies to a spec written after this one, and to an
+    amendment's two sections for what it adds or alters.
   - *Check:* the template has the section, in that place, with its
-    guidance; the spec-review brief asks for the check. Seen in the
-    repository as the pull request that builds this spec leaves it.
+    guidance, including where samples are kept; the spec-review brief
+    asks for the check and states how its layout check applies to an
+    amendment; the builder-check brief and the three reviewer briefs let
+    the agent read the named samples. Seen in the repository as the pull request that builds this
+    spec leaves it.
 - **R3. The failure cases the author expects.** `docs/specs/TEMPLATE.md`
   gains a section, "Failure cases", after Requirements, listing each case
   the author expects a builder to meet where something goes wrong or
   differs from the usual (a missing file, an input of another shape, a
-  tool that fails, an empty result): what must happen, the requirement it
+  tool that fails, an empty result), each numbered F1, F2 and so on, so
+  later pull requests and the plan (R4) can cite it: what must happen, the requirement it
   falls under, and its acceptance check, or the requirement whose check
   covers it. "None.", with the reason, where no case applies. The
   spec-review brief asks each reviewer to judge the list complete against
@@ -169,18 +219,23 @@ check: how a reviewer tells it is met, and when it can be seen.
   that isn't listed, or one listed without a check, is a *missing*
   finding.
   - *Check:* the template has the section, in that place, with its
-    guidance; the spec-review brief asks for the judgement. Seen in the
-    repository as the pull request that builds this spec leaves it.
+    guidance and the numbering; the spec-review brief asks for the
+    judgement. Seen in the repository as the pull request that builds
+    this spec leaves it.
 - **R4. A plan before building.** Before the first commit that builds a
   spec, the author writes a plan in the work's local state file
   (`.claude/state/<work>/`, CLAUDE.md, "Keeping state on local disk"): for
   each requirement and failure case the pull request builds, the files it
   changes, the test that shows it met, and the command that runs it with
-  the result that means a pass. The author then checks by hand that every
-  one of those IDs in the spec has a row, and records the result in the
+  the result that means a pass. A failure case whose check is a
+  requirement's still has a row, which points to that requirement's. The
+  author then checks by hand that every one of those IDs in the spec has
+  a row, and records the result in the
   plan; a missing row is added before building. The plan is updated when
   the build changes it, and the description's evidence list (spec 0001,
   R10) is drawn from it. It stays local, so reviewers never see it.
+  Every build pull request opened after this spec is built writes one,
+  whatever the age of the spec it builds.
   - *Check:* CLAUDE.md ("Specifying a change", under "Building against a
     spec"; "Keeping state on local disk") states it. Seen in the repository
     as the pull request that builds this spec leaves it. That it is
@@ -253,7 +308,10 @@ By the pull request that builds this spec:
 
 - `docs/reviewing/builder-check.md`: new (R1).
 - `docs/reviewing/README.md`: its table and text (R1).
-- `docs/reviewing/spec-review.md`: the checks R2 and R3 ask for (R2, R3).
+- `docs/reviewing/spec-review.md`: the checks R2 and R3 ask for, its
+  layout check for an amendment, and reading named samples (R2, R3).
+- `docs/reviewing/code-review.md` and `docs/reviewing/fact-check.md`:
+  reading named samples (R2).
 - `docs/specs/TEMPLATE.md`: the two new sections (R2, R3).
 - `CLAUDE.md`: "Specifying a change", "Dividing the work", "Reviewing a
   pull request" where it says what comes before round 1, and "Keeping
@@ -286,8 +344,12 @@ Outside the repository: the maintainer's memory note (R5).
   a spec with no failure case or no reliance (the section says "None."
   and why, R2, R3); a builder check stopped or crashed partway (a new one
   started to replace it reads its state file first, as for a reviewer);
-  and a build whose plan finds a requirement with no possible test (a
-  finding that the spec may be wrong, for the maintainer, spec 0001, R9).
+  a build whose plan finds a requirement with no possible test (a
+  finding that the spec may be wrong, for the maintainer, spec 0001, R9);
+  an amendment whose builder check asks about text the amendment doesn't
+  touch (left out, as R1 says, or a TODO.md item if it is worth doing);
+  and a sample that can't be masked without losing what it shows (an
+  open question for the maintainer before round 1, R2).
 
 ## Rollout and rollback
 
