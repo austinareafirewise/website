@@ -1,6 +1,6 @@
 # Spec 0010: Check a fork's pull request by bringing it in, and keep the required checks in step
 
-- **Status:** draft
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-07 (TODO.md, T3, from #3);
   taken up 2026-12-09.
 - **Decisions:**

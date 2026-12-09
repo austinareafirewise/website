@@ -17,5 +17,5 @@ starts from [TEMPLATE.md](TEMPLATE.md), which isn't a spec itself.
 | [0006](SPEC-0006-keep-scanner-pins-current.md) | Keep the scanners' pins current | approved |
 | [0007](SPEC-0007-scanner-dependency-alerts.md) | Record why the scanners' dependency alerts don't reach our scans | implemented |
 | [0008](SPEC-0008-check-specs-as-their-builder.md) | Check a spec as its builder would, name what it relies on, list its failure cases, and plan its build | implemented |
-| [0009](SPEC-0009-security-policy.md) | Say how to report a weakness, in a security policy | draft |
-| [0010](SPEC-0010-fork-pull-requests-and-required-checks.md) | Check a fork's pull request by bringing it in, and keep the required checks in step | draft |
+| [0009](SPEC-0009-security-policy.md) | Say how to report a weakness, in a security policy | approved |
+| [0010](SPEC-0010-fork-pull-requests-and-required-checks.md) | Check a fork's pull request by bringing it in, and keep the required checks in step | approved |

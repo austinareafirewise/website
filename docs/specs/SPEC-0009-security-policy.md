@@ -1,6 +1,6 @@
 # Spec 0009: Say how to report a weakness, in a security policy
 
-- **Status:** draft
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-07 (TODO.md, T64, from
   GitHub's community profile for the repository); taken up 2026-12-09.
 - **Decisions:**
