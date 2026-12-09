@@ -1,6 +1,6 @@
 # Spec 0008: Check a spec as its builder would, name what it relies on, list its failure cases, and plan its build
 
-- **Status:** draft
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-09; TODO.md, T139
 - **Decisions** (each with who made it and when):
   - The four ideas come as a new spec, this one, rather than as an
