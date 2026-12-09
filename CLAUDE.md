@@ -1567,7 +1567,8 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   until it matches whole words (`-w`).
 - **A whole-word search finds only the form it names.** `git grep -i -w
   nit` exits 1 with no output on CLAUDE.md, as if the word were absent,
-  while `git grep -i -w -E 'nits?'` finds four lines: `-w` makes the
+  while `git grep -i -w -E 'nits?'` found the four places the review
+  rules use it (before this lesson added its own): `-w` makes the
   plural a different word (Apple Git 2.54.0, 2026-12-09; found in #39's
   round 1). List each form the search must catch, and try it on a line
   known to match.
