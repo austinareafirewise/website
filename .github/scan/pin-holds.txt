@@ -1,0 +1,17 @@
+# Scanner pins held back on purpose (spec 0006, R1). Read by
+# .github/scripts/scanner-pins.py report, which says "held" rather than
+# "behind" for a pin named here while its TODO.md item is still a row of
+# TODO.md's table.
+#
+# One hold a line:
+#
+#     <pin> <TODO-ID> <reason>
+#
+# <pin> is one of the names the report prints (actionlint, shellcheck,
+# trufflehog, exiftool, gitleaks, bandit, cfn-lint, checkov, semgrep,
+# zizmor, semgrep-rules); <TODO-ID> is the TODO.md item that clears the
+# hold (T123); <reason> is the rest of the line. Blank lines and lines
+# starting with # are ignored. A hold whose item is no longer in TODO.md,
+# or that names a pin the report doesn't know, makes the report fail
+# ("couldn't look") until its line is removed: removing the line ends the
+# hold. Only one hold a pin.
