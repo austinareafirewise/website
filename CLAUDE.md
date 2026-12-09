@@ -1556,6 +1556,10 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   transcript held it in the 3 typed commands' own entries and in 57 others
   (`assistant`, `attachment`, `api-request-shape`, `api-request-blob`).
   And a transcript's lines aren't in time order: 1,486 entries carried
-  a `timestamp` earlier than the line before. Key a search on the
-  entry's type and the shape of its content, and decide "newest" by
-  `timestamp`, never by line position.
+  a `timestamp` earlier than the line before. Nor is a `user` entry
+  with string content always typed: task notifications, compaction
+  summaries (`isCompactSummary`) and a subagent's prompt have that
+  shape too (679 notifications and 19 summaries that day). Key a search on
+  a typed command's own shape (a `user` entry whose string content
+  begins with the tag, marked neither `isMeta` nor `isCompactSummary`),
+  and decide "newest" by `timestamp`, never by line position.
