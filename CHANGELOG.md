@@ -10,7 +10,7 @@ Work from before this file started is in the git history.
 
 - **Build spec 0006's amendments: refresh a named dependency, and judge
   a release file by its own dates**
-  ([#NN](https://github.com/austinareafirewise/website/pull/NN)).
+  ([#38](https://github.com/austinareafirewise/website/pull/38)).
   `.github/scripts/scanner-pins.py move <tool> [<version>] --refresh
   <dependency>` (the option repeated for each) now moves a Python
   scanner's named dependencies to their newest releases past the
