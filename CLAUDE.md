@@ -1608,3 +1608,15 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   hold it (on 2026-12-09, two of superpowers 7.0.2's skills, and missed
   `brainstorming/`). Search for a file the plugin is known to hold, or
   read each `plugin_<id>/.claude-plugin/plugin.json` for its name.
+- **A new or changed spec can change what other specs and ADRs say.**
+  Spec 0008 changed how specs are written, reviewed and built, and
+  rounds 1 and 3 of #36 each found an approved or implemented spec still
+  stating the old rule (spec 0001's R3, R11 and R6; spec 0004's R6),
+  which a sweep then found more of (spec 0001's R10; spec 0004's R3, R5
+  and R7) and three accepted ADRs it adds to (0004, 0007, 0015). So
+  whenever a spec or ADR is added or changed, search every other spec
+  and ADR, lines joined, for each rule it sets or changes, before its
+  first review round: a spec that would disagree gets a pointer in the
+  same pull request, and an accepted ADR, which isn't rewritten, is
+  named as one the new ADR adds to or supersedes. The maintainer asked
+  for this on 2026-12-09.
