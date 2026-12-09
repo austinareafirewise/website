@@ -201,6 +201,14 @@ pip-compile, which neither holds the tool's dependencies to the seven-day
 wait nor keeps the file's platform markers (its pull request #16, on 2026-12-07, did
 both to `checkov.txt`). ADR 0017 records why.
 
+A move doesn't carry the security update's fix, though. uv keeps every
+dependency already pinned in `<tool>.txt` where it still fits (above), so
+the package the alert names keeps its version unless the tool's new
+release needs a newer one, and `move` can't move a dependency on its own
+(T135). Until it moves, its alert is handled as [Dependabot alerts on the
+scanners' dependencies](#dependabot-alerts-on-the-scanners-dependencies)
+says.
+
 ## Dependabot alerts on the scanners' dependencies
 
 Some of the Python packages the scanners bring with them carry Dependabot
