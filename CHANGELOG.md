@@ -21,11 +21,16 @@ Work from before this file started is in the git history.
   the app's folders (T99), and counts a skill typed as `/name` against
   what is installed and the document's lists (T98). Each records the
   maintainer's decisions. Closes none: the four items wait for their
-  build. Four lessons recorded: a deleted session's transcript is gone;
-  typed commands are found by their own entries, not by the tag;
-  `uv pip compile --upgrade-package` with an unknown name changes
-  nothing and exits 0; a release's checksums file can predate its
-  `published_at`.
+  build. T138 added (the setup check's folder hash, given a path that
+  isn't a folder). Lessons recorded: a deleted session's transcript is
+  gone; typed commands are found by their own entries, not by the tag,
+  and a transcript isn't in time order; one kind of entry doesn't show
+  how another is recorded (a typed skill's entry begins with another
+  tag); a plugin can bring commands as well as skills; `uv pip compile
+  --upgrade-package` changes nothing for an unknown name, and moves
+  other lines to their newest release when the refresh needs it; a
+  release's checksums file can predate its `published_at`, and
+  shellcheck v0.11.0's own files came 13 minutes after it.
 
 ## 2026-12-08
 
