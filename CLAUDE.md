@@ -1201,6 +1201,14 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   then committed (#36, 2026-12-09; caught before the push and undone).
   Compute the whole new text, check it (that the search matched, that it
   isn't much shorter), and only then open the file.
+- **`pathlib` reads "can't look" as "not there" in newer Pythons.** With
+  a parent folder at mode 000, Python 3.15.2's `Path.exists()` and
+  `is_dir()` returned False for a path below it, where 3.9.6 raised
+  `PermissionError` (2026-12-09; found in #40's round 3). A check that
+  asks `exists()` then records a folder it couldn't enter as absent.
+  Decide presence with `os.stat` or `os.lstat` and the exception's type:
+  `FileNotFoundError` or `NotADirectoryError` is "not there", any other
+  `OSError` is "couldn't look".
 - Closing a Dependabot security update and regenerating with `uv pip
   compile -o <file>` doesn't apply its fix: uv keeps the old version as a
   preference unless the tool's own requirements move it. With
