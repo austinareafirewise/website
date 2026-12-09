@@ -1428,6 +1428,15 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   stored the messages of #11 and #12 with none. So a message file taken
   from `%B` of a branch commit ends in one more newline than the merged
   commit read back the same way.
+- GitHub's REST description says a merge's `commit_message` is "Extra
+  detail to append to automatic commit message", yet the messages we gave
+  `gh pr merge --body-file` were recorded byte for byte (`github/rest-api-description`,
+  read 2026-12-09). What the description promises and what the service
+  does can differ: settle a behaviour by a run, not by the description.
+- A setting the API can't show you can read as empty rather than fail:
+  `gh api orgs/<org> --jq .members_can_delete_issues` printed nothing and
+  exited 0 for a token without the organization's admin scope
+  (2026-12-09). Empty or `null` is "couldn't look", not "off".
 - Repository visibility, rulesets and merge settings are settings, not
   files: say exactly what to set, and who has to set it.
 - Dependabot raises an alert on each manifest that names a package:
