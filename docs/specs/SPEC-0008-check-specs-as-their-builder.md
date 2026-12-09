@@ -1,0 +1,310 @@
+# Spec 0008: Check a spec as its builder would, name what it relies on, list its failure cases, and plan its build
+
+- **Status:** draft
+- **Asked for by:** the maintainer, 2026-12-09; TODO.md, T139
+- **Decisions** (each with who made it and when):
+  - The four ideas come as a new spec, this one, rather than as an
+    amendment to spec 0001, which stays *implemented* (the maintainer,
+    2026-12-09).
+  - The builder check (R1) runs on every new spec, and on every amendment
+    that adds or alters a requirement (the maintainer, 2026-12-09).
+  - The plan before building (R4) lives in the work's local state file;
+    the pull request description's evidence list (spec 0001, R10) is its
+    public result (the maintainer, 2026-12-09).
+  - This spec's own draft gets a builder check before its first review
+    round, from a draft of the brief R1 asks for, kept under
+    `.claude/state/` until the pull request that builds this spec adds it
+    (the maintainer, 2026-12-09).
+  - The author's calls, each open to review (R1): where the template's two
+    new sections go (R2, R3); that the builder check runs after the draft
+    is written and before the maintainer is asked its open questions, so
+    the questions are asked once; that a spec owed by an urgent fix, which
+    records what was already built, and a spec merged as *withdrawn*, get
+    no builder check; that the plan's coverage is checked by hand, not by
+    a script (R4); and that this spec follows the template as it stands
+    today, its failure cases and what it relies on written into its Test
+    plan and Design (Claude, 2026-12-09).
+
+## Problem
+
+Spec 0001 has Claude draft a spec, ask the maintainer every question the
+draft leaves open, and then put it through review rounds until one finds
+nothing material (CLAUDE.md, "Specifying a change"). Three gaps in that
+process showed in #35, which amended specs 0006 and 0002 (its review log,
+in the pull request's description, and its commits):
+
+- **Gaps a builder would hit are found one round at a time.** Nobody reads
+  a draft as the person who must build it before review starts, so each
+  round finds a few of the places a builder would have to guess, capped at
+  five (ADR 0004), and the next round finds more. #35 ran the five rounds
+  CLAUDE.md allows and then needed checks of facts; its rounds reported
+  4, 2, 2, 5 and 3 findings, the last of them a question.
+- **What a requirement relies on in someone else's tool goes unchecked.**
+  Spec 0002's rule for how Claude Code records a typed skill in its
+  transcript was written from one kind of entry, and changed in four of
+  #35's five rounds (its fix commits for rounds 1, 2, 3 and 5: aa2a5ee,
+  157551d, e731929, 05cd40b). Round 3 found the rule would count no typed
+  skill at all, and work stopped until the maintainer typed two samples. The
+  template has no place to say what such a requirement relies on, or how we
+  know it.
+- **Failure cases surface late.** The template asks for negative tests in
+  its Test plan, but not for the cases the author expects a builder to
+  meet, so reviewers find them: in #35, round 5 found a typed entry recorded
+  as a list of text blocks, and a typed prompt on a server named by an id,
+  neither of which the spec handled.
+
+Building has a gap too: nothing asks the author to map each requirement to
+the file it changes and the test that shows it met before the build
+starts, so a requirement with no test is found only when the description's
+evidence list (spec 0001, R10) is written, at the end.
+
+The superpowers plugin (7.0.2, recorded in `docs/claude-code-setup.md`)
+addresses the first gap with a "builder check" in its brainstorming skill,
+and the last with the plan its writing-plans skill writes before building;
+ADR 0019 weighs adopting the builder check.
+
+## Goals
+
+- **G1.** Before review round 1, the places a builder would have to guess
+  are found in one pass and settled, so review rounds judge a spec with
+  fewer of them left.
+- **G2.** Every behaviour or format of someone else's tool that a
+  requirement relies on is named with the evidence for it before review,
+  so it is checked once rather than discovered in rounds.
+- **G3.** The failure cases the author expects are written down with their
+  checks, so review judges a list instead of finding cases one at a time.
+- **G4.** Before a spec's build starts, every requirement and failure case
+  has a planned test and command, so none is found untested at the end.
+
+## Non-goals
+
+- Changing how review rounds run, their cap, or when to stop (CLAUDE.md,
+  "Reviewing a pull request"; ADRs 0004 and 0015).
+- Adopting superpowers' process wholesale: its design documents under
+  `docs/superpowers/`, its plans committed to the repository, or its
+  skills as our rules (ADR 0019 weighs this; CLAUDE.md, "Claude Code
+  sessions", keeps any skill as guidance at most).
+- Going back over specs already approved or implemented: their missing
+  sections aren't filled in, and their builds aren't re-planned.
+- A builder check for a pull request without a spec (its scope statement),
+  for an ADR on its own, or for code.
+- Automating any of this in GitHub Actions (TODO.md, T15, automates review
+  rounds) or measuring whether it works (TODO.md, T89, a benchmark of our
+  review briefs).
+
+## Requirements
+
+Each requirement has an ID that later pull requests cite, and an acceptance
+check: how a reviewer tells it is met, and when it can be seen.
+
+- **R1. A builder check before review round 1.** A new spec, and an
+  amendment that adds or alters a requirement, gets one builder check
+  after Claude drafts it and before the maintainer is asked the draft's
+  open questions (spec 0001, R6). A fresh subagent, not a fork, briefed
+  from a new template, `docs/reviewing/builder-check.md`, reads the draft
+  as the person who must build it and reports only the places where it
+  would have to guess and a wrong guess would matter: for each, the
+  spec's line, the question, and what the answer would change, ranked by
+  importance; or that nothing important is left.
+  - Its brief gives it the draft, the template, CLAUDE.md, TODO.md, the
+    accepted ADRs the draft names and the files it changes, and nothing of
+    the author's: not the work's state files, the conversation or the
+    author's notes. It reads the checkout under the same rules as a
+    reviewer (CLAUDE.md, "Dividing the work": no one changes the checkout
+    while it reads, and the main session watches it as it watches a
+    reviewer), and writes only its own state file, which the author doesn't
+    read.
+  - The author sorts each question into one of three: *answered already* by
+    the conversation or the repository, and the answer goes into the
+    spec; *the author's call*, which a sensible builder could settle
+    without changing what gets built, settled by the author and added to
+    the spec's Decisions as Claude's, with the date; or *the
+    maintainer's*, asked together with the draft's other open questions
+    (spec 0001, R6), each answer recorded as a decision. The author's
+    calls are open to review like the rest of the spec; only the
+    maintainer's decisions are given to reviewers as fact.
+  - It isn't a review round: it has no cap on its questions, isn't counted
+    toward the five rounds or the other stop rules of "When to stop", and
+    runs once. It doesn't run for a correction, a status change, a change
+    that only corrects wording or facts or adds held-back details, a spec
+    owed by an urgent fix, or a spec merged as *withdrawn*.
+  - It is recorded in the pull request description's review log, above
+    round 1: how many questions in each of the three, and that the
+    maintainer's were answered. Its questions aren't given to any
+    reviewer.
+  - *Check:* `docs/reviewing/builder-check.md` exists and holds the above;
+    CLAUDE.md ("Specifying a change", "Dividing the work") and
+    `docs/reviewing/README.md` state when it runs and how its result is
+    sorted and recorded; `.github/pull_request_template.md`'s review log
+    names it. Seen in the repository as the pull request that builds this
+    spec leaves it. That it is followed is seen only after the merge, in
+    the review log of the first spec pull request opened after it.
+- **R2. What a spec relies on, with its evidence.**
+  `docs/specs/TEMPLATE.md` gains a section, "What it relies on", after
+  Design, listing each behaviour or format of something outside this
+  repository (a tool, a service, Claude Code, GitHub, AWS) that a
+  requirement relies on: the thing and its version, what the requirement
+  relies on it doing, the requirements that rely on it, and the evidence
+  with its date: a sample (where it is kept, with no personal data in the
+  repository), its source read at a named version (file and version or
+  commit), or a run (the command, the version, and its result). "None."
+  where nothing is relied on. A reliance without evidence is an open
+  question before review round 1, not a requirement. The spec-review brief
+  (`docs/reviewing/spec-review.md`) asks each reviewer to check that every
+  such reliance in the spec is listed, and that each listed one's evidence
+  shows what the spec says; one missing, or not shown, is a *missing*
+  finding.
+  - *Check:* the template has the section, in that place, with its
+    guidance; the spec-review brief asks for the check. Seen in the
+    repository as the pull request that builds this spec leaves it.
+- **R3. The failure cases the author expects.** `docs/specs/TEMPLATE.md`
+  gains a section, "Failure cases", after Requirements, listing each case
+  the author expects a builder to meet where something goes wrong or
+  differs from the usual (a missing file, an input of another shape, a
+  tool that fails, an empty result): what must happen, the requirement it
+  falls under, and its acceptance check, or the requirement whose check
+  covers it. "None.", with the reason, where no case applies. The
+  spec-review brief asks each reviewer to judge the list complete against
+  the requirements and what they rely on (R2): a case a builder would meet
+  that isn't listed, or one listed without a check, is a *missing*
+  finding.
+  - *Check:* the template has the section, in that place, with its
+    guidance; the spec-review brief asks for the judgement. Seen in the
+    repository as the pull request that builds this spec leaves it.
+- **R4. A plan before building.** Before the first commit that builds a
+  spec, the author writes a plan in the work's local state file
+  (`.claude/state/<work>/`, CLAUDE.md, "Keeping state on local disk"): for
+  each requirement and failure case the pull request builds, the files it
+  changes, the test that shows it met, and the command that runs it with
+  the result that means a pass. The author then checks by hand that every
+  one of those IDs in the spec has a row, and records the result in the
+  plan; a missing row is added before building. The plan is updated when
+  the build changes it, and the description's evidence list (spec 0001,
+  R10) is drawn from it. It stays local, so reviewers never see it.
+  - *Check:* CLAUDE.md ("Specifying a change", under "Building against a
+    spec"; "Keeping state on local disk") states it. Seen in the repository
+    as the pull request that builds this spec leaves it. That it is
+    followed is seen only in a work's local state file, after the merge,
+    and in the evidence list of the first build after it.
+- **R5. Documents in step.** Every document that describes how a spec is
+  written, reviewed or built says what R1 to R4 set, pointing to where
+  each rule is set rather than restating it (CLAUDE.md, "Keeping the
+  documents right"; the lesson "Point to a rule where it is set"). Each
+  practice these retire is noted where it was described, as "Until the
+  pull request that builds spec 0008 …", with why it changed: the gaps
+  #35 showed. The places are found by searching the whole repository,
+  with lines joined across their breaks (CLAUDE.md lesson "A search for a
+  phrase in Markdown misses it wherever a line wraps"). The maintainer's
+  local memory note on spec-driven development is updated too.
+  - *Check:* a search of the repository, lines joined, for the steps of
+    writing, reviewing and building a spec finds no document that
+    disagrees with R1 to R4; the pull request lists the places it
+    changed. Seen in the repository as the pull request that builds this
+    spec leaves it.
+
+## Threat model
+
+Honest mistakes by the author (Claude) and the maintainer: a draft that
+leaves a builder guessing, a requirement resting on an unchecked belief
+about another party's tool, a failure case nobody thought to write down,
+a requirement built without a test. Also an honest mistake by the builder
+check itself: a wrong question, or a wrong sorting by the author. Against
+that, the author's calls are marked in the spec and reviewed like the rest
+of it, and the review rounds still decide when a spec is done. Not a
+determined insider: nothing here is a safety check.
+
+## Principles and rules touched
+
+None of the principles in "How the website is run": nothing here changes
+the site. Rules in CLAUDE.md: "Specifying a change" (R1, R2, R3, R4);
+"Dividing the work", for the builder check's independence and how it is
+watched (R1); "Reviewing a pull request", whose rounds and stop rules the
+builder check stays outside (R1); "Keeping state on local disk", where the
+plan lives (R4); "Keeping the documents right" (R5); and the standard.
+
+## Design
+
+The builder check follows superpowers 7.0.2's brainstorming skill
+(`skills/brainstorming/builder-check-prompt.md`): a fresh agent, told it
+can't talk to the author, reports only the questions it would need
+answered, ranked, and skips what the document leaves to the builder;
+the author sorts them into answered, minor (settled by the author and
+marked) and the maintainer's. We add our own brief from a tracked template,
+the reading rules every fresh agent here follows, and the record in the
+review log. ADR 0019 records the choice and the options weighed. It relies
+on ADR 0007, which keeps independent reading with fresh subagents, and on
+ADR 0015 and ADR 0004, whose review rounds and cap it leaves as they are.
+
+The plan before building follows the "Spec coverage" step of superpowers'
+writing-plans skill (every requirement has a task), cut down to what our
+evidence list needs; it stays in the local state file, by the maintainer's
+decision, rather than in `docs/superpowers/plans/` as that skill writes
+it.
+
+This spec relies on nothing outside the repository but the superpowers
+plugin's text, read at 7.0.2 on 2026-12-09 in the plugin's folder that
+`docs/claude-code-setup.md` records; nothing is copied from it. It
+creates ADR 0019, and relies on ADRs 0002 (specs before building), 0004,
+0007 and 0015.
+
+## Files and documents affected
+
+By the pull request that builds this spec:
+
+- `docs/reviewing/builder-check.md`: new (R1).
+- `docs/reviewing/README.md`: its table and text (R1).
+- `docs/reviewing/spec-review.md`: the checks R2 and R3 ask for (R2, R3).
+- `docs/specs/TEMPLATE.md`: the two new sections (R2, R3).
+- `CLAUDE.md`: "Specifying a change", "Dividing the work", "Reviewing a
+  pull request" where it says what comes before round 1, and "Keeping
+  state on local disk" (R1, R4, R5).
+- `.github/pull_request_template.md`: the review log's comment (R1).
+- `docs/08-making-changes.md`: its account of how a spec is written and
+  reviewed (R5).
+- `docs/specs/README.md`, `CHANGELOG.md` and `TODO.md` (T139's row
+  removed), as every build does.
+- Any other document R5's search finds.
+
+Outside the repository: the maintainer's memory note (R5).
+
+## Test plan
+
+- R1 to R5 are rules and templates; each check above is read in the
+  pull request that builds this spec, and that pull request's evidence
+  list names, for each, the file and lines that meet it.
+- The builder-check brief is tried on this spec's own draft before its
+  first review round (a decision above), and the result is recorded in
+  this pull request's review log; the brief the build adds is that draft,
+  changed by what the trial and review teach.
+- R5: the search is run with lines joined, and shown to find a known
+  passage that wraps (spec 0001's R6 in CLAUDE.md, "Writing one"), so a
+  search that finds nothing has been shown able to find something.
+- Failure cases the build must handle: a builder check that finds nothing
+  (recorded as such, with no questions to sort); a question the author
+  can't place (it goes to the maintainer); a reliance whose evidence
+  can't be had before round 1 (an open question for the maintainer, R2);
+  a spec with no failure case or no reliance (the section says "None."
+  and why, R2, R3); a builder check stopped or crashed partway (a new one
+  started to replace it reads its state file first, as for a reviewer);
+  and a build whose plan finds a requirement with no possible test (a
+  finding that the spec may be wrong, for the maintainer, spec 0001, R9).
+
+## Rollout and rollback
+
+Nothing publishes the site, and nothing needs AWS access or a setting
+changed. This spec merges first, in a pull request of specs and ADRs with
+ADR 0019; the pull request that builds it follows. To undo the build,
+revert its pull request; this spec and ADR 0019 stay, as every spec and
+ADR does (ADR 0003), and a change of mind is a new spec or ADR that
+supersedes them.
+
+## Open questions
+
+None.
+
+## Follow-ups
+
+- T15: automating review in GitHub Actions would need the builder check
+  too, once it is part of the process.
+- T89: a benchmark of our review briefs could measure whether the builder
+  check reduces findings in round 1 and the number of rounds.
