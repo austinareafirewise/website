@@ -246,9 +246,14 @@ as `# via -r checkov.in` (T132).
     can also name one or more of the dependencies pinned in `<tool>.txt`
     (the option repeated, one name each). Each named one is regenerated
     to the newest release past the wait that the tool's own requirements
-    and the other pins allow (uv's `--upgrade-package`, with the same
-    cutoff), while every other line keeps its version wherever it still
-    fits, as in any move. This works whether or not the tool's own
+    allow (uv's `--upgrade-package`, with the same cutoff). uv reads the
+    other lines of `<tool>.txt` only as preferences: each keeps its
+    version wherever it still fits, but where a refreshed release needs
+    it, uv moves another line, to that package's newest release past the
+    wait, and drops a line no longer needed (uv 0.13.13, tried
+    2026-12-09). Every line stays held to the cutoff, and the move's
+    output names every line of `<tool>.txt` that changed: added, removed
+    or moved, with its old and new version. This works whether or not the tool's own
     version changes, so the fix a closed Dependabot security update would
     have brought (R6) can be applied. The move is refused, with nothing
     changed, when a named dependency isn't in `<tool>.txt`, or when
@@ -292,7 +297,10 @@ as `# via -r checkov.in` (T132).
     file or checksums file, exiting "couldn't" with every file
     unchanged. For T135: one named dependency refreshed, with the
     tool's version unchanged and every other line of `<tool>.txt` as it
-    was; two named together; a named dependency not in `<tool>.txt`, and
+    was; one whose refreshed release needs a newer version of another
+    line, that line moved within the cutoff and the output naming it
+    with its old and new version; two named together; a named
+    dependency not in `<tool>.txt`, and
     one with no newer release past the wait, and one whose newer
     release past the wait the tool's own requirements don't allow, each
     refused with both files byte for byte as they were; and the option refused for a pin
@@ -438,7 +446,13 @@ holds them; and nothing under `uv/lib` sets `--exclude-newer`.
 Refreshing a named dependency (R3, T135) uses uv's own
 `--upgrade-package`, which lets that one package move while uv still
 reads the rest of `<tool>.txt` as preferences, so the rest stays as it
-was wherever it still fits (CLAUDE.md, "Other scanners"); regenerating
+was wherever it still fits (CLAUDE.md, "Other scanners"); where the
+refreshed release needs a newer version of another line, uv moves that
+line to its newest release past the cutoff, not to the lowest that fits,
+and drops lines no longer needed (on a scratch file on 2026-12-09,
+refreshing `rich` from 12.6.0 to 15.0.0 moved `pygments` from 2.10.0 to
+2.21.0 and dropped `commonmark`), which is why the move names every line
+that changed (R3); regenerating
 without it keeps an alerted version even when a fixed one is past the
 wait. Judging a GitHub release by its files' own times (R1, T136) uses
 the `created_at` and `updated_at` of each asset in the releases API's
