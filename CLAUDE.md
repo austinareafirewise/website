@@ -930,6 +930,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - **Test a new check on the branch as it will be pushed**, files it adds
   included. A scanner tried before its own lock files were committed passed
   locally, then failed on GitHub: it misread hashes in those files as tokens.
+  The security scans read only the files git tracks (`security-scan.sh`
+  lists them with `git ls-files`), so a local run before the new files are
+  added doesn't see them: in #33, Bandit and Semgrep passed locally on 15
+  and 75 files, and failed in CI on 17 and 78, with seven findings in the
+  new script and its tests. Add the files, then scan.
 - **Refuse a suppression by the tool's own grammar**, not by the one form
   you know. shellcheck takes several directives on one line, and Checkov
   honours three spellings of its skips; a pattern for one form let the
@@ -1070,6 +1075,30 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   clock, while uv's `--exclude-newer 2026-12-01T00:00:00Z` stopped at
   3.4.12. A cutoff needs one definition, shared by every script that uses
   it.
+- A cutoff defined by the UTC date moves at midnight UTC, not local
+  midnight: at 18:35 Central on 2026-12-08 it was already 12-09 in UTC,
+  so the seven-day cutoff was 2026-12-02, not 12-01. A release said to be
+  usable "from 2026-12-10" is usable from 18:00 Central on 12-09. Give
+  such dates in UTC, and say so.
+- `uv pip compile -o <file>` reads the file it is about to replace as
+  preferences: with the same options and cutoff, it rebuilt `checkov.txt`
+  byte for byte only with the old file in place; compiled into an empty
+  path it chose newer versions (argcomplete 3.8.0 for 3.7.2, among
+  others; uv 0.13.13, 2026-12-08). So a regeneration keeps the pinned
+  dependencies wherever they still fit, and a check that it is
+  reproducible must run with the old file present.
+- For the same reason, a file that a regeneration reproduces doesn't
+  show which cutoff made it: with the old `checkov.txt` in place,
+  cutoffs of 2026-12-01 and 2026-12-02 both rebuilt it byte for byte
+  (uv 0.13.13, 2026-12-08), while a compile into an empty path at the
+  first gave a different file. Record each move's cutoff when it is
+  made; the file can't be made to tell it later.
+- Closing a Dependabot security update and regenerating with `uv pip
+  compile -o <file>` doesn't apply its fix: uv keeps the old version as a
+  preference unless the tool's own requirements move it. With
+  `soupsieve==3.0.4` planted in `checkov.txt`, regenerating at the same
+  pin exited 0 and kept 3.0.4 (uv 0.13.13, 2026-12-08), where a compile
+  into an empty path picks a newer release.
 - Dependabot's `uv` ecosystem keeps `uv pip compile`'s `--universal` and
   `--generate-hashes` only when the compiled file's own text holds them
   (`compile_file_updater.rb`, dependabot-core at 788a977, read in the
@@ -1090,6 +1119,10 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   `backpan`): on 2026-12-08 Image-ExifTool 13.44 downloaded, but only
   13.50, 13.55, 13.65 and 13.66 were in `CHECKSUMS`. "Downloadable" and
   "checkable against CPAN's checksums" are different claims.
+- MetaCPAN's search API refuses a `fields` parameter: `release/_search`
+  with `fields=version` answered HTTP 500, "Unknown param (fields) in
+  (search) request" (2026-12-08). `release/versions/<distribution>`
+  gives each release's version, date, maturity and status.
 - zizmor `--offline` silently skips the audits that check a pinned SHA
   against its repository; they need a token (`contents: read` is enough).
 - shellcheck's GitHub releases carry no checksums file (v0.7.2 to v0.12.0,
@@ -1240,6 +1273,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   --global --add safe.directory "$GITHUB_WORKSPACE"` before anything runs
   git.
 - `gh pr merge --delete-branch` deletes the local branch too.
+- A GitHub release's files don't share its date: each has its own
+  `created_at` and `updated_at`. shellcheck v0.11.0 was published
+  2025-08-04, and its `.tar.gz` files were added on 2026-01-05; even in an
+  ordinary release, TruffleHog's files landed 13 to 20 minutes after
+  `published_at` (3.99.7, 3.100.0 and 3.100.1). A wait judged by `published_at` says nothing about when
+  a given file appeared.
 - `gh pr create` starts a description from
   `.github/pull_request_template.md` only when it asks for the body
   itself, at a terminal, or is given `--template` there; with `--body`

@@ -557,14 +557,18 @@ them and warns if those find more — but read any change to the
 Dependabot keeps the pinned *actions* current, but the GitHub checks download
 gitleaks themselves, pinned by version and checksum in
 [`.github/actions/install-gitleaks/action.yml`](../.github/actions/install-gitleaks/action.yml),
-and nothing updates that. Every few months, or when a gitleaks release adds
-rules worth having:
-
-1. Pick the release at <https://github.com/gitleaks/gitleaks/releases>.
-2. From its `gitleaks_<version>_checksums.txt`, copy the line for
-   `linux_x64.tar.gz`.
-3. Change `GITLEAKS_VERSION` and `GITLEAKS_SHA256` together, in one pull
-   request.
+which Dependabot can't move. The **Scanner pins** workflow says once a
+month, by failing, when that pin (or any of the security scan's) has a
+newer release past the seven-day wait, and
+`.github/scripts/scanner-pins.py move gitleaks` moves it, in a pull request:
+it writes the version and checksum only when the download's checksum
+matches both GitHub's record of the file and gitleaks' own
+`gitleaks_<version>_checksums.txt`.
+[`.github/scan/README.md`](../.github/scan/README.md) ("Moving a pin") says
+how to run it and what a pass means. Until 2026-12-08 nothing said when
+gitleaks fell behind, and it was moved by hand, from steps here that
+checked the checksum against the project's checksums file alone; the
+script makes every move the same and checks two records (spec 0006).
 
 Update your own copy at the same time (`brew upgrade gitleaks`), so the
 hooks and the checks agree.
@@ -619,7 +623,21 @@ other. GitHub turns off a public repository's scheduled workflows after
 60 days with no activity in it. The workflow's page under the **Actions**
 tab then shows it as disabled, and its **Enable workflow** button (or
 `gh workflow enable security-scan.yml`) turns it back on; the same goes
-for **Accessibility check** (§4.4).
+for **Accessibility check** (§4.4) and **Scanner pins** (below). Whoever
+enables **Scanner pins** again is then the one GitHub tells of its failed
+runs.
+
+The scanners themselves are pinned by version and checksum, so what runs
+changes only when someone moves a pin. Once a month the **Scanner pins**
+workflow (`.github/workflows/scanner-pins.yml`) runs
+`.github/scripts/scanner-pins.py report`, and fails when a pin has a
+newer release past the seven-day wait, when it couldn't look, or when a
+pin held back has outlived its reason; GitHub's notice of the failed run
+is how we're told. It runs only on its schedule and on demand, never on a
+push, so it isn't one of the checks a pull request must pass. The same
+script moves a pin. [`.github/scan/README.md`](../.github/scan/README.md)
+("Moving a pin") says what a failed run means and what to do, how a pin
+is held back, and what a move's pull request must show.
 
 Every job first checks that its tool catches a known-bad sample, and fails
 if the tool errors or reads nothing. The ways the tools offer to silence a

@@ -67,33 +67,150 @@ finding that isn't listed yet, which the scan on GitHub doesn't print.
 
 ## Moving a pin
 
-Choose a release at least seven days old. Dependabot isn't set up to move
-these (TODO.md, T50).
+The scanners are pinned in four places: the release files in `tools.env`
+(actionlint, shellcheck, TruffleHog, exiftool); gitleaks, in
+`.github/actions/install-gitleaks/action.yml`; the five Python tools in
+`requirements/` (Bandit, cfn-lint, Checkov, Semgrep, zizmor), each a
+one-line `<tool>.in` and a hash-locked `<tool>.txt`; and Semgrep's rules,
+the `ref:` of the semgrep-rules checkout in
+`.github/workflows/security-scan.yml`. A release is used only once it is
+past the seven-day wait: released before 00:00 UTC at the start of the day
+seven days back, the same cutoff uv's `--exclude-newer` is given, so that
+a release hijacked and pulled within days never reaches us. Pre-releases,
+drafts and yanked releases are never used, and "newest" means the highest
+version, not the latest upload (spec 0006, R1).
 
-- **Release files** (`tools.env`): set the version and its SHA-256, and check
-  the checksum against both GitHub's record of the file
-  (`gh api repos/<owner>/<repo>/releases/tags/<tag>`, its `digest`) and the
-  project's own published checksums. exiftool isn't released on GitHub:
-  check it against CPAN's `CHECKSUMS` file and a download of your own.
-- **Python tools** (`requirements/`): change the version in `<tool>.in`, then
-  regenerate `<tool>.txt` with every package's hashes, using a date seven days
-  back. This needs [uv](https://github.com/astral-sh/uv) (on a Mac,
-  `brew install uv`), which nothing else here uses:
+Until 2026-12-08 nothing said when a pin fell behind, and each move was
+made by hand from the steps written here, uv's command line among them,
+copied out of this file; most pins stayed at the versions chosen on
+2026-11-01 (T50). A script with two commands, and a workflow, now do it,
+so that someone is told without looking and every move follows the same
+steps (spec 0006; ADR 0017 says why these, rather than Dependabot).
 
-  ```bash
-  uv pip compile --universal --python-version 3.12 --generate-hashes --no-header --exclude-newer <YYYY-MM-DD>T00:00:00Z .github/scan/requirements/<tool>.in -o .github/scan/requirements/<tool>.txt
-  ```
+### Finding out which pins are behind
 
-- **Semgrep's rules**: the `ref:` of the semgrep-rules checkout in the
-  workflow, a full commit SHA.
+`.github/scripts/scanner-pins.py report` lists every pin, with the
+version (or commit) pinned and the newest release past the wait, each
+from its own source (GitHub's releases, PyPI, CPAN, or the rules'
+commits), and says for each whether it is current, behind, held or
+couldn't be looked at. It needs only Python 3 and network access. A pass
+(exit 0) means every pin is current or held; it exits 1 when one is
+behind, and 2 when it couldn't look: a source it couldn't reach, a pin it
+couldn't read, a pin it didn't expect or one it expected and didn't find,
+or a stale hold. The pins it expects are listed in the script itself; a
+new scanner's pin is added there.
 
-A pull request that moves a pin shows the new version's findings in its own
-run, so read that run before merging. Moving Semgrep or its rules can also
-make entries in `semgrep-allowed.txt` stale, or bring findings it doesn't
-list: run `.github/scripts/scan-locally.sh semgrep` to see each with its
-hash, and update the list in the same pull request. Then check each row of
-[Dependabot alerts on the scanners'
-dependencies](#dependabot-alerts-on-the-scanners-dependencies) again.
+The **Scanner pins** workflow (`.github/workflows/scanner-pins.yml`) runs
+the report once a month, as Dependabot's updates run, and can be run on
+demand from the **Actions** tab. It only reads, and opens nothing. It
+fails when the report does, and GitHub's notice of the failed run is how
+we're told. What a failed run means, from its log:
+
+- **A pin behind:** move it, as below, in a pull request.
+- **Couldn't look:** the log names the pin or source and the error's
+  type. A source that was down: run the workflow again later. A pin the
+  report didn't expect, or couldn't find: the pins and the script's list
+  disagree; bring them back into line. A pinned release that isn't
+  usable (yanked, a pre-release, no longer on CPAN, or not past the
+  wait): move the pin, as below.
+- **A stale hold:** the hold's TODO.md item is gone, or the hold names
+  no pin the report knows. Remove its line from `pin-holds.txt`, and
+  move the pin if it is behind.
+
+GitHub sends the notice of a failed scheduled run to whoever created the
+workflow, or last changed its `schedule`, and, if it was disabled and
+enabled again, to whoever enabled it; only if they have notifications
+for Actions switched on. GitHub disables a public repository's scheduled
+workflows after 60 days with no activity (docs/08 §4.3).
+
+### Holding a pin back
+
+A pin can be held back on purpose (a release that breaks the scan, say)
+by a line in `pin-holds.txt` naming the pin, the TODO.md item that clears
+the hold, and the reason; the file's header shows how a line is written.
+While that item is in TODO.md, the report says "held", with the reason and
+the item, instead of "behind", and passes. Removing the line clears the
+hold; so does removing the item from TODO.md, after which the report says
+the hold is stale until its line is removed too.
+
+### Moving one
+
+`.github/scripts/scanner-pins.py move <pin>` moves one pin to the newest
+release past the wait; `move <pin> <version>` (or a commit, for the rules)
+moves it to that one, which must itself be past the wait. It changes only
+that pin's own files, commits nothing, and, on any failure or refusal,
+leaves every file exactly as it was. A pass (exit 0) means the pin was
+moved, and the script ends by naming what is left to do by hand. It exits
+1 when it refuses (a pin it doesn't know, a release not past the wait, a
+pre-release, a yanked release, a rules commit not on the default branch's
+own history, a release file with no record on GitHub, or a checksum that
+doesn't match both records), and 2 when it couldn't do the move (a
+source, a download or uv failed) or its command line was wrong.
+
+- **Release files and gitleaks:** it downloads the file, computes its
+  SHA-256, and writes the version and checksum (to `tools.env`, or to the
+  gitleaks action) only when the checksum matches both of the tool's
+  records:
+  - actionlint, TruffleHog and gitleaks: GitHub's record of the file (its
+    `digest`) and the project's own published checksums;
+  - shellcheck, which publishes no checksums file: GitHub's record of the
+    file and our own download, so only one record is published. GitHub
+    has a record only for releases from v0.11.0, so earlier ones are
+    refused;
+  - exiftool, which isn't released on GitHub: CPAN's `CHECKSUMS` file
+    and our own download. `CHECKSUMS` lists only the releases still on
+    CPAN, so an older release can be downloadable and still refused.
+- **Python tools:** it sets `<tool>==<version>` in `<tool>.in` and
+  regenerates `<tool>.txt`, with every package's hashes, for every
+  platform, and with every dependency held to the same seven-day cutoff.
+  uv reads the `<tool>.txt` it replaces as preferences, so a dependency
+  already pinned there keeps its version wherever it still fits; only
+  what the new version needs changes. This needs [uv](https://github.com/astral-sh/uv) (on a Mac,
+  `brew install uv`), which nothing else here uses. Only the tool's own
+  line changes: its own pins of its dependencies are never overridden
+  (ADR 0018).
+- **Semgrep's rules:** it writes the full SHA of the newest commit on
+  the rules' default branch past the wait, following that branch's own
+  history, so a commit made on another branch before the cutoff and
+  merged after it isn't taken.
+
+After a gitleaks move, update your own copy too (`brew upgrade gitleaks`),
+so the hooks and the checks agree (docs/08 §4.2).
+
+### What a move's pull request shows
+
+Before it merges, a pull request that moves a pin shows:
+
+- the scan's own run with the new version (for gitleaks, **Check for
+  secrets**; for every other pin, **Security scan**): read that run's
+  results, not only its pass;
+- for Semgrep or its rules, `semgrep-allowed.txt` brought up to date: a
+  move can make entries stale, or bring findings or unparsed files the
+  list doesn't hold. `.github/scripts/scan-locally.sh semgrep` shows each
+  with its hash;
+- each row of [Dependabot alerts on the scanners'
+  dependencies](#dependabot-alerts-on-the-scanners-dependencies) checked
+  again (spec 0007);
+- the move, and the cutoff the script printed, recorded in its
+  CHANGELOG.md entry, so the move can be reproduced.
+
+### Dependabot's pull requests on these files
+
+Dependabot moves the workflows' actions and the accessibility check's
+npm packages, but not these pins. When its security updates open a pull
+request on `requirements/`, close it without merging, and make the move
+with `scanner-pins.py move` instead: Dependabot regenerates the file with
+pip-compile, which neither holds the tool's dependencies to the seven-day
+wait nor keeps the file's platform markers (its pull request #16, on 2026-12-07, did
+both to `checkov.txt`). ADR 0017 records why.
+
+A move doesn't carry the security update's fix, though. uv keeps every
+dependency already pinned in `<tool>.txt` where it still fits (above), so
+the package the alert names keeps its version unless the tool's new
+release needs a newer one, and `move` can't move a dependency on its own
+(T135). Until it moves, its alert is handled as [Dependabot alerts on the
+scanners' dependencies](#dependabot-alerts-on-the-scanners-dependencies)
+says.
 
 ## Dependabot alerts on the scanners' dependencies
 

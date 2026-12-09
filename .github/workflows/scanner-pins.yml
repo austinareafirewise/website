@@ -1,0 +1,51 @@
+name: Scanner pins
+
+# Once a month, says how far behind each scanner's pin is (spec 0006, R2):
+# .github/scripts/scanner-pins.py report compares every pin in
+# .github/scan/ (and Semgrep's rules commit in security-scan.yml) with the
+# newest release past the seven-day wait. The run fails when a pin is
+# behind, or when the report couldn't look, so that GitHub's notice of a
+# failed run tells the maintainer without anyone having to look; it passes
+# only when every pin is current or held (.github/scan/pin-holds.txt).
+# What a failed run means, and what to do, is in .github/scan/README.md,
+# "Moving a pin".
+#
+# It only reads: it opens no issue and changes nothing. Not a check a push
+# needs (no push trigger), so it isn't in the ruleset and has nothing to
+# skip (spec 0003). GitHub sends a scheduled run's notice to whoever last
+# changed its schedule, or enabled the workflow again after GitHub
+# disabled it for 60 days without activity (docs/08-making-changes.md
+# section 4.3).
+
+on:
+  schedule:
+    - cron: "41 7 1 * *"   # the 1st of each month, as Dependabot's monthly updates
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    name: report
+    # A fixed image, like every other pin here: ubuntu-latest moves. Its
+    # Python 3 runs the report, which needs nothing beyond the standard
+    # library.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # One report at a time; a second waits rather than cancelling the first.
+    concurrency:
+      group: scanner-pins
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Report how far behind each pin is
+        env:
+          # Read-only, for GitHub's API rate limit on the releases and
+          # commits the report reads.
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I .github/scripts/scanner-pins.py report
