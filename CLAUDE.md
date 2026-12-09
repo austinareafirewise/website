@@ -1735,6 +1735,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   T98 (2026-12-09), `check-claude-setup.py` found skills only by
   `skills/*/SKILL.md`, so it never saw one; it now reads a plugin's
   `commands/*.md` too.
+- **A plugin's skill can share its plain name with one of Claude Code's
+  own commands.** On 2026-12-09 the installed `ghost-writer` plugin held
+  skills named `status`, `resume` and `review`, and `/status` and
+  `/resume` are Claude Code's own commands; a typed name matched by its
+  plain form alone could be either (found in #40's round 4). Decide
+  which a typed name is by more than its plain name.
 - **Claude Code names a command by its path below the commands folder.**
   In Claude Code 2.1.337, `sub/x.md` under a commands folder is the
   command `sub:x`, `a/b/x.md` is `a:b:x`, and a folder there that holds
