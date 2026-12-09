@@ -157,7 +157,7 @@ it beyond those notes.
 
 | Agent | What we use it for | Where it comes from |
 | --- | --- | --- |
-| `general-purpose` | Independent review rounds, checks of facts, reading copies in full | Built into Claude Code |
+| `general-purpose` | Independent review rounds, checks of facts, builder checks of draft specs (spec 0008, R1), reading copies in full | Built into Claude Code |
 | `fork` | Doing the work with the session's full context, independent steps in parallel, while the session watches (CLAUDE.md, "Dividing the work") | Built into Claude Code |
 | `web-fetch` | Reading a web page when the session has no fetch tool of its own | Built into Claude Code |
 | `claude-code-guide` | Questions about Claude Code itself | Built into Claude Code |

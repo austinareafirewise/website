@@ -62,9 +62,10 @@ Don't read the pull request's description or comments.
 ## Given as fact
 
 The decisions in the draft's header that it says the maintainer made;
-don't ask them again. A decision it marks as the author's (Claude's) is
-open: ask about it if you would have decided it differently and the
-difference matters. <Also: what the maintainer saw for themself that you
+don't ask them again. A decision it marks as the author's (Claude's)
+isn't given as fact: ask about it only where its text still leaves a
+builder guessing. Whether the call was right is for the review rounds,
+not for you. <Also: what the maintainer saw for themself that you
 can't repeat. Or "Nothing more.">
 
 ## What to report
