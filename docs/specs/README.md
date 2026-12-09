@@ -11,7 +11,7 @@ starts from [TEMPLATE.md](TEMPLATE.md), which isn't a spec itself.
 | [0002](SPEC-0002-record-and-copy-what-claude-code-uses.md) | Record, and keep copies of, what Claude Code uses in our work | approved |
 | [0003](SPEC-0003-scan-only-what-changed.md) | Scan only what changed | implemented |
 | [0004](SPEC-0004-record-lessons-and-work-through-forks.md) | Record every surprise as a lesson, and do the work in forked agents | approved |
-| [0005](SPEC-0005-clear-todo-items-together.md) | Clear TODO.md items together, and tidy how specs and ADRs are kept | implemented |
+| [0005](SPEC-0005-clear-todo-items-together.md) | Clear TODO.md items together, and tidy how specs and ADRs are kept | approved |
 | [0006](SPEC-0006-keep-scanner-pins-current.md) | Keep the scanners' pins current | approved |
 | [0007](SPEC-0007-scanner-dependency-alerts.md) | Record why the scanners' dependency alerts don't reach our scans | implemented |
 | [0008](SPEC-0008-check-specs-as-their-builder.md) | Check a spec as its builder would, name what it relies on, list its failure cases, and plan its build | draft |

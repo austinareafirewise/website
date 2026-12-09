@@ -58,11 +58,13 @@ plugin's brainstorming skill (7.0.2), with our own tracked brief and the
 reading rules every fresh agent here follows. Spec 0008, R1, sets the
 rule.
 
-It adds to three accepted ADRs without changing them: to ADR 0007's list
+It adds to four accepted ADRs without changing them: to ADR 0007's list
 of what keeps fresh subagents, the builder check; to the review log ADR
 0015's Confirmation describes, a line for the builder check above round
-1; and beside ADR 0004's cap of five findings, which applies to review
-rounds, a check with no cap, as it isn't a round.
+1; beside ADR 0004's cap of five findings, which applies to review
+rounds, a check with no cap, as it isn't a round; and to ADR 0002's
+Confirmation, where a build lists each requirement with its evidence,
+the failure cases it builds (spec 0008, R4).
 
 ### Consequences
 

@@ -70,6 +70,17 @@
     builder check, and brings each spec that would disagree into line in
     the same pull request, as this pull request did after its round 3
     (R6); spec 0001's R6 points to it.
+  - After review round 6 (the maintainer, 2026-12-09, choosing to fix
+    its findings): the search was run again, keyed on file names as well
+    as on the rules' words, and found two more places: spec 0005's R5,
+    which sets the sections the pull request template gives, is amended
+    in this pull request to point to this spec's R4 and R6, and goes back
+    to *approved* when it merges and to *implemented* when the pull
+    request that builds this spec merges; and ADR 0002's Confirmation,
+    which lists each requirement with its evidence, is named by ADR 0019
+    as one it adds to. R6's list goes in a section of the description
+    that a pull request of specs and ADRs keeps, and is copied into each
+    reviewer's brief, since reviewers don't read the description.
   - The author's calls, each open to review (R1): where the template's two
     new sections go (R2, R3); that the builder check runs after the draft
     is written and before the maintainer is asked its open questions, so
@@ -112,7 +123,7 @@ this spec changes (spec 0001's R3 and R11 in round 1; spec 0001's R6 and
 spec 0004's R6 in round 3), and the search of every spec and ADR the
 maintainer then asked for found more (spec 0001's R10; spec 0004's R3,
 R5 and R7) and three accepted ADRs this spec adds to (0004, 0007 and
-0015). Nothing asks the author to search the other specs and ADRs
+0015); round 6 found spec 0005's R5 and ADR 0002 as well. Nothing asks the author to search the other specs and ADRs
 before review, so reviewers find such disagreements a few at a time.
 
 Building has a gap too: nothing asks the author to map each requirement to
@@ -295,7 +306,7 @@ check: how a reviewer tells it is met, and when it can be seen.
   changes and its check, worded as the template words an acceptance
   check: a test or command with the result that means a pass, or what to
   read and what it must say. A failure case whose check is a
-  requirement's still has a row, which points to that requirement's. The
+  requirement's still has a row, which points to that requirement's.
   For any requirement the spec's "Failure cases" section doesn't cover
   (in a spec with no such section, every requirement; in an amended one,
   those the amendment left alone), the plan first lists the failure
@@ -348,19 +359,25 @@ check: how a reviewer tells it is met, and when it can be seen.
   own (R1), and adds neither of R2's and R3's sections to the spec it
   points from. An accepted ADR isn't rewritten (spec 0001, R17): the
   new spec or ADR names it as one it adds to or supersedes. The pull
-  request's description lists the searches run, each place found, and
-  what was done with it, including places judged to agree. The
+  request's description lists the searches run (each pattern, and the
+  files it covered), each place found, and what was done with it,
+  including places judged to agree, in a section of its own, "Other
+  specs and ADRs", which a pull request of specs and ADRs keeps and every
+  other pull request removes. Since reviewers don't read the
+  description, the same list is copied into each round's brief: the
   spec-review brief, and the ADR-review brief for an ADR in a pull
-  request of its own, ask each reviewer to check that the search was done
-  and its list is complete; a disagreement it missed is a
-  *contradictory* finding, as today (spec 0001, R7).
+  request of its own, each have a placeholder for it and ask the
+  reviewer to check that the search was done and its list is complete; a
+  disagreement it missed is a *contradictory* finding, as today (spec
+  0001, R7).
   - It applies from the same point as R1.
   - *Check:* CLAUDE.md ("Specifying a change", under "Writing one" and
     "Approval and changes"; "Recording decisions") states it;
-    `docs/reviewing/spec-review.md` and `docs/reviewing/adr-review.md` ask
-    for the check;
-    `.github/pull_request_template.md` has a comment asking a spec pull
-    request for the list; `docs/08-making-changes.md`'s account of how a
+    `docs/reviewing/spec-review.md` and `docs/reviewing/adr-review.md`
+    each have a placeholder for the list and ask for the check;
+    `.github/pull_request_template.md` has the "Other specs and ADRs"
+    section, whose comment asks a pull request of specs and ADRs for the
+    list and every other pull request to remove it; `docs/08-making-changes.md`'s account of how a
     spec is written names the step. Seen in the repository as the pull
     request that builds this spec leaves it. That it is followed is seen
     only after that pull request merges, in the description of the first
@@ -399,12 +416,13 @@ the author sorts them into answered, minor (settled by the author and
 marked) and the maintainer's. We add our own brief from a tracked template,
 the reading rules every fresh agent here follows, and the record in the
 review log. ADR 0019 records the choice and the options weighed, and
-what it adds to three accepted ADRs, which aren't edited: to ADR 0007's
+what it adds to four accepted ADRs, which aren't edited: to ADR 0007's
 list of what keeps fresh subagents (review rounds, checks of facts and
 reading a large copy in full), the builder check; to ADR 0015's review
-log, a line for the builder check above round 1; and beside ADR 0004's
+log, a line for the builder check above round 1; beside ADR 0004's
 cap of five, which applies to review rounds, a check with no cap, as it
-isn't a round.
+isn't a round; and to ADR 0002's Confirmation, where a build lists each
+requirement with its evidence, the failure cases it builds (R4).
 
 The plan before building follows the "Spec coverage" step of superpowers'
 writing-plans skill (every requirement has a task), cut down to what our
@@ -421,8 +439,8 @@ superseded, never rewritten (spec 0001, R17; ADR 0003).
 This spec relies on nothing outside the repository but the superpowers
 plugin's text, read at 7.0.2 on 2026-12-09 in the plugin's folder that
 `docs/claude-code-setup.md` records; nothing is copied from it. It
-creates ADR 0019, and relies on ADRs 0002 (specs before building), 0004,
-0007 and 0015.
+creates ADR 0019, and relies on ADRs 0002 (specs before building, whose Confirmation it adds
+to, R4), 0004, 0007 and 0015.
 
 ## Files and documents affected
 
@@ -430,6 +448,8 @@ By this pull request: this spec, ADR 0019, spec 0001 (its R3, R6, R10
 and R11 point to this spec, R6 to its R6 as well, a later decision, its Files and documents
 affected, and its status, back to *approved*), spec 0004 (its R3, R5,
 R6 and R7 point to this spec, a later decision, its Files and documents
+affected, and its status, back to *approved*), spec 0005 (its R5 points
+to this spec's R4 and R6, a later decision, its Files and documents
 affected, and its status, back to *approved*), `docs/specs/README.md`,
 `docs/decisions/README.md` and `CHANGELOG.md`.
 
@@ -440,28 +460,30 @@ By the pull request that builds this spec:
 - `docs/reviewing/spec-review.md`: the checks R2 and R3 ask for, its
   layout check for an amendment, and reading named samples (R2, R3); its
   "Given as fact" section, which gives only the maintainer's decisions as
-  fact and leaves Claude's calls open (R1); and the check of the search
-  of other specs and ADRs (R6).
+  fact and leaves Claude's calls open (R1); and a placeholder for the
+  list of the search of other specs and ADRs, with the check of it (R6).
 - `docs/reviewing/adr-review.md`: its "Given as fact" section, as
-  spec-review.md's (R1), and the check of the search of other specs and
-  ADRs, for an ADR in a pull request of its own (R6).
+  spec-review.md's (R1), and a placeholder for the list of the search of
+  other specs and ADRs, with the check of it, for an ADR in a pull
+  request of its own (R6).
 - `docs/reviewing/code-review.md` and `docs/reviewing/fact-check.md`:
   reading named samples (R2).
 - `docs/specs/TEMPLATE.md`: the two new sections (R2, R3).
 - `CLAUDE.md`: "Specifying a change", "Dividing the work", "Reviewing a
   pull request" where it says what comes before round 1, "Keeping state
   on local disk" and "Recording decisions" (R1, R4, R5, R6).
-- `.github/pull_request_template.md`: the review log's comment (R1), and
-  the "Spec and requirements" comment, which asks for the failure cases'
-  evidence (R4) and, for a spec pull request, the list of the search of
-  other specs and ADRs (R6).
+- `.github/pull_request_template.md`: the review log's comment (R1); the
+  "Spec and requirements" comment, which asks for the failure cases'
+  evidence (R4); and a new section, "Other specs and ADRs", for the list
+  of the search of other specs and ADRs, which a pull request of specs
+  and ADRs keeps and every other pull request removes (R6).
 - `docs/08-making-changes.md`: its account of how a spec is written and
   reviewed (R5, R6), and its paragraph on building against a spec (R4).
-- `docs/specs/README.md` (this spec's status, and those of specs 0001
-  and 0004 back to *implemented*), `CHANGELOG.md` and `TODO.md` (T139's row removed), as
+- `docs/specs/README.md` (this spec's status, and those of specs 0001,
+  0004 and 0005 back to *implemented*), `CHANGELOG.md` and `TODO.md` (T139's row removed), as
   every build does.
-- The status lines of specs 0001 and 0004, back to *implemented* (the
-  decisions above).
+- The status lines of specs 0001, 0004 and 0005, back to *implemented*
+  (the decisions above).
 - Any other document R5's search finds.
 
 ## Test plan

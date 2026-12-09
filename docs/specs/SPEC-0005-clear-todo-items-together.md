@@ -1,6 +1,6 @@
 # Spec 0005: Clear TODO.md items together, and tidy how specs and ADRs are kept
 
-- **Status:** implemented
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-08 (after #27 merged: finish
   the work on specs and ADRs before anything else, and clear as many
   TODO.md items in one pull request as possible); TODO.md, T69, T101,
@@ -48,6 +48,15 @@
     review, and though we don't use Copilot, the setting guards against
     any other source of unattributed changes (the maintainer, 2026-12-08,
     after review round 1).
+  - 2026-12-09, in the pull request of spec 0008 (ADR 0019), with review
+    rounds, as spec 0001's R8 asks of a change that alters requirements
+    (the maintainer, after that pull request's review round 6): R5
+    points to spec 0008, whose R4 has the "Spec and requirements"
+    section ask for the evidence of each failure case a build covers,
+    and whose R6 adds a section, "Other specs and ADRs", for a pull
+    request of specs and ADRs. Spec 0008 holds those rules. This spec's
+    status goes back to *approved* when that change merges, and to
+    *implemented* when the pull request that builds spec 0008 merges.
 
 ## Problem
 
@@ -228,7 +237,10 @@ ADRs are kept or how pull requests are written:
   terminal once the template is on `main`.
   The template's alternative sections (a spec and its requirements; a
   scope and threat model; a correction's sources) each say that a
-  description removes the ones that don't apply.
+  description removes the ones that don't apply. Spec 0008 adds the
+  evidence for each failure case a build covers (its R4) and a section
+  for a pull request of specs and ADRs, listing its search of the other
+  specs and ADRs (its R6).
   - *Check:* the file has each section and pointer, and CLAUDE.md and
     docs/08 §2.3 name it, both seen in the repository as the pull
     request leaves it; §2.3's command agrees with how `gh pr create`
@@ -350,6 +362,9 @@ after it.
 - Changed for spec 0002's R5, R6 and R8: `scripts/check-claude-setup.py`,
   its tests, and `docs/claude-code-setup.md`.
 - New: `.github/pull_request_template.md` (R5).
+- Later, in the pull request of spec 0008: R5 points to it, with a
+  later decision, and this spec's status goes back to *approved* (and
+  to *implemented* when the pull request that builds spec 0008 merges).
 
 ## Test plan
 
