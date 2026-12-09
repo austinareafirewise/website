@@ -930,6 +930,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - **Test a new check on the branch as it will be pushed**, files it adds
   included. A scanner tried before its own lock files were committed passed
   locally, then failed on GitHub: it misread hashes in those files as tokens.
+  The security scans read only the files git tracks (`security-scan.sh`
+  lists them with `git ls-files`), so a local run before the new files are
+  added doesn't see them: in #33, Bandit and Semgrep passed locally on 15
+  and 75 files, and failed in CI on 17 and 78, with seven findings in the
+  new script and its tests. Add the files, then scan.
 - **Refuse a suppression by the tool's own grammar**, not by the one form
   you know. shellcheck takes several directives on one line, and Checkov
   honours three spellings of its skips; a pattern for one form let the
