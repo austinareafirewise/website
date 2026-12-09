@@ -10,7 +10,7 @@ Work from before this file started is in the git history.
 
 - **Build spec 0008: check a spec as its builder would, name what it
   relies on, list its failure cases, and plan its build**
-  ([#NN](https://github.com/austinareafirewise/website/pull/NN)). A new
+  ([#37](https://github.com/austinareafirewise/website/pull/37)). A new
   brief, `docs/reviewing/builder-check.md`, for the builder check a fresh
   subagent makes of each new spec and each amendment that adds or alters a
   requirement, before review round 1; CLAUDE.md says when it runs and how
