@@ -1855,3 +1855,21 @@ trigger.
   two other tools' plugin files, and not `skills/brainstorming/`. Search
   for a file the plugin is known to hold, or read each
   `plugin_<id>/.claude-plugin/plugin.json` for its name.
+- **Claude Code warns when its instruction files are too long, and
+  counts imports.** At start-up, Claude Code 2.1.337 adds up CLAUDE.md
+  and every file it imports, and above a recommended total warns that
+  they "add up to … chars, over the …-char total limit", naming the
+  largest; the limit depends on the model (150,000 characters for Opus
+  5.5; its code sets no total below 120,000), and it is advice only: the
+  files still load (2026-12-09, seen in a session and read in its binary
+  as text). Splitting a file and importing the parts doesn't shrink what
+  a session reads; only less text does.
+- **The desktop app's Claude Code isn't on the shell's path, and running
+  it installs another.** The app keeps its own copy under
+  `~/Library/Application Support/Claude/claude-code/<version>/`, so
+  `claude` in a terminal is "command not found". Run there by its full
+  path, it asked to sign in and installed a separate Claude Code,
+  `~/.local/share/claude/versions/2.1.341` with a link at
+  `~/.local/bin/claude`, newer than the app's 2.1.337 (2026-12-09). So a
+  later `claude` in a terminal runs a different version from the app's,
+  and it is one more thing installed to record.
