@@ -87,13 +87,22 @@
     `watching.txt`, `progress.last`) stay in CLAUDE.md's rules, while the
     progress script's name and path go in `docs/this-repository.md` once
     spec 0012 is built (Claude, 2026-12-09, answering review round 1;
-    open to review).
+    open to review). The same holds for R7's notes of what came before:
+    once spec 0012 is built, each takes the form its R1 sets for a
+    general rule's history note, dated and in words in CLAUDE.md, with
+    the pull request numbers R7 names in `docs/this-repository.md`'s
+    table (Claude, 2026-12-09, answering review round 2; open to
+    review).
   - From review round 1 (Claude, 2026-12-09; open to review): a fork's
     diff also counts files git doesn't track or ignore, with their
     lines, since `git diff --shortstat HEAD` leaves them out; and the CI
     row reads `gh pr checks`'s exit status as that command documents it,
     "couldn't tell" being only an exit other than 0, 1 or 8, or output
     it can't parse.
+  - From review round 2 (Claude, 2026-12-09; open to review): `gh pr
+    checks` exits 1 both when a check failed, after listing the checks,
+    and when it fails before listing any, so exit 1 gives the checks'
+    row only when it listed at least one check.
 
 ## Problem
 
@@ -295,10 +304,14 @@ check: how a reviewer tells it is met, and when it can be seen.
     cell;
   - CI: each check of the pull request and its result so far (`gh pr
     checks <number>`, its name and pass, fail or pending, joined with
-    "; "). `gh pr checks` exits 0 when every check passed, 8 while any
-    is pending, and 1 when one failed, and lists the checks in each
-    case, so those three exits give the row; "couldn't tell" is any
-    other exit, or output the tick can't parse.
+    "; "). `gh pr checks` exits 0 when every check passed and 8 while
+    any is pending, listing the checks in both cases, and those exits
+    give the row. It exits 1 both when a check failed, after listing the
+    checks, and when it fails before listing any: so exit 1 with at
+    least one check on standard output gives the row; exit 1 with none
+    gives "no checks yet" when its standard error says no checks were
+    reported, and "couldn't tell" otherwise. Any other exit, or output
+    the tick can't parse, gives "couldn't tell".
 
   Each row's `Work` cell names the work from its line: an agent's state
   file without `agent-` and `.md`, a command's log without `.log`, or
@@ -532,12 +545,23 @@ check: how a reviewer tells it is met, and when it can be seen.
 
 - **F23.** CI is still running, or a check has failed: `gh pr checks`
   exits 8 or 1, not 0, and a tick that took any non-zero exit as a
-  failure would say "couldn't tell" for as long as CI runs. Exits 0, 1
-  and 8 give the checks' row; any other, or output it can't parse, gives
-  "couldn't tell". Under R6.
+  failure would say "couldn't tell" for as long as CI runs. Exits 0 and
+  8, and 1 with checks listed, give the checks' row; any other, or
+  output it can't parse, gives "couldn't tell". Under R6.
   - *Check:* R6's tests, with `gh` replaced by a stub that prints
     checks and exits 8 (one pending), 1 (one failed), 0 (all passed) and
     4 (another failure).
+- **F25.** `gh pr checks` exits 1 having listed nothing: no check is
+  reported yet (the CI line is added as the session pushes, before
+  GitHub has registered any), or `gh` itself failed. A tick that read
+  every exit 1 as "a check failed" would show a CI row with no checks.
+  Exit 1 with nothing on standard output gives "no checks yet" when
+  standard error says no checks were reported, and "couldn't tell"
+  otherwise. Under R6.
+  - *Check:* R6's tests, with a stub that prints nothing, exits 1 and
+    writes `no checks reported on the 'b' branch` to standard error
+    (gives "no checks yet"), and one that prints nothing, exits 1 and
+    writes another message (gives "couldn't tell").
 - **F24.** A fork's work so far is only new files: `git diff
   --shortstat HEAD` prints nothing for files git doesn't track, and the
   row would say none. Untracked files that git doesn't ignore are
@@ -610,14 +634,22 @@ a session runs live, with tests beside theirs; it writes only under
   kept 30 of 60 rows without a lock and 60 of 60 with one (a folder made
   with `mkdir`; CLAUDE.md's lesson "Two writers lose rows unless they
   take a lock").
-- **`gh pr checks`'s exit status (gh 2.103.3).** It exits 8 while
-  any check is pending, 0 when all passed, and 1 when one failed, and
-  lists the checks in each case. Relied on by R6 and F23. Evidence,
-  2026-12-09: `gh pr checks --help` reads "Additional exit codes: 8:
-  Checks pending"; `gh pr checks 43` exited 0 with every check passed;
-  the exit of 1 for a failed check is not yet seen (no recent pull
-  request had one), and is to be confirmed by a run before the build
-  relies on it.
+- **`gh pr checks`'s exit status (gh 2.103.3).** It exits 0 when every
+  check passed and 8 while any is pending, listing the checks; it exits
+  1 when a check failed, after listing the checks, and also when it
+  fails before listing any, such as when no checks are reported on the
+  branch, with a message on standard error. A cancelled check is listed
+  as `fail`. Relied on by R6, F23 and F25. Evidence, 2026-12-09:
+  `gh pr checks --help` reads "Additional exit codes: 8: Checks
+  pending", and `gh pr checks 43` exited 0 with every check passed
+  (run); gh's own source at v2.103.3, read as text, not run:
+  `pkg/cmd/pr/checks/checks.go` returns `SilentError` when a check
+  failed and `PendingError` when one is pending (lines 248 to 251), and
+  the error "no checks reported on the '<branch>' branch" before
+  printing anything (line 303); `internal/ghcmd/cmd.go` maps an error to
+  exit 1 and a pending result to 8 (lines 44 to 48); and
+  `pkg/cmd/pr/checks/output.go` prints a cancelled check as `fail`
+  (lines 51 to 55).
 - **`git diff --shortstat HEAD` leaves out untracked files (Apple Git
   2.54.0).** Relied on by R6 and F24. Evidence, 2026-12-09: a run in a
   throwaway repository: with only a new untracked file it printed
@@ -671,7 +703,7 @@ By the pull request that builds this spec:
   with the file unchanged (F5, F6, F8, F9, F11, F12), and the successful
   cases (F7, a row added to an empty table and to one with rows, a
   retitle, F2's `|`); the tick, run for a set number of passes with its
-  clock and wait replaced (F13, F14, F16 to F18, F20, F21, F23, F24); two
+  clock and wait replaced (F13, F14, F16 to F18, F20, F21, F23 to F25); two
   writers at once, in separate processes (F15); a second tick (F19);
   and the name and title refusals (F22).
 - R8: each search run with lines joined, and shown to find a known

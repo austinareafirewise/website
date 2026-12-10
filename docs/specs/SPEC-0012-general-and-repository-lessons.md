@@ -56,6 +56,14 @@
     details, settings, pins and this repository's own scripts are
     particular and move (the maintainer, 2026-12-09, answering review
     round 1).
+  - From review round 2 (Claude, 2026-12-09; open to review), following
+    the maintainer's decision on evidence: a general rule's note of a
+    practice it retired ("Until <date> …, because …") stays in CLAUDE.md
+    with the rule, dated, its reason in words, without spec, ADR, pull
+    request or TODO.md numbers; the numbered reference goes in the same
+    table of `docs/this-repository.md`, keyed by the rule (R1). And
+    `docs/claude-code-setup.md`'s sentence on where what should last goes
+    names the repository's file too (R7).
 
 ## Problem
 
@@ -192,7 +200,13 @@ items above were found only because the maintainer asked.
   TODO.md, spec or ADR number) moves
   to a table in `docs/this-repository.md`, "Where each lesson was
   found", with the columns `Lesson` (the lesson's bold title, or its
-  first words where it has none), `Found` and `Evidence`. Where
+  first words where it has none), `Found` and `Evidence`. A general
+  rule's note of a practice it retired ("Until <date> …, because …",
+  as "Keeping the documents right" asks) stays in CLAUDE.md with the
+  rule, dated, its reason in words, without spec, ADR, pull request or
+  TODO.md numbers; the numbered reference goes in the same table, keyed
+  by the rule (its section's heading and its bold title or first words)
+  in the `Lesson` column. Where
   a general rule is set by one of this repository's specs or ADRs, the
   rule stays in CLAUDE.md without naming it, and the pointer to the spec
   or ADR goes in the repository's file.
@@ -204,8 +218,10 @@ items above were found only because the maintainer asked.
     own things, apart from the import line (R2) and the sentence saying
     what the imported file is (the conventional files and folders above
     not counting as its own things), and none in the repository's file that
-    is general. Seen in the repository as the pull request that builds
-    it leaves it.
+    is general; and a search of CLAUDE.md, lines joined, for each "Until"
+    note finds none that names a spec, ADR, pull request or TODO.md
+    number, each such reference being in the table. Seen in the
+    repository as the pull request that builds it leaves it.
 
 - **R2. The repository's file.** What is particular to this repository
   goes in one tracked file, `docs/this-repository.md`, which CLAUDE.md
@@ -297,7 +313,9 @@ items above were found only because the maintainer asked.
 
   A practice the move retires is noted as "Keeping the documents right"
   asks ("Until <date> …, because …"), once, in the file where the rule
-  now lives.
+  now lives; in CLAUDE.md, in the form R1 sets for a general rule's
+  history note, as are the notes CLAUDE.md's general rules already
+  carry.
   - *Check:* each numbered point above is done, item by item, in a table
     in the build's description (item, from, to or what was done); the
     combined text of CLAUDE.md and `docs/this-repository.md` holds every
@@ -373,11 +391,18 @@ items above were found only because the maintainer asked.
   that they agree. `docs/claude-code-setup.md` records what Claude Code
   loads from outside the repository, so the imported file, being in
   the repository, needs no row there; if that document says only
-  CLAUDE.md is loaded from the repository, it says both.
+  CLAUDE.md is loaded from the repository, it says both. Its sentence on
+  the memory folder, that what should last goes into "CLAUDE.md,
+  TODO.md or `.claude/state/`", names the repository's file too: "CLAUDE.md
+  or `docs/this-repository.md`, TODO.md or `.claude/state/`", as R5 and
+  R6 send a lasting rule particular to this repository there.
   - *Check:* `git grep -n "CLAUDE.md" docs/reviewing/` read line by line:
     each place that sends the reader to CLAUDE.md's rules or lessons
     also names `docs/this-repository.md`; `docs/claude-code-setup.md`
-    read for what it says the repository provides. Seen in the
+    read for what it says the repository provides; and `git grep -n -i
+    -E "auto-?memory|working aid"` outside `docs/specs/` and
+    `docs/decisions/` read line by line, each sentence saying where what
+    should last goes naming `docs/this-repository.md`. Seen in the
     repository as the pull request leaves it.
 
 ## Failure cases
@@ -539,8 +564,9 @@ use one.
 - `docs/reviewing/code-review.md`, `spec-review.md`, `adr-review.md`,
   `fact-check.md`, `builder-check.md`, wherever they send the reader to
   CLAUDE.md's rules or lessons (R7).
-- `docs/claude-code-setup.md`, if it says what the repository provides
-  (R7).
+- `docs/claude-code-setup.md`, if it says what the repository
+  provides, and its sentence on the memory folder saying where what
+  should last goes (R7).
 - Every Markdown document and brief outside `.github/` that refers to
   a section the build moves (F4); references under `.github/` wait for
   a follow-up.
