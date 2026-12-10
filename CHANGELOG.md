@@ -22,14 +22,15 @@ Work from before this file started is in the git history.
   from a plugin skill of the same name by the shape of its transcript
   entry, its own prompt commands being a known limit (T146, T151); and
   its wording on a folder holding a `SKILL.md`, which stops the loader
-  only in that folder, is corrected (T148). Spec 0005's R1 and ADR 0021
-  (adding to ADR 0008): a pull request takes on every related TODO.md
-  item it can, even one that may have to be split back out, and says
-  what became of each; a correction, a TODO.md-only pull request and a
-  Dependabot update take on none (T155). Spec 0011 (records in tables,
+  only in that folder, is corrected (T148). A pull request takes on every related TODO.md item it can, even one
+  that may have to be split back out, and says what became of each
+  (spec 0005's R1 and ADR 0021, adding to ADR 0008); spec 0005's R1 also
+  has a correction, a TODO.md-only pull request and a Dependabot update
+  take on none (T155). Spec 0011 (records in tables,
   T147) was drafted here and moved, after review round 3, to a pull
-  request of its own with the spec T158 asks for. Specs 0002, 0005 and
-  0006 are *approved* again until their amendments are built, and ADR
+  request of its own with the spec T158 asks for. Specs 0005 and 0006 are
+  *approved* again, and spec 0002 stays *approved*, until their
+  amendments are built, and ADR
   0021 is *accepted*. Closes T148.
 
 - **Move Semgrep to 1.188.0 with every dependency refreshed**
