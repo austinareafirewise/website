@@ -39,6 +39,11 @@
     number (R5, R6, F10). That it is written in Python, with `unittest`
     tests, as `scripts/*.py` are, was answered already by the
     repository.
+  - While any work runs, the progress table gets a row at least once a
+    minute, whatever else is happening, and R6's script adds one when
+    none has been added for 50 seconds (the maintainer, 2026-12-09,
+    after a three-minute gap between rows during #42's round 2: the
+    table is the main way they watch the work).
 
 ## Problem
 
@@ -157,20 +162,43 @@ check: how a reviewer tells it is met, and when it can be seen.
   known, its branch, and the TODO.md items it takes on), and the
   previous file is kept as `.claude/state/progress-<name>.md`, where
   `<name>` is its pull request (`pr41`) or, without one, its branch's
-  description. Only the main session adds rows; a fork's progress
-  reaches the table through the main session's check of its state file.
+  description. A `State` that runs to several lines (the last lines of
+  a command's log, say) is given on one line, its lines joined with
+  "; ". While any work runs (an agent, or a command), the table gets a
+  row at least once a minute, whatever else is happening: the main
+  session starts R6's script's tick when the work starts, and keeps
+  `.claude/state/watching.txt` listing, one per line, the state file of
+  each agent running, taking an agent off the list when its report
+  arrives. Only the main session adds rows, by hand or through the tick
+  it started; a fork's progress reaches the table through the main
+  session's check of its state file.
   "Keeping state on local disk" names the file among the state files.
-  - *Check:* both parts say so, with the five column names. Seen in the
+  - *Check:* both parts say so, with the five column names, the
+    one-line `State`, and the row at least once a minute. Seen in the
     repository as the pull request that builds this spec leaves it; that
     it is followed is seen only in `.claude/state/`, which git ignores,
     after the merge.
 - **R6. A tracked, tested script writes the table.** A script in
   `scripts/`, with tests in `scripts/tests/` run as the repository's
   other script tests are (Python, with `unittest`, as `scripts/*.py`
-  are), does the three steps R5 needs: start a piece of work's table
+  are), does the four steps R5 needs: start a piece of work's table
   (`start --previous <name> <title>`: keep the previous file as
   `progress-<name>.md`, then write the title and the header), add a row
-  below the header, and retitle the table (rewriting line 1 only, F10).
+  below the header, retitle the table (rewriting line 1 only, F10), and
+  tick. The tick runs until stopped: every 10 seconds, when no row has
+  been added for 50 seconds, it adds a row for each agent listed in
+  `.claude/state/watching.txt`, its `Time so far` the age of the
+  agent's state file and its `State` the file's lines, bytes and time
+  since it was last written, and whether the checkout has uncommitted
+  changes, with its commit; or, for an agent whose state file isn't
+  there yet, a row saying it is starting; or, with none listed, one row
+  saying no agent is running. It keys on when a row was last added,
+  which the script records in `.claude/state/progress.last` each time
+  it adds one, never on the table file's modification time, so a retitle
+  or a hand edit neither holds back nor brings forward a row. When
+  adding its row is refused (F5), it prints the refusal on its own
+  output, where the maintainer watching it sees it, and tries again at
+  the next tick rather than stopping.
   The file is `.claude/state/progress.md` under the checkout's top level,
   found with `git rev-parse --show-toplevel`; there is no other path, and
   its tests run it in a throwaway repository. Its layout: line 1
@@ -188,8 +216,10 @@ check: how a reviewer tells it is met, and when it can be seen.
   no file, when: the table file is missing or its lines 1, 3 or 4
   aren't as above (adding a row, retitling); a `progress.md` is there
   and no `--previous` name is given, or the name the previous file would
-  be kept under is already taken (starting); or a row isn't given
-  exactly four cells. A `|` inside a cell is written `\|`, as GitHub's tables
+  be kept under is already taken (starting); a row isn't given
+  exactly four cells; or a cell holds a line break (a line feed or a
+  carriage return), which would split the row in two, the rest of it
+  under the wrong columns. A `|` inside a cell is written `\|`, as GitHub's tables
   need (CLAUDE.md's lesson "A pipe inside backticks still splits a
   Markdown table's cell"); the script escapes every `|` in a cell that
   isn't already escaped. It writes the new
@@ -205,7 +235,14 @@ check: how a reviewer tells it is met, and when it can be seen.
     keeps the previous file, a start with no previous file, a row added
     to a table that has rows and to one that has none, its Clock cell
     the local time of the run (compared with the local clock, not UTC), a retitle that changes line 1 only, a cell with
-    a `|`, and a cell with a `\|` left as it was. Seen in the repository as the pull request that builds this spec
+    a `|`, and a cell with a `\|` left as it was; a cell with a line
+    break refused, the file unchanged; and the tick, run for a set
+    number of passes with its clock and its 10-second wait replaced in
+    the test: no row while the last row is under 50 seconds old, then
+    one row per agent listed (its state file's age, lines, bytes and
+    last write), a "starting" row for a listed agent with no state file,
+    a "no agent running" row with none listed, no row brought forward by
+    a retitle, and a refusal printed with the tick still running. Seen in the repository as the pull request that builds this spec
     leaves it.
 - **R7. Why, and what came before.** Each rule R1 to R5 changes says
   what was done before and why it changed ("Keeping the documents
@@ -277,6 +314,26 @@ check: how a reviewer tells it is met, and when it can be seen.
   is given for keeping it: the script refuses and changes nothing, so
   no earlier table is lost. Under R6.
   - *Check:* R6's check covers it.
+- **F12.** A cell holds a line break (a log's last lines passed as they
+  are): the row is refused and the file is unchanged, since the break
+  would split it in two, the rest under the wrong columns; R5 gives a
+  several-line state on one line. Under R5 and R6.
+  - *Check:* R6's test of a cell with a line break.
+- **F13.** The watch list still names an agent that has finished (its
+  report arrived, but it wasn't taken off): the tick keeps reporting it
+  as running, its last write growing older each minute, which shows on
+  the table; R5 has the main session take it off when its report
+  arrives. Under R5 and R6.
+  - *Check:* R5's check covers the rule; R6's tick test shows a row's
+    last write as the time since the state file was written.
+- **F14.** The table file is changed by hand (its title edited, a row
+  corrected): the tick keys on when a row was last added, not on the
+  file's modification time, so the edit neither holds back nor brings
+  forward its row; if the edit breaks lines 1, 3 or 4, adding the row is
+  refused (F5), the tick prints why and tries again at its next pass.
+  Under R6.
+  - *Check:* R6's tick test: a retitle brings no row forward, and a
+    refusal is printed with the tick still running.
 
 ## Threat model
 
@@ -355,8 +412,10 @@ By the pull request that builds this spec:
   describe the form (R8).
 - `docs/specs/README.md` (this spec's status), `CHANGELOG.md` and
   `TODO.md` (T147's row removed), as every build does.
-- Outside the repository: `.claude/tools/progress-row.sh`, deleted from
-  the building session's checkout (R6).
+- Outside the repository: `.claude/tools/progress-row.sh` and
+  `.claude/tools/progress-ticker.sh`, deleted from the building
+  session's checkout (R6); `.claude/state/watching.txt` and
+  `.claude/state/progress.last`, the tick's local inputs (R5, R6).
 
 ## Test plan
 
@@ -365,9 +424,10 @@ By the pull request that builds this spec:
   each, the file and lines that meet it.
 - R6: the script's tests, run with the repository's other script tests,
   in a throwaway repository, each refusal seen to fail for its reason
-  with the file unchanged (F5, F6, F8, F9, F11), and the successful
+  with the file unchanged (F5, F6, F8, F9, F11, F12), and the successful
   cases (F7, a row added to an empty table and to one with rows, a
-  retitle, F2's `|`).
+  retitle, F2's `|`); the tick, run for a set number of passes with its
+  clock and wait replaced (F13, F14).
 - R8: each search run with lines joined, and shown to find a known
   passage that wraps.
 - That the forms are followed is seen only after the build merges: in
@@ -379,8 +439,8 @@ By the pull request that builds this spec:
 Nothing publishes the site, and nothing needs AWS access or a setting
 changed. This spec merges first, in a pull request of specs and ADRs; the
 pull request that builds it follows. To undo the build, revert its pull
-request and restore `.claude/tools/progress-row.sh` from the session's
-backup; this spec stays, as every spec does (ADR 0003).
+request and restore `.claude/tools/progress-row.sh` and
+`.claude/tools/progress-ticker.sh` from the session's backup; this spec stays, as every spec does (ADR 0003).
 
 ## Open questions
 

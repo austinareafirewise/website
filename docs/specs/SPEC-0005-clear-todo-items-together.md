@@ -178,7 +178,10 @@ ADRs are kept or how pull requests are written:
   out, recording what was found in its row (a TODO.md-only commit),
   drafting in the work's local state the spec, amendment or question it
   needs, or putting a decision to the maintainer; nothing of its own
-  change merges without the spec or scope that covers it. CHANGELOG.md's
+  change merges without the spec or scope that covers it. Its TODO.md
+  row says when such a draft exists, and where, since `.claude/state/`
+  isn't in the repository and a session that doesn't know the draft is
+  there can't find it. CHANGELOG.md's
   entry names only the items closed. One spec may name several items.
   An item is never folded into a pull request whose spec or scope
   doesn't name it, as the standard already says, since that hides it
@@ -189,7 +192,8 @@ ADRs are kept or how pull requests are written:
   - *Check:* "Tracking work", under "Clear items together", says each
     of these and points to ADR 0021 as well as ADR 0008; "To choose
     what to do next" says to gather related items even if some may be
-    split back out; the pull request template's section is "TODO.md
+    split back out, and that an item split back out with a draft in
+    local state says so in its TODO.md row; the pull request template's section is "TODO.md
     items taken on", as above, and §2.2 says the same;
     `docs/reviewing/code-review.md` has the placeholder for items taken
     on beyond the spec, and `docs/reviewing/fact-check.md` asks for
@@ -393,7 +397,7 @@ didn't yet ask for them.
 - **F3.** An item split back out of an implementation pull request
   leaves a spec draft as what was found: the draft stays in
   `.claude/state/<work>/`, and the item's TODO.md row says that a draft
-  exists; no spec text merges outside a pull request of specs and ADRs
+  exists and where, as R1 asks; no spec text merges outside a pull request of specs and ADRs
   (spec 0001, R8). Under R1.
   - *Check:* R1's check covers it.
 - **F4.** Approval is asked for while an item's fate is undecided: the

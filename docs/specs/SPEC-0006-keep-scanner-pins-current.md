@@ -269,9 +269,9 @@ as `# via -r checkov.in` (T132).
     pinned release missing from its source, "couldn't look", its line
     saying to name a version (`move exiftool 13.66`, say), with no
     `move <pin>` that names no version on it or in the summary; the
-    existing tests that expect the line to end `: move exiftool`
-    (`scripts/tests/test_scanner_pins.py`, lines 436–438 and 697–698 at
-    this spec's amendment) change with it. Seen in the repository as the pull request leaves it;
+    existing test that expects the report's line to end `: move exiftool`
+    (`scripts/tests/test_scanner_pins.py`, lines 436–438 at this spec's
+    amendment) changes with it. Seen in the repository as the pull request leaves it;
     for the files' own times, the pull request that builds T136; for
     T142, the pull request that builds it.
 - **R2. Told without looking.** A workflow runs the report once a month
@@ -366,6 +366,10 @@ as `# via -r checkov.in` (T132).
     pinned version itself regenerates as before (a Python tool's
     `<tool>.txt`, a refresh). This governs only the pin itself: a
     dependency uv moves under a refresh is as the refresh bullet says.
+    A named version that is refused because it isn't usable (off CPAN, a
+    pre-release, a yanked release) says, as the report's line does
+    (R1), to name a usable release (`move <pin> <version>`), never to run
+    `move <pin>` with no version, which this bullet may itself refuse.
   - It ends by naming what is left to do by hand (R5).
   - *Check:* its tests show, by exit status and output, each kind of
     move (gitleaks and shellcheck included), a refusal of a release too
@@ -405,7 +409,12 @@ as `# via -r checkov.in` (T132).
     missing from its source, "couldn't" (exit 2) with every file
     unchanged when no version is named, and moved when one is; and a
     named rules move whose pinned commit the walk doesn't meet, moved,
-    exit 0, with the line saying it couldn't tell. Each is
+    exit 0, with the line saying it couldn't tell; and a named version
+    refused as not usable (exiftool's `move exiftool 13.44`, off CPAN),
+    its message saying to name a usable release, with no `move <pin>`
+    that names no version: the existing test that expects it to end
+    `: move exiftool` (`scripts/tests/test_scanner_pins.py`, lines
+    697–698 at this spec's amendment) changes with it. Each is
     judged by exit status and output. Seen in the repository as the pull
     request leaves it; for T135, T136 and T142, the pull request that
     builds each.

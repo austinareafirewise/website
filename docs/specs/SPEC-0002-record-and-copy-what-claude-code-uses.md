@@ -137,6 +137,13 @@
       What it relies on). This settles T151 without an order of lookup,
       which a later plugin could defeat by naming a skill after one of
       Claude Code's commands.
+    - The maintainer, 2026-12-09, asked after review round 2: Claude
+      Code's own commands that send a prompt (in 2.1.337, `init`,
+      `insights` and `team-onboarding`) take the `command-message`
+      shape, so one typed beside a plugin skill of the same plain name
+      is counted as that skill. This is a known limit, as F13 is, not a
+      difference (F16); no installed plugin's skill had any of those
+      names that day, and a TODO.md item is added if a clash appears.
     - The maintainer, 2026-12-09, asked after the builder check: every
       skill or command the document records as used, typed or called,
       that R5 finds in no place it reads (the plugins,
@@ -647,7 +654,10 @@ used whenever one might apply and that they override default behaviour.
   installed plugin's skill (`/status`), listed as one of Claude Code's
   own commands (0, the skill not counted as used) and not listed (1,
   its own message naming the own commands), and a name from such an
-  entry that matches nothing installed, not listed (1); for T146, a
+  entry that matches nothing installed, not listed (1), and, as the
+  known limit F16 names, a typed `/init` from an entry that begins with
+  the `command-message` tag beside an installed plugin skill `init`,
+  counted as that skill (0); for T146, a
   typed name that matches nothing installed that the used list records
   as a skill, by its qualified name and by its plain name, and as a
   command (1 each, reported as recorded but no longer installed),
@@ -925,6 +935,17 @@ For what the second amendment of 2026-12-09 adds (T146, T151; spec
   added by hand). It is a difference (1), cleared by adding the used
   row or deleting the removed one. Under R5.
   - *Check:* R5's tests (such a row, 1).
+- **F16.** One of Claude Code's own commands that sends a prompt
+  (`init`, `insights` or `team-onboarding` in 2.1.337) is typed while an
+  installed plugin's skill shares its plain name. Its entry begins with
+  the `command-message` tag, as a skill's does, so it is matched as a
+  skill: the plugin's skill is counted as used. This is a known limit,
+  as F13 is, not a difference: the entry can't tell them apart, and
+  the maintainer chose not to list Claude Code's prompt commands by
+  name (2026-12-09). Under R5.
+  - *Check:* R5's tests (a typed `/init` from an entry beginning with
+    the `command-message` tag, beside an installed plugin skill `init`,
+    counted as that skill, exit 0).
 
 
 ## Threat model
@@ -1082,7 +1103,11 @@ checkout's transcripts, on 2026-12-09:
   second (`/claude-md-management:revise-claude-md`,
   `/superpowers:brainstorming`). Claude Code's own commands that send a
   prompt take the second shape too, as that function writes them, and
-  are recorded as bundled skills. The build reads the version then current the same
+  are recorded as bundled skills: in 2.1.337 these are `init`,
+  `insights` and `team-onboarding`, each defined with
+  `type:"prompt",name:"<name>"` in the binary's strings (a run of
+  `strings -a` and a search, 2026-12-09; found in #42's round 2), which
+  is why a plugin skill of the same plain name is taken for one (F16). The build reads the version then current the same
   way, and records what it finds.
 - **A removed skill's name stays in the transcripts.** R5 relies on
   Claude Code keeping a session's transcript, with what was typed in
