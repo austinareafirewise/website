@@ -107,8 +107,15 @@ What the script reads, and what it can't see:
   Code's docs say that folder stays there whatever that setting says;
   spec 0002 puts it under the setting's folder when it is set; so the
   script reads both. Skills of the developer's own,
-  and those synced from the account, are in `~/.claude/skills/`. None of
-  these exists on the maintainer's computer today.
+  and those synced from the account, are in `~/.claude/skills/`. Of
+  these, only `~/.claude/plugins/synced/` exists on the maintainer's
+  computer: the Claude Code installed apart from the desktop app made
+  it on 2026-12-10, when it was started in a terminal. It holds the
+  twelve plugins of the table under "Plugins installed through the
+  Claude account" other than `anthropic-skills`, at the versions given
+  there, in a folder named for the account and organization, one level
+  deeper than the script reads, so the script says it can't look
+  (TODO.md, T165).
 - Usage comes from Claude Code's session transcripts, under
   `~/.claude/projects/`, for this checkout and each of its worktrees,
   subagents' transcripts included. Transcripts of checkouts no longer in
