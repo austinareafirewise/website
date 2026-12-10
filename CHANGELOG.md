@@ -10,9 +10,9 @@ Work from before this file started is in the git history.
 
 - **Amend spec 0012: lesson evidence in a file no session loads**
   ([#45](https://github.com/austinareafirewise/website/pull/45)).
-  A pull request of specs and ADRs. Spec 0012's evidence table, which
-  its build put in `docs/this-repository.md`, moves to
-  `docs/lessons-evidence.md`, which nothing imports, so no session pays
+  A pull request of specs and ADRs. The evidence table, which spec 0012
+  puts in `docs/this-repository.md` (its build, #44, is still open), is
+  to go in `docs/lessons-evidence.md`, which nothing imports, so no session pays
   for text it needs only when a lesson is checked (goal G6, R8): every
   CLAUDE.md lesson or rule whose evidence names this repository has a
   row there, including rules approved or implemented specs and accepted
