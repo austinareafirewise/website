@@ -1099,15 +1099,14 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   all of them, from `start.line` to `end.line`. A finding can cover a whole
   template, and a key on its first line alone let an edit further down
   pass as already excused.
-- Semgrep's bash parser reports a file as only partly parsed when it meets
-  `<` inside a `${var:?message}` expansion (`${1:?usage: x.sh <tool>}`), or
-  a `case` written on one line (`case "$m" in a) echo ok ;; *) exit 2 ;;
-  esac`); written over several lines, the same `case` parses. In a script
-  Semgrep must read in full, write such checks out over several lines, or
-  as an `if` with an `echo`.
-- Semgrep's bash parser also stops at two assignments on one line
-  followed by `;` (`a=1 b="x"; return`); one assignment, or the two on a
-  line of their own, parse.
+- Up to 1.182.1, Semgrep's bash parser reported a file as only partly
+  parsed when it met `<` inside a `${var:?message}` expansion (`${1:?usage:
+  x.sh <tool>}`), a `case` written on one line (`case "$m" in a) echo ok
+  ;; *) exit 2 ;; esac`), or two assignments on one line followed by `;`
+  (`a=1 b="x"; return`). 1.188.0 reads all three (tried 2026-12-09, a
+  sample of each; found in #41's round 1). So a version change can make a
+  parser lesson false as well as an allowed entry stale: check the
+  lessons about a tool whenever its pin moves.
 - Semgrep lists a file it gave up on (`"type": "Timeout"`) in the same
   `errors` as one it couldn't parse; tell them apart by `type`, and never
   excuse a time-out, which can come and go with the machine's load.
@@ -1481,8 +1480,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   cooldown to npm as `--min-release-age` (npm 11.10 or later), so every
   package npm resolves into the lock file is held to it; its pip and uv
   updaters do nothing like it, and if it can't read npm's version it
-  drops the limit with only a log line (`npm_lockfile_updater.rb` at
-  b36cac44ec, read as source, not run; whether GitHub's hosted
+  drops the limit with only a log line. A security update passes
+  `--min-release-age=0` on purpose, so that no wait blocks a fix, and
+  that overrides a `.npmrc` setting too (`npm_lockfile_updater.rb` at
+  b36cac44ec, read as source, not run; the security updates found in
+  #41's round 1; whether GitHub's hosted
   Dependabot runs that commit isn't shown).
 - Repository visibility, rulesets and merge settings are settings, not
   files: say exactly what to set, and who has to set it.
