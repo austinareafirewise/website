@@ -1698,9 +1698,12 @@ trigger.
 - **A search for a phrase in Markdown misses it wherever a line wraps.**
   `git grep` and `grep` match one line at a time, so a phrase split over
   two lines isn't found: a search for "of its own" in CLAUDE.md missed
-  three of the rules it was meant to find, at the ends of lines. Join
-  the lines first (or search for each word pair across the break) when
-  a check relies on finding every use.
+  three of the rules it was meant to find, at the ends of lines.
+  `git log -S` is the same: given a lesson's whole title, which wraps,
+  it printed nothing and exited 0, while the title's first line found
+  the commit that added it (Apple Git 2.54.0, 2026-12-10). Join the
+  lines first (or search for each word pair across the break) when a
+  check relies on finding every use.
 - **Search for the files a rule touches, and record the searches.** A
   sweep for the rules a new spec changed brought one spec into line
   that said what a build's description gives, yet missed another that
@@ -1909,6 +1912,11 @@ trigger.
   pull request had brought up to date earlier, then failed its check.
   Run such a check again before asking for approval, not only when the
   pull request starts.
+- **The desktop app keeps only its newest Claude Code.** By 12:30
+  Central on 2026-12-10 its folder of Claude Code versions held only
+  2.1.341; the 2.1.337 that several lessons say they read as text was
+  gone, so what they rest on can't be read again. Keep what a claim
+  rests on (the strings read, or a copy) when it is read.
 - **Search minified code by what tells a thing apart, and take a name's
   meaning from where it is used.** In Claude Code 2.1.337's strings,
   `SE`, `QD`, `MYe`, `Tu`, `UL`, `BS`, `NOe` and others each have several
@@ -1954,6 +1962,28 @@ trigger.
   two other tools' plugin files, and not `skills/brainstorming/`. Search
   for a file the plugin is known to hold, or read each
   `plugin_<id>/.claude-plugin/plugin.json` for its name.
+- **Claude Code syncs the account's plugins and skills into folders of
+  its own when it runs, one level deeper than a folder of plugins or
+  skills.** A Claude Code installed apart from the desktop app
+  (2.1.341), started in a terminal on 2026-12-10 for a `/memory` check,
+  made two, each named `<account id>_<organization id>` with an empty
+  `.bucket-<account id>_<organization id>` file beside it:
+  `~/.claude/plugins/synced/…/`, holding a `manifest.json`, a
+  `.marketplaces.json` and, for each of the twelve plugins installed
+  through the Claude account other than `anthropic-skills`, a folder
+  named by an id or by the plugin's name, with its
+  `.claude-plugin/plugin.json`, and a `<folder>.meta.json` beside it
+  naming where it came from; and `~/.claude/skills/synced/…/`, holding
+  a `manifest.json` and 18 skill folders, each with its `SKILL.md`.
+  Each also holds a `.staging/` folder and a `.last-complete-round`
+  file, which are neither plugins nor skills, so a check that reads
+  these folders must skip or refuse them by name. A
+  check that read each folder directly under `synced/` as a plugin
+  failed there with "can't look"; one that globbed
+  `skills/synced/*/SKILL.md` would have found none of the 18, and
+  passed. Read the layout that is on disk before a check relies on
+  one, and expect these folders to appear the first time such a Claude
+  Code runs.
 - **Claude Code warns when its instruction files are too long, and
   counts imports.** At start-up, Claude Code 2.1.337 measures CLAUDE.md
   and every file it loads with it, imports included, in characters (the
