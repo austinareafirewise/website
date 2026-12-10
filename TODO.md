@@ -40,7 +40,7 @@ T71 depend on it"), so the order below reflects what is really holding
 work up.
 
 **From** — where the item came from: a pull request's review, the site
-check of 2026-10-31, a website principle in CLAUDE.md that the site doesn't
+check of 2026-10-31, a website principle in `docs/this-repository.md` that the site doesn't
 yet meet, or hasn't confirmed (P1–P11), `infra/README.md`'s list of things only a person can do,
 an open pull request, the handover, or the maintainer.
 
