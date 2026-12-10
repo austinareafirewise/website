@@ -12,7 +12,7 @@ belong to, and its lessons by topic. It imports nothing itself. Which file
 a new lesson or rule goes in, and how one is moved, is in CLAUDE.md's
 "Lessons learned" and its ground rule "Record every lesson learned".
 
-Last reviewed: 2026-12-10, in #44: 3 conflicts, 2 no longer true, 0 in the wrong file, 2 under the wrong heading, 5 said twice, 0 only in memory, 0 about the import, 0 evidence rows with no lesson, 3 lessons and 11 spec and ADR rules with no row, 0 about the evidence file, 3 unsettled.
+Last reviewed: 2026-12-10, in #44: 3 conflicts, 0 no longer true, 0 in the wrong file, 1 under the wrong heading, 3 said twice, 0 only in memory, 0 about the import, 0 rows with no lesson (0 of them moved lessons'), 0 lessons with no row, 4 spec and ADR rules with no row, 0 about the evidence file, 2 unsettled.
 
 ## What this repository is
 
@@ -99,8 +99,7 @@ either way. *Falls short*: a gap, described in its row.
     `gitleaks` check (the job in **Check for secrets**), every job of
     **Security scan** and **Accessibility check**:
     `gh pr view <n> --json headRefOid,statusCheckRollup`. A `(report)`
-    job is one that only reports: its success says nothing about
-    findings.
+    job is one that only reports (CLAUDE.md, Merging).
   - The subject is written without the pull request number (the merge
     command adds it), and what will be recorded — the final subject line
     with its number, a blank line, the message — is checked against both
