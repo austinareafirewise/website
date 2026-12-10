@@ -82,12 +82,20 @@
     user, a file Claude Code itself can't read), each fix adding more to
     review, for files the repository can't change. With it, as Claude
     recommended after round 3: a commit touching only the evidence file
-    is a lesson commit (R3); and R8's session check is judged at the
-    context window R6's figure assumes (F16).
+    is a lesson commit (R3).
+  - **Amendment, after its review round 6 (the maintainer,
+    2026-12-10):** R8's session check confirms only that the evidence
+    file isn't loaded, recording the session's Claude Code version; it
+    no longer judges the size by Claude Code's start-up warnings, and
+    the size's evidence is R6's own count of the two files in Python
+    (R8). Why: what those warnings count depends on the version and on
+    a server-side flag neither the maintainer nor Claude can see ("What
+    it relies on"), and judging by them drew findings in review rounds
+    2, 3 and 6. The context-window case (F16) went with it.
   - **Amendment, from its review round 2 (Claude, 2026-12-10; open to
     review):** the brief's figure follows
-    the context window the session runs with as well as the model, and
-    R8's session check records both (R6, R8; "What it relies on"); a
+    the context window the session runs with as well as the model (R6;
+    "What it relies on"); a
     pull request that adds a rule a spec or ADR sets adds its row, and
     R6's review compares those rules with the rows (R6, R8); and R8's
     check covers every place in the two loaded files that says where
@@ -649,12 +657,11 @@ in every session though no session needs it to act.
     says where lesson evidence is naming `docs/lessons-evidence.md`,
     the four above included; and a session the maintainer starts
     in the checkout on the build's branch, after its push, doesn't list
-    the file among those it loaded (`/memory`) and shows neither of
-    Claude Code's size warnings at start-up, the total one nor the
-    per-file one ("What it relies on"), the build's description
-    recording these and the session's model and context window
-    (`/context`), judged at the window R6's figure assumes (F16). Seen in
-    the repository, and in a session on the branch.
+    the file among those it loaded (`/memory`), the build's
+    description recording this and the session's Claude Code version;
+    and the combined size of CLAUDE.md and `docs/this-repository.md`,
+    counted in characters by Python as R6's review counts it, is under
+    150,000. Seen in the repository, and in a session on the branch.
 
 ## Failure cases
 
@@ -753,7 +760,7 @@ in every session though no session needs it to act.
 
 - **F11. The evidence file is imported by mistake** (amendment): an
   `@` path to it is added to either loaded file, so every session loads
-  it again and the size warning comes back. Under R8.
+  it again. Under R8.
   - *Check:* F2's search finds only the import line; R8's session check.
 
 - **F12. The table drifts from the lessons** (amendment): a lesson is
@@ -789,15 +796,6 @@ in every session though no session needs it to act.
   - *Check:* the brief asks for the combined size of CLAUDE.md and
     `docs/this-repository.md` against a figure for the model and the
     context window.
-
-- **F16. The session that checks R8 runs at another context window**
-  (amendment): at a 200,000-token window the per-file limit is 40,000,
-  so CLAUDE.md draws the per-file warning whatever the build does
-  ("What it relies on"). R8's session check is judged in a session at
-  the window R6's figure assumes, 1,000,000 tokens for Opus 5.5; a
-  session at another window is recorded, with its model and window,
-  and the check is repeated at the assumed one. Under R8.
-  - *Check:* R8's check.
 
 ## Threat model
 
@@ -914,13 +912,20 @@ use one.
   `DISABLE_COMPACT`. A file over the per-file limit is left out of the
   total it compares, though the total the warning prints counts every
   file, and is warned of on its own; so with a 200,000 window a file as
-  long as CLAUDE.md draws the per-file warning. The warnings are advice: the files still load. G6, R8 and F15
-  rely on this. Evidence: the maintainer's session on #44's branch,
+  long as CLAUDE.md draws the per-file warning. The total also leaves
+  out the project and local files when a flag the server sets
+  (`tengu_paper_halyard`) is on, which neither the maintainer nor
+  Claude can see; so the warnings show what Claude Code recommends, not
+  a measure of the two files, which R6 counts itself. The warnings are
+  advice: the files still load. G6, R6 and F15 rely on the figure
+  this gives. Evidence: the maintainer's session on #44's branch,
   2026-12-09, which showed the warning and still listed
   `docs/this-repository.md` as imported; and the binary read as text the
   same day (the functions that set the per-file limit and the total,
   the one that adds the total up, used only for the warnings, the one
-  that gives the session's window and the constants of 200,000 in it).
+  that gives the session's window and the constants of 200,000 in it)
+  and on 2026-12-10 (the filter that applies the flag, `S2r`, through
+  `uBe` and `$St`).
   Without the table,
   the two loaded files would hold about 136,600 characters at #44's
   b382340 (117,750 and 34,323, less the table's 15,506).
@@ -1022,9 +1027,8 @@ use one.
   titles and the rules' sections in CLAUDE.md, and the rows with
   the old table's; the search for every place that says where lesson
   evidence is; the maintainer's session after the push, for
-  `/memory`, both size warnings, and its model and context window,
-  repeated at the window R6's figure assumes if it ran at another
-  (F16); the brief read for the size of the two files and its line on
+  `/memory`, and its Claude Code version; the two files' size counted
+  by Python; the brief read for the size of the two files and its line on
   the files outside the repository; the review's new checks, run by a
   fresh subagent from the amended brief, their counts in the "last
   reviewed" line.
