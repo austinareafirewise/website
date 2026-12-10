@@ -1505,7 +1505,9 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   updaters do nothing like it, and if it can't read npm's version it
   drops the limit with only a log line. A security update passes
   `--min-release-age=0` on purpose, so that no wait blocks a fix, and
-  that overrides a `.npmrc` setting too (`npm_lockfile_updater.rb` at
+  that overrides a `.npmrc` setting too, but only when it can read
+  npm's version: that check comes first, so when it can't, a security
+  update passes no flag and `.npmrc`'s wait applies to the fix (`npm_lockfile_updater.rb` at
   b36cac44ec, read as source, not run; the security updates found in
   #41's round 1; whether GitHub's hosted
   Dependabot runs that commit isn't shown).
