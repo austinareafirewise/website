@@ -256,8 +256,12 @@
         app's rows take theirs from the app's manifests. An entry is the
         one whose `name` is the folder's name: the skill's folder, or the
         plugin's folder, not the name in its `plugin.json` (the folder is
-        often named by an id). A manifest that is there but can't be
-        parsed stops the check (can't look, 2); a manifest that isn't
+        often named by an id). The manifest is an object whose list of
+        entries is under `plugins` in the plugins account folder and
+        `skills` in the skills one. A manifest that is there but can't
+        be parsed, or isn't that shape (its top level not an object, its
+        list missing or not a list, an entry not an object, or two
+        entries with one `name`), stops the check (can't look, 2); a manifest that isn't
         there, no matching entry, or an entry with no `updatedAt` gives
         "none given", as does the documented layout, plugins and skills
         straight under `synced/`, which has no manifest (F30). "Identical" is still
@@ -399,7 +403,9 @@ used whenever one might apply and that they override default behaviour.
   an entry being the one whose `name` is the skill's or the plugin's
   folder name; "none given" when the manifest isn't there, as in the
   documented layout, or has no such entry, or the entry no `updatedAt`;
-  can't look, 2, when the manifest can't be parsed, R5),
+  can't look, 2, when the manifest can't be parsed or isn't an object
+  with its entries listed under `plugins` or `skills`, each an object,
+  no two with one `name`, R5),
   where there is one, since a
   plugin's version needn't move when one of its skills changes
   (`anthropic-skills` stayed at 1.0.0 while its `pdf` skill was updated). Plugins built into the desktop app are
@@ -727,8 +733,10 @@ used whenever one might apply and that they override default behaviour.
     qualified name (`<plugin>:<skill>`, as plugin and desktop-app
     skills are keyed) or, failing that, its unqualified name; an
     unqualified name that matches more than one skill is a difference,
-    since which one ran can't be told (two copies of one skill, in two
-    places, are one skill, as above). A typed name that
+    since which one ran can't be told (copies of one used skill under
+    one qualified name, in two of the places the rule above covers,
+    whose hashes are identical, are one skill; a repository, bundled or
+    user copy sharing a plain name stays a separate skill). A typed name that
     matches a skill is counted under that skill's qualified name, so the
     checks of a used skill's hash above apply to it; one that matches a
     command is counted as `command:<name>`, and the command's own row
@@ -903,12 +911,15 @@ used whenever one might apply and that they override default behaviour.
   whose `name` is the folder's, "none given"); for a synced skill, its
   entry matched by its folder's name (0), and for synced copies: the
   account folder's `manifest.json` missing ("none given"), there but
-  not parseable (2), with no entry for the copy ("none given"), with an
+  not parseable (2), its top level not an object (2), its `plugins` or
+  `skills` list missing (2) or not a list (2), an entry that isn't an
+  object (2), two entries with one `name` (2), with no entry for the copy ("none given"), with an
   entry that has no `updatedAt` ("none given"), and plugins and skills
   in the documented layout straight under `synced/` ("none given"); a skill the account
   uploaded, synced as `<name>:<name>` and as `anthropic-skills:<name>`
   with identical files, counted as two skills, and a typed plain name
-  matching both (1); for the folder hash: a used skill's folder, and a
+  matching both (1); a typed name matching a repository copy and an
+  identical user copy (1, two skills); for the folder hash: a used skill's folder, and a
   plugin with hooks' folder, whose top folder can't be listed (2) and
   whose subfolder can't be listed (2), each, and the same for a skill
   in `~/.claude/skills/` (2), each seen to have passed, or hashed as
@@ -1008,12 +1019,11 @@ used whenever one might apply and that they override default behaviour.
     so the session tells the maintainer, who decides which copy stays
     and removes the other from their own computer; the check reports it
     until only one is left, or, for a used skill in more than one of
-    R5's places, until its copies are identical. A copy Claude Code
-    syncs from the account may come back at its next sync (not tried:
-    trying would change the folders); where a removed synced copy
-    returns, the maintainer clears it by signing that Claude Code out of
-    the second account (F24) or by removing the Claude Code
-    installed apart from the app (F19), and the setup record says so. A used skill's
+    R5's places, until its copies are identical. A synced copy is
+    cleared by removing it. Whether Claude Code syncs a removed copy
+    back, and how to stop it, hasn't been tried (trying would change the
+    folders), so if one returns, the difference stands until it is
+    understood, and what was seen is recorded as a lesson. A used skill's
     identical copy with no row of its own, or a row for a place where it
     is no longer found: the carry-over records the rows `--list` prints
     for it;
@@ -1285,12 +1295,17 @@ For what review round 2 of the amendment found:
   `manifest.json`: the manifest isn't there (a sync interrupted, say,
   or the documented layout, which has none), has no entry whose `name`
   is the copy's folder name, or has one with no `updatedAt`; or the
-  manifest can't be parsed. The first three give "none given" in the
-  row's "Updated", compared like any recorded value (R1); the last
-  stops the check (can't look, 2). Under R1 and R5.
+  manifest can't be parsed, or isn't the shape R1 names (its top level
+  not an object, its `plugins` or `skills` list missing or not a list,
+  an entry not an object, or two entries with one `name`). The first
+  three give "none given" in the row's "Updated", compared like any
+  recorded value (R1); the others stop the check (can't look, 2), since
+  a manifest Claude Code has changed the shape of can't be read as
+  having no dates. Under R1 and R5.
   - *Check:* R5's tests (the manifest missing, not parseable, with no
     entry, with an entry without `updatedAt`, and the documented
-    layout: "none given", 2, "none given", "none given", "none given").
+    layout: "none given", 2, "none given", "none given", "none given";
+    each wrong shape: 2).
 
 
 ## Threat model
@@ -1514,6 +1529,9 @@ For what the amendment of 2026-12-10 alters (spec 0008, R2):
   an `updatedAt` (with `skillId`, `name`, `source` and, for the
   account's own, `isOwn`), and the plugins folder's gave all 12 plugins
   an `updatedAt` and a `version`; read with Python's `json`, ids masked.
+  Each manifest was an object, the plugins one listing its entries
+  under `plugins` and the skills one under `skills`, each entry an
+  object, no two with one `name`.
   Each plugin entry's `name` was the plugin's folder name, not the name
   in its `plugin.json`: they matched for 5 of the 12, and the other 7
   folders, `superpowers` and `claude-md-management` among them, are
