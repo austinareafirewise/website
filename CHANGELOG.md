@@ -8,6 +8,29 @@ Work from before this file started is in the git history.
 
 ## 2026-12-09
 
+- **Specs 0011 and 0012 and ADR 0022: records in tables, and general
+  lessons apart from this repository's**
+  ([#43](https://github.com/austinareafirewise/website/pull/43)).
+  A pull request of specs and ADRs. Spec 0011 (T147) keeps review logs,
+  checks of facts, builder checks, the search of other specs and ADRs,
+  and progress reports in tables, and has a script keep the progress
+  table, adding a row at least once a minute while work runs, showing
+  each kind of work (a fork, a fresh reviewer, a command, CI) as spec
+  0004's R7 lists it, under a lock. Spec 0012 (T158) and ADR 0022 keep
+  general lessons and rules in CLAUDE.md, which can then be carried to
+  another project, and those particular to this repository in
+  `docs/this-repository.md`, which CLAUDE.md imports; each lesson is
+  placed when it is recorded; a first sort moves the particular items
+  and settles conflicts, obsolete items and duplicates; and a fresh
+  subagent reviews both files, and the lasting rules held only in
+  memory, once a month and whenever a tool's pin moves. Specs 0001,
+  0002, 0003, 0004, 0005, 0009 and 0010 point to spec 0012 where their
+  requirements name text it may move, and spec 0004's R5 to R7 name its
+  regular review. Specs 0011 and 0012 are *approved* and ADR 0022 is
+  *accepted*, until the specs are built. Adds T159, the references
+  under `.github/` to the sections spec 0012 moves. Lessons on `gh pr
+  checks`' exit statuses and results, macOS's `cat`, and requiring the
+  GNU tools on macOS.
 - **Amend specs 0002, 0005 and 0006, and add ADR 0021**
   ([#42](https://github.com/austinareafirewise/website/pull/42)).
   A pull request of specs and ADRs. Spec 0006: `scanner-pins.py move
