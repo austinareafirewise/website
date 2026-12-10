@@ -478,7 +478,11 @@ in every session though no session needs it to act.
   covers every rule under that heading, its subsections included, and
   never stands in for a lesson's own row; a key of several titles joined by ";" covers each title it names; and
   a key "<section>, <subsection>, <title or first words>" or
-  "<section>, <subsection>, step N" covers that one.
+  "<section>, <subsection>, step N" covers that one. A key is first
+  matched whole against a lesson's bold title or a rule's title, and is
+  read as titles joined by ";", or as a section, subsection and title
+  split at ",", only when it matches none whole, since titles can hold
+  either mark.
   - *Check:* CLAUDE.md, as the build leaves it, says this test where it
     says where lessons go (R3); a reader taking ten items at random
     from each file (an item is a bullet, or a paragraph outside a list;
@@ -692,11 +696,13 @@ in every session though no session needs it to act.
   goes inline beside that lesson and the row is removed, in one lesson
   commit touching both files; a row whose key matches nothing anywhere,
   or out of step with its lesson, and a rule a spec or ADR sets with
-  no row, are fixed by a
-  lesson-kind commit (R3) touching only the evidence file, and a lesson or rule in CLAUDE.md whose evidence names
-  this repository and has no row by one lesson commit (R3) that moves
-  that evidence into a row, touching CLAUDE.md and the evidence file
-  together; either in the pull request the review runs in, or as a
+  no row, and a lesson with no row of its own whose evidence isn't in
+  CLAUDE.md's text, are fixed by a
+  lesson-kind commit (R3) touching only the evidence file that adds or
+  changes the row, and a lesson or rule in CLAUDE.md whose evidence
+  names this repository in CLAUDE.md's text and has no row by one
+  lesson commit (R3) that moves that evidence into a row, touching
+  CLAUDE.md and the evidence file together; either in the pull request the review runs in, or as a
   move is when that can't be; every other
   finding becomes a TODO.md item. The run's date and counts, among them
   the rows with no lesson, the lessons with no row and the rules specs
@@ -778,7 +784,8 @@ in every session though no session needs it to act.
   heading alone or with "(its first paragraph)" or "(its
   introduction)", several titles joined by ";", or "<section>,
   <subsection>, <title or first words>" or "<section>, <subsection>,
-  step N" (R1; amendment, 2026-12-10).
+  step N", a key matched whole first and split at ";" or "," only when
+  it matches no title whole (R1; amendment, 2026-12-10).
   A commit that isn't a lesson commit but renames, rewrites the title of
   or removes a rule or lesson with a row (a spec's build, say) changes
   the row in the same pull request, as "Change one, check them all"
@@ -808,7 +815,11 @@ in every session though no session needs it to act.
     with the rows' keys, its output in the build's description;
     CLAUDE.md's rule on
     lesson commits names the file, and so does its rule on a pull
-    request that adds a rule a spec or ADR sets; `git grep -n -i -E
+    request that adds a rule a spec or ADR sets; that rule on lesson
+    commits and the "Lessons learned" introduction each say that every
+    lesson under the `###` subsections adds its own row, and neither
+    makes a lesson's row depend on its evidence naming this
+    repository; `git grep -n -i -E
     "evidence|where each lesson|was found"` on CLAUDE.md and
     `docs/this-repository.md`, read line by line, finds every place that
     says where lesson evidence is naming `docs/lessons-evidence.md`,
@@ -956,8 +967,9 @@ in every session though no session needs it to act.
   or counts its heading's row as one. Every such lesson owes a row of
   its own, saying where it came from as far as the records show (R1,
   R8). Under R1, R6 and R8.
-  - *Check:* R8's check of every bullet against the rows; the brief
-    asks the review to count lessons with no row.
+  - *Check:* R8's check of every bullet against the rows, and of what
+    CLAUDE.md's rule on lesson commits and its Lessons introduction say;
+    the brief asks the review to count lessons with no row.
 
 - **F18. A rule is covered only by a row that names another spec or
   ADR** (amendment, 2026-12-10): the row for its section or bold title
@@ -1183,8 +1195,10 @@ use one.
   ADRs.
 - *Amendment, 2026-12-10:* CLAUDE.md's ground rule on lesson commits,
   where it says a pull request adding a rule a spec or ADR sets adds
-  its row, and its Lessons introduction, where it says what evidence
-  names this repository (R1, R8); `docs/reviewing/lessons-review.md`,
+  its row, and where it says every lesson under the `###` subsections
+  adds its own row, whatever its evidence names, and its Lessons
+  introduction, where it says what evidence names this repository and
+  that every lesson has a row (R1, R8); `docs/reviewing/lessons-review.md`,
   for what the review counts (R6); and the evidence file, for a row for
   every lesson under the `###` subsections of "Lessons learned" (R1,
   R8).
