@@ -1959,18 +1959,24 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   7.0.2, two skill folders, a test folder, a docs folder, an image and
   two other tools' plugin files, and not `skills/brainstorming/`. Search for a file the plugin is known to hold, or
   read each `plugin_<id>/.claude-plugin/plugin.json` for its name.
-- **Claude Code syncs the account's plugins into a folder of its own
-  when it runs, one level deeper than a folder of plugins.** A Claude
-  Code installed apart from the desktop app (2.1.341), started in a
-  terminal on 2026-12-10 for a `/memory` check, made
-  `~/.claude/plugins/synced/<account id>_<organization id>/`, holding a
-  `manifest.json` and, for each of the twelve plugins installed through
-  the Claude account, a folder named by an id or by the plugin's name,
-  with its `.claude-plugin/plugin.json`, and a `<folder>.meta.json`
-  beside it naming where it came from. A check that read each folder
-  directly under `synced/` as a plugin failed there with "can't look".
-  Read the layout that is on disk before a check relies on one, and
-  expect this folder to appear the first time such a Claude Code runs.
+- **Claude Code syncs the account's plugins and skills into folders of
+  its own when it runs, one level deeper than a folder of plugins or
+  skills.** A Claude Code installed apart from the desktop app
+  (2.1.341), started in a terminal on 2026-12-10 for a `/memory` check,
+  made two, each named `<account id>_<organization id>` with an empty
+  `.bucket-<account id>_<organization id>` file beside it:
+  `~/.claude/plugins/synced/…/`, holding a `manifest.json` and, for
+  each of the twelve plugins installed through the Claude account, a
+  folder named by an id or by the plugin's name, with its
+  `.claude-plugin/plugin.json`, and a `<folder>.meta.json` beside it
+  naming where it came from; and `~/.claude/skills/synced/…/`, holding
+  a `manifest.json` and 18 skill folders, each with its `SKILL.md`. A
+  check that read each folder directly under `synced/` as a plugin
+  failed there with "can't look"; one that globbed
+  `skills/synced/*/SKILL.md` would have found none of the 18, and
+  passed. Read the layout that is on disk before a check relies on
+  one, and expect these folders to appear the first time such a Claude
+  Code runs.
 - **A new or changed spec can change what other specs and ADRs say.**
   Spec 0008 changed how specs are written, reviewed and built, and
   rounds 1 and 3 of #36 each found an approved or implemented spec still
