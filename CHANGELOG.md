@@ -27,9 +27,13 @@ Work from before this file started is in the git history.
   local memory (the maintainer starts deploys by hand, housekeeping
   first, the local backup, new linters set up broadly). "Dividing the
   work" states the once-a-minute progress row. Spec 0012 is
-  *implemented*. Closes T158; adds T160 and T161, and brings T55, T82,
-  T147, T155 and T159 up to date. Lesson: `git ls-files` exits 0 for a
-  path git doesn't track. The desktop app's `built-in-browser` skill
+  *implemented*. Closes T158; adds T160, T161 and T162 (the two files are over Claude
+  Code's recommended total for instruction files), and brings T55, T82,
+  T147, T155 and T159 up to date. Lessons: `git ls-files` exits 0 for a
+  path git doesn't track; Claude Code warns when its instruction files,
+  imports included, pass a recommended total; and the desktop app's copy
+  of Claude Code isn't on the shell's path, and running it there installs
+  another. The desktop app's `built-in-browser` skill
   changed in place, recorded in `docs/claude-code-setup.md`.
 - **Specs 0011 and 0012 and ADR 0022: records in tables, and general
   lessons apart from this repository's**
