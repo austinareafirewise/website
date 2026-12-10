@@ -649,7 +649,8 @@ used whenever one might apply and that they override default behaviour.
     in each folder below it, leaving out only macOS's `.DS_Store`, as
     built: a symbolic link in it, to a file or a folder, is hashed by
     where it points (the link's own text) and never followed, so what a
-    link points at isn't in the hash; the folder itself may be a link to
+    link points at isn't hashed through the link (a target inside the
+    folder is hashed as a file of its own; one outside isn't hashed); the folder itself may be a link to
     a folder, and then its target is hashed the same way; a path that
     isn't a folder can't be hashed (it can't look). A folder in it that
     can't be listed, the top one or one below, stops the check (it
@@ -1533,9 +1534,10 @@ For what the amendment of 2026-12-10 alters (spec 0008, R2):
   change outside the skill's folder that doesn't move the plugin's
   version isn't seen. That is a known limit. So is a link: R5 hashes a
   link in the folder by where it points and doesn't follow it, so two
-  copies whose links read the same but lead to different files hash
-  the same (two skill folders, each with `x/ref -> ../outA`, their
-  targets holding different text, hashed alike on the script's
+  copies whose links read the same but lead to different files
+  outside the folder hash the same (two skill folders `A/x` and `B/x`,
+  each holding `ref -> ../outA`, with `A/outA` and `B/outA` holding
+  different text, hashed alike on the script's
   `folder_hash`, 2026-12-10), and what a link outside the folder leads
   to isn't compared at all. Evidence, 2026-12-10: the hash R5 takes
   covers every file in the folder but macOS's `.DS_Store`, and each
