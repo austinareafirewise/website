@@ -1877,6 +1877,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   to one file aren't two commands to Claude Code, and the managed folder
   isn't always read: a check that counts paths can report more than
   Claude Code loads.
+- **`strings` can fail on a newer Claude Code binary, printing
+  nothing.** Apple's `strings -a` (Command Line Tools) on Claude Code
+  2.1.341's binary exits 1 at once with "malformed object (segname of
+  section 0 in LC_SEGMENT_64 command 2 does not match the segment's
+  segname)", where the same command read 2.1.337's (2026-12-10; found
+  in #45's round 6). A search fed from it reads nothing: check its exit
+  status, and read the binary as bytes (Python) instead.
 - **Minified names repeat in Claude Code's program.** In 2.1.337's
   strings, `SE`, `QD`, `MYe`, `Tu`, `UL`, `BS`, `NOe` and others each have
   several unrelated definitions, so a search for `function X(` can land
