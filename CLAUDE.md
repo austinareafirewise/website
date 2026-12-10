@@ -1465,6 +1465,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   --allow-escape-sequences" and prints no log (gh 2.103.3, 2026-12-09,
   every job of a **Security scan** run; found in #41's round 2). A count
   taken from its output reads nothing: check its exit status.
+- `gh pr diff <n>` takes no path filter: `gh pr diff 42 -- docs` exits
+  1 with "accepts at most 1 arg(s), received 2" and prints nothing to
+  standard output, so piped into `wc -l` it reads as an empty diff (gh
+  2.103.3, 2026-12-09; found in #42's round 5). Use `git diff
+  main...HEAD -- <paths>`, and check the exit status.
 - `gh` finds its repository from the git checkout it runs in. Run outside
   one (from a scratch folder, say), `gh run view <id> --log` exits 1 with
   "failed to determine base repo" and prints no log, so a count taken
