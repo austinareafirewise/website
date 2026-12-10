@@ -1421,6 +1421,9 @@ trigger.
   at all, with no error either way (2026-12-10); a hash of a folder's
   files then came out as the hash of an empty folder. Pass an `onerror`
   that raises, and test an unreadable folder at the top and below it.
+  `pathlib`'s `rglob` does the same: it yields a subfolder at mode 000
+  as an entry and nothing inside it, with no error (3.15.2,
+  2026-12-10), so a listing built on it needs the same check.
 
 ### GitHub and GitHub Actions
 
