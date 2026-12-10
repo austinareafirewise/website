@@ -126,7 +126,8 @@
     - T146 and T151, by the maintainer: R5 is amended before either is
       built, so that no typed name can only be cleared by recording
       something false (found in #40's rounds 1 and 4).
-    - By Claude, open to review: a typed name is told apart by the shape
+    - The maintainer, 2026-12-09, asked after the builder check (first
+      drafted as Claude's call): a typed name is told apart by the shape
       of the entry that records it. One that begins with the
       `command-name` tag records one of Claude Code's own commands, run
       directly rather than sent to the model, and is checked only
@@ -136,7 +137,16 @@
       What it relies on). This settles T151 without an order of lookup,
       which a later plugin could defeat by naming a skill after one of
       Claude Code's commands.
-    - By Claude, open to review: a skill or command used here and since
+    - The maintainer, 2026-12-09, asked after the builder check: every
+      skill or command the document records as used, typed or called,
+      that R5 finds in no place it reads (the plugins,
+      `~/.claude/skills/`, the repository's `.claude/skills/`, the
+      bundled skills the document lists, and the command places) is a
+      difference unless the document lists it as removed, not only a
+      typed name (R5). The answer also keeps the way to clear it drafted
+      as Claude's call, which T146's own wording ("a way to clear it
+      that keeps the record true") already asks for: a skill or command
+      used here and since
       removed is listed in the document as removed, with the date it was
       found removed. Its row in the used list stays, since it was used;
       its row in the table of used skills or of commands goes, since
@@ -144,6 +154,19 @@
       clear T146's difference that keeps the record true, and it clears
       a used skill found in none of R5's places for the same reason,
       whether it was typed or called.
+    - Claude's calls, 2026-12-09, from the builder check (open to
+      review): the removed list is a table of its own, keyed as the used
+      list is, and "installed again" matches its kind and name exactly,
+      in any place R5 reads (R1, R5); a typed plain name that matches
+      nothing installed and more than one recorded or removed name is a
+      difference, and commands match by their exact name only (R5); a
+      removed row with no row in the used list is a difference (R5); a
+      typed `mcp__` name is an MCP server's, decided before the entry's
+      shape is read (R5); a removed skill's or command's descriptive row
+      stays, marked removed (R1); and, following the maintainer's answer
+      on the entry's shape, the list of Claude Code's own commands holds
+      only names from entries that begin with the `command-name` tag
+      (R1).
     - T148, a correction: R5 and What it relies on said a folder holding
       a `SKILL.md` "gives only that file". Claude Code 2.1.337 applies
       that rule per folder, as the check built in #40 does: the folder's
@@ -225,7 +248,9 @@ used whenever one might apply and that they override default behaviour.
   the folder, with the SHA-256 of its file, which R5 compares.
 
   It also lists, by name, each skill bundled with Claude Code that is
-  used here, and Claude Code's own commands that users have typed here
+  used here, and Claude Code's own commands that users have typed here:
+  the names of typed entries that begin with the `command-name` tag
+  (R5), the commands that run directly rather than send a prompt
   (`/model`, `/autocompact` and the like), which aren't skills, so that
   R5 can tell a typed skill from a typed command (T98). Until the
   pull request that builds T98, it held no list of commands, since typed
@@ -234,8 +259,15 @@ used whenever one might apply and that they override default behaviour.
   It also lists, by name, each skill or command used here and since
   removed from where it loaded, with the date it was found removed, so
   that a name the transcripts still hold is known for what it is (T146).
+  It is a table marked `<!-- check: removed -->`, with the columns
+  `Kind`, `Name` and `Removed` (the date it was found removed), each name
+  written as the used list writes it (a skill by its qualified name, a
+  command by the name Claude Code gives it, with the kind `command`).
   The used list keeps its row, since it was used; the table of used
   skills, or of commands, drops it, as there is nothing left to hash.
+  Its descriptive row (what it is for, where it loaded from, its
+  licence) stays, its purpose ending "Removed <date>.", so the record of
+  what was used is kept.
   Until the pull request that builds T146, no such list was kept, and a
   removed skill or command could only be recorded as something it
   wasn't.
@@ -272,8 +304,8 @@ used whenever one might apply and that they override default behaviour.
   `plugin_<id>`), and no path under a home folder other than in the form
   `~/...`. It records the desktop app's and
   Claude Code's versions, which R5 compares.
-  - *Check:* every name R5's usage listing prints has an entry with each
-    point above; R5's plugin listing and the document agree, plugin for
+  - *Check:* every name R5's usage listing prints, and every name in the
+    removed table, has an entry with each point above; R5's plugin listing and the document agree, plugin for
     plugin; the maintainer compares the count with the plugins the desktop
     app shows as installed; a search of the document finds neither the
     maintainer's user name, nor any email address, nor any of those
@@ -431,10 +463,18 @@ used whenever one might apply and that they override default behaviour.
     version moved. A used skill whose name is found in more than one of
     these places (the desktop app's `anthropic-skills:pdf` and a synced
     copy of the same name, say) is a difference too, since which one a
-    session loaded can't be told from the transcript; so are a used skill
-    found in none of them, unless the document lists it as removed (R1,
-    T146), and one with no folder hash recorded; and so is a skill or
-    command the document lists as removed that is found installed again;
+    session loaded can't be told from the transcript; so are a skill or
+    command the document records as used, typed or called, that is
+    found in no place R5 reads (the plugins, `~/.claude/skills/`, the
+    repository's `.claude/skills/`, the bundled skills the document
+    lists, and the command places), unless the document lists it as
+    removed (R1, T146), a row of the table of used skills or of
+    commands left in place for one listed as removed, and a used skill
+    with no folder hash recorded; and so is a row of the removed table
+    whose kind and name match exactly something found installed in any
+    of those places, and one with no row in the used list (cleared by
+    adding the used row, since it was used here, or deleting the removed
+    row);
   - a plugin installed more than once in one place, as a difference, for
     the same reason;
   - each table of the document against itself: a row it lists twice (a
@@ -479,7 +519,10 @@ used whenever one might apply and that they override default behaviour.
     lists (R1). A typed name that matches both a command and a skill is
     a difference, as one matching two skills is.
     A typed `/mcp__<server>__<prompt>` is an MCP server's prompt, and is
-    counted as that server used; a server named by an id is written
+    counted as that server used, decided before the entry's shape is
+    read, so it is neither one of Claude Code's own commands nor a skill
+    (no typed `mcp__` entry was in this checkout's transcripts on
+    2026-12-09); a server named by an id is written
     `<id>`, as `docs/claude-code-setup.md` and the check already write
     one for its tool calls, with the prompt's name among the
     names that tell such servers apart, and the id itself never printed
@@ -527,7 +570,11 @@ used whenever one might apply and that they override default behaviour.
     failing that, its own), it is reported as recorded but no longer
     installed, and cleared by listing it as removed (R1, T146); a name
     the document lists as removed, matched the same way, isn't a
-    difference and isn't counted. Any other is cleared by adding it to
+    difference and isn't counted. A typed plain name that matches
+    nothing installed and more than one row of the used or removed
+    lists is a difference ("typed name matches N recorded names"), as
+    one matching more than one installed skill is; commands are matched
+    by their exact name only, as installed commands are. Any other is cleared by adding it to
     the document as a bundled skill, or, when it was a skill or command
     since removed that the document never recorded, by recording it as
     used and listing it as removed (T98, T146, T151; Later decisions). A
@@ -605,8 +652,17 @@ used whenever one might apply and that they override default behaviour.
   as a skill, by its qualified name and by its plain name, and as a
   command (1 each, reported as recorded but no longer installed),
   each 0 once listed as removed; a used skill from a skill call, found
-  in none of R5's places, listed as removed (0) and not (1); a skill
-  and a command listed as removed and installed again (1 each); a name
+  in none of R5's places, listed as removed (0) and not (1), and a used
+  command found in none, likewise; a used skill from the repository's
+  `.claude/skills/` and one the document lists as bundled, each found
+  (0); a removed skill whose row in the table of used skills is left in
+  place (1); a skill
+  and a command listed as removed and installed again (1 each), and a
+  different plugin's skill of the same plain name installed (0, not
+  installed again); a removed row with no row in the used list (1); a
+  typed plain name matching nothing installed and two recorded names
+  (1), and a typed plain name matching only a recorded command
+  `sub:x` by its last part (not matched); a name
   typed by its plain name matching an installed skill, while another
   of that plain name is listed as removed (counted as the installed
   one); a typed skill from the repository's own
@@ -621,7 +677,8 @@ used whenever one might apply and that they override default behaviour.
   command (`commands/<name>.md`), recorded (0) and not recorded (1),
   and a file changed in a used plugin command (1); a
   typed `/mcp__<server>__<prompt>` counted as that server used, 0 when
-  the server is recorded and 1 when it isn't, and one on a server named
+  the server is recorded and 1 when it isn't, from an entry of either
+  shape, and one on a server named
   by an id written `<id>`, the id absent from the output; a typed entry
   whose content is a list whose first text block begins with either
   tag, read like the string form; the `command-name` tag
@@ -704,8 +761,9 @@ used whenever one might apply and that they override default behaviour.
   - a skill or command recorded as used but no longer installed,
     whether it was typed or called, found in none of R5's places (T146):
     the carry-over lists it as removed, with the date, and takes its row
-    out of the table of used skills or of commands; the used list keeps
-    it, since it was used. One listed as removed that is found installed
+    out of the table of used skills or of commands (a row left in place
+    is a difference); the used list keeps it, since it was used, and its
+    descriptive row stays, marked removed. One listed as removed that is found installed
     again: the carry-over takes it off that list and records it as R1
     says;
   - a used skill found in more than one place, or a plugin installed
@@ -818,12 +876,18 @@ For what the second amendment of 2026-12-09 adds (T146, T151; spec
   the entries remain. Under R1, R5 and R6.
   - *Check:* R5's tests (a typed name the used list records, as a skill
     and as a command, 1 each, then 0 once listed as removed; a used
-    skill from a skill call, listed as removed, 0).
+    skill from a skill call, and a used command, found nowhere, 1, then
+    0 once listed as removed; a removed skill's row left in the table
+    of used skills, 1).
 - **F9.** A skill or command listed as removed is installed again. The
   check reports it (1), cleared by taking it off the list and recording
   it as R1 says. Under R5 and R6.
+  Installed again means the removed row's kind and name match exactly
+  something found installed; a different plugin's skill of the same
+  plain name isn't (F13).
   - *Check:* R5's tests (a skill and a command listed as removed and
-    installed again, 1 each).
+    installed again, 1 each; another plugin's skill of the same plain
+    name, 0).
 - **F10.** A typed name matches nothing installed and isn't recorded as
   used at all: a removal from before the record began, or a skill never
   recorded. It is reported as matching nothing installed (1), cleared
@@ -852,6 +916,15 @@ For what the second amendment of 2026-12-09 adds (T146, T151; spec
   one, as the transcript can't tell them apart; this is a known limit,
   not a difference. Under R5.
   - *Check:* R5's tests (counted as the installed one).
+- **F14.** A typed plain name matches nothing installed and more than
+  one recorded or removed name (two plugins' `status` skills, both
+  since removed). It is a difference (1), as one matching more than one
+  installed skill is: which one was typed can't be told. Under R5.
+  - *Check:* R5's tests (two recorded names, 1).
+- **F15.** A row of the removed table has no row in the used list (one
+  added by hand). It is a difference (1), cleared by adding the used
+  row or deleting the removed one. Under R5.
+  - *Check:* R5's tests (such a row, 1).
 
 
 ## Threat model
@@ -1044,9 +1117,10 @@ checkout's transcripts, on 2026-12-09:
   comes from or that typed skills aren't counted: CLAUDE.md,
   `docs/08-making-changes.md` and `docs/README.md`.
 - For T146 and T151: `scripts/check-claude-setup.py` and its tests;
-  `docs/claude-code-setup.md` (the new list of removed skills and
-  commands, how a typed name is told apart and each new difference
-  cleared, R1, R6); TODO.md (T146 and T151 removed); and CHANGELOG.md.
+  `docs/claude-code-setup.md` (the new removed table, a removed one's
+  descriptive row marked removed, the own-commands list's description,
+  how a typed name is told apart and each new difference cleared, R1,
+  R6); TODO.md (T146 and T151 removed); and CHANGELOG.md.
   T148's correction changes only this spec.
 - Searched, changed only if they describe Claude Code sessions or what
   the security scan reads: README.md, `.claude/skills/SENIORGATE.md`
