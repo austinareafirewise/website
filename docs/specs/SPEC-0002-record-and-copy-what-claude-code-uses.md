@@ -646,9 +646,15 @@ used whenever one might apply and that they override default behaviour.
     the same reason, whether or not its installs are identical;
   - every folder hash it takes (a used skill's, a plugin's with hooks, a
     skill's in `~/.claude/skills/`), over every file in the folder and
-    in each folder below it, leaving out only macOS's `.DS_Store`: a
-    folder in it that can't be listed, the top one or one below, stops
-    the check (it can't look), never left out of the hash. Until
+    in each folder below it, leaving out only macOS's `.DS_Store`, as
+    built: a symbolic link in it, to a file or a folder, is hashed by
+    where it points (the link's own text) and never followed, so what a
+    link points at isn't in the hash; the folder itself may be a link to
+    a folder, and then its target is hashed the same way; a path that
+    isn't a folder can't be hashed (it can't look). A folder in it that
+    can't be listed, the top one or one below, stops the check (it
+    can't look), never left out of the hash; a link to a folder isn't
+    listed, so it can't be one. Until
     2026-12-10 such a folder was skipped without a word, so a copy whose
     top folder couldn't be listed hashed as an empty folder;
   - each table of the document against itself: a row it lists twice (a
@@ -1023,10 +1029,17 @@ used whenever one might apply and that they override default behaviour.
     cleared by removing it. Whether Claude Code syncs a removed copy
     back, and how to stop it, hasn't been tried (trying would change the
     folders), so if one returns, the difference stands until it is
-    understood, and what was seen is recorded as a lesson. A used skill's
-    identical copy with no row of its own, or a row for a place where it
-    is no longer found: the carry-over records the rows `--list` prints
-    for it;
+    understood, and what was seen is recorded as a lesson;
+  - a typed plain name matching both copies of a skill the account
+    uploaded (`<name>:<name>` and `anthropic-skills:<name>`; F28): no
+    step is known to clear it, since Claude Code syncs both copies and
+    whether one removed comes back hasn't been tried. The setup record
+    says so; the difference stands until it is understood, and what is
+    seen is recorded as a lesson. It arises only where a Claude Code
+    installed apart from the desktop app syncs the account's skills;
+  - a used skill's identical copy with no row of its own, or a row for
+    a place where it is no longer found: the carry-over records the rows
+    `--list` prints for it;
   - a row the document lists twice: the stale row is taken out in the
     carry-over;
   - the memory setting missing or wrong: `scripts/setup-claude-memory.py`
@@ -1262,7 +1275,8 @@ For what the amendment of 2026-12-10 adds on the synced folders' layout:
 For what the builder check of the amendment of 2026-12-10 settled:
 
 - **F26.** A folder in a folder R5 hashes can't be listed: the top one
-  (its mode 000, say), or one below it. The hash isn't taken over what
+  (its mode 000, say), or one below it, not counting a link to a
+  folder, which R5 hashes by where it points and never lists. The hash isn't taken over what
   could be listed: the check can't look (2), naming it by label, never
   by absolute path. This holds for a used skill's folder, a plugin's
   with hooks, and a skill's in `~/.claude/skills/`. Under R5.
@@ -1280,9 +1294,15 @@ For what the builder check of the amendment of 2026-12-10 settled:
   its own (`<name>:<name>`) and as `anthropic-skills:<name>`, with
   identical files. They are two skills, as two qualified names; a typed
   plain name matching both is a difference, as any name matching two
-  skills is. Under R5.
+  skills is. No step is known to clear it: both copies are synced by
+  Claude Code, and whether one removed comes back hasn't been tried, so
+  it is a known limit, and R6 says so. It arises only where a Claude
+  Code installed apart from the desktop app syncs the account's skills:
+  on 2026-12-10 the desktop app held the three uploaded skills only as
+  plugins. Under R5 and R6.
   - *Check:* R5's tests (an uploaded skill synced twice, counted as
-    two; a typed plain name matching both, 1).
+    two; a typed plain name matching both, 1); R6's list names the
+    case.
 - **F29.** A skill is found both straight under `synced/` and in an
   account folder. It is synced into more than one place, a difference
   (1), identical or not, cleared by the maintainer removing a copy
@@ -1511,8 +1531,15 @@ For what the amendment of 2026-12-10 alters (spec 0008, R2):
   only through its plugin's row, which hashes the whole plugin folder
   only for a plugin with hooks (R5); for a plugin without hooks, a
   change outside the skill's folder that doesn't move the plugin's
-  version isn't seen. That is a known limit. Evidence, 2026-12-10: the hash R5 takes is meant to cover
-  every file in the folder but macOS's `.DS_Store`
+  version isn't seen. That is a known limit. So is a link: R5 hashes a
+  link in the folder by where it points and doesn't follow it, so two
+  copies whose links read the same but lead to different files hash
+  the same (two skill folders, each with `x/ref -> ../outA`, their
+  targets holding different text, hashed alike on the script's
+  `folder_hash`, 2026-12-10), and what a link outside the folder leads
+  to isn't compared at all. Evidence, 2026-12-10: the hash R5 takes
+  covers every file in the folder but macOS's `.DS_Store`, and each
+  link by its own text, not what it points at
   (`scripts/check-claude-setup.py`, `folder_hash`, at c2de604), but as
   built it walks the folder with Python's `os.walk` and no error
   handler, which skips a folder it can't list without a word: on a
