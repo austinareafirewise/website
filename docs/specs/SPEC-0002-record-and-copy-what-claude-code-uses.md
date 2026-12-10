@@ -185,6 +185,50 @@
     spec 0012, which may place what it names in the repository's file
     CLAUDE.md imports. No requirement here is added, removed or altered,
     so the status stays *approved*.
+  - 2026-12-10, in a pull request of specs and ADRs, with review rounds,
+    as spec 0001's R8 asks of a change that alters requirements; the
+    status stays *approved*:
+    - By the maintainer: a used skill found in more than one place
+      counts as one when every copy is identical, byte for byte, by the
+      hash of its folder R5 already takes, and stays a difference when
+      any copy differs (R5, R6). On the maintainer's computer that day,
+      a Claude Code installed apart from the desktop app had synced
+      copies of all four skills used here, each identical to the
+      desktop app's (What it relies on), and the check reported each as
+      a difference that only removing a copy could clear, though which
+      copy a session loaded made no difference to what it read. This
+      applies to skills only, as decided; a plugin installed more than
+      once in one place, and two commands with one name, stay
+      differences as before. It adds to ADR 0005, which isn't edited:
+      identical copies no longer need one removed, which this spec's
+      non-goals ("Switching off or removing any plugin, skill or
+      setting a developer has") and ADR 0005's decision to switch
+      nothing off favour.
+    - By the maintainer ("Add it to the amendment"): the amendment also
+      covers how the check reads the synced folders, as the pull request
+      of T165 built it ahead of this text (R5, F21 to F25). A Claude
+      Code installed apart from the desktop app keeps what it syncs from
+      the account one folder deeper than Claude Code's documentation
+      describes, in a folder per account and organization, with
+      bookkeeping entries beside and inside it (What it relies on). R5
+      named the two `synced/` folders without saying how deep in them a
+      plugin or skill sits, so the check, which read one level only,
+      stopped at the plugins folder with "can't look" and would have
+      passed the skills folder without reading the 18 skills in it.
+    - Claude's call, 2026-12-10 (open to review): a skill synced into
+      more than one account folder stays a difference, identical or not,
+      since two account folders mean two accounts signed in, which the
+      record, keeping account ids out (Decisions), can't tell apart; it
+      is cleared as a plugin installed more than once is (R6). Identical
+      copies count as one only across the places R5 reads, not across
+      accounts in one place.
+    - Claude's calls, 2026-12-10 (open to review): the record keeps a
+      row of the table of used skills for each place a used skill is
+      found, as `--list` prints them already, and each row is compared
+      with its own place, both ways, so a copy that appears or goes
+      shows as a difference cleared by recording its row (R1, R5, R6);
+      "identical" is judged by the folder hash alone, not by the date
+      R1 records beside it, which a synced copy doesn't have (R5).
 
 
 ## Problem
@@ -293,7 +337,9 @@ used whenever one might apply and that they override default behaviour.
   so a change shows. Each skill used here that loads from an installed
   plugin also has the hash of its own folder R5 compares (for a used
   plugin command, `commands/<name>.md`, which is a single file, the
-  SHA-256 of that file, in the same column), and the date the
+  SHA-256 of that file, in the same column), in a row for each place
+  it is found (since 2026-12-10, when identical copies became one, R5),
+  and the date the
   app's manifest gives for it (`updatedAt`) where there is one, since a
   plugin's version needn't move when one of its skills changes
   (`anthropic-skills` stayed at 1.0.0 while its `pdf` skill was updated). Plugins built into the desktop app are
@@ -435,7 +481,8 @@ used whenever one might apply and that they override default behaviour.
     `~/.claude/plugins/installed_plugins.json`, and every one Claude Code
     has synced from the account into `~/.claude/plugins/synced/` (Design;
     under the folder `CLAUDE_CODE_PLUGIN_CACHE_DIR` names instead, when it
-    is set), with R1's fields,
+    is set; read as the synced folders' layout below says), with R1's
+    fields,
     against the document's list: one added, removed or at another version,
     or with a hook added, removed or changed, is a difference. For a
     plugin with hooks, "changed" is judged by a SHA-256 hash of the whole
@@ -447,7 +494,28 @@ used whenever one might apply and that they override default behaviour.
     those Claude Code syncs from the account into `~/.claude/skills/synced/`
     (Design), with R1's fields, against the document: one added, removed
     or changed (by a SHA-256 hash of its folder) is a difference. No such
-    folder means none is there;
+    folder means none is there. A skill synced into more than one account
+    folder (below) is a difference, identical or not, its copies never
+    merged into one;
+  - in each of the two `synced/` folders (`~/.claude/plugins/synced/`
+    and `~/.claude/skills/synced/`), the layout as found: a plugin
+    folder (with `.claude-plugin/plugin.json`) or skill folder (with
+    `SKILL.md`) may sit straight under `synced/`, as Claude Code's
+    documentation describes, or one level down, in a folder per
+    account and organization, named `<id>_<id>` (two UUIDs, written in
+    lower case, joined by `_`); every such account
+    folder is read. Entries known to be neither are skipped by name:
+    beside the account folders, a file `.bucket-<id>_<id>` and Finder's
+    `.DS_Store`; inside an account folder, `.staging`,
+    `.last-complete-round`, `manifest.json` and `.DS_Store`, and, in the
+    plugins folder only, `.marketplaces.json` and each
+    `<folder>.meta.json` beside a plugin folder of that name. A folder
+    straight under the plugins' `synced/` is read as a plugin, so one
+    without a manifest can't be parsed. The account and organization ids
+    are kept out of the output, as R1's are. The same plugin in two
+    account folders is a plugin installed more than once in one place
+    (below). Until 2026-12-10 the check read only folders straight
+    under `synced/`;
   - each command in each place Claude Code 2.1.337 reads commands from
     for a session started in the main checkout (as R4 finds it), against
     the document (R1, T140). The places: `~/.claude/commands/`; the
@@ -479,8 +547,17 @@ used whenever one might apply and that they override default behaviour.
     one R1 records: a change is a difference, whether or not its plugin's
     version moved. A used skill whose name is found in more than one of
     these places (the desktop app's `anthropic-skills:pdf` and a synced
-    copy of the same name, say) is a difference too, since which one a
-    session loaded can't be told from the transcript; so are a skill or
+    copy of the same name, say) counts as one skill when every copy has
+    the same folder hash, since which one a session loaded then makes no
+    difference to what it read: each copy is compared, as above, with
+    the document's row for its own place, and a place found with no row,
+    or a row whose place isn't found, is a difference, cleared by
+    recording the rows `--list` prints (R6). When the copies' hashes
+    differ, it is a difference, since which one a session loaded can't
+    be told from the transcript. A copy that can't be read can't be
+    compared, and the check can't look. Until 2026-12-10 every used
+    skill found in more than one place was a difference, identical or
+    not; so are a skill or
     command the document records as used, typed or called, that is
     found in no place R5 reads (the plugins, `~/.claude/skills/`, the
     repository's `.claude/skills/`, the bundled skills the document
@@ -576,7 +653,8 @@ used whenever one might apply and that they override default behaviour.
     qualified name (`<plugin>:<skill>`, as plugin and desktop-app
     skills are keyed) or, failing that, its unqualified name; an
     unqualified name that matches more than one skill is a difference,
-    as a used skill found in more than one place is. A typed name that
+    since which one ran can't be told (two copies of one skill, in two
+    places, are one skill, as below). A typed name that
     matches a skill is counted under that skill's qualified name, so the
     checks of a used skill's hash above apply to it; one that matches a
     command is counted as `command:<name>`, and the command's own row
@@ -630,7 +708,10 @@ used whenever one might apply and that they override default behaviour.
   parse; a record file missing; the desktop app's version unreadable;
   no transcript entry naming both a `version` and a `timestamp`; two
   of those entries sharing the latest `timestamp` but naming different
-  versions;
+  versions; an entry in a `synced/` folder, or in an account folder in
+  one, that is none of those the layout above names; a synced skill
+  folder in an account folder with no `SKILL.md`; a `synced/` folder or
+  an account folder that can't be listed;
   no transcripts found; not macOS). Its output holds no absolute path, no user name, no
   email address, none of the app's account identifiers R1 names (shown
   as `<id>` and `plugin_<id>`), and nothing from a
@@ -699,7 +780,9 @@ used whenever one might apply and that they override default behaviour.
   (`<plugin>:<skill>`) matching a recorded plugin skill (0); a typed
   unqualified name matching one plugin skill, recorded (0), one whose
   plugin skill's folder has changed since it was recorded (1), and one
-  matching skills in two places (1); entries of both shapes Claude
+  matching one skill whose copies in two places differ (1), and one
+  whose copies in two places are identical, each place recorded (0);
+  entries of both shapes Claude
   Code writes, one beginning with the `command-name` tag and one with
   the `command-message` tag, each read (fixtures copied from the
   maintainer's samples of 2026-12-08 and 2026-12-09); a typed plugin
@@ -732,7 +815,25 @@ used whenever one might apply and that they override default behaviour.
   absent from the output; a skill in
   `~/.claude/skills/` and one in its `synced/` folder, each not in the
   document (1 each); a used skill found both in a plugin and in
-  `synced/` (1); run in a
+  `synced/`, the copies different (1), identical with a row for each
+  place (0), identical with a row for only one place (1, naming the
+  place with no row), and with a row for a place where it isn't found
+  (1); a used skill's copy that can't be read (2); for the synced
+  folders' layout: an account folder holding plugins and skills, with
+  every bookkeeping entry the layout names and a `.bucket-` file
+  beside it, recorded (0), with no account id in the output or the
+  `--list` rows; a plugin in an account folder not recorded (1), and
+  one without a manifest (2, naming it with `<id>`); `.DS_Store` beside
+  and inside the account folders (0); in an account folder, a stray
+  file, a `.meta.json` with no plugin folder of its name, and, in the
+  skills folder, a `.marketplaces.json` (2 each); a stray file beside
+  the account folders (2); a skill folder in an account folder with no
+  `SKILL.md` (2); the same plugin and the same skill in two account
+  folders (1 each: "plugin installed more than once", "skill synced
+  into more than one account folder"); a skill in an account folder
+  not recorded (1, a case the old one-level read passed with exit 0);
+  and one sharing its name with a used skill (as a used skill found in
+  more than one place, above); run in a
   worktree, the main checkout's setting read (0 when it is right, 1 when
   it isn't);
   a built-in plugin id not in the document (1); transcripts in a
@@ -795,11 +896,15 @@ used whenever one might apply and that they override default behaviour.
     descriptive row stays, marked removed. One listed as removed that is found installed
     again: the carry-over takes it off that list and records it as R1
     says;
-  - a used skill found in more than one place, or a plugin installed
-    more than once in one place: updating the document can't clear it,
+  - a used skill found in more than one place whose copies differ, or a
+    plugin installed more than once in one place: updating the document
+    can't clear it,
     so the session tells the maintainer, who decides which copy stays
     and removes the other from their own computer; the check reports it
-    until only one is left;
+    until only one is left, or, for a skill, until its copies are
+    identical. A used skill's identical copy with no row of its own, or
+    a row for a place where it is no longer found: the carry-over records
+    the rows `--list` prints for it;
   - a row the document lists twice: the stale row is taken out in the
     carry-over;
   - the memory setting missing or wrong: `scripts/setup-claude-memory.py`
@@ -873,8 +978,8 @@ rest of this spec was approved before that section existed.
     recorded, 0).
 - **F4.** Two commands get the same name: `x.md` and `x/SKILL.md` in one
   place, or the same name in two places. Which one a typed name ran
-  can't be told, so it is a difference, cleared as a skill found in more
-  than one place is (R6: the maintainer removes one). Under R5.
+  can't be told, so it is a difference, cleared as a used skill whose
+  copies differ is (R6: the maintainer removes one). Under R5.
   - *Check:* R5's tests (two commands with the same name, in one place
     and in two, 1).
 - **F5.** A commands folder, or a file in it, can't be read. The check
@@ -970,6 +1075,66 @@ For what the second amendment of 2026-12-09 adds (T146, T151; spec
     counted as that skill, exit 0; and the same for `/statusline`
     beside a plugin skill `statusline`).
 
+For what the amendment of 2026-12-10 alters (identical copies of a used
+skill):
+
+- **F17.** A used skill is found in two places with identical copies,
+  as on the maintainer's computer on 2026-12-10. It counts as one: no
+  difference when the document has a row for each place with that
+  hash (0). Under R5.
+  - *Check:* R5's tests (identical copies, a row for each place, 0).
+- **F18.** A Claude Code run for the first time syncs an identical copy
+  of a used skill, so a place appears with no row. It is a difference
+  naming the place (1), cleared by recording the row `--list` prints
+  (R6); the same when a copy goes and its row stays. Under R5 and R6.
+  - *Check:* R5's tests (identical, a row for one place only, 1; a row
+    for a place where it isn't found, 1).
+- **F19.** One copy is updated and the other isn't (the desktop app
+  updates its skills while a terminal Claude Code hasn't synced since),
+  so the hashes differ. It is a difference, as before 2026-12-10,
+  cleared by the maintainer removing a copy, or by the copies becoming
+  identical again and their rows recorded. Under R5 and R6.
+  - *Check:* R5's tests (copies that differ, 1).
+- **F20.** A copy can't be read (its folder's mode, say). Its hash
+  can't be taken, so the check can't look (2), naming it by label,
+  never by absolute path. Under R5.
+  - *Check:* R5's tests (a used skill's copy that can't be read, 2).
+
+For what the amendment of 2026-12-10 adds on the synced folders' layout:
+
+- **F21.** A Claude Code run apart from the desktop app syncs the
+  account into an account folder, as on the maintainer's computer on
+  2026-12-10. The check reads the plugins and skills in it, skips its
+  bookkeeping by name, and compares them with the record as R5 says
+  (0 when recorded, 1 when not). Under R5.
+  - *Check:* R5's tests (an account folder recorded, 0; a plugin and a
+    skill not recorded, 1 each).
+- **F22.** Claude Code adds an entry the layout doesn't name (a new
+  bookkeeping file, say). The check can't look (2), naming the folder by
+  label with ids masked, never passing it unread; the setup record and
+  the script are brought up to date in a pull request that names a
+  TODO.md item for it (R6). Under R5 and R6.
+  - *Check:* R5's tests (a stray file inside and beside the account
+    folders, a `.meta.json` with no plugin folder, a
+    `.marketplaces.json` in the skills folder: 2 each).
+- **F23.** A synced skill folder holds no `SKILL.md`, or a synced
+  plugin folder no manifest (a sync interrupted, say). The check can't
+  look (2). Under R5.
+  - *Check:* R5's tests (each, 2).
+- **F24.** The developer signs in to a second account, so a second
+  account folder appears. Every account folder is read; a plugin or
+  skill in both is a difference (1), cleared as a plugin installed more
+  than once is (R6), whether or not the copies are identical. Under R5
+  and R6.
+  - *Check:* R5's tests (the same plugin and skill in two account
+    folders, 1 each).
+- **F25.** Claude Code goes back to the documented layout, plugins and
+  skills straight under `synced/`. They are read as before (0 when
+  recorded). Under R5.
+  - *Check:* R5's tests from before 2026-12-10 (a synced plugin not in
+    the document, 1; one whose manifest can't be parsed, 2; a skill in
+    `synced/` not in the document, 1).
+
 
 ## Threat model
 
@@ -1029,7 +1194,9 @@ listed in its `installed_plugins.json`; on the maintainer's computer
 synced from the Claude account to Claude Code in a terminal load from its
 `synced/` folder, as `<name>@synced`, with no install record (code.claude.com,
 plugins/loading, read 2026-12-07); there is none on the maintainer's
-computer today. Likewise, from Claude Code v2.1.273, a terminal session
+computer today. (On 2026-12-10 a Claude Code installed apart from the
+app had made one, one folder deeper than documented: R5, What it relies
+on.) Likewise, from Claude Code v2.1.273, a terminal session
 signed in to the account downloads the account's skills into
 `~/.claude/skills/synced/`, named as the desktop app names them
 (`anthropic-skills:<name>`) (code.claude.com, skills, read 2026-12-07);
@@ -1151,6 +1318,47 @@ checkout's transcripts, on 2026-12-09:
   history, from Anthropic's documentation, and T146's finding in #40's
   round 1.
 
+For what the amendment of 2026-12-10 alters (spec 0008, R2):
+
+- **A skill is the files in its folder.** R5 relies on what a session
+  reads of a skill coming only from its own folder (its `SKILL.md` and
+  the files beside it), so that two copies whose folder hashes match
+  give a session the same text whichever one it loads; a plugin's other
+  files, such as its hooks, are compared through the plugin's own row,
+  as before. Evidence, 2026-12-10: the hash R5 takes covers every file
+  in the folder but macOS's `.DS_Store` (`scripts/check-claude-setup.py`,
+  `folder_hash`, at c2de604); and Claude Code loads a skill from its
+  folder's `SKILL.md` (What it relies on, above, "How a command is
+  named").
+- **The copies on the maintainer's computer are identical.** The
+  decision rests on the four skills used here having identical copies
+  in the desktop app and the terminal Claude Code's synced folders.
+  Evidence, 2026-12-10: `python3 scripts/check-claude-setup.py --list`
+  at c2de604 printed two rows for each of the four, with the same
+  folder hash in both (kept, masked, in
+  `.claude/state/amend-0002-identical/samples/used-skills-list.txt`);
+  and a SHA-256 over each file of `pdf` and of `built-in-browser`, taken
+  apart from the script, agreed.
+
+- **The layout of the synced folders.** R5 relies on a Claude Code
+  installed apart from the desktop app (2.1.341) keeping what it syncs
+  from the account as found on the maintainer's computer: in each of
+  `~/.claude/plugins/synced/` and `~/.claude/skills/synced/`, one
+  `<id>_<id>` folder and a `.bucket-<id>_<id>` file beside it; inside
+  the plugins one, a `.staging` folder, `.last-complete-round`,
+  `.marketplaces.json`, `manifest.json`, and 12 plugin folders, each with
+  a `<folder>.meta.json` beside it; inside the skills one, a `.staging`
+  folder, `.last-complete-round`, `manifest.json` and 18 skill folders,
+  each with a `SKILL.md`. Evidence, 2026-12-10: the folders listed and
+  counted on the maintainer's computer, ids masked (kept in
+  `.claude/state/amend-0002-identical/samples/synced-layout.txt`); every
+  one of the 12 `.meta.json` files sat beside a plugin folder of its
+  name. Claude Code's documentation (code.claude.com, plugins/loading
+  and skills, read 2026-12-07, Design) describes plugins and skills
+  straight under `synced/`, so the check reads both. That the account
+  folder is named from the account's and the organization's ids is
+  inferred from its matching the ids the desktop app's folders use
+  (Decisions), not documented.
 
 ## Files and documents affected
 
@@ -1180,6 +1388,17 @@ checkout's transcripts, on 2026-12-09:
   how a typed name is told apart and each new difference cleared, R1,
   R6); TODO.md (T146 and T151 removed); and CHANGELOG.md.
   T148's correction changes only this spec.
+- For the amendment of 2026-12-10 (identical copies):
+  `scripts/check-claude-setup.py` and its tests; `docs/claude-code-setup.md`
+  (the table of used skills, a row for each place, and how a used skill
+  found in more than one place is cleared, R1, R6); and CHANGELOG.md.
+  Searched, changed only if they state the old rule: CLAUDE.md,
+  `docs/this-repository.md` and `docs/lessons-evidence.md`.
+- For the synced folders' layout (built in the pull request of T165,
+  ahead of this text): `scripts/check-claude-setup.py` and its tests;
+  `docs/claude-code-setup.md` (rows for the synced plugins and skills,
+  where each is installed, and its account of the folders); TODO.md
+  (T165 removed); CHANGELOG.md.
 - Searched, changed only if they describe Claude Code sessions or what
   the security scan reads: README.md, `.claude/skills/SENIORGATE.md`
   (ours, not a copy), `docs/reviewing/`, `.github/scan/README.md`.
