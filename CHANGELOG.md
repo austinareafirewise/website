@@ -19,10 +19,12 @@ Work from before this file started is in the git history.
   each rule a spec or ADR sets there (R1, R6, R8). R4's "CLAUDE.md is
   shorter" counts characters, against `main`'s CLAUDE.md at the build's
   last merge of `main` (R4). Adds failure cases F17 to F19. The setup
-  record now holds the plugins a Claude Code started in a terminal
-  synced into `~/.claude/plugins/synced/`, which the setup check can't
-  read yet (adds T165). Lesson: Claude Code syncs the account's plugins
-  into a folder of its own, one level deeper than a folder of plugins.
+  record now holds the plugins and skills a Claude Code started in a
+  terminal synced into `~/.claude/plugins/synced/` and
+  `~/.claude/skills/synced/`, which the setup check can't read yet
+  (adds T165). Lesson: Claude Code syncs the account's plugins and
+  skills into folders of its own, one level deeper than a folder of
+  plugins or skills.
 - **Amend spec 0012: lesson evidence in a file no session loads**
   ([#45](https://github.com/austinareafirewise/website/pull/45)).
   A pull request of specs and ADRs. The evidence table, which spec 0012
