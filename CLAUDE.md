@@ -1905,9 +1905,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - **The desktop app can move a running session to another Claude Code
   version.** The app updated itself from 18.57950.1 to 18.57950.2 in
   the night of 2026-12-09, bringing Claude Code 2.1.341 beside 2.1.337,
-  and this session's transcript records 2.1.341 from
-  2026-12-10T05:33:27Z by its timestamps (the round that found it gave
-  a later time), part-way through #45; the setup record that
+  and this session moved to 2.1.341 part-way through #45: its
+  transcript's entries are 2.1.337 until 05:39Z and 2.1.341 from
+  06:54Z on 2026-12-10, though one 2.1.341 entry, written later, is
+  stamped 05:33Z, before the app's copy of 2.1.341 existed (05:49Z), so
+  the earliest timestamp of a version doesn't show when a session moved
+  to it. The setup record that
   pull request had brought up to date earlier then failed
   `scripts/check-claude-setup.py` (found in #45's round 11). Run the
   check again before asking for approval, not only when the pull
