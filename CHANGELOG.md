@@ -69,7 +69,9 @@ Work from before this file started is in the git history.
   imports included, pass limits that follow the session's context
   window; and the desktop app's copy
   of Claude Code isn't on the shell's path, and running it there installs
-  another. The desktop app's `built-in-browser` skill
+  another; `find`, like `grep`, is a shell function in Claude Code's
+  shell; and each run of an agent gets a state file of its own. The
+  desktop app's `built-in-browser` skill
   changed in place, recorded in `docs/claude-code-setup.md`.
 - **Specs 0011 and 0012 and ADR 0022: records in tables, and general
   lessons apart from this repository's**
