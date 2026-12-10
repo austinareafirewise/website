@@ -93,13 +93,20 @@
     it relies on"), and judging by them drew findings in review rounds
     2, 3 and 6. The context-window case (F16) went with it.
   - **Amendment, from its review round 2 (Claude, 2026-12-10; open to
-    review):** the brief's figure follows
-    the context window the session runs with as well as the model (R6;
-    "What it relies on"); a
+    review):** a
     pull request that adds a rule a spec or ADR sets adds its row, and
     R6's review compares those rules with the rows (R6, R8); and R8's
     check covers every place in the two loaded files that says where
     lesson evidence is (R8).
+  - **Amendment, after its review round 7 (the maintainer, 2026-12-10):**
+    the brief's figure no longer follows the context window a session
+    runs with, as round 2's decision had it: it is 150,000, the total
+    Claude Code recommends for the model our work uses at its default
+    window of 1,000,000 tokens, and a session found running at another
+    window becomes a TODO.md item (R6, F15). Why: at a smaller window the
+    limit the files break is the per-file one, which a total doesn't
+    follow (round 7), and following each window would bring back the
+    detail rounds 2, 3 and 6 found gaps in.
   - From the builder check (Claude, 2026-12-09; open to review): both
     files count as "this file" for every rule that puts CLAUDE.md first,
     and where they disagree CLAUDE.md wins until the review settles it
@@ -263,8 +270,8 @@ in every session though no session needs it to act.
   review finds is fixed or tracked.
 - **G5.** The conflicts, obsolete items, restatements and misplaced
   lessons found on 2026-12-09 are cleared.
-- **G6.** What every session loads stays within the total Claude Code
-  recommends for instruction files, so the evidence for lessons, which
+- **G6.** What this repository's files add to every session stays
+  within the total Claude Code recommends for instruction files, so the evidence for lessons, which
   no session needs in order to act, is kept where it is read only when
   it is needed (amendment, 2026-12-09).
 
@@ -508,10 +515,11 @@ in every session though no session needs it to act.
   characters (Python's `len`, not bytes), of CLAUDE.md and
   `docs/this-repository.md` as the checkout holds them, against
   150,000, the total Claude Code recommends for the model our work uses
-  and the context window its sessions run with,
+  at its default context window of 1,000,000 tokens,
   reported as a finding when over it; the brief states the figure, and
-  it is updated if the model we work with, or that window, changes
-  (F15). The brief says that instruction files outside the repository
+  it is updated if that model, or its default window, changes; and it
+  says that a session found running at another window becomes a
+  TODO.md item (F15). The brief says that instruction files outside the repository
   (the user's, the managed and local ones, and those in folders above
   the checkout) also count toward Claude Code's limit but aren't the
   repository's to review: Claude Code's own start-up warning covers
@@ -570,8 +578,9 @@ in every session though no session needs it to act.
     into `docs/this-repository.md` apart from one matching nothing, and
     of the rules approved or implemented specs and accepted ADRs set
     with the rows, and how each kind is fixed, and the
-    combined size of the two files, with a figure for the model and the
-    context window and a line on the instruction files outside the
+    combined size of the two files, with the figure for the model at
+    its default window, a line that a session at another window becomes
+    a TODO.md item, and a line on the instruction files outside the
     repository; CLAUDE.md's
     ground rules say when the review runs and point to the brief (a
     conventional folder, R1); "Dividing the work" names the review among
@@ -794,8 +803,9 @@ in every session though no session needs it to act.
   finding over the total becomes a TODO.md item (T162, reworded by the
   build, holds the other way to shrink: shortening lessons). Under R6.
   - *Check:* the brief asks for the combined size of CLAUDE.md and
-    `docs/this-repository.md` against a figure for the model and the
-    context window.
+    `docs/this-repository.md` against the figure for the model at its
+    default window, and says that a session found at another window
+    becomes a TODO.md item.
 
 ## Threat model
 
