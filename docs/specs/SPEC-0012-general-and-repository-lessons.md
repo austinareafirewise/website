@@ -27,7 +27,23 @@
   - A general lesson keeps its rule in CLAUDE.md with the tool version
     and date that show it; its evidence that names this repository moves
     to a table in `docs/this-repository.md`, keyed by the lesson's title
-    (the maintainer, 2026-12-09, answering the builder check).
+    (the maintainer, 2026-12-09, answering the builder check). Where the
+    table lives was changed by the amendment below; the rest stands.
+  - **Amendment, 2026-12-09:** the table "Where each lesson was found"
+    goes in a separate file that CLAUDE.md doesn't import, so that it
+    isn't loaded automatically with CLAUDE.md, and it is kept up to date
+    as appropriate (the maintainer, 2026-12-09, after the session that
+    checked R2 warned that CLAUDE.md and `docs/this-repository.md`
+    together are over Claude Code's recommended total for instruction
+    files; TODO.md, T162). Wherever this spec names that table, it means
+    the table in that file (R8). Proposed name: `docs/lessons-evidence.md`
+    (Claude, 2026-12-09; for the maintainer, under Open questions). From
+    the same amendment (Claude, 2026-12-09; open to review): the
+    evidence file counts with the conventional files a general rule may
+    name (R1); a lesson commit keeps its rows in step in the same commit
+    (R3, R8); and R6's review also compares the rows with the lessons,
+    both ways, and reports the loaded files' size against Claude Code's
+    recommended total (R6, F12, F15).
   - From the builder check (Claude, 2026-12-09; open to review): both
     files count as "this file" for every rule that puts CLAUDE.md first,
     and where they disagree CLAUDE.md wins until the review settles it
@@ -61,7 +77,8 @@
     practice it retired ("Until <date> …, because …") stays in CLAUDE.md
     with the rule, dated, its reason in words, without spec, ADR, pull
     request or TODO.md numbers; the numbered reference goes in the same
-    table of `docs/this-repository.md`, keyed by the rule (R1). And
+    table of `docs/this-repository.md`, keyed by the rule (R1); since the
+    amendment, that table is in the evidence file (R8). And
     `docs/claude-code-setup.md`'s sentence on where what should last goes
     names the repository's file too (R7).
   - From review round 3 (Claude, 2026-12-09; open to review): the
@@ -170,6 +187,14 @@ through this repository's story. It also found:
 Nothing says when lessons are reviewed, so the conflicts and obsolete
 items above were found only because the maintainer asked.
 
+*Amendment, 2026-12-09.* The session the maintainer started to check R2
+on the build's branch warned, at start-up, that its two instruction
+files "add up to 150.3k chars, over the 150.0k-char total limit"
+(CLAUDE.md 116.6k, `docs/this-repository.md` 33.8k). Before the build,
+CLAUDE.md alone was 125,110 characters. The table "Where each lesson was
+found" was about 15,500 of `docs/this-repository.md`'s characters, read
+in every session though no session needs it to act.
+
 ## Goals
 
 - **G1.** CLAUDE.md holds what would hold in another of the
@@ -182,6 +207,10 @@ items above were found only because the maintainer asked.
   review finds is fixed or tracked.
 - **G5.** The conflicts, obsolete items, restatements and misplaced
   lessons found on 2026-12-09 are cleared.
+- **G6.** What every session loads stays within the total Claude Code
+  recommends for instruction files, so the evidence for lessons, which
+  no session needs in order to act, is kept where it is read only when
+  it is needed (amendment, 2026-12-09).
 
 ## Non-goals
 
@@ -219,9 +248,9 @@ items above were found only because the maintainer asked.
   numbers. The conventional files and folders a general rule works
   through are not this repository's own things: TODO.md, CHANGELOG.md,
   `.claude/state/`, `docs/specs/`, `docs/decisions/`,
-  `docs/reviewing/` with the briefs in it, and `docs/this-repository.md`
-  itself, which a general rule names where it says where something goes
-  (R3, R6, R7). A general rule names them as
+  `docs/reviewing/` with the briefs in it, `docs/this-repository.md`
+  itself, and the evidence file beside it (R8), which a general rule
+  names where it says where something goes (R3, R6, R7). A general rule names them as
   it needs to, since another project that adopts the same way of working
   has the same layout. A *mixed* item is split: its
   general rule stays in CLAUDE.md, written without this repository's
@@ -231,8 +260,8 @@ items above were found only because the maintainer asked.
   date that show it; its evidence that names this repository (a pull
   request, a review round, a path other than the conventional ones, a
   TODO.md, spec or ADR number) moves
-  to a table in `docs/this-repository.md`, "Where each lesson was
-  found", with the columns `Lesson` (the lesson's bold title, or its
+  to the table "Where each lesson was found" in the evidence file
+  (R8), with the columns `Lesson` (the lesson's bold title, or its
   first words where it has none), `Found` and `Evidence`. A general
   rule's note of a practice it retired ("Until <date> …, because …",
   as "Keeping the documents right" asks) stays in CLAUDE.md with the
@@ -251,9 +280,10 @@ items above were found only because the maintainer asked.
     the reader is the build's round-1 reviewer, from its brief, and the
     sample and its result go in the review log) finds none in CLAUDE.md that names this repository's
     own things, the conventional files and folders above, the imported
-    file among them, not counting as its own things (so the import line,
-    R2, the sentence saying what the imported file is, and the rules of
-    R3, R6 and R7 that name it all pass), and none in the repository's file that
+    file and the evidence file among them, not counting as its own
+    things (so the import line, R2, the sentence saying what the
+    imported file is, and the rules of R3, R6, R7 and R8 that name them
+    all pass), and none in the repository's file that
     is general; and a search of CLAUDE.md, lines joined, for each "Until"
     note finds none that names a spec, ADR, pull request or TODO.md
     number, each such reference being in the table; and each rule R4
@@ -287,11 +317,13 @@ items above were found only because the maintainer asked.
   ground rule "Record every lesson learned" and the introduction to
   "Lessons learned" say: each lesson or rule is placed, when it is
   recorded, in CLAUDE.md or `docs/this-repository.md` by R1's test,
-  split if it is mixed; the commit that records it says which file and
+  split if it is mixed, with its evidence row, if it has one, in the
+  evidence file (R8); the commit that records it says which file and
   why, in a line; and one can later be moved from one file to the
-  other, in a commit that touches only those two files and says why.
+  other, in a commit that touches only those two files, and the
+  evidence file where a row's key changes, and says why.
   Everything CLAUDE.md now says of a lesson commit applies to a commit
-  touching either file or both: it changes nothing else, it is outside
+  touching either file or both, and the evidence file with them: it changes nothing else, it is outside
   a review's scope but its claims are checked in the next round or the
   check of facts, and it waits while a fork holds the file or a fresh
   reviewer reads the checkout. A commit that changes only the "last
@@ -302,7 +334,8 @@ items above were found only because the maintainer asked.
     of these; `git grep` for "lesson" across CLAUDE.md and
     `docs/this-repository.md`, read line by line, finds no rule that
     still sends every lesson to CLAUDE.md alone, and the rule for a
-    lesson commit names the "last reviewed" commit as one of its kind. Seen in the repository
+    lesson commit names the "last reviewed" commit as one of its kind
+    and the evidence file as one a lesson commit may touch. Seen in the repository
     as the pull request leaves it.
 
 - **R4. The first sort.** The build applies R1 to everything in
@@ -319,7 +352,7 @@ items above were found only because the maintainer asked.
   2. *Restatements:* where CLAUDE.md restates a spec or ADR in full,
      what stays is the rule as a session applies it, in a sentence or a
      short list, and the detail, history and edge cases are left to the
-     spec or ADR, named in the repository's file. A lesson that only
+     spec or ADR, named in a row of the evidence file (R8). A lesson that only
      repeats the rule its section sets is removed, or merged into that
      rule where it adds a case. Lessons that overlap (the four about
      `uv pip compile`, the two about Semgrep's parser, the two about
@@ -354,7 +387,8 @@ items above were found only because the maintainer asked.
   carry.
   - *Check:* each numbered point above is done, item by item, in a table
     in the build's description (item, from, to or what was done); the
-    combined text of CLAUDE.md and `docs/this-repository.md` holds every
+    combined text of CLAUDE.md, `docs/this-repository.md` and the
+    evidence file (R8) holds every
     fact and evidence the old CLAUDE.md held (one the build leaves to a
     spec or ADR counts as held where that spec or ADR states it, and the
     table names it; a story R1 drops is listed in the table as dropped,
@@ -386,7 +420,7 @@ items above were found only because the maintainer asked.
 
 - **R6. A regular review.** A fresh subagent, from a new brief
   `docs/reviewing/lessons-review.md`, reads CLAUDE.md,
-  `docs/this-repository.md`, the accepted ADRs and approved or
+  `docs/this-repository.md`, the evidence file (R8), the accepted ADRs and approved or
   implemented specs that set process rules, `docs/reviewing/`, and the
   maintainer's local memory folder (`.claude/state/memory/`, read only),
   and reports, each
@@ -394,7 +428,12 @@ items above were found only because the maintainer asked.
   with the code; items no longer true (a version or file that has moved
   on, a closed TODO.md ID used as current, a dated "until" that has
   passed); items in the wrong file by R1's test, or under the wrong
-  heading; items said twice; and lasting rules held only in memory. It
+  heading; items said twice; lasting rules held only in memory; rows of
+  the evidence file whose key matches no lesson or rule in the two
+  files, and lessons whose evidence names this repository with no row
+  (F12); and the two loaded files' combined size, in characters, against
+  the total Claude Code recommends for the model sessions use, reported
+  as a finding when over it (F15). It
   runs once a month, in the first pull request we open that month (a
   Dependabot update doesn't count), the month by the maintainer's own
   time zone, and
@@ -431,7 +470,8 @@ items above were found only because the maintainer asked.
   (R3).
   - *Check:* the brief exists with every point above, including what
     of memory is recorded and what stays local, a Dependabot pin move,
-    a tool's own line, and a missing or empty memory folder; CLAUDE.md's
+    a tool's own line, a missing or empty memory folder, the comparison
+    of rows with lessons both ways, and the size; CLAUDE.md's
     ground rules say when the review runs and point to the brief (a
     conventional folder, R1); "Dividing the work" names the review among
     what fresh subagents keep, in its hold and in how work is watched;
@@ -443,7 +483,10 @@ items above were found only because the maintainer asked.
 
 - **R7. The briefs and the setup record.** Every brief in
   `docs/reviewing/` that tells its reader to read CLAUDE.md's rules or
-  lessons names `docs/this-repository.md` beside it. The briefs keep
+  lessons names `docs/this-repository.md` beside it, and each that asks
+  its reader to check a lesson's claims or evidence (the code, spec and
+  ADR reviews, the check of facts and the lessons review) names the
+  evidence file (R8) as where a lesson's evidence is. The briefs keep
   restating the review rules they need, since a fresh reviewer reads
   only its brief; the rule "Change one, check them all" already makes a
   change to those rules a change to the briefs, and R6's review checks
@@ -457,12 +500,46 @@ items above were found only because the maintainer asked.
   R6 send a lasting rule particular to this repository there.
   - *Check:* `git grep -n "CLAUDE.md" docs/reviewing/` read line by line:
     each place that sends the reader to CLAUDE.md's rules or lessons
-    also names `docs/this-repository.md`; `docs/claude-code-setup.md`
+    also names `docs/this-repository.md`, and each that checks a
+    lesson's claims or evidence names the evidence file;
+    `docs/claude-code-setup.md`
     read for what it says the repository provides; and `git grep -n -i
     -E "auto-?memory|working aid"` outside `docs/specs/` and
     `docs/decisions/` read line by line, each sentence saying where what
     should last goes naming `docs/this-repository.md`. Seen in the
     repository as the pull request leaves it.
+
+- **R8. The evidence file (amendment, 2026-12-09).** The table "Where
+  each lesson was found" (R1) is in a tracked file of its own,
+  `docs/lessons-evidence.md` (the name is the maintainer's to settle,
+  under Open questions), which nothing imports: neither CLAUDE.md nor
+  `docs/this-repository.md` names it with a bare `@` path, and its name
+  and place are not ones Claude Code loads on their own (a
+  `CLAUDE.md`, `CLAUDE.local.md` or `AGENTS.md` anywhere in the
+  checkout, or a file under `.claude/rules/`), so a session reads it
+  only when a task needs it. It opens by saying what it is, that no
+  session loads it on its own, and that each lesson commit keeps it in
+  step. A lesson commit (R3) that records, moves, retitles, merges or
+  removes a lesson or rule with a row, or with evidence that names this
+  repository, adds, changes or removes the row in the same commit, so
+  each row's `Lesson` key matches a lesson's bold title (or its first
+  words), or a rule's section and title, as they stand. CLAUDE.md's
+  "Lessons learned" introduction and `docs/this-repository.md`'s
+  opening say that evidence goes there, and `docs/this-repository.md`
+  holds no table of evidence of its own. It is read by R6's review, by a
+  reviewer or check of facts checking a lesson's evidence (R7), and by
+  anyone tracing why a rule was set. It is a document under "Keeping the
+  documents right".
+  - *Check:* the file is tracked (`git ls-files --error-unmatch`); F2's
+    search finds only CLAUDE.md's import line, so no `@` path names the
+    evidence file; every row the old table held is in it, and each row's
+    key matches a lesson or rule in the two files; CLAUDE.md's rule on
+    lesson commits names the file; and a session the maintainer starts
+    in the checkout on the build's branch, after its push, doesn't list
+    the file among those it loaded (`/memory`) and shows no warning at
+    start-up that the instruction files are over Claude Code's
+    recommended total, the build's description recording both. Seen in
+    the repository, and in a session on the branch.
 
 ## Failure cases
 
@@ -559,6 +636,42 @@ items above were found only because the maintainer asked.
   - *Check:* the brief says so, and a review run against a copy of the
     checkout with no memory folder reports "couldn't look" for it.
 
+- **F11. The evidence file is imported by mistake** (amendment): an
+  `@` path to it is added to either loaded file, so every session loads
+  it again and the size warning comes back. Under R8.
+  - *Check:* F2's search finds only the import line; R8's session check.
+
+- **F12. The table drifts from the lessons** (amendment): a lesson is
+  retitled, merged, moved or removed and its row isn't changed, or a
+  lesson with evidence that names this repository is recorded without
+  a row. Since no session loads the file, nobody notices by reading.
+  The lesson commit keeps them in step (R8), and R6's review compares
+  rows with lessons both ways. Under R3, R6 and R8.
+  - *Check:* R8's check of keys in the build; the brief asks for the
+    comparison both ways.
+
+- **F13. The evidence file is renamed or deleted** (amendment). No
+  import line breaks to show it: CLAUDE.md and `docs/this-repository.md`
+  name it in text, "Change one, check them all" applies to a rename,
+  and R6's review checks that the file they name is tracked. Under R6
+  and R8.
+  - *Check:* the brief asks for it, with `git ls-files
+    --error-unmatch`.
+
+- **F14. A session doesn't know the evidence file is there**
+  (amendment): since it isn't loaded, a reviewer checking a lesson's
+  claim, or a session recording one, could miss it. CLAUDE.md's
+  Lessons introduction names it, and the briefs that check evidence
+  name it. Under R7 and R8.
+  - *Check:* R7's and R8's checks.
+
+- **F15. The loaded files grow back past Claude Code's recommended
+  total** (amendment) as lessons are added: moving the table is a gain
+  made once. R6's review reports the size each time it runs, and a
+  finding over the total becomes a TODO.md item (T162 holds the other
+  ways to shrink). Under R6.
+  - *Check:* the brief asks for the size.
+
 ## Threat model
 
 Honest mistakes by the maintainer or by Claude Code sessions: a lesson
@@ -610,12 +723,50 @@ added the builder check to it. It changes no other ADR's decision;
 spec 0004 set that every lesson is recorded, and this spec
 changes where.
 
+*Amendment, 2026-12-09.* The evidence file goes under `docs/`, beside
+`docs/this-repository.md`, for the reasons that file does, and under a
+name Claude Code doesn't load on its own ("What it relies on"). ADR 0022
+decides where rules and lessons are kept and that this repository's are
+loaded in every session; it doesn't say where their evidence is kept,
+and its "More Information" asks for a fresh look if the repository's
+file grows past what a session should read. Moving the evidence, which
+no session needs in order to act, keeps that decision whole, so the
+amendment adds no ADR and changes none.
+
 The review is a brief, not a script: deciding whether a lesson is
 general is a judgement, and a conflict between two rules is found by
 reading them. A fresh reader is used for the same reason review rounds
 use one.
 
 ## What it relies on
+
+*Added by the amendment, 2026-12-09:*
+
+- **Which files Claude Code loads on its own, version 2.1.337.** Its
+  own guidance text, in the binary read as text, lists what loads in a
+  project's sessions: `CLAUDE.md`, `CLAUDE.local.md` and `AGENTS.md` in
+  the project's root, its parent folders and nested folders,
+  `.claude/CLAUDE.md` and `.claude/AGENTS.md`, `~/.claude/CLAUDE.md`,
+  files under `.claude/rules/`, and the files these import with `@`
+  (the import parser, below). A file under `docs/` with another name,
+  named in text or backticks only, is none of these. R8 relies on this.
+  Evidence: the binary's strings, read 2026-12-09; that a session
+  doesn't list the file is seen only after the build (R8's check).
+- **Claude Code's recommended total for instruction files, version
+  2.1.337.** At start-up it adds up CLAUDE.md files, rules files and the
+  files they import, and above a total that depends on the model warns
+  that they "add up to … chars, over the …-char total limit"; for Opus
+  5.5 the total was 150,000 characters, and its code sets no total below
+  120,000. The warning is advice: the files still load. G6, R8 and F15
+  rely on this. Evidence: the maintainer's session on #44's branch,
+  2026-12-09, which showed the warning and still listed
+  `docs/this-repository.md` as imported; and the binary read as text the
+  same day (the function that sets the total as the larger of 120,000
+  and the per-file limit, used only for the warning). Without the table,
+  the two loaded files as #44 left them would hold about 136,700
+  characters.
+
+*As first approved:*
 
 - **Claude Code's imports from CLAUDE.md, version 2.1.337.** It reads
   each `@<path>` in CLAUDE.md's Markdown text, skipping code blocks and
@@ -644,12 +795,18 @@ use one.
   (R3); everything the first sort moves, shortens, merges or corrects
   (R4); the general rule from memory (R5); when the review runs, and
   "Dividing the work" for the review (R6).
-- `docs/this-repository.md`, new (R2, R4, R5, R6).
+- `docs/this-repository.md`, new (R2, R4, R5, R6), holding no table of
+  evidence since the amendment (R8).
+- `docs/lessons-evidence.md`, new, with the table "Where each lesson was
+  found" (R8; the name is an open question).
 - `docs/reviewing/lessons-review.md`, new (R6), and
   `docs/reviewing/README.md`, which lists the briefs.
 - `docs/reviewing/code-review.md`, `spec-review.md`, `adr-review.md`,
   `fact-check.md`, `builder-check.md`, wherever they send the reader to
-  CLAUDE.md's rules or lessons (R7).
+  CLAUDE.md's rules or lessons (R7), and `lessons-review.md` too, for
+  the evidence file (R7, R8).
+- Spec 0011, whose decision on R7's notes names "`docs/this-repository.md`'s
+  table": a pointer to R8, added by the amendment's pull request.
 - `docs/claude-code-setup.md`, if it says what the repository
   provides, and its sentence on the memory folder saying where what
   should last goes (R7).
@@ -692,6 +849,11 @@ use one.
   look".
 - F4: the anchor search, the search for moved sections named in
   quotes, and the links in both files.
+- R8 (amendment): `git ls-files --error-unmatch` on the evidence file;
+  F2's search; a script comparing each row's key with the lessons' bold
+  titles and the rules' sections in the two files, and the rows with
+  the old table's; the maintainer's session after the push, for
+  `/memory` and the size warning.
 
 ## Rollout and rollback
 
@@ -704,7 +866,8 @@ superseded rather than edited if the choice changes.
 
 ## Open questions
 
-None.
+- (Amendment) The evidence file's name: `docs/lessons-evidence.md` is
+  proposed, beside `docs/this-repository.md`.
 
 ## Follow-ups
 
