@@ -68,6 +68,16 @@
     accessibility check is held to the seven-day wait, not only those
     Dependabot's `cooldown` names (R9). Asked to be specified here rather
     than added on a pull request's scope statement.
+  - The maintainer, 2026-12-09, answering #42's review round 4: a
+    release pin whose release can no longer be found in its source is
+    still judged by its parsed version, so `move <pin>` with no version
+    named goes ahead to a newer release past the wait and is refused as
+    older otherwise; "couldn't" is kept for a pin that can't be judged,
+    a Semgrep rules commit the walk back doesn't meet or a pin string
+    that won't parse (R1, R3, R4, F2). The report's parsers
+    (`pep440`, `tag_version`, `cpan_version` in
+    `.github/scripts/scanner-pins.py`) take the pin's own string, so the
+    pinned release needn't be found to be ordered.
   - Claude's call, 2026-12-09: a move refused under R3's T142 bullet
     exits with the status of R3's other refusals (1), not "couldn't"
     (2), since nothing went wrong in looking: the move was declined.
@@ -202,12 +212,17 @@ as `# via -r checkov.in` (T132).
     older one with `move <pin> <version>`, filled in with the pin and the
     older version (`move exiftool 13.50`), and doesn't tell the reader to
     move the pin without naming a version, which R3 would refuse (T142).
-    Where the pinned release is missing from its source, so older can't
-    be judged, its line says to name the version to move to with
-    `move <pin> <version>` (filled in with the pin, and the newest
+    Where the pinned release is missing from its source, it is still
+    judged by its parsed version, as R3 says: when the newest release
+    past the wait is newer, its line says `move <pin>` moves it there;
+    when that release is older or the same version, its line says what
+    it says above for an older one. Only where the pin can't be judged
+    (a Semgrep rules commit the walk back doesn't meet, or a pin string
+    that won't parse) does its line say to name the version to move to
+    with `move <pin> <version>` (filled in with the pin, and the newest
     release past the wait where there is one), since R3 ends a move
-    with no version named as "couldn't" there, and doesn't tell the
-    reader to move the pin without naming a version.
+    with no version named as "couldn't" there, and then it doesn't tell
+    the reader to move the pin without naming a version.
   - The pins it expects come from a list of the eleven kept in the
     report script, the record (CLAUDE.md, "Take what a check expects
     from the record, never from what is there"); a new scanner's pin is
@@ -266,9 +281,14 @@ as `# via -r checkov.in` (T132).
     is older, "couldn't look", its line naming both versions and saying
     to wait or to name the older one (`move exiftool 13.50`, say), with
     no `move <pin>` that names no version on it or in the summary; a
-    pinned release missing from its source, "couldn't look", its line
-    saying to name a version (`move exiftool 13.66`, say), with no
-    `move <pin>` that names no version on it or in the summary; the
+    pinned release missing from its source whose newest release past
+    the wait is newer, "couldn't look", its line saying `move exiftool`
+    moves it there; one missing from its source whose newest release
+    past the wait is older, its line as for an older release above; a
+    pin that can't be judged (a string that won't parse), "couldn't
+    look", its line saying to name a version (`move exiftool 13.66`,
+    say), with no `move <pin>` that names no version on it or in the
+    summary; the
     existing test that expects the report's line to end `: move exiftool`
     (`scripts/tests/test_scanner_pins.py`, lines 436–438 at this spec's
     amendment) changes with it. Seen in the repository as the pull request leaves it;
@@ -355,9 +375,15 @@ as `# via -r checkov.in` (T132).
     moved to whether it is older or newer, and when it is older the
     move's output says so on a line of its own ("older than the pinned
     <version>"). When the pinned release can't be found among its
-    source's releases, so older can't be judged, a move with no version
-    named ends as "couldn't", naming the pin, with every file unchanged;
-    one with a version named is moved as before. For Semgrep's rules,
+    source's releases (deleted, or off CPAN), it is still compared by
+    its parsed version, as above, never as strings: a move with no
+    version named goes ahead when the newest release past the wait is
+    newer, and is refused as older (1, with the advice above) when that
+    release is older or the same version. Only when the pin can't be
+    judged (its string won't parse as its source's versions do, or, for
+    Semgrep's rules, the walk back doesn't meet it) does a move with no
+    version named end as "couldn't" (2), naming the pin, with every file
+    unchanged; one with a version named is moved as before. For Semgrep's rules,
     when the walk back to the pinned commit ends (at the page limit, or
     at the start of the history) without meeting it, a named move still
     goes ahead, and its output says on a line of its own that it
@@ -405,9 +431,12 @@ as `# via -r checkov.in` (T132).
     older version named on the command line, moved, exit 0, with the
     "older than the pinned" line; a newer release chosen with none named,
     moved with no such line; a pin written in another form than its
-    source's (a `v` prefix), compared by version; and a pinned release
-    missing from its source, "couldn't" (exit 2) with every file
-    unchanged when no version is named, and moved when one is; and a
+    source's (a `v` prefix), compared by version; a pinned release
+    missing from its source, moved when no version is named and the
+    newest release past the wait is newer, refused (exit 1) with every
+    file unchanged when that release is older, and moved when a version
+    is named; a pin string that won't parse, "couldn't" (exit 2) with
+    every file unchanged when no version is named; and a
     named rules move whose pinned commit the walk doesn't meet, moved,
     exit 0, with the line saying it couldn't tell; and a named version
     refused as not usable (exiftool's `move exiftool 13.44`, off CPAN),
@@ -439,8 +468,12 @@ how a pin is held (R1) and that removing the hold's line clears it,
   release past the wait is older, the choice is to wait for a newer one
   or to name the older one if the pinned one must go now (T142). Where
   it tells the reader what to do about a pinned release missing from
-  its source, it says to move the pin by naming the version, since a
-  move with no version named ends as "couldn't" there.
+  its source, it says that `move <pin>` still compares the pin by its
+  version, moving to a newer release past the wait and refusing an
+  older one, and that the version must be named only where the pin
+  can't be judged (a rules commit the walk back doesn't meet, or a pin
+  that won't parse), since a move with no version named ends as
+  "couldn't" there.
 TODO.md's T55, whose row
   names the README's command block, is updated to match.
   - *Check:* read each, the README's account of the workflow's failed
@@ -511,7 +544,10 @@ TODO.md's T55, whose row
   run, installs the locked versions as before. Dependabot's security
   updates pass `--min-release-age=0` on purpose, which overrides
   `.npmrc`: a security fix isn't held to the wait, as a security update
-  on the scanners isn't held by `cooldown` either. The comment and
+  on the scanners isn't held by `cooldown` either, except when
+  Dependabot can't read npm's version, when it passes no flag for a
+  security update either and `.npmrc`'s seven days apply to the fix
+  (F5). The comment and
   `.github/a11y/README.md`'s "Pins" say so, and say that npm older than
   11.10 ignores the setting, that npm's wait counts back seven days from
   the moment it runs (so it can differ from R1's cutoff, which starts at
@@ -545,15 +581,19 @@ checks.
   - *Check:* R1's and R3's checks cover it (the release-file case is
     exiftool's).
 - **F2.** The pinned release can't be found among its source's releases
-  at all (deleted, or a rules commit not on the first-parent history),
-  so older can't be judged: a move with no version named ends as
-  "couldn't", every file unchanged, naming the pin; one with a version
-  named is moved, since naming it is the maintainer's choice. Under R3.
+  at all (deleted, off CPAN, or a rules commit not on the first-parent
+  history). A release pin is still judged by its parsed version, so a
+  move with no version named goes ahead to a newer release past the
+  wait and is refused as older (1) otherwise. Only a pin that can't be
+  judged (a string that won't parse, or a rules commit the walk back
+  doesn't meet) ends a move with no version named as "couldn't", every
+  file unchanged, naming the pin; one with a version named is moved,
+  since naming it is the maintainer's choice. Under R3.
   For Semgrep's rules, a walk back that ends without meeting the pinned
   commit (the page limit, or the start of the history) is this case: a
   named move goes ahead and says it couldn't tell whether the named
   commit is older. The report's line for such a pin, and the README,
-  say to name the version to move to (R1, R4).
+  say what R1 and R4 say.
   - *Check:* R3's check covers each; R1's and R4's checks cover the
     report's line and the README.
 - **F3.** The chosen release is the pinned one (a Python tool
@@ -570,10 +610,16 @@ checks.
   `min-release-age`, or Dependabot can't read npm's version and drops
   its own `--min-release-age` (it logs and carries on): with an older
   npm nothing holds the resolved packages to the wait, and with
-  Dependabot's lapse `.npmrc` still does. Neither is detected by the
-  check itself; the README says which npm the setting needs. Under R9.
-  - *Check:* the README's "Pins" names the npm version, read; R9's check
-    is run with npm 11.10 or later and records the version.
+  Dependabot's lapse `.npmrc` still does, for a security update too,
+  which then gets no `--min-release-age=0` and is held to the seven
+  days, so a fix less than seven days old fails or isn't taken until it
+  is. Neither is detected by the check itself; the README says which
+  npm the setting needs, and that a security update is held when
+  Dependabot can't read npm's version. Under R9.
+  - *Check:* the README's "Pins" names the npm version, and says a
+    security update is held to the wait when Dependabot can't read
+    npm's version, read; R9's check is run with npm 11.10 or later and
+    records the version.
 - **F6.** No release of a package resolved is past the wait (a package
   first published less than seven days ago): npm stops with an error
   rather than installing it, so an update that needs it fails, and waits.
@@ -710,13 +756,17 @@ For what the amendments of 2026-12-09 add (spec 0008, R2):
   it passes npm `--min-release-age` with the cooldown's days, leaves a
   higher `.npmrc` value in place, passes `--min-release-age=0` for a
   security update, needs npm 11.10.0 or later, and drops its own value
-  with only a log line when it can't read npm's version. Relied on by
-  R9. Evidence, 2026-12-09: its source read as text at
+  with only a log line when it can't read npm's version; that check
+  comes before the security-update branch, so a security update then
+  gets no flag either. Relied on by R9 and F5. Evidence, 2026-12-09: its source read as text at
   `dependabot/dependabot-core` `b36cac44ec`,
   `npm_and_yarn/lib/dependabot/npm_and_yarn/file_updater/npm_lockfile_updater.rb`
-  (`effective_min_release_age_arg`) and `file_updater.rb`
-  (`cooldown_release_age_days`), added in `3d343af337` (2026-07-02); not
-  run, and whether GitHub's hosted Dependabot runs this code isn't shown
+  (`effective_min_release_age_arg`: `return nil unless
+  npm_supports_min_release_age?` comes before `return
+  "--min-release-age=0" if security_updates_only?`), `helpers.rb`
+  (`npm_version` returns nil, with a warning, when it can't read the
+  version) and `file_updater.rb` (`cooldown_release_age_days`),
+  added in `3d343af337` (2026-07-02); not run, and whether GitHub's hosted Dependabot runs this code isn't shown
   by the source (R9's after-merge check).
 
 ## Files and documents affected

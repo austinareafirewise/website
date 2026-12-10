@@ -176,7 +176,9 @@ ADRs are kept or how pull requests are written:
   reviewer doesn't read the description, those items also go in each
   review round's brief: `docs/reviewing/code-review.md`,
   `docs/reviewing/spec-review.md` and `docs/reviewing/adr-review.md`
-  each gain a placeholder for them beside the follow-up list, and
+  each gain a placeholder for them beside the follow-up list, CLAUDE.md's
+  "Reviewing a pull request", One round, step 1, adds them to what every
+  brief is given, and
   `docs/reviewing/fact-check.md` has the check of facts compare each
   one's mark, cleared or split back out, with TODO.md and the
   pull request's CHANGELOG.md entry. `.github/pull_request_template.md`'s section "TODO.md items
@@ -207,7 +209,9 @@ ADRs are kept or how pull requests are written:
     a pull request of specs and ADRs names the items it takes on in its
     description; `docs/reviewing/code-review.md`,
     `docs/reviewing/spec-review.md` and `docs/reviewing/adr-review.md`
-    each have the placeholder for items taken on, and `docs/reviewing/fact-check.md` asks for
+    each have the placeholder for items taken on, CLAUDE.md's One
+    round, step 1, names them among what a brief is given, and
+    `docs/reviewing/fact-check.md` asks for
     their marks to be compared with TODO.md and the CHANGELOG.md entry.
     Seen in the
     repository as the pull request that builds it leaves it; that it is
@@ -435,7 +439,8 @@ for it to scan" (R9); "Nothing waits outside the repository" (R2);
 change" and "Recording decisions" (R2, R3); "Reviewing a pull request",
 step 2 (R2); "Keeping state on local disk" (R5); "Keeping the documents
 right" (R3, R7); the lessons "Clear
-as many TODO.md items in one pull request as it can carry" (R2) and "Say
+as many TODO.md items in one pull request as it can carry" (R2; and
+R1, amended 2026-12-09, with ADR 0021) and "Say
 in a spec when an acceptance check can only be seen after the merge"
 (R4).
 
@@ -485,8 +490,11 @@ and relies on no behaviour of anything outside this repository.
 - Changed by the build of R1 as amended on 2026-12-09: CLAUDE.md's
   "Tracking work", under "Clear items together" and "To choose what to
   do next"; `.github/pull_request_template.md` ("TODO.md items
-  cleared" becomes "TODO.md items taken on"); `docs/reviewing/code-review.md`
-  (a placeholder for the items taken on beyond the spec) and
+  cleared" becomes "TODO.md items taken on"); CLAUDE.md's "Reviewing a
+  pull request", One round, step 1 (every brief is also given the items
+  taken on); `docs/reviewing/code-review.md`,
+  `docs/reviewing/spec-review.md` and `docs/reviewing/adr-review.md`
+  (a placeholder for the items taken on) and
   `docs/reviewing/fact-check.md` (their marks compared with TODO.md and
   the CHANGELOG.md entry); `docs/08-making-changes.md` §2.2, where it says a pull
   request takes on as many items as share its files or rules (lines
@@ -518,7 +526,8 @@ spec to *approved* and ADRs 0008 and 0009 to *accepted*, and specs 0001
 and 0004 back to *approved*, as their headers say, each in its file and
 its index. To undo
 it, revert that pull request (the renames revert with it), and supersede
-ADR 0008 with a new ADR.
+ADR 0008 with a new ADR. R1's amendment of 2026-12-09 is undone the same
+way: revert the pull request that builds it, and supersede ADR 0021.
 
 ## Open questions
 

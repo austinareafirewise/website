@@ -649,8 +649,10 @@ used whenever one might apply and that they override default behaviour.
   a typed `/model` listed as one of Claude Code's own commands (0); a
   typed name that matches nothing installed and is in neither list (1,
   its own message naming both ways to clear it), passing once it is
-  added to the bundled skills, or listed as removed, and still a difference when it is added
-  only to the own commands (1); for T151, a name from an entry that
+  added to the bundled skills, or once it is recorded as used and
+  listed as removed, still a difference when it is only listed as
+  removed (1, F15), and still a difference when it is added only to
+  the own commands (1); for T151, a name from an entry that
   begins with the `command-name` tag that is also the plain name of an
   installed plugin's skill (`/status`), listed as one of Claude Code's
   own commands (0, the skill not counted as used) and not listed (1,
@@ -908,7 +910,8 @@ For what the second amendment of 2026-12-09 adds (T146, T151; spec
   removed, both true of it: the transcript shows it was used here.
   Under R5 and R6.
   - *Check:* R5's tests (a typed name in neither list, 1, its message
-    naming both ways to clear it; 0 once listed as removed).
+    naming both ways to clear it; 0 once recorded as used and listed
+    as removed; 1 when only listed as removed, F15).
 - **F11.** One of Claude Code's own commands shares its plain name with
   an installed plugin's skill (`/status` and a plugin's `status`, as on
   2026-12-09). The entry's shape decides: one that begins with the
