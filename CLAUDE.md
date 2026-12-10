@@ -1749,7 +1749,7 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - **Minified names repeat in Claude Code's program.** In 2.1.337's
   strings, `SE`, `QD`, `MYe`, `Tu`, `UL`, `BS`, `NOe` and others each have
   several unrelated definitions, so a search for `function X(` can land
-  on the wrong one (found in #40's round 2 and its check of facts). Take
+  on the wrong one. Take
   a function's meaning from the text at its call site.
 - **A plugin's skill can share its plain name with one of Claude Code's
   own commands.** On 2026-12-09 the installed `ghost-writer` plugin held
