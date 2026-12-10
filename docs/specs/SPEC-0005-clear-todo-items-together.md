@@ -91,6 +91,12 @@
     placeholder for them as the code-review brief, rather than a spec's
     decisions recording them: the maintainer, 2026-12-09, answering a
     question from the pull request's review round 3.
+  - A correction, a pull request that changes only TODO.md and its
+    changelog entry, and a Dependabot update take on no related items,
+    since each has a route CLAUDE.md fixes; a related item one of them
+    notices is recorded in a TODO.md-only commit: the maintainer,
+    2026-12-09, answering a finding from the pull request's review
+    round 6.
 
 ## Problem
 
@@ -158,7 +164,11 @@ ADRs are kept or how pull requests are written:
   request's spec or scope, or touches the same passage or rule (not
   merely the same file). A pull request also takes on each related item it can
   (related as defined above: it shares the pull request's files or
-  rules), even
+  rules), except a correction, a pull request that changes only TODO.md
+  and its changelog entry, and a Dependabot update, which take on none,
+  since each has a route CLAUDE.md fixes: a related item one of them
+  notices is recorded as any item is, in a TODO.md-only commit. It
+  takes one on even
   one that may have to be split back out (ADR 0021): one that needs a
   spec or ADR it doesn't carry, a decision not yet made, or a pull
   request of another kind (a spec's, or a new reference copy or pin of
@@ -203,7 +213,10 @@ ADRs are kept or how pull requests are written:
   - *Check:* "Tracking work", under "Clear items together", says each
     of these and points to ADR 0021 as well as ADR 0008; "To choose
     what to do next" says to gather related items even if some may be
-    split back out, and that an item split back out with a draft in
+    split back out, and that a correction, a pull request that changes
+    only TODO.md and its changelog entry, and a Dependabot update take
+    on none, a related item they notice going in a TODO.md-only commit,
+    and that an item split back out with a draft in
     local state says so in its TODO.md row; the pull request template's section is "TODO.md
     items taken on", as above, and §2.2 says the same;
     a pull request of specs and ADRs names the items it takes on in its

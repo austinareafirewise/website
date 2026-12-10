@@ -212,6 +212,10 @@ as `# via -r checkov.in` (T132).
     older one with `move <pin> <version>`, filled in with the pin and the
     older version (`move exiftool 13.50`), and doesn't tell the reader to
     move the pin without naming a version, which R3 would refuse (T142).
+    Where it has no usable release past the wait at all, its line says
+    it is waiting for one and names no `move <pin>`, since a move would
+    find nothing to move to; where its newest release past the wait is
+    newer, its line says `move <pin>` moves it there.
     Where the pinned release is missing from its source, it is still
     judged by its parsed version, as R3 says: when the newest release
     past the wait is newer, its line says `move <pin>` moves it there;
@@ -281,6 +285,11 @@ as `# via -r checkov.in` (T132).
     is older, "couldn't look", its line naming both versions and saying
     to wait or to name the older one (`move exiftool 13.50`, say), with
     no `move <pin>` that names no version on it or in the summary; a
+    pinned release that isn't usable with no usable release past the
+    wait at all, "couldn't look", its line saying it waits for one and
+    naming no `move <pin>`; one whose newest release past the wait is
+    newer, "couldn't look", its line saying `move exiftool` moves it
+    there; a
     pinned release missing from its source whose newest release past
     the wait is newer, "couldn't look", its line saying `move exiftool`
     moves it there; one missing from its source whose newest release
@@ -295,7 +304,10 @@ as `# via -r checkov.in` (T132).
     wait where the walk found one, as above), with no `move semgrep-rules` that names no version; the
     existing test that expects the report's line to end `: move exiftool`
     (`scripts/tests/test_scanner_pins.py`, lines 436–438 at this spec's
-    amendment) changes with it, and so does
+    amendment), whose world holds only exiftool 13.55, marked off CPAN,
+    so no usable release past the wait, changes with it to expect the
+    line to say it waits for a usable release and to name no
+    `move exiftool`, and so does
     `test_rules_pin_not_on_first_parent_history` (lines 450–459), which
     today expects the line to end at "first-parent history" and will
     expect it to go on to name `move semgrep-rules <version>`. Seen in the repository as the pull request leaves it;
@@ -589,7 +601,11 @@ checks.
 - **F1.** The pinned release isn't usable (exiftool's 13.55, off CPAN)
   and the newest release past the wait is older than it: a move with no
   version named is refused, not moved and not "couldn't", and the report
-  says to wait or to name the older one. Under R1 and R3.
+  says to wait or to name the older one. When it has no usable release
+  past the wait at all, the report says it waits for one and names no
+  `move <pin>`, which would be refused; when the newest release past
+  the wait is newer, it says `move <pin>` moves it there. Under R1 and
+  R3.
   - *Check:* R1's and R3's checks cover it (the release-file case is
     exiftool's).
 - **F2.** The pinned release can't be found among its source's releases

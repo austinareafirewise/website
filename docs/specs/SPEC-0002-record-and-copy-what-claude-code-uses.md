@@ -573,9 +573,9 @@ used whenever one might apply and that they override default behaviour.
     command is counted as `command:<name>`, and the command's own row
     holds its file's hash. A
     typed name that sends a prompt and matches neither is a difference.
-    When the document records it as used (in its used list, as a skill
-    or a command, matched as a skill is, by its qualified name or,
-    failing that, its own), it is reported as recorded but no longer
+    When the document records it as used (in its used list, a skill row
+    matched by its qualified name or, failing that, its plain name, and
+    a command row by its exact name only), it is reported as recorded but no longer
     installed, and cleared by listing it as removed (R1, T146); a name
     the document lists as removed, matched the same way, isn't a
     difference and isn't counted. A typed plain name that matches
@@ -584,8 +584,9 @@ used whenever one might apply and that they override default behaviour.
     and command rows is a difference ("typed name matches N recorded
     names"), as one matching more than one installed skill is; a used
     row and a removed row for the same skill or command are one name, so
-    a removed skill typed by its plain name isn't a difference; commands are matched
-    by their exact name only, as installed commands are. Any other is cleared by adding it to
+    a removed skill typed by its plain name isn't a difference; command
+    rows count only when matched by their exact name, as installed
+    commands are. Any other is cleared by adding it to
     the document as a bundled skill, or, when it was a skill or command
     since removed that the document never recorded, by recording it as
     used and listing it as removed (T98, T146, T151; Later decisions). A
