@@ -1,7 +1,7 @@
 # What Claude Code uses in our work
 
-As of **2026-12-09**, on the maintainer's computer (macOS, the Claude
-desktop app 18.57950.1, Claude Code 2.1.337).
+As of **2026-12-10**, on the maintainer's computer (macOS, the Claude
+desktop app 18.57950.2, Claude Code 2.1.341).
 
 A Claude Code session in this repository loads more than the repository
 provides: plugins installed through the Claude account, plugins and tools
@@ -268,6 +268,7 @@ now (Versions, below).
 | Claude Code version | 2.1.309 |
 | Claude Code version | 2.1.335 |
 | Claude Code version | 2.1.337 |
+| Claude Code version | 2.1.341 |
 | MCP server | Claude_Browser |
 | MCP server | ccd_connectors |
 | MCP server | ccd_directory |
@@ -464,8 +465,8 @@ desktop app below. A built-in plugin that is removed may not show.
 <!-- check: versions -->
 | Program | Version |
 | --- | --- |
-| Claude Code | 2.1.337 |
-| Claude desktop app | 18.57950.1 |
+| Claude Code | 2.1.341 |
+| Claude desktop app | 18.57950.2 |
 
 A second Claude Code, 2.1.341, has been installed on its own since
 2026-12-09: `~/.local/bin/claude`, a link to
@@ -474,7 +475,11 @@ when the desktop app's own copy (2.1.337) was run by its full path in a
 Terminal tab; our work hasn't used it, beyond running it with
 `--version` to confirm what it is. The check doesn't
 read it: the Claude Code version it compares is the one the transcripts
-name.
+name. The desktop app has since updated itself (to 18.57950.2) and
+brought its own copy of 2.1.341, under
+`~/Library/Application Support/Claude/claude-code/2.1.341/`, beside
+2.1.337; our sessions have run on that copy since 2026-12-10, as the
+transcripts record.
 
 ## The maintainer's own settings
 
