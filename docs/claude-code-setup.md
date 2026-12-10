@@ -1,7 +1,7 @@
 # What Claude Code uses in our work
 
 As of **2026-12-10**, on the maintainer's computer (macOS, the Claude
-desktop app 18.57950.2, Claude Code 2.1.341).
+desktop app 19.9903.0, Claude Code 2.1.341).
 
 A Claude Code session in this repository loads more than the repository
 provides: plugins installed through the Claude account, plugins and tools
@@ -467,7 +467,7 @@ desktop app below. A built-in plugin that is removed may not show.
 | Program | Version |
 | --- | --- |
 | Claude Code | 2.1.341 |
-| Claude desktop app | 18.57950.2 |
+| Claude desktop app | 19.9903.0 |
 
 A second Claude Code, 2.1.341, has been installed on its own since
 2026-12-09: `~/.local/bin/claude`, a link to
@@ -480,7 +480,9 @@ name. The desktop app has since updated itself (to 18.57950.2) and
 brought its own copy of 2.1.341, under
 `~/Library/Application Support/Claude/claude-code/2.1.341/`, beside
 2.1.337; our sessions have run on Claude Code 2.1.341 since
-2026-12-10, as the transcripts record.
+2026-12-10, as the transcripts record. On 2026-12-10 it updated itself
+again, to 19.9903.0, and its folder of Claude Code copies now holds
+only 2.1.341.
 
 ## The maintainer's own settings
 
