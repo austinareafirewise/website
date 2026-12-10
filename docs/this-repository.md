@@ -85,6 +85,10 @@ either way. *Falls short*: a gap, described in its row.
 - **Maintainers:** today there is one, Brad Knowles (GitHub `bknowles`).
   When there are more, they are added to this line through a pull
   request.
+- **Security work held for the maintainer** (the maintainer,
+  2026-10-30): some security work is tracked privately with the
+  maintainer, as TODO.md says, and none of it is started until the
+  maintainer gives the go-ahead.
 - **Branch names:** `<github-username>/<type>/<YYYY-MM-DD>-<description>`,
   with `<type>` one of `feat`, `fix`, `docs`, `ci`, `chore`.
 - **Merging** here (CLAUDE.md's ground rule "Merging" sets the rule):
@@ -107,22 +111,20 @@ either way. *Falls short*: a gap, described in its row.
   - Then merge, pinned to the commit that was checked:
     `gh pr merge <n> --squash --delete-branch --match-head-commit <sha>
     --subject "<subject> (#<n>)" --body-file <message-file>`.
-- **No check scans when there is nothing new for it to scan** (spec
-  0003, ADR 0006). Every CI check still runs on every push, as the
-  ruleset needs its result, but each decides first, from what it reads
-  (`.github/scripts/check-reads.sh`), whether the push brings anything
-  new: on a branch, anything since it left `main`; on `main`, anything
-  since the commit before the push. With nothing new it says why in its
-  log and passes; when it can't tell, it scans in full. A check added
-  later defines what it reads there before it is made required. Once a
-  week every check that can skip runs in full on `main`, whatever
-  changed, as the safety net, as spec 0003's R8 sets it. The secrets
-  checks, which never skip a push that brings a commit (spec 0003, R6),
-  are left as they were: `gitleaks` (**Check for secrets**) has no weekly
-  run, and TruffleHog runs weekly as one of **Security scan**'s jobs.
-  Until 2026-12-08 every check scanned in
-  full on every push, so a change to one document waited minutes for
-  scanners that had nothing of it to read.
+- **No check scans when there is nothing new for it to scan**, as spec
+  0003 and ADR 0006 set it, with the detail of what "new" means for each
+  check:
+  - every CI check still runs on every push, but scans only when the push
+    brings something new for it to read
+    (`.github/scripts/check-reads.sh` decides);
+  - a check that can't tell scans in full;
+  - a check added later defines what it reads before it is made
+    required;
+  - a weekly full run on `main` is the safety net.
+
+  Until 2026-12-08 every check scanned in full on every push, so a change
+  to one document waited minutes for scanners that had nothing of it to
+  read.
 - **Deploys** (the maintainer, 2026-10-31): for now the maintainer, not
   Claude, starts the **Deploy to Amplify** workflow by hand; Claude
   doesn't trigger it (no `gh workflow run deploy.yml`), but gives the
@@ -184,28 +186,22 @@ The third-party skills whose new pin needs no spec are SeniorGate's
 
 ## Recording decisions
 
-- **SeniorGate's skills** are copied into `.claude/skills/`, pinned, and
-  Claude Code loads them in every session here (ADR 0004;
-  `.claude/skills/SENIORGATE.md` records the current pin). They are
-  third-party text, kept exactly as published: outside [Keeping the
-  documents right](../CLAUDE.md#keeping-the-documents-right) and the standard's list of
-  things to fix elsewhere, and a problem found in one goes to TODO.md, for
-  the next pin or for SeniorGate's author. A new pin is a pull request of its
-  own, in which the changed skill text is read in full and `SENIORGATE.md`
-  is updated with the copies. Wherever the skills differ from CLAUDE.md
-  and this file, those win, except where an accepted ADR adopts SeniorGate's rule (ADR
-  0004: a review round's cap of five findings and its leaving out of nits).
-  `seniorgate-core`'s optional gate step doesn't apply: its script isn't
-  copied.
-- **Reference copies** of other skills we use are kept in `vendor/claude/`,
-  pinned, where Claude Code doesn't load them (ADR 0005; spec 0002, R2;
-  `vendor/claude/<SOURCE>.md` records each pin). Like SeniorGate's, they
-  are third-party text, kept exactly as published: outside [Keeping the
-  documents right](../CLAUDE.md#keeping-the-documents-right) and the standard's list of
-  things to fix elsewhere, and a problem found in one goes to TODO.md, for
-  its next pin. A finding the secrets check or Security scan makes in one is
-  decided by the maintainer, never by editing the copy. A new copy, or a new
-  pin, is a pull request of its own that builds against spec 0002's R2.
+The third-party copies CLAUDE.md's rule ("Third-party text kept in the
+repository", under [Recording
+decisions](../CLAUDE.md#recording-decisions)) covers are:
+
+- **SeniorGate's skills**, copied into `.claude/skills/`, which Claude
+  Code loads in every session here (ADR 0004;
+  `.claude/skills/SENIORGATE.md` records the current pin, and a new pin
+  updates it with the copies). Wherever the skills differ from CLAUDE.md
+  and this file, those win, except where an accepted ADR adopts
+  SeniorGate's rule: ADR 0004 adopts a review round's cap of five
+  findings and its leaving out of nits. `seniorgate-core`'s optional gate
+  step doesn't apply: its script isn't copied.
+- **Reference copies** of other skills we use, in `vendor/claude/`, where
+  Claude Code doesn't load them (ADR 0005; spec 0002, R2;
+  `vendor/claude/<SOURCE>.md` records each pin). A new copy, or a new
+  pin, builds against spec 0002's R2.
 
 ## Claude Code sessions
 
@@ -225,8 +221,8 @@ CloudFormation and IAM; Python; HTML, CSS and accessibility for `src/`,
 measured against the website's principles ([How the website is
 run](#how-the-website-is-run)); gitleaks rules and Go regex semantics;
 and Markdown. Each finding is written SeniorGate's way (one cause each),
-and the cap of five findings a round and the leaving out of nits are
-SeniorGate's, adopted by ADR 0004.
+and the cap and the leaving out of nits are SeniorGate's ([Recording
+decisions](#recording-decisions)).
 
 ## Lessons learned
 
@@ -236,13 +232,13 @@ was found is in [Where each lesson was found](#where-each-lesson-was-found).
 
 ### Other scanners
 
-- **Semgrep's allowed entries go stale when its pin moves.** Moving from
-  the pinned 1.182.1 to 1.188.0, two of our files Semgrep couldn't read
-  at all became files it reads in part, and one it read in part it now
-  reads in full, so the three entries in `semgrep-allowed.txt` for them
-  stopped matching and failed the scan (tried 2026-12-08; seen again in
-  the move, 2026-12-09). Run `.github/scripts/scan-locally.sh semgrep`
-  before planning a move of its pin, not after.
+- **Semgrep's allowed entries go stale when its pin moves.** The
+  entries in `semgrep-allowed.txt` name how each file fails, so the parser
+  changes CLAUDE.md records between 1.182.1 and 1.188.0 left three of them
+  matching nothing, two for files it now reads in part and one for a file
+  it now reads in full, and the scan failed. Run
+  `.github/scripts/scan-locally.sh semgrep` before planning a move of its
+  pin, not after.
 
 ### GitHub and GitHub Actions
 
@@ -275,7 +271,11 @@ was found is in [Where each lesson was found](#where-each-lesson-was-found).
 - **This repository has no licence**, so CodeQL's CLI, whose licence
   allows analysis only of code under an OSI-approved licence or with a
   paid licence, can't be run on it for free; that was found only after
-  the CodeQL bundle had been downloaded for a local trial (2026-12-08).
+  the CodeQL bundle had been downloaded for a local trial (2026-12-08),
+  and it then analysed nothing.
+
+### Claude Code
+
 - **`check-claude-setup.py` reads a plugin's commands.** Until spec
   0002's build of T98 (2026-12-09), `scripts/check-claude-setup.py`
   found skills only by `skills/*/SKILL.md`, so it never saw the desktop

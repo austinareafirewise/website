@@ -91,9 +91,11 @@ places):
   for what) is never quoted, and nor is any detail of a weakness that
   isn't fixed.
 - **The import:** that CLAUDE.md's import line, `@docs/this-repository.md`
-  on a line of its own outside any code span or block, names a file `git
-  ls-files` lists. Run `git ls-files -- docs/this-repository.md` and
-  quote the result. A missing or renamed file is a finding: Claude Code
+  on a line of its own outside any code span or block, names a file git
+  tracks. Run `git ls-files --error-unmatch -- docs/this-repository.md`
+  and quote its exit status and output: it exits 1 when git doesn't track
+  the file, while plain `git ls-files` exits 0 either way, printing
+  nothing. A missing or renamed file is a finding: Claude Code
   loads CLAUDE.md alone without saying so.
 
 If you find something you can't settle (a fact you can't check, or a

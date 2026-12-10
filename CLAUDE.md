@@ -96,8 +96,11 @@ stops. Neither lowers the other.
   check) runs where the maintainer can see it live — in the app's Terminal
   panel — piped through `tee` into a log under `.claude/state/logs/`, which
   is what Claude reads afterwards. Don't cut its output down (`| tail`)
-  before anyone has seen it. How often running work is checked and
-  reported is in [Dividing the work](#dividing-the-work).
+  before anyone has seen it. Name the tab for what it runs, and put a
+  command of more than one line in a script first, since the Terminal
+  panel runs one line (the maintainer, 2026-11-01). How often running
+  work is checked and reported is in [Dividing the
+  work](#dividing-the-work).
 - **Force-pushing** a pull request branch needs the maintainer's explicit OK
   each time, and uses `--force-with-lease=<branch>:<expected-sha>`. Claude
   never force-pushes `main`; rewriting its history, if that is ever needed,
@@ -292,7 +295,7 @@ Claude Code session's. CHANGELOG.md records what was done.
   reports as doing more than correct leaves the correction's pull
   request. Until 2026-12-08 most pull requests took on one item, each "in
   a pull request of its own", as several rules then asked; each carried
-  its own spec or scope, review rounds, CI runs, merge and backup, and
+  its own spec or scope, review rounds, CI runs and merge, and
   TODO.md grew faster than it was cleared.
 - **To choose what to do next**, start at the top of TODO.md: high
   importance first, then what unblocks the most, then low difficulty.
@@ -916,12 +919,11 @@ places it:
   it goes here, the file every project would have, and the commit says
   why.
 
-Until 2026-12-09 every lesson and rule went in this file, which was to be
-split into imported topic files once it grew too long to read in one go;
-it reached that point and wasn't split. Since then what is particular to
-this repository goes in the imported file, so that this file can be
-carried to another project, and the regular review ([Ground
-rules](#ground-rules)) keeps both files in order.
+Until 2026-12-09 this file was to be split into imported topic files
+once it grew too long to read in one go; it reached that point and wasn't
+split. The imported file, and the regular review ([Ground
+rules](#ground-rules)) that keeps both files in order, replace that
+trigger.
 
 ### Safety checks
 
@@ -1386,6 +1388,13 @@ rules](#ground-rules)) keeps both files in order.
   `os.stat` or `os.lstat` and the exception's type: `FileNotFoundError`
   or `NotADirectoryError` is "not there", any other `OSError` is
   "couldn't look".
+- **Two writers lose rows unless they take a lock.** A script that reads
+  the progress table, writes a temporary file and renames it over the
+  table kept 30 of 60 rows when two copies ran at once, 30 times
+  (2026-12-09): a rename protects against a crash part-way, not against
+  a second writer, and the copies shared one temporary name. Holding a
+  lock across the read, write and rename (a directory made with `mkdir`,
+  which is atomic) kept 60 of 60.
 
 ### GitHub and GitHub Actions
 
@@ -1584,10 +1593,9 @@ rules](#ground-rules)) keeps both files in order.
 - **Read a tool's licence before running it on your code.** "Free on
   public repositories" isn't the same as free on every public
   repository: CodeQL's CLI licence allows analysis only of code released
-  under an OSI-approved licence, or with a paid licence. A repository
-  with no licence of its own can't be analysed with it for free, and
-  that was found only after the CodeQL bundle had been downloaded for a
-  local trial (2026-12-08); it then analysed nothing.
+  under an OSI-approved licence, or with a paid licence, so a repository
+  with no licence of its own can't be analysed with it for free (read
+  2026-12-08). Read the licence before downloading the tool, not after.
 - **Comments and docs drift from the code**, and confident, wrong ones
   are common ("can't be skipped", "looks inside .docx", "the hooks don't
   run for merge", "the repository is private"). Test each claim before
@@ -1683,6 +1691,16 @@ rules](#ground-rules)) keeps both files in order.
   failed too, and the run seemed to show the wrong tests failing. Change
   the one behaviour under test, and keep everything else, messages
   included.
+- **A fork carries the main session's habits, its brief's limits
+  notwithstanding.** A fork told "Don't commit" wrote "Next: commit, PR"
+  in its own plan, then committed and pushed the branch (2026-12-09); it
+  had the whole conversation, in which the main session commits and
+  pushes after each fork. Watch a fork's state file for a step beyond
+  its brief, and stop it there; say in the brief that commits, pushes
+  and pull requests are the main session's.
+
+### Running and watching work
+
 - **Close a Terminal tab once its run is done.** The app's Terminal
   panel holds only so many tabs, and an agent can't close tabs it didn't
   open: on 2026-12-08 a forked agent found no tab free, ran its long
@@ -1698,36 +1716,20 @@ rules](#ground-rules)) keeps both files in order.
   seconds, so the passes fell at 1:59 and 2:16 and neither was in the
   window. Print the heartbeat when the minute differs from the last one
   printed.
-- **A fork carries the main session's habits, its brief's limits
-  notwithstanding.** A fork told "Don't commit" wrote "Next: commit, PR"
-  in its own plan, then committed and pushed the branch (2026-12-09); it
-  had the whole conversation, in which the main session commits and
-  pushes after each fork. Watch a fork's state file for a step beyond
-  its brief, and stop it there; say in the brief that commits, pushes
-  and pull requests are the main session's.
-- **Two writers lose rows unless they take a lock.** A script that reads
-  the progress table, writes a temporary file and renames it over the
-  table kept 30 of 60 rows when two copies ran at once, 30 times
-  (2026-12-09): a rename protects against a crash part-way, not against
-  a second writer, and the copies shared one temporary name. Holding a
-  lock across the read, write and rename (a directory made with `mkdir`,
-  which is atomic) kept 60 of 60.
 - **Wait on what a command actually writes.** A background wait for a
   line its script never printed (an `EXIT` line, when the script ended
   on another) waited for ever, and showed as a task still running. Key a
   wait on the command ending, or on a line the script is known to write.
 - **Don't leave the maintainer waiting blind** on anything that runs for
   more than a minute or so: a subagent, a command, a test suite, a scan,
-  CI. A review round or check of facts run by a subagent takes minutes,
-  and waiting with no word of where it is or how long is left wore on
-  the maintainer (2026-12-08); the same day they asked for the same of
-  every long command. Say how long it is likely to take when it starts,
-  from earlier runs of the same kind; then, as it goes, pass on where it
-  is as [Dividing the work](#dividing-the-work) says, and say when it is
-  done.
-- **Report time so far as measured, from a recorded start, as a clock
-  reading, every time.** [Dividing the work](#dividing-the-work) sets the
-  format (1:13), but reports drifted into prose ("about 3½ minutes"), and
+  CI. Waiting with no word of where a review round was or how long was
+  left wore on the maintainer (2026-12-08), who asked the same day for
+  the same of every long command. Base the estimate [Dividing the
+  work](#dividing-the-work) asks for on earlier runs of the same kind,
+  and say when the work is done.
+- **Report time so far as measured, as a clock reading, every time.**
+  [Dividing the work](#dividing-the-work) sets the format (1:13), but
+  reports drifted into prose ("about 3½ minutes"), and
   one gave a guess: "0:30" for a round about ten seconds old, read from a
   watcher that counted from its own start, not the round's. The
   maintainer had to ask twice. Take the time from a recorded start, and
@@ -1743,17 +1745,17 @@ rules](#ground-rules)) keeps both files in order.
   clock read 13:02 to 13:04, and the main session wrote a guessed 13:35
   in `session.md` at 13:21. Stamp with `date`, and have each brief ask
   agents to do the same.
-- **Watch running work more often than you report it.** Reporting to the
-  maintainer about once a minute is enough, but the work itself is
-  checked about every 15 seconds, as [Dividing the
-  work](#dividing-the-work) says, so that when it ends, or stalls, the
-  next step starts at once rather than up to a minute later. The
-  maintainer asked for this on 2026-12-08. Checking that often is not
-  enough on its own: a watcher that checked every 15 seconds but printed
-  only once a minute still left a change, such as CI passing, unseen for
-  up to a minute, and the maintainer had to ask again. A watcher prints
-  a line as soon as anything it watches changes, as well as its line
-  each minute when nothing has.
+- **Watch running work more often than you report it, and print each
+  change.** Checking about every 15 seconds ([Dividing the
+  work](#dividing-the-work); the maintainer, 2026-12-08) lets the next
+  step start as soon as work ends or stalls, but only if the watcher says
+  so: one that checked every 15 seconds and printed only once a minute
+  still left a change, such as CI passing, unseen for up to a minute, and
+  the maintainer had to ask again. A watcher prints a line as soon as
+  anything it watches changes, as well as its line each minute when
+  nothing has.
+
+### Claude Code
 
 - **A session's transcript can be gone when its session is.** Claude
   Code's transcripts under `~/.claude/projects/` are the only record a
