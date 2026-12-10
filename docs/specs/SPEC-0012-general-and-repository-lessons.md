@@ -56,7 +56,9 @@
     repository's file "this file", keeping each row's evidence (R8). A
     row the review finds out of step is fixed by a lesson-kind commit
     touching only the evidence file, in the pull request the review runs
-    in (R6). The amendment's build runs only the review's new checks, the
+    in, except a row whose lesson has moved into
+    `docs/this-repository.md`, which is fixed as R3 sets a move (R6).
+    (Amended 2026-12-10, after round 5.) The amendment's build runs only the review's new checks, the
     rows both ways, the rules specs and ADRs set with no row, and the
     size, from the amended brief, by a fresh
     subagent, and the "last reviewed" line gains their counts (R6). A
@@ -492,8 +494,8 @@ in every session though no session needs it to act.
   heading; items said twice; lasting rules held only in memory; rows of
   the evidence file whose key matches no lesson or rule in CLAUDE.md,
   CLAUDE.md's lessons and rules whose evidence names this
-  repository with no row, and the rules approved specs and accepted
-  ADRs set in CLAUDE.md with no row of the spec or ADR that sets them
+  repository with no row, and the rules approved or implemented specs
+  and accepted ADRs set in CLAUDE.md with no row of the spec or ADR that sets them
   (F12); and the combined size, counted in
   characters (Python's `len`, not bytes), of CLAUDE.md and
   `docs/this-repository.md` as the checkout holds them, against
@@ -535,8 +537,12 @@ in every session though no session needs it to act.
   if that pull request is approved or a fork or reviewer holds a file,
   in the next one we open. Any other correction gets a correction pull
   request, as CLAUDE.md's "A correction" sets one, or becomes a TODO.md
-  item; a row whose key matches nothing, or out of step with its
-  lesson, and a rule a spec or ADR sets with no row, are fixed by a
+  item; a row whose key matches a lesson now in
+  `docs/this-repository.md` is fixed as R3 sets a move: its evidence
+  goes inline beside that lesson and the row is removed, in one lesson
+  commit touching both files; a row whose key matches nothing anywhere,
+  or out of step with its lesson, and a rule a spec or ADR sets with
+  no row, are fixed by a
   lesson-kind commit (R3) touching only the evidence file, and a lesson or rule in CLAUDE.md whose evidence names
   this repository and has no row by one lesson commit (R3) that moves
   that evidence into a row, touching CLAUDE.md and the evidence file
@@ -552,7 +558,9 @@ in every session though no session needs it to act.
   - *Check:* the brief exists with every point above, including what
     of memory is recorded and what stays local, a Dependabot pin move,
     a tool's own line, a missing or empty memory folder, the comparison
-    of rows with lessons both ways, and of the rules specs and ADRs set
+    of rows with lessons both ways, telling a row whose lesson has moved
+    into `docs/this-repository.md` apart from one matching nothing, and
+    of the rules approved or implemented specs and accepted ADRs set
     with the rows, and how each kind is fixed, and the
     combined size of the two files, with a figure for the model and the
     context window and a line on the instruction files outside the
