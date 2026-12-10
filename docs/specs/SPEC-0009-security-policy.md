@@ -46,6 +46,10 @@
       GitHub's documentation at the build.
     - §2.4 names the setting and the one command that reads it; its menu
       path is confirmed at the build.
+  - 2026-12-09, in the pull request of spec 0012 (ADR 0022): R2 points
+    to spec 0012, whose first sort may move the CLAUDE.md text it names
+    to the repository's file CLAUDE.md imports. No requirement here is
+    added, removed or altered, so the status stays *approved*.
 
 ## Problem
 
@@ -119,6 +123,9 @@ before anyone could act.
   names no weakness, fixed or not, and holds no personal data: no
   maintainer's name, email address or phone number. The private report
   on GitHub is the only contact.
+  Once spec 0012 is built, the CLAUDE.md text this names may be in
+  `docs/this-repository.md`, which CLAUDE.md imports; "CLAUDE.md" here
+  means either file (spec 0012, R4).
   - *Check:* read it, and search it for `@` and for each maintainer's
     name as CLAUDE.md lists them: none found. Seen in the repository as
     the pull request that builds it leaves it.

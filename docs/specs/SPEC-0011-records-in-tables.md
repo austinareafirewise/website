@@ -56,6 +56,29 @@
     start, and the tick times it from that start; every operation of
     the script holds a lock across its read, write and move into place;
     and a missing input never stops the tick.
+  - From the builder check of #43 (Claude, 2026-12-09; open to review):
+    `.claude/tools/watch-work.sh`, which also reads the watch list, is
+    retired with the other two scripts, and CI is a fourth kind of work,
+    so every kind spec 0004's R7 lists gets its row; one tick runs per
+    session, and a second is refused; the tick's `Work` cell names the
+    work from its watch line, its `Estimate` is left empty, and a time
+    of an hour or more is written h:mm:ss; a name or title that could
+    write outside `.claude/state/` or break line 1 is refused; the watch
+    list is changed only through two more operations of the script,
+    `watch` and `unwatch`; the look at GitHub never prompts and gives up
+    after 10 seconds; a fork's diff counts staged and unstaged changes,
+    a reviewer's checkout counts untracked files as a change, and its
+    scratch files are counted in every subfolder; a search that finds
+    several places gets a row for each; and a log's lines end at a line
+    feed or a carriage return, each cell the tick builds cut to 140
+    characters. That the tests run as the repository's other script
+    tests do (`python3 -m unittest discover -s scripts/tests`, a
+    hyphen-named script loaded with `importlib`) was answered already by
+    the repository.
+  - Spec 0012 (T158), in the same pull request, also names the
+    once-a-minute progress rule: whichever of the two builds merges
+    first states it in CLAUDE.md, and the other points to it rather than
+    stating it again (Claude, 2026-12-09; open to review).
 
 ## Problem
 
@@ -94,7 +117,9 @@ another maintainer, may not use them.
   form, and that the table gets a row at least once a minute while work
   runs, each row showing what R7 lists for its kind of work.
 - The other scripts in `.claude/tools/` (the merge check, T14; the
-  backup script): they stay where they are.
+  backup script): they stay where they are. `progress-row.sh`,
+  `progress-ticker.sh` and `watch-work.sh`, which R6's script replaces,
+  are retired.
 
 ## Requirements
 
@@ -149,18 +174,19 @@ check: how a reviewer tells it is met, and when it can be seen.
     after it.
 - **R4. The search of other specs and ADRs.** Where CLAUDE.md's
   "Writing one" sets the search (spec 0008, R6), it says its list is a
-  table, a row for each search, with the columns `Search`, `Pattern`,
+  table, a row for each place a search found (the search's ID and pattern
+  repeated on each of its rows), with the columns `Search`, `Pattern`,
   `Files covered`, `Places found` and `What was done`; a place found is
   named by its file and requirement or section, and what was done is
   "brought into line", "added to, not edited" (an accepted ADR) or
   "judged to agree", with the reason in a few words. A search that
-  found nothing has its row, saying so, and the line it was first shown
+  found nothing has one row, saying so in `Places found`, and the line it was first shown
   to match (spec 0008's Test plan). The comment of the template's "Other
   specs and ADRs" section, and the placeholders for the list in
   `docs/reviewing/spec-review.md` and `docs/reviewing/adr-review.md`,
   give the header row.
   - *Check:* "Writing one", the template's comment and both placeholders
-    say so, with the five column names. Seen as R3's is.
+    say so, with the five column names and a row for each place found. Seen as R3's is.
 - **R5. Progress reports in one table per piece of work.** CLAUDE.md's
   "Dividing the work", where it says the main session reports to the
   maintainer, says each report is a row added to the table in
@@ -182,52 +208,83 @@ check: how a reviewer tells it is met, and when it can be seen.
   row at least once a minute, whatever else is happening: the main
   session starts R6's script's tick when the work starts, and keeps
   `.claude/state/watching.txt` listing each piece of work running, one
-  line each, in the form R6 sets: its kind (a fork, a fresh reviewer or
-  a command), when it started, recorded as the work is launched, and
-  its file (an agent's state file, a command's log). The main session
-  adds a line as it launches the work and takes it off when the agent's
-  report arrives or the command ends. Only the main session adds rows,
+  line each, in the form R6 sets: its kind (a fork, a fresh reviewer, a
+  command, or CI on a pull request), when it started, recorded as the
+  work is launched, and its file (an agent's state file, a command's
+  log) or, for CI, the pull request's number. The main session adds a
+  line with R6's `watch` as it launches the work (or pushes, for CI)
+  and takes it off with `unwatch` when the agent's report arrives, the
+  command ends or every check has finished; it doesn't edit the file
+  by hand. One tick runs at a time, started once in the session, in the
+  app's Terminal panel, and stopped by the main session when the
+  session's work is done. Only the main session adds rows,
   by hand or through the tick it started; a fork's progress reaches the
   table through the main session's check of its state file.
   "Keeping state on local disk" names the file among the state files.
   - *Check:* both parts say so, with the five column names, the
-    one-line `State`, the row at least once a minute, and the watch list
-    with each line's kind, start and file. Seen in the
+    one-line `State`, the row at least once a minute, the watch list
+    with each line's kind, start and file, and `watch` and `unwatch` as
+    the only way it changes. Seen in the
     repository as the pull request that builds this spec leaves it; that
     it is followed is seen only in `.claude/state/`, which git ignores,
     after the merge.
 - **R6. A tracked, tested script writes the table.** A script in
   `scripts/`, with tests in `scripts/tests/` run as the repository's
   other script tests are (Python, with `unittest`, as `scripts/*.py`
-  are), does the four steps R5 needs: start a piece of work's table
+  are), does the six steps R5 needs: start a piece of work's table
   (`start --previous <name> <title>`: keep the previous file as
   `progress-<name>.md`, then write the title and the header), add a row
-  below the header, retitle the table (rewriting line 1 only, F10), and
-  tick. The tick runs until stopped: every 10 seconds, when no row has
+  below the header, retitle the table (rewriting line 1 only, F10),
+  `watch` and `unwatch` (below), and tick. The tick runs until stopped: every 10 seconds, when no row has
   been added for 50 seconds, it adds a row for each piece of work listed
-  in `.claude/state/watching.txt`. Each line of that file is
+  in `.claude/state/watching.txt`. Only one tick runs at a time: it
+  records its process ID in `.claude/state/progress.tick` as it starts
+  and removes it as it stops, and a tick that finds that file naming a
+  process still running refuses to start (one naming a process that has
+  gone is stale, and replaced). Each line of `watching.txt` is
   `fork <start> <state file>`, `reviewer <start> <state file> <scratch
-  folder> <commit>` (the commit its brief pins it to) or `command
-  <start> <log>`, where `<start>` is seconds since the epoch and a path
+  folder> <commit>` (the commit its brief pins it to), `command <start>
+  <log>` or `ci <start> <pull request number>`, where `<start>` is seconds since the epoch and a path
   is relative to the checkout's top level unless it starts with `/`.
+  `watch <kind> <fields>` adds such a line, its `<start>` the time it
+  runs, and refuses a kind or a number of fields not in these forms;
+  `unwatch <file or number>` removes the line naming it, and refuses
+  when none does. Both hold the lock below.
   Each row's `Time so far` is the time since `<start>`, never the age
   of a file, since an agent can rewrite its state file (CLAUDE.md's
   lesson "Time running work from when it started, not from its state
   file"), and its `State` is what spec 0004's R7 lists for that kind of
   work:
-  - a fork: its diff so far (`git diff --shortstat` against the
-    checkout's commit: files, lines added and removed, or none) and the
-    last line its state file records that isn't blank;
+  - a fork: its diff so far (`git diff --shortstat HEAD`, `HEAD` read
+    at each pass, so staged and unstaged changes both count: files,
+    lines added and removed, or none) and the last line its state file
+    records that isn't blank;
   - a fresh reviewer: that it is running, its state file's lines and
     bytes and the time since it was last written, how many files its
-    scratch folder holds, whether the checkout has changed (uncommitted
-    changes, or a commit other than `<commit>`), and whether the
-    checkout's branch on GitHub, where the pull request's head is, has
-    moved past `<commit>` (from `git ls-remote origin` for that branch,
-    or "couldn't tell" when that fails); never what its state file
-    says;
+    scratch folder holds, counted in every subfolder ("no scratch folder
+    yet" when there is none), whether the checkout has changed (`git
+    status --porcelain` lists anything, untracked files that git doesn't
+    ignore included, or `HEAD` is a commit other than `<commit>`), and
+    whether the checkout's branch on GitHub, where the pull request's
+    head is, has moved past `<commit>` (from `git ls-remote origin` for
+    that branch, run with `GIT_SSH_COMMAND` set to `ssh -o BatchMode=yes
+    -o ConnectTimeout=5`, so it never stops to ask for a key, and
+    stopped after 10 seconds; "couldn't tell" when it fails or is
+    stopped); never what its state file says;
   - a command: the last three lines of its log that aren't blank,
-    joined with "; " (R5).
+    joined with "; " (R5), a line ending at a line feed, a carriage
+    return or both, so a progress bar's carriage returns never reach a
+    cell;
+  - CI: each check of the pull request and its result so far (`gh pr
+    checks <number>`, its name and pass, fail or pending, joined with
+    "; "), or "couldn't tell" when that fails.
+
+  Each row's `Work` cell names the work from its line: an agent's state
+  file without `agent-` and `.md`, a command's log without `.log`, or
+  `CI #<number>`; the "no work running" row's is `—`. Its `Estimate`
+  is left empty. `Time so far` is m:ss under an hour and h:mm:ss from
+  an hour on. Each cell the tick builds from a file or a command's
+  output is cut to 140 characters, ending in `…` when cut.
 
   A listed agent whose state file isn't there yet gets a row saying it
   is starting, with its time since `<start>`; a command whose log isn't
@@ -236,7 +293,8 @@ check: how a reviewer tells it is met, and when it can be seen.
   read; and with nothing listed, one row saying no work is running.
   The tick keys on when a row was last added, which the script records
   in `.claude/state/progress.last` each time it adds one by any
-  operation, never on the table file's modification time, so a retitle
+  operation, reading and writing it under the lock below, so a tick and
+  another writer can't both find a row due, never on the table file's modification time, so a retitle
   or a hand edit neither holds back nor brings forward a row. A missing
   or unreadable `progress.last`, or one later than the clock, counts as
   no row added yet, so the tick adds one at once; `start` removes it,
@@ -262,14 +320,18 @@ check: how a reviewer tells it is met, and when it can be seen.
   no file, when: the table file is missing or its lines 1, 3 or 4
   aren't as above (adding a row, retitling); a `progress.md` is there
   and no `--previous` name is given, or the name the previous file would
-  be kept under is already taken (starting); a row isn't given
+  be kept under is already taken (starting); a `--previous` name is
+  empty, holds anything but letters, digits, `.`, `_` and `-`, or
+  starts with `.` (starting), so the kept file
+  stays in `.claude/state/`; a title holds a line break (starting,
+  retitling), which would break line 1; a row isn't given
   exactly four cells; or a cell holds a line break (a line feed or a
   carriage return), which would split the row in two, the rest of it
   under the wrong columns. A `|` inside a cell is written `\|`, as GitHub's tables
   need (CLAUDE.md's lesson "A pipe inside backticks still splits a
   Markdown table's cell"); the script escapes every `|` in a cell that
-  isn't already escaped. Every operation (start, add, retitle, and the
-  tick's adding of rows) holds an exclusive lock, `fcntl.flock` on
+  isn't already escaped. Every operation (start, add, retitle, watch,
+  unwatch, and the tick's adding of rows) holds an exclusive lock, `fcntl.flock` on
   `.claude/state/progress.lock`, from before it reads the table until
   after the new one is in place, so that two writers, the main session
   and the tick it started, can't both read the old table and the later
@@ -280,9 +342,10 @@ check: how a reviewer tells it is met, and when it can be seen.
   failure leaves the old file whole. It masks nothing,
   and writes only under `.claude/state/`. CLAUDE.md names it where R5's
   rule is, and says when to run it and what a pass means ("No code in
-  documents"). `.claude/tools/progress-row.sh` is retired: the session
-  that builds this deletes it from its own checkout, and its notes in
-  `.claude/state/` name the new script.
+  documents"). `.claude/tools/progress-row.sh`,
+  `.claude/tools/progress-ticker.sh` and `.claude/tools/watch-work.sh`
+  are retired: the session that builds this deletes them from its own
+  checkout, and its notes in `.claude/state/` name the new script.
   - *Check:* the tests pass, exit 0, and include each refusal above (each
     seen to fail for its reason, with the file unchanged), a start that
     keeps the previous file, a start with no previous file, a row added
@@ -305,7 +368,15 @@ check: how a reviewer tells it is met, and when it can be seen.
     printed with the tick still running; and two writers at once, each
     adding 30 rows in a separate process, leaving all 60 rows, and an
     operation refused, with the file unchanged, while another holds the
-    lock past 5 seconds. Seen in the repository as the pull request that builds this spec
+    lock past 5 seconds; a second tick refused while one runs, and
+    started when the first's process has gone; a name with `/` or `..`
+    and a title with a line break refused; `watch` and `unwatch`, and
+    each refusing a line not in R6's forms or a name not listed; a CI
+    row; a log whose last lines end in carriage returns; a cell cut at
+    140 characters; a time of over an hour as h:mm:ss; a scratch folder
+    with a subfolder, and none; an untracked file reported as a changed
+    checkout; and the look at GitHub stopped after 10 seconds with
+    "couldn't tell". Seen in the repository as the pull request that builds this spec
     leaves it.
 - **R7. Why, and what came before.** Each rule R1 to R5 changes says
   what was done before and why it changed ("Keeping the documents
@@ -419,6 +490,24 @@ check: how a reviewer tells it is met, and when it can be seen.
   its `Time so far` comes from the start recorded in `watching.txt`, so
   it doesn't fall back to 0:00. Under R5 and R6.
   - *Check:* R6's tick test of a state file rewritten mid-run.
+- **F19.** A second tick is started while one runs (in another
+  Terminal tab, say): both would find a row due and add it. The second
+  refuses to start; a record left by a tick that has gone doesn't stop
+  a new one. Under R5 and R6.
+  - *Check:* R6's test of a second tick.
+- **F20.** A command's log ends in a progress bar's carriage returns:
+  read as one line, its cell would hold a carriage return and be
+  refused at every pass. The tick ends a line at a carriage return too.
+  Under R6.
+  - *Check:* R6's test of such a log.
+- **F21.** The look at GitHub stops to ask for a key, or hangs: the
+  tick would miss its minute. It never prompts, is stopped after 10
+  seconds, and says "couldn't tell". Under R6.
+  - *Check:* R6's test with the look replaced by one that doesn't end.
+- **F22.** A `--previous` name holds `/` or `..`, or a title a line
+  break: the kept file could land outside `.claude/state/`, or line 1
+  break and every later row be refused. Both are refused. Under R6.
+  - *Check:* R6's tests of each.
 
 ## Threat model
 
@@ -516,10 +605,11 @@ By the pull request that builds this spec:
   describe the form (R8).
 - `docs/specs/README.md` (this spec's status), `CHANGELOG.md` and
   `TODO.md` (T147's row removed), as every build does.
-- Outside the repository: `.claude/tools/progress-row.sh` and
-  `.claude/tools/progress-ticker.sh`, deleted from the building
-  session's checkout (R6); `.claude/state/watching.txt`,
-  `.claude/state/progress.last` and `.claude/state/progress.lock`, the
+- Outside the repository: `.claude/tools/progress-row.sh`,
+  `.claude/tools/progress-ticker.sh` and `.claude/tools/watch-work.sh`,
+  deleted from the building session's checkout (R6);
+  `.claude/state/watching.txt`, `.claude/state/progress.last`,
+  `.claude/state/progress.lock` and `.claude/state/progress.tick`, the
   tick's and the lock's local files (R5, R6).
 
 ## Test plan
@@ -532,8 +622,9 @@ By the pull request that builds this spec:
   with the file unchanged (F5, F6, F8, F9, F11, F12), and the successful
   cases (F7, a row added to an empty table and to one with rows, a
   retitle, F2's `|`); the tick, run for a set number of passes with its
-  clock and wait replaced (F13, F14, F16 to F18); and two writers at
-  once, in separate processes (F15).
+  clock and wait replaced (F13, F14, F16 to F18, F20, F21); two
+  writers at once, in separate processes (F15); a second tick (F19);
+  and the name and title refusals (F22).
 - R8: each search run with lines joined, and shown to find a known
   passage that wraps.
 - That the forms are followed is seen only after the build merges: in
@@ -545,8 +636,9 @@ By the pull request that builds this spec:
 Nothing publishes the site, and nothing needs AWS access or a setting
 changed. This spec merges first, in a pull request of specs and ADRs; the
 pull request that builds it follows. To undo the build, revert its pull
-request and restore `.claude/tools/progress-row.sh` and
-`.claude/tools/progress-ticker.sh` from the session's backup; this spec stays, as every spec does (ADR 0003).
+request and restore `.claude/tools/progress-row.sh`,
+`.claude/tools/progress-ticker.sh` and `.claude/tools/watch-work.sh`
+from the session's backup; this spec stays, as every spec does (ADR 0003).
 
 ## Open questions
 
@@ -556,3 +648,5 @@ None.
 
 - T14: the merge check, the other script in `.claude/tools/` that the
   process depends on, moved into a tracked script with tests.
+- T158: spec 0012, which also names the once-a-minute progress rule
+  (a decision above).

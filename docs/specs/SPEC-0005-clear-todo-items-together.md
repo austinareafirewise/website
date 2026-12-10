@@ -97,6 +97,10 @@
     notices is recorded in a TODO.md-only commit: the maintainer,
     2026-12-09, answering a finding from the pull request's review
     round 6.
+  - 2026-12-09, in the pull request of spec 0012 (ADR 0022): R2 and R9
+    point to spec 0012, whose first sort may move the CLAUDE.md text
+    they name to the repository's file CLAUDE.md imports. No requirement
+    here is added, removed or altered, so the status stays *approved*.
 
 ## Problem
 
@@ -283,6 +287,9 @@ ADRs are kept or how pull requests are written:
   - *Not about how work is split into pull requests:* uses such as a
     spec's "own pull request" that sets its status (spec 0001, R2) and
     docs/08's "approve your own pull request".
+  Once spec 0012 is built, the CLAUDE.md text this names may be in
+  `docs/this-repository.md`, which CLAUDE.md imports; "CLAUDE.md" here
+  means either file (spec 0012, R4).
   - *Check:* a search of every tracked Markdown, shell and workflow file
     outside `vendor/`, `.claude/skills/` and CHANGELOG.md, with each
     file's lines joined first, as CLAUDE.md's lesson "A search for a
@@ -399,6 +406,9 @@ ADRs are kept or how pull requests are written:
   week on `main`", summarising the rule without the secrets checks'
   exception; spec 0003's R8 is where the rule is set, and the accepted
   ADR isn't edited.
+  Once spec 0012 is built, the CLAUDE.md text this names may be in
+  `docs/this-repository.md`, which CLAUDE.md imports; "CLAUDE.md" here
+  means either file (spec 0012, R4).
   - *Check:* the ground rule says so and points to spec 0003; it agrees
     with spec 0003's R6 and R8, and with the workflows' schedules
     (`.github/workflows/secrets-scan.yml` has none;

@@ -389,6 +389,9 @@ used whenever one might apply and that they override default behaviour.
   as published, outside the rules for our own documents and the
   standard's list of things to fix elsewhere, and a problem found in one
   goes to TODO.md for its next pin.
+  Once spec 0012 is built, the CLAUDE.md text this names may be in
+  `docs/this-repository.md`, which CLAUDE.md imports; "CLAUDE.md" here
+  means either file (spec 0012, R4).
   - *Check:* read CLAUDE.md for each point, the link, and each of the
     three exceptions naming `vendor/claude/`.
 

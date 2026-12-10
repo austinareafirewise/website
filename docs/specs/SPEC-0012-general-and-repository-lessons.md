@@ -13,6 +13,41 @@
     imports, not in a standing spec, since every lesson added to a spec
     would need a pull request of specs and ADRs with its own review (the
     maintainer, 2026-12-09, choosing between the two).
+  - The repository's file is `docs/this-repository.md`, one file (the
+    maintainer, 2026-12-09, answering the builder check).
+  - The regular review runs monthly, and in any pull request that moves
+    a tool's pin (the maintainer, 2026-12-09, answering the builder
+    check).
+  - The build updates every Markdown document and brief that refers to a
+    section it moves; references under `.github/` are left to a
+    follow-up pull request (the maintainer, 2026-12-09, answering the
+    builder check). That the pull request template, being under
+    `.github/`, waits with them is Claude's reading of that answer
+    (2026-12-09; open to review).
+  - A general lesson keeps its rule in CLAUDE.md with the tool version
+    and date that show it; its evidence that names this repository moves
+    to a table in `docs/this-repository.md`, keyed by the lesson's title
+    (the maintainer, 2026-12-09, answering the builder check).
+  - From the builder check (Claude, 2026-12-09; open to review): both
+    files count as "this file" for every rule that puts CLAUDE.md first,
+    and where they disagree CLAUDE.md wins until the review settles it
+    (R2); the Semgrep lesson keeps its samples, its 1.188.0 result and
+    its rule about pin moves (R4, point 5); the build sorts CLAUDE.md as
+    it stands, the 2026-12-09 inventory being a local starting point
+    only (R4); whichever build of this spec and spec 0011 merges first
+    states the once-a-minute rule (R4, point 4); the review counts the
+    pull requests we open, not Dependabot's, by the maintainer's time
+    zone, and its "last reviewed" line is a record commit (R3, R6); the
+    maintainer starts the session that shows the file loaded (R2); F2's
+    search covers both files; R1's sample is of bullets and paragraphs,
+    drawn by the build's round-1 reviewer; R5's dates come from the
+    memory notes; the build is one pull request; and R5's placing of the
+    four rules.
+  - Specs 0001 (R12, R13, R18), 0002 (R3), 0003 (R1, R10), 0004 (R1),
+    0005 (R2, R9), 0009 (R2) and 0010 (R1, R4, F9) point to this spec
+    where they name CLAUDE.md text the first sort may move, each in this
+    pull request (CLAUDE.md, "Writing one"), and ADR 0022 comes in it
+    too (CLAUDE.md, "Reviewing and accepting one").
 
 ## Problem
 
@@ -49,7 +84,8 @@ The maintainer, on 2026-12-09:
 Today every rule and lesson goes in CLAUDE.md: its ground rule "Record
 every lesson learned" says so, and the introduction to "Lessons
 learned" repeats it. A read-only inventory of CLAUDE.md, taken on
-2026-12-09 at 5c6ee95, counted 213 items: 166 general, 26 particular to
+2026-12-09 at 5c6ee95 (a commit of #42's branch; the inventory is kept
+locally, in `.claude/state/lessons-review/`, which git ignores), counted 213 items: 166 general, 26 particular to
 this repository, and 21 mixed, most of those a general rule told
 through this repository's story. It also found:
 
@@ -62,9 +98,9 @@ through this repository's story. It also found:
   introduction's own trigger for splitting the file ("when this file
   gets too long to read in one go"), reached (1887 lines at 5c6ee95)
   and not acted on.
-- **Obsolete items.** The Semgrep lesson about what 1.182.1 and earlier
-  couldn't parse, while the pin is 1.188.0, which parses all three
-  cases (the lesson after it already says so); and a lesson whose
+- **Obsolete items.** The Semgrep lesson framed as what 1.182.1 and
+  earlier couldn't parse, while the pin is 1.188.0, which the lesson
+  itself records reads all three cases; and a lesson whose
   example names T103, which is closed.
 - **Restatements.** About 44 places where CLAUDE.md restates, in full, a
   rule a spec or ADR sets, or a lesson repeats the rule of its own
@@ -135,13 +171,21 @@ items above were found only because the maintainer asked.
   and spec, ADR and TODO.md numbers. A *mixed* item is split: its
   general rule stays in CLAUDE.md, written without this repository's
   names, and the example or story that ties it here moves to the
-  repository's file, or is dropped where it adds nothing to the rule. Where
+  repository's file, or is dropped where it adds nothing to the rule.
+  A general lesson keeps in CLAUDE.md its rule and the tool version and
+  date that show it; its evidence that names this repository (a pull
+  request, a review round, a path, a TODO.md, spec or ADR number) moves
+  to a table in `docs/this-repository.md`, "Where each lesson was
+  found", with the columns `Lesson` (the lesson's bold title, or its
+  first words where it has none), `Found` and `Evidence`. Where
   a general rule is set by one of this repository's specs or ADRs, the
   rule stays in CLAUDE.md without naming it, and the pointer to the spec
   or ADR goes in the repository's file.
   - *Check:* CLAUDE.md, as the build leaves it, says this test where it
     says where lessons go (R3); a reader taking ten items at random
-    from each file finds none in CLAUDE.md that names this repository's
+    from each file (an item is a bullet, or a paragraph outside a list;
+    the reader is the build's round-1 reviewer, from its brief, and the
+    sample and its result go in the review log) finds none in CLAUDE.md that names this repository's
     own things, apart from the import line (R2) and the sentence saying
     what the imported file is, and none in the repository's file that
     is general. Seen in the repository as the pull request that builds
@@ -157,13 +201,18 @@ items above were found only because the maintainer asked.
   section of CLAUDE.md they belong to, and its lessons by topic. It
   imports nothing itself. The file is a document under "Keeping the
   documents right", and its lessons follow the same rules as
-  CLAUDE.md's (R3).
+  CLAUDE.md's (R3). Every rule that puts CLAUDE.md, or "this file",
+  first over other guidance (CLAUDE.md's "Claude Code sessions", its
+  SeniorGate rule, `docs/claude-code-setup.md`, the briefs' "CLAUDE.md
+  wins") means both files; where the two disagree, that is a conflict
+  R6's review reports, and until it is settled CLAUDE.md's text wins.
   - *Check:* the import line is in CLAUDE.md, outside code, and names
     a file git tracks; a session started in the checkout after the
     merge lists `docs/this-repository.md` among the files it loaded
-    (Claude Code's `/memory` command, or the context it shows), which
-    the build's pull request records in its description from a session
-    on the branch. Seen in the repository, and in a session on the
+    (Claude Code's `/memory` command, or `/context`): the maintainer
+    starts a new session in the checkout on the build's branch after its
+    push, since a running session doesn't load CLAUDE.md again, and the
+    build's pull request records in its description what it listed. Seen in the repository, and in a session on the
     branch.
 
 - **R3. Placing a lesson when it is recorded, and moving it.** The
@@ -177,16 +226,21 @@ items above were found only because the maintainer asked.
   touching either file or both: it changes nothing else, it is outside
   a review's scope but its claims are checked in the next round or the
   check of facts, and it waits while a fork holds the file or a fresh
-  reviewer reads the checkout. The rules that name "this file" or
+  reviewer reads the checkout. A commit that changes only the "last
+  reviewed" line of `docs/this-repository.md` (R6) is a record commit
+  of the same kind, allowed in any pull request a lesson commit is. The rules that name "this file" or
   "CLAUDE.md" as where lessons go say both files.
   - *Check:* CLAUDE.md's ground rule and Lessons introduction say each
     of these; `git grep` for "lesson" across CLAUDE.md and
     `docs/this-repository.md`, read line by line, finds no rule that
-    still sends every lesson to CLAUDE.md alone. Seen in the repository
+    still sends every lesson to CLAUDE.md alone, and the rule for a
+    lesson commit names the "last reviewed" commit as one of its kind. Seen in the repository
     as the pull request leaves it.
 
 - **R4. The first sort.** The build applies R1 to everything in
-  CLAUDE.md, and clears what the 2026-12-09 inventory found:
+  CLAUDE.md as it stands when the build starts, and clears what the
+  2026-12-09 inventory found; the inventory, kept locally, is a starting
+  point, and the build's table (below) is the record:
   1. *Moves:* each item particular to this repository moves to
      `docs/this-repository.md` under the matching heading, among them
      "How the website is run" with its principles and status table, the
@@ -211,14 +265,18 @@ items above were found only because the maintainer asked.
   4. *Conflicts:* the lesson rule is replaced as R3 says; the merging
      rule says that, until T14, the check is done with the maintainer's
      local script or by hand to the same standard, whichever is true
-     when the build is written; the once-a-minute progress rule is left
-     to spec 0011 if it merges first, and otherwise stated where
-     "Dividing the work" sets how work is watched; and the Lessons
+     when the build is written; the once-a-minute progress rule is stated,
+     where "Dividing the work" sets how work is watched, by whichever
+     build of this spec and spec 0011 merges first, and the other points
+     to it rather than stating it again; and the Lessons
      introduction's split trigger is replaced by R2's file and R6's
      review.
-  5. *Obsolete:* the Semgrep lesson about 1.182.1 is removed, its facts
-     kept in the lesson after it, which records that 1.188.0 reads all
-     three cases; the lesson naming T103 keeps its rule with an example
+  5. *Obsolete:* the Semgrep lesson framed as what 1.182.1 and earlier
+     couldn't parse is reworded as what changed between the two
+     versions, and merged with the lesson that Semgrep's parser changes
+     between minor releases (point 2), keeping its three samples, that
+     1.188.0 reads all three, and its rule to check the lessons about a
+     tool whenever its pin moves, which R6 relies on; the lesson naming T103 keeps its rule with an example
      that is still true, or none.
 
   A practice the move retires is noted as "Keeping the documents right"
@@ -227,8 +285,10 @@ items above were found only because the maintainer asked.
   - *Check:* each numbered point above is done, item by item, in a table
     in the build's description (item, from, to or what was done); the
     combined text of CLAUDE.md and `docs/this-repository.md` holds every
-    fact and evidence the old CLAUDE.md held, apart from the obsolete
-    facts named in point 5 (a reviewer compares the old file with the
+    fact and evidence the old CLAUDE.md held (one the build leaves to a
+    spec or ADR counts as held where that spec or ADR states it, and the
+    table names it; a story R1 drops is listed in the table as dropped,
+    with why), apart from the obsolete facts named in point 5 (a reviewer compares the old file with the
     two new ones, section by section); and CLAUDE.md is shorter than it was
     before the build. Seen in the repository as the pull request leaves it.
 
@@ -244,8 +304,9 @@ items above were found only because the maintainer asked.
   backup is run after each clean state, naming the script only as the
   maintainer's local tool, since it isn't tracked. Records in tables
   are left to spec 0011, and taking on related items is already set by
-  ADR 0021 and spec 0005. Each such rule is worded as the maintainer
-  set it, with its date.
+  ADR 0021 and spec 0005. Each such rule is worded as the maintainer's
+  memory note records it, with the date the note gives, or, where it
+  gives none, the date it was first recorded there, said so.
   - *Check:* each of the four rules is in the file R1 places it in, with
     its date; neither file names a person's private details or the
     backup's folder. Seen in the repository as the pull request leaves
@@ -262,7 +323,9 @@ items above were found only because the maintainer asked.
   on, a closed TODO.md ID used as current, a dated "until" that has
   passed); items in the wrong file by R1's test, or under the wrong
   heading; items said twice; and lasting rules held only in memory. It
-  runs once a month, in the first pull request opened that month, and
+  runs once a month, in the first pull request we open that month (a
+  Dependabot update doesn't count), the month by the maintainer's own
+  time zone, and
   also in any pull request that moves a tool's pin, for the lessons
   about that tool (as CLAUDE.md's Semgrep lesson already asks). It is
   not a review round: it has no cap, and its findings don't hold the
@@ -270,7 +333,8 @@ items above were found only because the maintainer asked.
   it is a correction (CLAUDE.md, "A correction") or a move between the
   two files (R3), is fixed in a commit of that kind in the next pull
   request. The run's date and counts go in `docs/this-repository.md`'s
-  "last reviewed" line, in that pull request.
+  "last reviewed" line, in a commit of the pull request the review runs
+  in that changes only that line (R3).
   - *Check:* the brief exists with every point above; CLAUDE.md's
     ground rules say when the review runs and point to the brief; and
     the first review is run in the pull request that builds this spec,
@@ -309,8 +373,9 @@ items above were found only because the maintainer asked.
   that names a file (`@docs/…`, say) is read by Claude Code as a second
   import. Paths written as text in either file go in backticks, as they
   already do, and the import line is the only bare `@` path. Under R2.
-  - *Check:* a search of CLAUDE.md, outside code spans and blocks, for
-    `@` followed by a path finds only the import line.
+  - *Check:* a search of CLAUDE.md and `docs/this-repository.md`,
+    outside code spans and blocks, for `@` followed by a path finds only
+    the import line, in CLAUDE.md.
 
 - **F3.** An item fits both kinds, or neither, or two careful readers
   would place it differently. It is split as R1 says; where it can't be
@@ -318,14 +383,24 @@ items above were found only because the maintainer asked.
   the commit says why. Under R1 and R3.
   - *Check:* R1's text says so.
 
-- **F4.** A move breaks a link: a document that links to a section of
-  CLAUDE.md by its anchor (`CLAUDE.md#…`) now points at a section that
-  moved or was renamed. Each such link outside dated records is updated
-  to the new place; CHANGELOG.md's entries, which record what was true
-  when written, are left as they are. Under R4.
-  - *Check:* `git grep -n "CLAUDE.md#"` across the repository, outside
-    CHANGELOG.md: each anchor resolves to a heading in the file it
-    names.
+- **F4.** A move breaks a reference to a section that moved or was
+  renamed: a link by anchor (`CLAUDE.md#…`); a section named in quotes
+  after CLAUDE.md (CLAUDE.md, "Merging", say); one of CLAUDE.md's
+  own links to its headings (`](#…)`); or a relative link inside the
+  moved text, whose folder changes from the top of the repository to
+  `docs/`. Each such reference in a Markdown document or brief outside
+  dated records is updated to the new place in the build;
+  CHANGELOG.md's entries, which record what was true when written, are
+  left as they are. References under `.github/` (the pull request
+  template, and comments in the workflows, scripts and accessibility
+  check) are left to a follow-up pull request, since a change there is
+  code or starts the scans; until it merges they read "CLAUDE.md" as
+  both files (R2). Under R4.
+  - *Check:* outside CHANGELOG.md and `.github/`: `git grep -n
+    "CLAUDE.md#"`, each anchor resolving to a heading in the file it
+    names; a search, lines joined, for each moved section's name in
+    quotes near "CLAUDE.md", each place naming the file that now holds
+    it; and every `](#…)` and relative link in the two files resolving.
 
 - **F5.** Shortening a restated rule (R4, point 2) drops a case a
   session needs and the spec doesn't make plain, or the spec states it
@@ -347,9 +422,9 @@ items above were found only because the maintainer asked.
   pushed. Under R3 and R6.
   - *Check:* R3's text and the brief say so.
 
-- **F8.** The review's month passes with no pull request opened. It runs
-  in the first pull request opened after that; a month without one
-  isn't made up twice. Under R6.
+- **F8.** The review's month passes with no pull request of ours
+  opened. It runs in the first one we open after that; a month without
+  one isn't made up twice. Under R6.
   - *Check:* R6's text in CLAUDE.md says so.
 
 - **F9.** A lesson commit is due while a fork holds one of the two
@@ -443,20 +518,24 @@ use one.
   CLAUDE.md's rules or lessons (R7).
 - `docs/claude-code-setup.md`, if it says what the repository provides
   (R7).
-- Any document linking to a moved section of CLAUDE.md (F4).
+- Every Markdown document and brief outside `.github/` that refers to
+  a section the build moves (F4); references under `.github/` wait for
+  a follow-up.
 - `docs/08-making-changes.md`, where it says lessons go in CLAUDE.md.
 - ADR 0022, with this spec, for where lessons are kept (Design).
 - Other specs that name CLAUDE.md as where lessons, or a note the first
-  sort may move, are kept: spec 0001's R13, spec 0002's R3 and spec
-  0004's R1 (for R1 to R3) each got a pointer to this spec in its pull
-  request, found by the search of other specs and ADRs.
+  sort may move, are kept: spec 0001's R12, R13 and R18, spec 0002's R3,
+  spec 0003's R1 and R10, spec 0004's R1, spec 0005's R2 and R9, spec
+  0009's R2 and spec 0010's R1, R4 and F9 each got a pointer to this
+  spec in its pull request, found by the search of other specs and
+  ADRs.
 - TODO.md (T158 closed by the build) and CHANGELOG.md, as every build
   does.
 
 ## Test plan
 
 - R1, R3, R5, R7: read the named passages against their checks; for R1,
-  the random sample of ten items from each file.
+  the round-1 reviewer's random sample of ten items from each file.
 - R2: the import line checked with `git ls-files`; a session on the
   build's branch shows the file loaded (recorded in the description).
   F2's search: a pattern for a bare `@` path outside code spans and
@@ -470,7 +549,8 @@ use one.
 - R6: the brief read against R6's points; the first review run in the
   build's pull request, its counts in the "last reviewed" line; F1's
   case, a copy of the checkout with the file renamed, reported by it.
-- F4: the anchor search.
+- F4: the anchor search, the search for moved sections named in
+  quotes, and the links in both files.
 
 ## Rollout and rollback
 
@@ -491,3 +571,7 @@ None.
 - T147: records in tables (spec 0011), which holds the once-a-minute
   progress rule.
 - T157: running the scripts' Python tests.
+- References under `.github/` (the pull request template, and comments
+  in the workflows, scripts and accessibility check) to the sections
+  the build moves: a pull request of their own, its TODO.md item added
+  with this spec.

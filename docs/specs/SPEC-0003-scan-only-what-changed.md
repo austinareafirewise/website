@@ -53,6 +53,11 @@
     #24); it also reads each commit's message, author and committer,
     even a commit that changes no file, so every new commit gives it
     something to read.
+  - 2026-12-09, in the pull request of spec 0012 (ADR 0022): R1 and R10
+    point to spec 0012, whose first sort may move the CLAUDE.md text
+    they name to the repository's file CLAUDE.md imports. No requirement
+    here is added, removed or altered, so the status stays
+    *implemented*.
 
 ## Problem
 
@@ -107,6 +112,9 @@ check: how a reviewer tells it is met.
   added later defines what it reads (R3) before it is required; and that
   a weekly full run (R8) is the safety net. ADR 0006 records the decision
   and the options weighed.
+  Once spec 0012 is built, the CLAUDE.md text this names may be in
+  `docs/this-repository.md`, which CLAUDE.md imports; "CLAUDE.md" here
+  means either file (spec 0012, R4).
   - *Check:* CLAUDE.md says each of those; ADR 0006 exists, is listed in
     `docs/decisions/README.md`, and names this spec.
 - **R2. What is new.** For each check, a push has something new when a
@@ -264,6 +272,9 @@ check: how a reviewer tells it is met.
   in full on every push says what is true once this is built: CLAUDE.md's
   table under "Where the site stands" (row 1), TODO.md's rows that say so
   (T6 and T71 today), and the comments in the workflows.
+  Once spec 0012 is built, the CLAUDE.md text this names may be in
+  `docs/this-repository.md`, which CLAUDE.md imports; "CLAUDE.md" here
+  means either file (spec 0012, R4).
   - *Check:* each says so, and agrees with the workflows.
 
 ## Threat model
