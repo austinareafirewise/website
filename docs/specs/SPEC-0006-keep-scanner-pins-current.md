@@ -75,6 +75,18 @@
     means a commit that comes before the pinned one on the rules' default
     branch's first-parent history, the order R1 already uses for them,
     not an earlier committer date.
+  - Claude's calls, 2026-12-09, from the builder check (open to
+    review): the report's line names the older version filled in
+    (`move exiftool 13.50`), and its test looks only for a `move <pin>`
+    that names no version (R1); a named rules move whose pinned commit
+    the walk back doesn't meet goes ahead, saying it couldn't tell
+    whether the named commit is older (R3, F2); npm's wait counts back
+    from the moment npm runs, not from 00:00 UTC, and the documents say
+    so rather than calling it the same wait (G4, R9); a release under
+    seven days old that a security update locks is installed as before
+    and holds back `npm update` until it is seven days old (F7); and
+    R9's check reads the version npm chose from `package.json` and the
+    lock file, since npm's output doesn't name it.
 
 ## Problem
 
@@ -124,8 +136,9 @@ as `# via -r checkov.in` (T132).
   days, the tool's own dependencies included.
 - **G4** (2026-12-09). A move never goes back to an older release
   without someone choosing to (T142), and the accessibility check's npm
-  packages, which Dependabot moves, are held to the same seven-day wait,
-  every package npm resolves included (T133).
+  packages, which Dependabot moves, are held to a seven-day wait too,
+  every package npm resolves included (T133): npm's own, counted back
+  from the moment it resolves, not from 00:00 UTC as R1's is.
 
 ## Non-goals
 
@@ -186,8 +199,9 @@ as `# via -r checkov.in` (T132).
     never "current". Where that pin's newest release past the wait is
     older than it (by the order R3's T142 bullet uses), the report's line
     for it says to wait for a newer release past the wait, or to name the
-    older one with `move <pin> <version>`, and doesn't tell the reader to
-    move the pin, which R3 would refuse (T142).
+    older one with `move <pin> <version>`, filled in with the pin and the
+    older version (`move exiftool 13.50`), and doesn't tell the reader to
+    move the pin without naming a version, which R3 would refuse (T142).
   - The pins it expects come from a list of the eleven kept in the
     report script, the record (CLAUDE.md, "Take what a check expects
     from the record, never from what is there"); a new scanner's pin is
@@ -244,8 +258,11 @@ as `# via -r checkov.in` (T132).
     "couldn't look", passing once its line is removed; and for T142, a
     pinned release that isn't usable whose newest release past the wait
     is older, "couldn't look", its line naming both versions and saying
-    to wait or to name the older one, with no "move <pin>" on it or in
-    the summary. Seen in the repository as the pull request leaves it;
+    to wait or to name the older one (`move exiftool 13.50`, say), with
+    no `move <pin>` that names no version on it or in the summary; the
+    existing tests that expect the line to end `: move exiftool`
+    (`scripts/tests/test_scanner_pins.py`, lines 436–438 and 697–698 at
+    this spec's amendment) change with it. Seen in the repository as the pull request leaves it;
     for the files' own times, the pull request that builds T136; for
     T142, the pull request that builds it.
 - **R2. Told without looking.** A workflow runs the report once a month
@@ -331,7 +348,12 @@ as `# via -r checkov.in` (T132).
     <version>"). When the pinned release can't be found among its
     source's releases, so older can't be judged, a move with no version
     named ends as "couldn't", naming the pin, with every file unchanged;
-    one with a version named is moved as before. A move that chooses the
+    one with a version named is moved as before. For Semgrep's rules,
+    when the walk back to the pinned commit ends (at the page limit, or
+    at the start of the history) without meeting it, a named move still
+    goes ahead, and its output says on a line of its own that it
+    couldn't tell whether the named commit is older than the pinned one;
+    a source that can't be read is still "couldn't" (exit 2). A move that chooses the
     pinned version itself regenerates as before (a Python tool's
     `<tool>.txt`, a refresh). This governs only the pin itself: a
     dependency uv moves under a refresh is as the refresh bullet says.
@@ -372,7 +394,9 @@ as `# via -r checkov.in` (T132).
     moved with no such line; a pin written in another form than its
     source's (a `v` prefix), compared by version; and a pinned release
     missing from its source, "couldn't" (exit 2) with every file
-    unchanged when no version is named, and moved when one is. Each is
+    unchanged when no version is named, and moved when one is; and a
+    named rules move whose pinned commit the walk doesn't meet, moved,
+    exit 0, with the line saying it couldn't tell. Each is
     judged by exit status and output. Seen in the repository as the pull
     request leaves it; for T135, T136 and T142, the pull request that
     builds each.
@@ -467,13 +491,19 @@ TODO.md's T55, whose row
   `.npmrc`: a security fix isn't held to the wait, as a security update
   on the scanners isn't held by `cooldown` either. The comment and
   `.github/a11y/README.md`'s "Pins" say so, and say that npm older than
-  11.10 ignores the setting.
+  11.10 ignores the setting, that npm's wait counts back seven days from
+  the moment it runs (so it can differ from R1's cutoff, which starts at
+  00:00 UTC, by up to a day), and what F7 says.
   - *Check:* in a copy of `.github/a11y`, with npm 11.10 or later, `npm
     ci` exits 0 with the setting in place, and resolving a package with
     a release less than seven days old (`npm install <package>@<tag>`
     whose tag names a release that young) chooses an older release, or
     fails, with the setting and takes the young one without it, both
-    judged by exit status and output; `.github/a11y/README.md` and the
+    judged by exit status and by the version written to `package.json`
+    and the lock file (npm's output doesn't name it: with the setting,
+    `npm install typescript@next` exited 0, chose an older release than
+    the tag names, and printed only "added 2 packages"; CLAUDE.md's
+    lessons, commit ebdcf17); `.github/a11y/README.md` and the
     file's comment say what R9 says, read. Seen in the repository as the
     pull request that builds R9 leaves it; whether a Dependabot version
     update on this folder respects it is seen only when one is opened,
@@ -497,7 +527,11 @@ checks.
   so older can't be judged: a move with no version named ends as
   "couldn't", every file unchanged, naming the pin; one with a version
   named is moved, since naming it is the maintainer's choice. Under R3.
-  - *Check:* R3's check covers both.
+  For Semgrep's rules, a walk back that ends without meeting the pinned
+  commit (the page limit, or the start of the history) is this case: a
+  named move goes ahead and says it couldn't tell whether the named
+  commit is older.
+  - *Check:* R3's check covers each.
 - **F3.** The chosen release is the pinned one (a Python tool
   regenerated, or a refresh with the tool's version unchanged): not
   older, so moved as before. Under R3.
@@ -522,6 +556,16 @@ checks.
   Under R9.
   - *Check:* R9's check covers the young-release case; this failure is
     npm's own, documented (What it relies on), and not tested further.
+- **F7.** A Dependabot security update, which passes
+  `--min-release-age=0`, leaves a release under seven days old in
+  `package.json` and the lock file: `npm ci` and `npm install` install it
+  as before, while `npm update` there fails (ETARGET) until it is seven
+  days old. Nothing is changed for this; `.github/a11y/README.md`'s
+  "Pins" says so. Under R9.
+  - *Check:* in a scratch copy with a young version locked and the
+    setting in place, `npm ci` exits 0 and `npm update` exits 1 with
+    ETARGET (npm 11.20.0, 2026-12-10: both seen, CLAUDE.md's lessons,
+    commit ebdcf17); the README says so, read.
 
 ## Threat model
 
@@ -630,7 +674,14 @@ For what the amendments of 2026-12-09 add (spec 0008, R2):
   "min-release-age"). Relied on by R9. Evidence, 2026-12-09: a run, in a
   scratch copy of `.github/a11y` with npm 11.20.0: `npm ci` exited 0
   with the setting; `npm install typescript@next` resolved to 7.0.2 with
-  it and to 7.2.0-dev.20261209.1 without it.
+  it and to 7.2.0-dev.20261209.1 without it. Evidence, 2026-12-10, a
+  run with npm 11.20.0 (CLAUDE.md's lessons, commit ebdcf17): the wait
+  counts back seven days from the moment npm runs, to the second (at
+  01:27:11 UTC `npm update` refused a release "with a date before
+  12/2/2026, 7:27:11 PM", local time); npm's output doesn't name the
+  older release it chose; and with a release under seven days old
+  locked, `npm ci` installed it (exit 0) while `npm update` refused it
+  (ETARGET, exit 1). Relied on by G4, R9 and F7.
 - **Dependabot's npm updater.** For a version update with a `cooldown`,
   it passes npm `--min-release-age` with the cooldown's days, leaves a
   higher `.npmrc` value in place, passes `--min-release-age=0` for a
