@@ -1472,6 +1472,14 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   shows that label, 2026-12-09; found in #39's round 5). Read the
   rendered page (`https://docs.github.com/api/article/body?pathname=/en/<path>`
   gives it as Markdown) before quoting what a control is called.
+- Dependabot's npm cooldown reaches past the packages it names: since
+  dependabot-core 3d343af337 (2026-07-02), a version update hands its
+  cooldown to npm as `--min-release-age` (npm 11.10 or later), so every
+  package npm resolves into the lock file is held to it; its pip and uv
+  updaters do nothing like it, and if it can't read npm's version it
+  drops the limit with only a log line (`npm_lockfile_updater.rb` at
+  b36cac44ec, read as source, not run; whether GitHub's hosted
+  Dependabot runs that commit isn't shown).
 - Repository visibility, rulesets and merge settings are settings, not
   files: say exactly what to set, and who has to set it.
 - Dependabot raises an alert on each manifest that names a package:
