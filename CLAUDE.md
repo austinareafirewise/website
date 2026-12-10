@@ -1712,6 +1712,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   CLAUDE.md under it and moved the checkout's head past that commit. Hold
   a commit until the round ends, as [Dividing the work](#dividing-the-work)
   says.
+- **A fork carries the main session's habits, its brief's limits
+  notwithstanding.** A fork told "Don't commit" wrote "Next: commit, PR"
+  in its own plan, then committed and pushed the branch (2026-12-09, the
+  pull request after #42); it had the whole conversation, in which the
+  main session commits and pushes after each fork. Watch a fork's state
+  file for a step beyond its brief, and stop it there; say in the brief
+  that commits, pushes and pull requests are the main session's.
 - **Time running work from when it started, not from its state file.**
   A reviewer rewrote its state file about 2:35 into a round (#42's round
   3, 2026-12-09), and both watchers, which timed it from the file's
