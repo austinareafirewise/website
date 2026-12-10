@@ -136,10 +136,12 @@ stops. Neither lowers the other.
     removed.
   - *How it goes in:* a lesson commit touches only one or both of the two
     lesson files, with the evidence file where a row changes, or the
-    evidence file alone (a row added, changed or removed). One that
-    records, moves, retitles, merges or removes a lesson or rule with a
-    row, or with evidence that names this repository, adds, changes or
-    removes the row in the same commit, so each row's key matches a lesson
+    evidence file alone (a row added, changed or removed). Every lesson
+    under the `###` subsections of [Lessons learned](#lessons-learned)
+    has a row of its own there, whatever its evidence names. A commit
+    that records, moves, retitles, merges or removes a lesson, or a rule
+    with a row or with evidence that names this repository, adds,
+    changes or removes the row in the same commit, so each row's key matches a lesson
     or rule as they stand; a pull request that adds to this file a rule a
     spec or ADR sets adds that rule's row, naming the spec or ADR, and one
     that renames, retitles or removes a rule or lesson with a row outside
@@ -900,8 +902,9 @@ Whatever teaches a lesson — a security tool, an independent reviewer, or
 our own review — it is recorded as the ground rule [Record every lesson
 learned](#ground-rules) says, written as the general rule rather than the
 story, so the same mistake isn't made twice. Where each lesson below was
-found, when that names this repository, is in `docs/lessons-evidence.md`,
-which no session loads on its own: read it to check a lesson's claim or
+found is in `docs/lessons-evidence.md`, a row of its own for each lesson
+under the subsections below, whatever its evidence names; no session
+loads that file on its own: read it to check a lesson's claim or
 trace why a rule was set. Each goes where this test places it:
 
 - *General:* it would hold, as written without this repository's names,
