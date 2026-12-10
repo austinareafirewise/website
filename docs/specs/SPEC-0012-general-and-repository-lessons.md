@@ -150,6 +150,33 @@
     R8). Why: round 3 found lessons of that kind with no row, which
     neither the review nor a lesson commit would have added, since
     nothing in them marked their evidence as this repository's.
+  - **Amendment, from its builder check (the maintainer,
+    2026-12-10):** the section-row decision needs no ADR (Design).
+    R4 compares CLAUDE.md's length with `main`'s CLAUDE.md at the
+    build's last merge of `main` (their merge base), not with the
+    file before the build began (R4, F19, Test plan). Why: lessons
+    recorded on `main` while the build is open come in with each
+    merge of `main`, and aren't the build's to shorten. A story from
+    our work here stays in CLAUDE.md beside its row, which names its
+    source; "the maintainer", "a fork" and "a review" are roles, not
+    this repository's own things (R1). A dated tool trial (a version
+    and date that show how a tool behaves) and a rule's "(the
+    maintainer, <date>)" are not stories, and owe no row (R1). Why:
+    the story is what makes the lesson's rule clear, and the row says
+    where to check it; a trial's version and date already stay with
+    the lesson, as R1 asks.
+  - **Amendment, from its builder check (Claude, 2026-12-10; open to
+    review):** a row keyed to a section, its first paragraph
+    included, covers the rules in that section's own text, not those
+    under its `###` subsections, which have their own headings; a row
+    keyed to a numbered step covers that step only (R1, R6, R8). The
+    build runs R6's changed checks again (lessons owing a row, story
+    lessons among them, and the rules specs and ADRs set with no row)
+    from the amended brief, by a fresh subagent, and replaces those
+    counts in the "last reviewed" line (R6). Story lessons are counted
+    within "lessons with no row", with no field of their own (R6).
+    R8's verdict list covers the bullets under CLAUDE.md's "Lessons
+    learned", one verdict a bullet, its sub-bullets with it (R8).
   - From the builder check (Claude, 2026-12-09; open to review): both
     files count as "this file" for every rule that puts CLAUDE.md first,
     and where they disagree CLAUDE.md wins until the review settles it
@@ -361,7 +388,9 @@ in every session though no session needs it to act.
   it needs to, since another project that adopts the same way of working
   has the same layout. A *mixed* item is split: its
   general rule stays in CLAUDE.md, written without this repository's
-  names, and the example or story that ties it here moves to the
+  names ("the maintainer", "a fork" and "a review" are roles, not its
+  names; amendment, 2026-12-10), and the example or story that ties it
+  here, where it names them, moves to the
   repository's file, or is dropped where it adds nothing to the rule.
   A general lesson keeps in CLAUDE.md its rule and the tool version and
   date that show it; its evidence that names this repository (a pull
@@ -369,7 +398,10 @@ in every session though no session needs it to act.
   TODO.md, spec or ADR number, or a story from our work here, dated or
   not, though it names none of these: something a fork, a review, the
   maintainer or this checkout did or met; amendment, 2026-12-10) moves
-  to the table "Where each lesson was found" in the evidence file
+  to the table, except that a story stays in CLAUDE.md beside its row,
+  which names its source (amendment, 2026-12-10; a dated tool trial and
+  a rule's "(the maintainer, <date>)" are not stories, and owe no row).
+  The table is "Where each lesson was found" in the evidence file
   (R8), with the columns `Lesson` (the lesson's bold title, or its
   first words where it has none), `Found` and `Evidence`. Rows are owed
   only for CLAUDE.md's general lessons and rules; the lessons in
@@ -386,7 +418,10 @@ in every session though no session needs it to act.
   heading and its bold title or first words), with the spec or ADR in
   `Evidence`; a row keyed to the section, or to the bold title, the
   rule sits under covers it, whichever spec or ADR that row names
-  (amendment, 2026-12-10).
+  (amendment, 2026-12-10): a section's row, its first paragraph
+  included, covers the rules in the section's own text, not those under
+  its `###` subsections, and a numbered step's row covers that step
+  only.
   - *Check:* CLAUDE.md, as the build leaves it, says this test where it
     says where lessons go (R3); a reader taking ten items at random
     from each file (an item is a bullet, or a paragraph outside a list;
@@ -520,9 +555,10 @@ in every session though no session needs it to act.
     spec or ADR counts as held where that spec or ADR states it, and the
     table names it; a story R1 drops is listed in the table as dropped,
     with why), apart from the obsolete facts named in point 5 (a reviewer compares the old file with the
-    two new ones, section by section); and CLAUDE.md is shorter than it was
-    before the build, counted in characters (the text's length, as
-    Python's `len` counts it), not in lines (amendment, 2026-12-10).
+    two new ones, section by section); and CLAUDE.md is shorter than
+    `main`'s CLAUDE.md at the build's last merge of `main` (their merge
+    base), counted in characters (the text's length, as Python's `len`
+    counts it), not in lines (amendment, 2026-12-10).
     Seen in the repository as the pull request leaves it.
 
 - **R5. Lasting rules held only in memory.** The build records in the
@@ -632,7 +668,11 @@ in every session though no session needs it to act.
     build runs only the new checks (the rows both ways, and the rules
     specs and ADRs set with no row)
     from the amended brief, by a fresh subagent, and adds their counts
-    to the line. Seen in the repository as the pull request leaves it;
+    to the line; after the amendment of 2026-12-10, its build runs the
+    checks that amendment changed (lessons owing a row, story lessons
+    among them and counted within "lessons with no row", and the rules
+    with no row of their own or their section's) the same way, and
+    replaces those counts. Seen in the repository as the pull request leaves it;
     each later review is seen in its own pull request.
 
 - **R7. The briefs and the setup record.** Every brief in
@@ -701,8 +741,9 @@ in every session though no session needs it to act.
     evidence file; every row the old table held is in it, and each row's
     key matches a lesson or rule in CLAUDE.md; each lesson in CLAUDE.md
     whose evidence names this repository, a story from our work here
-    included (R1), has a row, the lessons read one by one against the
-    rows and the verdict on each listed in the build's description; CLAUDE.md's rule on
+    included (R1), has a row, the bullets under CLAUDE.md's "Lessons
+    learned" read one by one against the rows (a bullet's sub-bullets
+    with it) and the verdict on each listed in the build's description; CLAUDE.md's rule on
     lesson commits names the file, and so does its rule on a pull
     request that adds a rule a spec or ADR sets; `git grep -n -i -E
     "evidence|where each lesson|was found"` on CLAUDE.md and
@@ -876,7 +917,8 @@ in every session though no session needs it to act.
   longer. R4 counts characters, as Python's `len` counts the decoded
   text. Under R4.
   - *Check:* R4's check names the measure, and the build's description
-    gives both lengths with the command that measured them.
+    gives both lengths in characters, `main`'s at the merge base and the
+    build's, with the command that measured them.
 
 ## Threat model
 
@@ -1108,7 +1150,8 @@ use one.
 - R4: the table of moves; the section-by-section comparison of the old
   CLAUDE.md with the two new files, so that no fact or evidence is
   lost; CLAUDE.md's length in characters (Python's `len` of its text)
-  below its length before the build (amendment, 2026-12-10).
+  below that of `main`'s CLAUDE.md at the build's merge base
+  (amendment, 2026-12-10).
 - R6: the brief read against R6's points; the first review run in the
   build's pull request, its counts in the "last reviewed" line; F1's
   case, a copy of the checkout with the file renamed, reported by it;
