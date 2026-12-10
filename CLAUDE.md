@@ -1384,6 +1384,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   #42's builder check), so a count taken inside `$(…)` read nothing.
   Write `--` before the names (`ls -d -- *website` exited 0), or `./*`,
   and check the exit status.
+- **Requiring the GNU tools is always an option.** When macOS's own
+  (BSD) versions of utilities make a script harder or less reliable, as
+  several lessons here show for `grep`, `sed` and `cat`, requiring the
+  GNU versions from Homebrew on macOS is an option to weigh, with its
+  cost (one more dependency on a Mac; CI's Linux runners have them
+  already). The maintainer asked for it to be kept on the table on
+  2026-12-09.
 - macOS's `cat` has no `-A`: `cat -A` exits 1 with "illegal option",
   and in a pipe the command before it then shows 141 (SIGPIPE) in
   `PIPESTATUS`, not its own status (found in #43's round 3). To see
