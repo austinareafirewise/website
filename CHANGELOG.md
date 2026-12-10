@@ -25,8 +25,8 @@ Work from before this file started is in the git history.
   SHA-256 (T140). The folder hash refuses a path that isn't a folder,
   rather than hashing nothing (T138). `docs/claude-code-setup.md` gains
   tables of the bundled skills used, Claude Code's own commands typed here,
-  the command places and their commands, and records the two skills the
-  maintainer typed as samples. Spec 0002 stays *approved* until its
+  the command places and their commands, and records the skill and the plugin
+  command the maintainer typed as samples. Spec 0002 stays *approved* until its
   `claude-api` copy (T95) is built. Closes T98,
   T99, T138 and T140.
 
