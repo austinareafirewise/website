@@ -1377,6 +1377,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - A failure inside `<(...)` is never seen: the loop reading from it just
   gets less input, and nothing reports the exit status. Write the output
   to a file as a checked command first, then read the file.
+- A glob can expand to a name that starts with `-`, which a command
+  then reads as options: Claude Code's transcript folders under
+  `~/.claude/projects/` are named `-Users-…`, and `ls -d *website` exited
+  1 with "unrecognized option" (macOS `/bin/ls`, 2026-12-09; found in
+  #42's builder check), so a count taken inside `$(…)` read nothing.
+  Write `--` before the names (`ls -d -- *website` exited 0), or `./*`,
+  and check the exit status.
 - `set -e` doesn't catch a failure inside `for x in $(cmd)`.
 - `set -e` is off inside `$(...)`, so a function that checks something
   carries on past a failed check when called as `x=$(check ...)`. Call it
@@ -1502,6 +1509,21 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   b36cac44ec, read as source, not run; the security updates found in
   #41's round 1; whether GitHub's hosted
   Dependabot runs that commit isn't shown).
+- npm's `min-release-age` counts back from now, to the second, not from
+  a day boundary: at 01:27:11 UTC on 2026-12-10, `npm update` with
+  `min-release-age=7` refused a release "with a date before 12/2/2026,
+  7:27:11 PM", which is local time with no zone, for 2026-12-03T01:27:11Z
+  (npm 11.20.0; found in #42's builder check). Our scanners' seven-day
+  cutoff starts at 00:00 UTC, so the two waits can differ by up to a day.
+- With `min-release-age`, npm swaps a too-young release for an older one
+  without saying so: `npm install typescript@next` exited 0, printed only
+  "added 2 packages", and wrote `^7.0.2` to `package.json`, where without
+  the setting it took 7.2.0-dev.20261209.1 (npm 11.20.0, 2026-12-10). Read
+  `package.json`, the lock file or `npm ls` for the version chosen.
+- `npm ci` ignores `min-release-age`: it installed a locked release under
+  seven days old with the setting in place (exit 0), while `npm update`
+  refused the same release with ETARGET (exit 1; npm 11.20.0,
+  2026-12-10).
 - Repository visibility, rulesets and merge settings are settings, not
   files: say exactly what to set, and who has to set it.
 - Dependabot raises an alert on each manifest that names a package:
