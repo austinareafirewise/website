@@ -1720,6 +1720,18 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   harmless notice that it couldn't give the command a process group of
   its own (the command still ran). Close each tab when its run ends, so
   the next one can run where it can be watched.
+- **A watcher never ends by itself: stop it when the work it watches
+  ends.** "Close the tab when its run ends" never fires for a watcher (a
+  loop, a `tail -F`, a background monitor), which runs until it is
+  stopped. On 2026-12-09 two watcher tabs, one for a spec's build and one
+  for a pull request already merged, had been printing a line a minute
+  for 6.4 and 2.5 hours, long after their work had ended, until the
+  maintainer asked whether they were still in use. Stop a watcher, and
+  anything that reads it, in the same step as the work it watches ends
+  (a merge, a build, a review round); and at each new piece of work,
+  list what is still running (Terminal tabs, background commands,
+  monitors, agents) and stop whatever nothing reads (the maintainer,
+  2026-12-09).
 - **Key a watcher's heartbeat on the last one it printed, not on the
   clock.** A watcher that printed a heartbeat when the time so far fell
   in the first 15 seconds of a minute, checking every 15 seconds,
