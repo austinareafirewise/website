@@ -21,7 +21,8 @@
 # pinned packages have no builds for newer versions).
 set -euo pipefail
 
-# Not ${1:?...}: Semgrep's bash parser can't read <tool> inside it.
+# Not ${1:?...}: Semgrep's bash parser couldn't read <tool> inside it
+# before 1.188.0, and the usage message here exits with status 2.
 [ "$#" -ge 1 ] || { echo "usage: scan-locally.sh <tool> [gate|report]" >&2; exit 2; }
 tool="$1"
 mode="${2:-gate}"
