@@ -8,8 +8,7 @@ Work from before this file started is in the git history.
 
 ## 2026-12-09
 
-- **Move Semgrep to 1.188.0 with every dependency refreshed, and hold
-  the accessibility check's npm packages to the seven-day wait**
+- **Move Semgrep to 1.188.0 with every dependency refreshed**
   ([#??](https://github.com/austinareafirewise/website/pull/??)).
   Semgrep's pin moved from 1.182.1 to 1.188.0 with
   `.github/scripts/scanner-pins.py move`, at the cutoff
@@ -27,15 +26,7 @@ Work from before this file started is in the git history.
   than not at all, so their entries now name the parts it skips; and its
   two new findings in `check.mjs`, a regular expression that can't
   backtrack badly and a message printed to the terminal, are listed with
-  their reasons. Spec 0006 is *implemented*. `.github/a11y/.npmrc` sets
-  npm's `min-release-age` to 7, so every package npm puts in that
-  folder's lock file is held to the wait, not only those Dependabot's
-  cooldown names (T133): Dependabot's source already passes its cooldown
-  to npm, but drops it, with only a log line, when it can't read npm's
-  version. Tried in a copy of the folder with npm 11.20.0: `npm ci`
-  installed the locked versions as before, and `typescript@next`
-  resolved to 7.0.2 with the setting and to a build from that day
-  without it. Closes T103 and T133.
+  their reasons. Spec 0006 is *implemented*. Closes T103.
 
 - **Build spec 0002's last amendments: typed skills and commands,
   Claude Code's version from the transcripts, and the command folders**
