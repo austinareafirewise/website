@@ -1765,7 +1765,11 @@ trigger.
   (a merge, a build, a review round); and at each new piece of work,
   list what is still running (Terminal tabs, background commands,
   monitors, agents) and stop whatever nothing reads (the maintainer,
-  2026-12-09).
+  2026-12-09). Stop it when the work *it* watches ends, not when one
+  piece of that work does: the progress table's ticker watches all the
+  session's running work, and closing it at one pull request's merge,
+  with the next already being built, left the table without a row for
+  17 minutes until the maintainer asked (2026-12-10).
 - **A watcher that dies leaves no trace where it is watched.** The
   ticker that adds a row to the progress table each minute ran under
   `set -e`, and read the table's modification time; when the table was
