@@ -1384,6 +1384,10 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   #42's builder check), so a count taken inside `$(…)` read nothing.
   Write `--` before the names (`ls -d -- *website` exited 0), or `./*`,
   and check the exit status.
+- macOS's `cat` has no `-A`: `cat -A` exits 1 with "illegal option",
+  and in a pipe the command before it then shows 141 (SIGPIPE) in
+  `PIPESTATUS`, not its own status (found in #43's round 3). To see
+  hidden characters, use `od -c` or `cat -v -e -t`.
 - `set -e` doesn't catch a failure inside `for x in $(cmd)`.
 - `set -e` is off inside `$(...)`, so a function that checks something
   carries on past a failed check when called as `x=$(check ...)`. Call it
@@ -1471,7 +1475,9 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   error), with nothing on standard output. Its help names only exit 8,
   for a check still pending (gh 2.103.3's `pkg/cmd/pr/checks/checks.go`
   and `internal/ghcmd/cmd.go`, read as source, not run; found in #43's
-  round 2). In its output to a pipe, a cancelled check reads `fail`.
+  round 2). In its output to a pipe, a cancelled check reads `fail`,
+  and a skipped or neutral one `skipping`, a fourth result besides
+  pass, fail and pending (`aggregate.go`, found in round 3).
   Tell the two apart by what it printed, not by the exit status alone.
 - `gh pr diff <n>` takes no path filter: `gh pr diff 42 -- docs` exits
   1 with "accepts at most 1 arg(s), received 2" and prints nothing to
