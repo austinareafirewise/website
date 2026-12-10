@@ -36,14 +36,33 @@
     checked R2 warned that CLAUDE.md and `docs/this-repository.md`
     together are over Claude Code's recommended total for instruction
     files; TODO.md, T162). Wherever this spec names that table, it means
-    the table in that file (R8). Proposed name: `docs/lessons-evidence.md`
-    (Claude, 2026-12-09; for the maintainer, under Open questions). From
-    the same amendment (Claude, 2026-12-09; open to review): the
-    evidence file counts with the conventional files a general rule may
-    name (R1); a lesson commit keeps its rows in step in the same commit
-    (R3, R8); and R6's review also compares the rows with the lessons,
-    both ways, and reports the loaded files' size against Claude Code's
-    recommended total (R6, F12, F15).
+    the table in that file (R8). From the same amendment (Claude,
+    2026-12-09; open to review): the evidence file counts with the
+    conventional files a general rule may name (R1); a lesson commit
+    keeps its rows in step in the same commit (R3, R8); and R6's review
+    also compares the rows with the lessons, both ways (R6, F12).
+  - **Amendment, answering its builder check (the maintainer,
+    2026-12-09):** the evidence file is `docs/lessons-evidence.md`
+    (R8); and R6's review reports the two loaded files' combined size,
+    counted in characters (Python's `len`, not bytes), against 150,000,
+    the total Claude Code recommends for the model our work uses, over
+    which is a finding; the brief states the figure, and it is updated
+    if the model we work with changes (R6, F15).
+  - **Amendment, from its builder check (Claude, 2026-12-09; open to
+    review):** a row's key matches when it is a lesson's bold title or
+    the start of one, the first words of a lesson without one, or a
+    rule's section and the rule's title or first words; the build may
+    rewrite a key that matches nothing, and text that calls the
+    repository's file "this file", keeping each row's evidence (R8). A
+    row the review finds out of step is fixed by a lesson-kind commit
+    touching only the evidence file, in the pull request the review runs
+    in (R6). The amendment's build runs only the review's new checks, the
+    rows both ways and the size, from the amended brief, by a fresh
+    subagent, and the "last reviewed" line gains their counts (R6). A
+    commit that isn't a lesson commit but renames, rewrites the title of
+    or removes a rule or lesson with a row changes the row in the same
+    pull request (R8). The build rewords T162 to what is left of it,
+    shortening lessons, rather than closing it.
   - From the builder check (Claude, 2026-12-09; open to review): both
     files count as "this file" for every rule that puts CLAUDE.md first,
     and where they disagree CLAUDE.md wins until the review settles it
@@ -262,7 +281,9 @@ in every session though no session needs it to act.
   TODO.md, spec or ADR number) moves
   to the table "Where each lesson was found" in the evidence file
   (R8), with the columns `Lesson` (the lesson's bold title, or its
-  first words where it has none), `Found` and `Evidence`. A general
+  first words where it has none), `Found` and `Evidence`. Rows are owed
+  only for CLAUDE.md's general lessons and rules; the lessons in
+  `docs/this-repository.md` keep their evidence inline (amendment). A general
   rule's note of a practice it retired ("Until <date> …, because …",
   as "Keeping the documents right" asks) stays in CLAUDE.md with the
   rule, dated, its reason in words, without spec, ADR, pull request or
@@ -430,10 +451,12 @@ in every session though no session needs it to act.
   passed); items in the wrong file by R1's test, or under the wrong
   heading; items said twice; lasting rules held only in memory; rows of
   the evidence file whose key matches no lesson or rule in the two
-  files, and lessons whose evidence names this repository with no row
-  (F12); and the two loaded files' combined size, in characters, against
-  the total Claude Code recommends for the model sessions use, reported
-  as a finding when over it (F15). It
+  files, and CLAUDE.md's lessons and rules whose evidence names this
+  repository with no row (F12); and the two loaded files' combined
+  size, counted in characters (Python's `len`, not bytes), against
+  150,000, the total Claude Code recommends for the model our work uses,
+  reported as a finding when over it; the brief states the figure, and
+  it is updated if the model we work with changes (F15). It
   runs once a month, in the first pull request we open that month (a
   Dependabot update doesn't count), the month by the maintainer's own
   time zone, and
@@ -463,8 +486,12 @@ in every session though no session needs it to act.
   if that pull request is approved or a fork or reviewer holds a file,
   in the next one we open. Any other correction gets a correction pull
   request, as CLAUDE.md's "A correction" sets one, or becomes a TODO.md
-  item; every other finding becomes a TODO.md item. The run's date and
-  counts go in `docs/this-repository.md`'s
+  item; a row out of step with the lessons is fixed by a lesson-kind
+  commit (R3) touching only the evidence file, in the pull request the
+  review runs in, or as a move is when that can't be; every other
+  finding becomes a TODO.md item. The run's date and counts, among them
+  the rows with no lesson, the lessons with no row and the size, go in
+  `docs/this-repository.md`'s
   "last reviewed" line (a tool's review, in its own line), in a commit
   of the pull request the review runs in that changes only that line
   (R3).
@@ -478,8 +505,11 @@ in every session though no session needs it to act.
     and
     the first review is run in the pull request that builds this spec,
     after the first sort, its counts recorded in the "last reviewed"
-    line. Seen in the repository as the pull request leaves it; each
-    later review is seen in its own pull request.
+    line; where that review ran before the amendment, the amendment's
+    build runs only the new checks (the rows both ways, and the size)
+    from the amended brief, by a fresh subagent, and adds their counts
+    to the line. Seen in the repository as the pull request leaves it;
+    each later review is seen in its own pull request.
 
 - **R7. The briefs and the setup record.** Every brief in
   `docs/reviewing/` that tells its reader to read CLAUDE.md's rules or
@@ -511,8 +541,7 @@ in every session though no session needs it to act.
 
 - **R8. The evidence file (amendment, 2026-12-09).** The table "Where
   each lesson was found" (R1) is in a tracked file of its own,
-  `docs/lessons-evidence.md` (the name is the maintainer's to settle,
-  under Open questions), which nothing imports: neither CLAUDE.md nor
+  `docs/lessons-evidence.md` (the maintainer, 2026-12-09), which nothing imports: neither CLAUDE.md nor
   `docs/this-repository.md` names it with a bare `@` path, and its name
   and place are not ones Claude Code loads on their own (a
   `CLAUDE.md`, `CLAUDE.local.md` or `AGENTS.md` anywhere in the
@@ -522,8 +551,16 @@ in every session though no session needs it to act.
   step. A lesson commit (R3) that records, moves, retitles, merges or
   removes a lesson or rule with a row, or with evidence that names this
   repository, adds, changes or removes the row in the same commit, so
-  each row's `Lesson` key matches a lesson's bold title (or its first
-  words), or a rule's section and title, as they stand. CLAUDE.md's
+  each row's `Lesson` key matches a lesson or rule as they stand: a
+  lesson's bold title or the start of one, the first words of a lesson
+  without one, or a rule's section and the rule's title or first words.
+  A commit that isn't a lesson commit but renames, rewrites the title of
+  or removes a rule or lesson with a row (a spec's build, say) changes
+  the row in the same pull request, as "Change one, check them all"
+  asks. Rows are owed only for CLAUDE.md's general lessons and rules
+  (R1). The build moves every row the old table held, and may rewrite a
+  key that matches nothing, and text that calls the repository's file
+  "this file", keeping each row's evidence. CLAUDE.md's
   "Lessons learned" introduction and `docs/this-repository.md`'s
   opening say that evidence goes there, and `docs/this-repository.md`
   holds no table of evidence of its own. It is read by R6's review, by a
@@ -536,9 +573,10 @@ in every session though no session needs it to act.
     key matches a lesson or rule in the two files; CLAUDE.md's rule on
     lesson commits names the file; and a session the maintainer starts
     in the checkout on the build's branch, after its push, doesn't list
-    the file among those it loaded (`/memory`) and shows no warning at
-    start-up that the instruction files are over Claude Code's
-    recommended total, the build's description recording both. Seen in
+    the file among those it loaded (`/memory`) and shows neither of
+    Claude Code's size warnings at start-up, the total one nor the
+    per-file one ("What it relies on"), the build's description
+    recording both. Seen in
     the repository, and in a session on the branch.
 
 ## Failure cases
@@ -668,8 +706,8 @@ in every session though no session needs it to act.
 - **F15. The loaded files grow back past Claude Code's recommended
   total** (amendment) as lessons are added: moving the table is a gain
   made once. R6's review reports the size each time it runs, and a
-  finding over the total becomes a TODO.md item (T162 holds the other
-  ways to shrink). Under R6.
+  finding over the total becomes a TODO.md item (T162, reworded by the
+  build, holds the other way to shrink: shortening lessons). Under R6.
   - *Check:* the brief asks for the size.
 
 ## Threat model
@@ -757,12 +795,22 @@ use one.
   files they import, and above a total that depends on the model warns
   that they "add up to … chars, over the …-char total limit"; for Opus
   5.5 the total was 150,000 characters, and its code sets no total below
-  120,000. The warning is advice: the files still load. G6, R8 and F15
+  120,000. It counts each file's length in characters, not bytes: the
+  files' lengths by Python's `len` (116,557 and 33,760) give the
+  warning's figures, where `wc -c` gives about 1,300 more. A second
+  warning names any one file "over the …-char limit" of its own. Both
+  limits come from the model: the per-file limit is the larger of 40,000
+  and a value the model sets (by default 200,000, times 0.05 and a
+  factor of 3 or 4 that depends on the model's name), and the total is
+  the larger of 120,000 and the per-file limit; a file over the per-file
+  limit is left out of the total and warned of on its own. So on a model
+  with a smaller window a file as long as CLAUDE.md draws the per-file
+  warning. The warnings are advice: the files still load. G6, R8 and F15
   rely on this. Evidence: the maintainer's session on #44's branch,
   2026-12-09, which showed the warning and still listed
   `docs/this-repository.md` as imported; and the binary read as text the
-  same day (the function that sets the total as the larger of 120,000
-  and the per-file limit, used only for the warning). Without the table,
+  same day (the functions that set the per-file limit and the total,
+  and the one that adds the total up, used only for the warnings). Without the table,
   the two loaded files as #44 left them would hold about 136,700
   characters.
 
@@ -798,7 +846,7 @@ use one.
 - `docs/this-repository.md`, new (R2, R4, R5, R6), holding no table of
   evidence since the amendment (R8).
 - `docs/lessons-evidence.md`, new, with the table "Where each lesson was
-  found" (R8; the name is an open question).
+  found" (R8).
 - `docs/reviewing/lessons-review.md`, new (R6), and
   `docs/reviewing/README.md`, which lists the briefs.
 - `docs/reviewing/code-review.md`, `spec-review.md`, `adr-review.md`,
@@ -825,7 +873,8 @@ use one.
   0009's R2 and spec 0010's R1, R4 and F9 each got a pointer to this
   spec in its pull request, found by the search of other specs and
   ADRs.
-- TODO.md (T158 closed by the build) and CHANGELOG.md, as every build
+- TODO.md (T158 closed by the build; T162 reworded to what is left of
+  it, shortening lessons) and CHANGELOG.md, as every build
   does.
 
 ## Test plan
@@ -853,7 +902,9 @@ use one.
   F2's search; a script comparing each row's key with the lessons' bold
   titles and the rules' sections in the two files, and the rows with
   the old table's; the maintainer's session after the push, for
-  `/memory` and the size warning.
+  `/memory` and both size warnings; the review's new checks, run by a
+  fresh subagent from the amended brief, their counts in the "last
+  reviewed" line.
 
 ## Rollout and rollback
 
@@ -866,8 +917,7 @@ superseded rather than edited if the choice changes.
 
 ## Open questions
 
-- (Amendment) The evidence file's name: `docs/lessons-evidence.md` is
-  proposed, beside `docs/this-repository.md`.
+None.
 
 ## Follow-ups
 
