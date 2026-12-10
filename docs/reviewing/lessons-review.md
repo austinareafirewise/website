@@ -120,7 +120,10 @@ places):
     nowhere, with no row;
   - **spec and ADR rules with no row:** a rule in CLAUDE.md that an
     approved or implemented spec or an accepted ADR sets, with no row
-    naming that spec or ADR.
+    naming that spec or ADR. A row keyed to the section or bold title
+    the rule sits under covers it, whichever spec or ADR that row names
+    (the maintainer, 2026-12-10), so report only a rule with no row of
+    its own and none for its section or title.
 
   Say how you matched them (a script, say, with its output), and quote
   a key you found matching and one you found not.
