@@ -119,8 +119,11 @@ What the script reads, and what it can't see:
   account (`editorial-standards`, `policy-commentary`,
   `printable-form-design`) and 15 that share their names with skills of
   the desktop app's `anthropic-skills` (`pdf` and `built-in-browser`
-  among them). The script says it can't look at the first, and globs
-  the second one level too shallow (TODO.md, T165).
+  among them). Beside them, each folder also holds a `.staging/` folder
+  and a `.last-complete-round` file, and the plugins folder a
+  `.marketplaces.json`, which are neither plugins nor skills. The
+  script says it can't look at the first, and globs the second one
+  level too shallow (TODO.md, T165).
 - Usage comes from Claude Code's session transcripts, under
   `~/.claude/projects/`, for this checkout and each of its worktrees,
   subagents' transcripts included. Transcripts of checkouts no longer in
