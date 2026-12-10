@@ -48,6 +48,14 @@
     where they name CLAUDE.md text the first sort may move, each in this
     pull request (CLAUDE.md, "Writing one"), and ADR 0022 comes in it
     too (CLAUDE.md, "Reviewing and accepting one").
+  - A general rule may name the conventional files and folders it works
+    through (TODO.md, CHANGELOG.md, `.claude/state/`, `docs/specs/`,
+    `docs/decisions/`, `docs/reviewing/` and the briefs in it), since
+    another project that adopts the same way of working has the same
+    layout; spec, ADR, TODO.md and pull request numbers, the site's
+    details, settings, pins and this repository's own scripts are
+    particular and move (the maintainer, 2026-12-09, answering review
+    round 1).
 
 ## Problem
 
@@ -167,14 +175,21 @@ items above were found only because the maintainer asked.
   they can be watched). It is *particular to this repository* when it
   names or depends on this repository's own things: the website and
   its principles, the status table, the maintainers, its branch and
-  merge settings, its pinned tool versions, its file paths and scripts,
-  and spec, ADR and TODO.md numbers. A *mixed* item is split: its
+  merge settings, its pinned tool versions, its own scripts and the
+  paths of its other files, and spec, ADR, TODO.md and pull request
+  numbers. The conventional files and folders a general rule works
+  through are not this repository's own things: TODO.md, CHANGELOG.md,
+  `.claude/state/`, `docs/specs/`, `docs/decisions/`, and
+  `docs/reviewing/` with the briefs in it. A general rule names them as
+  it needs to, since another project that adopts the same way of working
+  has the same layout. A *mixed* item is split: its
   general rule stays in CLAUDE.md, written without this repository's
   names, and the example or story that ties it here moves to the
   repository's file, or is dropped where it adds nothing to the rule.
   A general lesson keeps in CLAUDE.md its rule and the tool version and
   date that show it; its evidence that names this repository (a pull
-  request, a review round, a path, a TODO.md, spec or ADR number) moves
+  request, a review round, a path other than the conventional ones, a
+  TODO.md, spec or ADR number) moves
   to a table in `docs/this-repository.md`, "Where each lesson was
   found", with the columns `Lesson` (the lesson's bold title, or its
   first words where it has none), `Found` and `Evidence`. Where
@@ -187,7 +202,8 @@ items above were found only because the maintainer asked.
     the reader is the build's round-1 reviewer, from its brief, and the
     sample and its result go in the review log) finds none in CLAUDE.md that names this repository's
     own things, apart from the import line (R2) and the sentence saying
-    what the imported file is, and none in the repository's file that
+    what the imported file is (the conventional files and folders above
+    not counting as its own things), and none in the repository's file that
     is general. Seen in the repository as the pull request that builds
     it leaves it.
 
@@ -316,8 +332,8 @@ items above were found only because the maintainer asked.
   `docs/reviewing/lessons-review.md`, reads CLAUDE.md,
   `docs/this-repository.md`, the accepted ADRs and approved or
   implemented specs that set process rules, `docs/reviewing/`, and the
-  maintainer's local memory folder (`.claude/state/memory/`, read only,
-  its findings about it kept out of anything pushed), and reports, each
+  maintainer's local memory folder (`.claude/state/memory/`, read only),
+  and reports, each
   with file, line and evidence: items that conflict with each other or
   with the code; items no longer true (a version or file that has moved
   on, a closed TODO.md ID used as current, a dated "until" that has
@@ -329,14 +345,20 @@ items above were found only because the maintainer asked.
   also in any pull request that moves a tool's pin, for the lessons
   about that tool (as CLAUDE.md's Semgrep lesson already asks). It is
   not a review round: it has no cap, and its findings don't hold the
-  pull request it runs in. Each finding becomes a TODO.md item, or, when
+  pull request it runs in. A lasting rule found only in memory is
+  recorded in the file R1's test places it in, or as a TODO.md item in
+  general terms; only a memory note's own private content, and any
+  detail of a weakness that isn't fixed, stays out of anything pushed.
+  Each finding becomes a TODO.md item, or, when
   it is a correction (CLAUDE.md, "A correction") or a move between the
   two files (R3), is fixed in a commit of that kind in the next pull
   request. The run's date and counts go in `docs/this-repository.md`'s
   "last reviewed" line, in a commit of the pull request the review runs
   in that changes only that line (R3).
-  - *Check:* the brief exists with every point above; CLAUDE.md's
-    ground rules say when the review runs and point to the brief; and
+  - *Check:* the brief exists with every point above, including what
+    of memory is recorded and what stays local; CLAUDE.md's
+    ground rules say when the review runs and point to the brief (a
+    conventional folder, R1); and
     the first review is run in the pull request that builds this spec,
     after the first sort, its counts recorded in the "last reviewed"
     line. Seen in the repository as the pull request leaves it; each
@@ -417,9 +439,10 @@ items above were found only because the maintainer asked.
   - *Check:* the brief says so.
 
 - **F7.** A lesson describes a weakness that isn't fixed. It waits, as
-  it does today, whichever file it would go in, and R6's review reads
-  local memory without putting what it finds there into anything
-  pushed. Under R3 and R6.
+  it does today, whichever file it would go in. R6's review records a
+  lasting rule it finds only in memory, but not a memory note's private
+  content or any detail of a weakness that isn't fixed, which stays out
+  of anything pushed. Under R3 and R6.
   - *Check:* R3's text and the brief say so.
 
 - **F8.** The review's month passes with no pull request of ours
@@ -521,7 +544,10 @@ use one.
 - Every Markdown document and brief outside `.github/` that refers to
   a section the build moves (F4); references under `.github/` wait for
   a follow-up.
-- `docs/08-making-changes.md`, where it says lessons go in CLAUDE.md.
+- `docs/08-making-changes.md`, which names CLAUDE.md's "Merging" (its
+  §3, under F4) and cites the lesson "A push runs the workflows in the
+  pushed commit" (under F4 if that lesson's evidence or title moves);
+  it says nothing of where lessons go.
 - ADR 0022, with this spec, for where lessons are kept (Design).
 - Other specs that name CLAUDE.md as where lessons, or a note the first
   sort may move, are kept: spec 0001's R12, R13 and R18, spec 0002's R3,

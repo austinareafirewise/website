@@ -79,6 +79,21 @@
     once-a-minute progress rule: whichever of the two builds merges
     first states it in CLAUDE.md, and the other points to it rather than
     stating it again (Claude, 2026-12-09; open to review).
+  - Spec 0012, in the same pull request, may place text R1 to R6 say
+    CLAUDE.md holds in `docs/this-repository.md` instead: here,
+    "CLAUDE.md" means whichever of the two files spec 0012 places that
+    text in. Under spec 0012's decision on conventional files, the
+    `.claude/state/` paths (`progress.md`, `progress-<name>.md`,
+    `watching.txt`, `progress.last`) stay in CLAUDE.md's rules, while the
+    progress script's name and path go in `docs/this-repository.md` once
+    spec 0012 is built (Claude, 2026-12-09, answering review round 1;
+    open to review).
+  - From review round 1 (Claude, 2026-12-09; open to review): a fork's
+    diff also counts files git doesn't track or ignore, with their
+    lines, since `git diff --shortstat HEAD` leaves them out; and the CI
+    row reads `gh pr checks`'s exit status as that command documents it,
+    "couldn't tell" being only an exit other than 0, 1 or 8, or output
+    it can't parse.
 
 ## Problem
 
@@ -256,8 +271,11 @@ check: how a reviewer tells it is met, and when it can be seen.
   file"), and its `State` is what spec 0004's R7 lists for that kind of
   work:
   - a fork: its diff so far (`git diff --shortstat HEAD`, `HEAD` read
-    at each pass, so staged and unstaged changes both count: files,
-    lines added and removed, or none) and the last line its state file
+    at each pass, so staged and unstaged changes both count, together
+    with the files `git status --porcelain --untracked-files=all` lists
+    as untracked, which git doesn't ignore, each counted as a file added
+    with all its lines: files, lines added and removed, or none) and the
+    last line its state file
     records that isn't blank;
   - a fresh reviewer: that it is running, its state file's lines and
     bytes and the time since it was last written, how many files its
@@ -277,7 +295,10 @@ check: how a reviewer tells it is met, and when it can be seen.
     cell;
   - CI: each check of the pull request and its result so far (`gh pr
     checks <number>`, its name and pass, fail or pending, joined with
-    "; "), or "couldn't tell" when that fails.
+    "; "). `gh pr checks` exits 0 when every check passed, 8 while any
+    is pending, and 1 when one failed, and lists the checks in each
+    case, so those three exits give the row; "couldn't tell" is any
+    other exit, or output the tick can't parse.
 
   Each row's `Work` cell names the work from its line: an agent's state
   file without `agent-` and `.md`, a command's log without `.log`, or
@@ -509,6 +530,21 @@ check: how a reviewer tells it is met, and when it can be seen.
   break and every later row be refused. Both are refused. Under R6.
   - *Check:* R6's tests of each.
 
+- **F23.** CI is still running, or a check has failed: `gh pr checks`
+  exits 8 or 1, not 0, and a tick that took any non-zero exit as a
+  failure would say "couldn't tell" for as long as CI runs. Exits 0, 1
+  and 8 give the checks' row; any other, or output it can't parse, gives
+  "couldn't tell". Under R6.
+  - *Check:* R6's tests, with `gh` replaced by a stub that prints
+    checks and exits 8 (one pending), 1 (one failed), 0 (all passed) and
+    4 (another failure).
+- **F24.** A fork's work so far is only new files: `git diff
+  --shortstat HEAD` prints nothing for files git doesn't track, and the
+  row would say none. Untracked files that git doesn't ignore are
+  counted with their lines. Under R6.
+  - *Check:* R6's tests, with a fork whose only change is a new file,
+    and one with a new file and a tracked change.
+
 ## Threat model
 
 Honest mistakes by the author (Claude) and the maintainer: a record
@@ -574,6 +610,19 @@ a session runs live, with tests beside theirs; it writes only under
   kept 30 of 60 rows without a lock and 60 of 60 with one (a folder made
   with `mkdir`; CLAUDE.md's lesson "Two writers lose rows unless they
   take a lock").
+- **`gh pr checks`'s exit status (gh 2.103.3).** It exits 8 while
+  any check is pending, 0 when all passed, and 1 when one failed, and
+  lists the checks in each case. Relied on by R6 and F23. Evidence,
+  2026-12-09: `gh pr checks --help` reads "Additional exit codes: 8:
+  Checks pending"; `gh pr checks 43` exited 0 with every check passed;
+  the exit of 1 for a failed check is not yet seen (no recent pull
+  request had one), and is to be confirmed by a run before the build
+  relies on it.
+- **`git diff --shortstat HEAD` leaves out untracked files (Apple Git
+  2.54.0).** Relied on by R6 and F24. Evidence, 2026-12-09: a run in a
+  throwaway repository: with only a new untracked file it printed
+  nothing and exited 0; after one change to a tracked file it printed
+  `1 file changed, 1 insertion(+)`.
 - **Spec 0004's R7 (implemented).** It lists what a report shows for a
   fork, a fresh reviewer and a command, and the tick's rows show the
   same for each. Relied on by R5 and R6. Evidence: R7's text, read
@@ -622,7 +671,7 @@ By the pull request that builds this spec:
   with the file unchanged (F5, F6, F8, F9, F11, F12), and the successful
   cases (F7, a row added to an empty table and to one with rows, a
   retitle, F2's `|`); the tick, run for a set number of passes with its
-  clock and wait replaced (F13, F14, F16 to F18, F20, F21); two
+  clock and wait replaced (F13, F14, F16 to F18, F20, F21, F23, F24); two
   writers at once, in separate processes (F15); a second tick (F19);
   and the name and title refusals (F22).
 - R8: each search run with lines joined, and shown to find a known
