@@ -45,6 +45,7 @@ inline beside them.
 | Reviewing a pull request, Before the first round | 2026-12-09 | When a draft spec has a builder check: spec 0008, R1 |
 | Reviewing a pull request, One round, step 4 | 2026-12-07 | The cap of five and no nits: SeniorGate's, adopted by ADR 0004, in the pull request that built spec 0001 |
 | Lessons learned (its introduction) | 2026-12-09 | Set by spec 0012, R1 and R3, and ADR 0022; the evidence kept in `docs/lessons-evidence.md`, which nothing imports, and a spec's or ADR's rule given its row: spec 0012, R1 and R8 (amendment, #45) |
+| Follow what a tool reads as far as the tool does | #24, review rounds 1, 3 and 4 (2026-12-08) | In spec 0003's build, round 1 found the decision didn't count the local actions actionlint loads; round 3, that it followed shellcheck's sources one level deep, and that it called a template-named file that wasn't text no template while the scan refused it; round 4, that it counted local actions in one folder only (#24's review log) |
 | Don't decide by parsing a language you can only guess at | #24, review rounds 2 to 4 (2026-12-08) | In #24, spec 0003's build, the decision that found what shell scripts source by matching their lines drew new gaps in rounds 2, 3 and 4; after round 4 the maintainer chose a rule keyed on the kinds of file that can't be shell (spec 0003's R3, amended in #25), built in ac57fb6 in place of the source-following code |
 | A check is code: keep it in a script, not in a document | #4, review rounds 3 to 5 (2026-10-31) | The squash-merge check, written in CLAUDE.md as shell to copy, drew findings in rounds 3, 4 and 5; the maintainer replaced it with the requirements it must meet, and the script, with tests, became a follow-up (TODO.md, T14) |
 | Test a new check on the branch as it will be pushed | #33 | The security scans read only the files git tracks (`.github/scripts/security-scan.sh` lists them with `git ls-files`); in #33, Bandit and Semgrep passed locally on 15 and 75 files, and failed in CI on 17 and 78, with seven findings in the new script and its tests |
@@ -73,6 +74,7 @@ inline beside them.
 | Read a tool's licence before running it on your code | 2026-12-08 | This repository has no licence (`docs/this-repository.md`, Writing and reviewing) |
 | Comments and docs drift from the code | This repository | Each of the four quoted claims was made, wrongly, in this repository's comments or documents |
 | A negative sample must look like the real thing | Merging #39 (2026-12-09) | The control was the merge check's (`.claude/tools/merge-check.sh`, the maintainer's local tool) negative control |
+| When correcting a claim, test every case it covers | #4 (2026-10-31) | #4 corrected which git hooks run (`docs/08-making-changes.md` §4.1 and a comment in `.githooks/commit-msg`) where testing showed the earlier text wrong (#4's description) |
 | A test that something didn't happen must also show the run worked | #24, review round 5 | Found in #24's round 5 |
 | Say in a spec when an acceptance check can only be seen after the merge | Spec 0003's R5; spec 0001's R3 | Spec 0003's R5 asks for a Markdown-only push that shows each check skipping; the spec template asks this since spec 0001's R3 |
 | Fill each round's brief from its template | #17 | Round 3's brief in #17 was copied from round 2's |
@@ -81,6 +83,7 @@ inline beside them.
 | A pipe inside backticks still splits a Markdown table's cell | #40's check of facts | Found in #40's check of facts |
 | A whole-word search finds only the form it names | #39, review round 1 | The four places counted were before this lesson added its own use of the word; found in #39's round 1 |
 | Search for the files a rule touches, and record the searches | #36, review rounds 3 and 6 | The sweep for spec 0008's rules (#36, round 3) brought spec 0001's R10 into line and missed spec 0005's R5, which says what `.github/pull_request_template.md` gives; round 6 found it |
+| A mutation must break only what its test is about | #24 (2026-12-08) | In spec 0003's build, the negative tests were checked by mutation (`.claude/state/build-0003/mutate-kinds.sh`, kept locally); a "never skips" mutation that also replaced the decision's reason made the tests that check the reason fail too, and was narrowed to the one behaviour under test |
 | A fork carries the main session's habits | The pull request after #42 (#43, 2026-12-09) | The fork committed and pushed #43's branch |
 | Two writers lose rows unless they take a lock | #42, review round 3 | Found in #42's round 3; the progress table is `.claude/state/progress.md` |
 | Report time so far as measured, as a clock reading, every time | #29, #30 | The drift into prose and the "0:30" guess were in #29 and #30 |
