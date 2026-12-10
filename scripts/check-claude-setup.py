@@ -412,11 +412,22 @@ def read_plugin(folder: Path, where: str, source: str, context: Context) -> Plug
     )
     # Hooks and MCP servers run code from anywhere in the folder.
     if plugin.hooks != "none" or plugin.mcp_servers != "none":
-        plugin.folder_hash = folder_hash(folder)
+        try:
+            plugin.folder_hash = folder_hash(folder)
+        except CantLook as error:
+            raise CantLook(f"can't hash plugin {plugin.name} ({where}): {error}") from error
     return plugin
 
 
 # ---------------------------------------------------------------- what is installed
+
+
+def user_skill_hash(key: str, found: Found) -> str:
+    """The folder hash of a skill in ~/.claude/skills, named by its key in "can't look"."""
+    try:
+        return folder_hash(found.user_skills[key])
+    except CantLook as error:
+        raise CantLook(f"can't hash ~/.claude/skills/{key}: {error}") from error
 
 
 def kind_here(path: Path, context: Context) -> str | None:
@@ -1176,7 +1187,10 @@ def files_below(folder: Path, context: Context) -> list[Path]:
         return []
     files = []
     for dirpath, _, filenames in os.walk(folder, followlinks=False, onerror=fail):
-        files += [Path(dirpath) / name for name in filenames if (Path(dirpath) / name).is_file()]
+        # kind_here, not Path.is_file(), which reads a file in a folder that
+        # can be listed but not entered as no file, and says nothing.
+        files += [Path(dirpath) / name for name in filenames
+                  if kind_here(Path(dirpath) / name, context) == "file"]
     return files
 
 
@@ -1300,7 +1314,7 @@ def compare(found: Found, recorded: dict[str, list[list[str]]], differences: lis
     for name in sorted(set(found.user_skills) - listed_user):
         differences.append(f"skill in ~/.claude/skills not recorded: {name}")
     for row in table("user-skills"):
-        if row and row[0] in found.user_skills and folder_hash(found.user_skills[row[0]]) != row[-1]:
+        if row and row[0] in found.user_skills and user_skill_hash(row[0], found) != row[-1]:
             differences.append(f"skill in ~/.claude/skills changed: {row[0]}")
     for name in sorted(listed_user - set(found.user_skills)):
         differences.append(f"skill in ~/.claude/skills recorded but not there: {name}")
@@ -1414,7 +1428,7 @@ def listing(found: Found) -> list[str]:
             for where, folder, stamp in places:
                 out.append(table_row([name, where, stamp, item_hash(folder)]))
     out.append("user-skills:")
-    out += [table_row([name, folder_hash(path)]) for name, path in sorted(found.user_skills.items())]
+    out += [table_row([name, user_skill_hash(name, found)]) for name in sorted(found.user_skills)]
     out.append("versions:")
     out += [table_row([program, version]) for program, version in sorted(found.versions.items())]
     out.append("builtin-plugins:")

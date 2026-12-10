@@ -894,6 +894,25 @@ class CheckClaudeSetupTest(unittest.TestCase):
                     status, output = self.run_check()
                     self.assertEqual(status, 2, output)
                     self.assertNotIn(str(self.f.root), output)
+                    # Named by what it is and where, never only by its
+                    # folder's name (plugin_<id>, or a name two places share).
+                    self.assertIn({
+                        "used skill": "anthropic-skills:pdf (desktop app)",
+                        "plugin with hooks": "plugin hooked (desktop app)",
+                        "skill in ~/.claude/skills": "~/.claude/skills/mine",
+                    }[label], output)
+
+    def test_copies_file_in_a_folder_that_cant_be_entered(self) -> None:
+        # Path.is_file() reads a file in a folder that can be listed but not
+        # entered as no file: an unrecorded copy went unseen and passed.
+        folder = self.f.checkout / ".claude" / "skills" / "newskill"
+        write(folder / "SKILL.md", "new\n")
+        folder.chmod(0o444)
+        self.locked.append(folder)
+        status, output = self.run_check()
+        self.assertEqual(status, 2, output)
+        self.assertIn(".claude/skills/newskill", output)
+        self.assertNotIn(str(self.f.root), output)
 
     def test_copies_folder_that_cant_be_listed(self) -> None:
         # rglob() skipped it without a word: its files read as missing.
