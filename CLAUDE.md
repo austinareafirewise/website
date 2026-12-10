@@ -1157,6 +1157,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   (uv 0.13.13, 2026-12-08), while a compile into an empty path at the
   first gave a different file. Record each move's cutoff when it is
   made; the file can't be made to tell it later.
+- `uv pip compile` writes the input file's path, as given, into the
+  `# via -r …` line: compiled from another folder as `semgrep.in`, the
+  output differed from the committed `semgrep.txt` in that one line
+  (`# via -r .github/scan/requirements/semgrep.in`; uv 0.13.13,
+  2026-12-09; found in #41's check of facts). A byte-for-byte check that
+  a file is reproducible runs from the repository root, with the path the
+  script uses.
 - `uv pip compile --upgrade-package <name>` exits 0, and changes
   nothing, when `<name>` isn't a package in the resolution (uv 0.13.13,
   tried 2026-12-09 on a copy of `bandit.txt`). A script that asks for a
@@ -1370,6 +1377,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - A failure inside `<(...)` is never seen: the loop reading from it just
   gets less input, and nothing reports the exit status. Write the output
   to a file as a checked command first, then read the file.
+- A glob can expand to a name that starts with `-`, which a command
+  then reads as options: Claude Code's transcript folders under
+  `~/.claude/projects/` are named `-Users-…`, and `ls -d *website` exited
+  1 with "unrecognized option" (macOS `/bin/ls`, 2026-12-09; found in
+  #42's builder check), so a count taken inside `$(…)` read nothing.
+  Write `--` before the names (`ls -d -- *website` exited 0), or `./*`,
+  and check the exit status.
 - `set -e` doesn't catch a failure inside `for x in $(cmd)`.
 - `set -e` is off inside `$(...)`, so a function that checks something
   carries on past a failed check when called as `x=$(check ...)`. Call it
@@ -1451,6 +1465,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   --allow-escape-sequences" and prints no log (gh 2.103.3, 2026-12-09,
   every job of a **Security scan** run; found in #41's round 2). A count
   taken from its output reads nothing: check its exit status.
+- `gh pr diff <n>` takes no path filter: `gh pr diff 42 -- docs` exits
+  1 with "accepts at most 1 arg(s), received 2" and prints nothing to
+  standard output, so piped into `wc -l` it reads as an empty diff (gh
+  2.103.3, 2026-12-09; found in #42's round 5). Use `git diff
+  main...HEAD -- <paths>`, and check the exit status.
 - `gh` finds its repository from the git checkout it runs in. Run outside
   one (from a scratch folder, say), `gh run view <id> --log` exits 1 with
   "failed to determine base repo" and prints no log, so a count taken
@@ -1491,10 +1510,27 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   updaters do nothing like it, and if it can't read npm's version it
   drops the limit with only a log line. A security update passes
   `--min-release-age=0` on purpose, so that no wait blocks a fix, and
-  that overrides a `.npmrc` setting too (`npm_lockfile_updater.rb` at
+  that overrides a `.npmrc` setting too, but only when it can read
+  npm's version: that check comes first, so when it can't, a security
+  update passes no flag and `.npmrc`'s wait applies to the fix (`npm_lockfile_updater.rb` at
   b36cac44ec, read as source, not run; the security updates found in
   #41's round 1; whether GitHub's hosted
   Dependabot runs that commit isn't shown).
+- npm's `min-release-age` counts back from now, to the second, not from
+  a day boundary: at 01:27:11 UTC on 2026-12-10, `npm update` with
+  `min-release-age=7` refused a release "with a date before 12/2/2026,
+  7:27:11 PM", which is local time with no zone, for 2026-12-03T01:27:11Z
+  (npm 11.20.0; found in #42's builder check). Our scanners' seven-day
+  cutoff starts at 00:00 UTC, so the two waits can differ by up to a day.
+- With `min-release-age`, npm swaps a too-young release for an older one
+  without saying so: `npm install typescript@next` exited 0, printed only
+  "added 2 packages", and wrote `^7.0.2` to `package.json`, where without
+  the setting it took 7.2.0-dev.20261209.1 (npm 11.20.0, 2026-12-10). Read
+  `package.json`, the lock file or `npm ls` for the version chosen.
+- `npm ci` ignores `min-release-age`: it installed a locked release under
+  seven days old with the setting in place (exit 0), while `npm update`
+  refused the same release with ETARGET (exit 1; npm 11.20.0,
+  2026-12-10).
 - Repository visibility, rulesets and merge settings are settings, not
   files: say exactly what to set, and who has to set it.
 - Dependabot raises an alert on each manifest that names a package:
@@ -1676,6 +1712,18 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   CLAUDE.md under it and moved the checkout's head past that commit. Hold
   a commit until the round ends, as [Dividing the work](#dividing-the-work)
   says.
+- **Time running work from when it started, not from its state file.**
+  A reviewer rewrote its state file about 2:35 into a round (#42's round
+  3, 2026-12-09), and both watchers, which timed it from the file's
+  creation (`stat -f %B`), reported 0:13. Record each agent's start when
+  it is launched, and time it from that.
+- **Two writers lose rows unless they take a lock.** A script that reads
+  the progress table, writes a temporary file and renames it over the
+  table kept 30 of 60 rows when two copies ran at once, 30 times
+  (2026-12-09; found in #42's round 3): a rename protects against a
+  crash part-way, not against a second writer, and the copies shared one
+  temporary name. Holding a lock across the read, write and rename (a
+  directory made with `mkdir`, which is atomic) kept 60 of 60.
 - **Wait on what a command actually writes.** A background wait for a
   line its script never printed (an `EXIT` line, when the script ended
   on another) waited for ever, and showed as a task still running. Key a
@@ -1784,6 +1832,14 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   several unrelated definitions, so a search for `function X(` can land
   on the wrong one. Take
   a function's meaning from the text at its call site.
+- **Search minified code for what tells a thing apart, not for one
+  order of its keys.** A search of Claude Code 2.1.337's strings for
+  `type:"prompt",name:"` found three of its own prompt commands (`init`,
+  `insights`, `team-onboarding`) and missed `statusline`, whose
+  definition lists `description` before `name` (2026-12-09; found in
+  #42's round 3, which also reported prompt commands whose name comes
+  from a variable). Search for the field that marks the kind of thing
+  (`type:"prompt"`), and read each match.
 - **A plugin's skill can share its plain name with one of Claude Code's
   own commands.** On 2026-12-09 the installed `ghost-writer` plugin held
   skills named `status`, `resume` and `review`, and `/status` and

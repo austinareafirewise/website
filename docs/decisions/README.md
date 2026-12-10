@@ -30,3 +30,4 @@ an accepted one is never rewritten, only superseded. A new ADR starts from
 | [0018](ADR-0018-keep-scanners-own-dependency-pins.md) | Keep each scanner's own dependency pins, and dismiss with a recorded reason the alerts our scans don't reach | accepted |
 | [0019](ADR-0019-check-specs-as-their-builder.md) | Check each draft spec once, as its builder would, before its first review round | accepted |
 | [0020](ADR-0020-fork-pull-requests-brought-in-by-a-maintainer.md) | A maintainer brings a fork's pull request into the repository, where every check runs | accepted |
+| [0021](ADR-0021-take-on-related-items-even-if-split-out.md) | Take on every related TODO.md item a pull request can, even one that may have to be split back out | accepted |

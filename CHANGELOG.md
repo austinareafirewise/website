@@ -8,6 +8,31 @@ Work from before this file started is in the git history.
 
 ## 2026-12-09
 
+- **Amend specs 0002, 0005 and 0006, and add ADR 0021**
+  ([#42](https://github.com/austinareafirewise/website/pull/42)).
+  A pull request of specs and ADRs. Spec 0006: `scanner-pins.py move
+  <pin>` with no version named refuses to move to a release older than
+  the pin, and the report says what to do instead (to wait, or to name a
+  version); a pin whose release has vanished from its source is still
+  judged by its parsed version; and `.github/a11y/.npmrc` is to set
+  `min-release-age=7`, with what Dependabot's security updates do about
+  it (T142, T133). Spec 0002: a typed skill or command since removed is
+  reported as recorded but no longer installed, and cleared by listing
+  it as removed in a new table; one of Claude Code's own commands is told
+  from a plugin skill of the same name by the shape of its transcript
+  entry, its own prompt commands being a known limit (T146, T151); and
+  its wording on a folder holding a `SKILL.md`, which stops the loader
+  only in that folder, is corrected (T148). A pull request takes on every related TODO.md item it can, even one
+  that may have to be split back out, and says what became of each
+  (spec 0005's R1 and ADR 0021, adding to ADR 0008); spec 0005's R1 also
+  has a correction, a TODO.md-only pull request and a Dependabot update
+  take on none (T155). Spec 0011 (records in tables,
+  T147) was drafted here and moved, after review round 3, to a pull
+  request of its own with the spec T158 asks for. Specs 0005 and 0006 are
+  *approved* again, and spec 0002 stays *approved*, until their
+  amendments are built, and ADR
+  0021 is *accepted*. Closes T148.
+
 - **Move Semgrep to 1.188.0 with every dependency refreshed**
   ([#41](https://github.com/austinareafirewise/website/pull/41)).
   Semgrep's pin moved from 1.182.1 to 1.188.0 with
