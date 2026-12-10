@@ -213,7 +213,23 @@
     a story ends and in what a section's row reaches, and a rule that
     asks no judgment has no edge to find; CLAUDE.md's lesson "Point to
     a rule where it is set; don't restate it" prefers the simpler rule,
-    even at the cost of detail.
+    even at the cost of detail. Which bullets owe a row, that a row's
+    evidence names the pull request found with `git log -S`, and a
+    heading's row covering a lesson were superseded on 2026-12-10 by
+    the decision after #46's review round 3; the rest stands.
+  - **Amendment, after #46's review round 3 (the maintainer,
+    2026-12-10):** the lessons that owe a row are the bullets under the
+    `###` subsections of CLAUDE.md's "Lessons learned", each with a row
+    of its own (its sub-bullets with it); the bullets of its
+    introduction are rules. A row's evidence says where the lesson came
+    from as far as the records show (a pull request, a commit, a review
+    or a date), none of them required; `git log -S` is one way to look,
+    not a required one. A row keyed to a heading, alone or with "(its
+    first paragraph)" or "(its introduction)", covers rules, and never
+    stands in for a lesson's own row (R1, R6, R8, F17). Why: that
+    round found the `git log -S` method unreliable, since it finds nothing for
+    a phrase a line break splits, and requiring a pull request left a
+    row written before its pull request exists with nothing to name.
   - From the builder check (Claude, 2026-12-09; open to review): both
     files count as "this file" for every rule that puts CLAUDE.md first,
     and where they disagree CLAUDE.md wins until the review settles it
@@ -433,11 +449,13 @@ in every session though no session needs it to act.
   date that show it; its evidence that names this repository (a pull
   request, a review round, a path other than the conventional ones, a
   TODO.md, spec or ADR number) moves to the table. Every lesson under
-  CLAUDE.md's "Lessons learned" (a bullet, its sub-bullets with it) has
-  a row, whose evidence names at least the pull request that added it,
-  found with `git log -S` on CLAUDE.md, and what that pull request's
-  records add; a story a lesson tells stays in CLAUDE.md beside its
-  row (amendment, 2026-12-10, after its review round 2).
+  the `###` subsections of CLAUDE.md's "Lessons learned" (a bullet, its
+  sub-bullets with it; the introduction's bullets are rules) has a row
+  of its own, whose evidence says where the lesson came from as far as
+  the records show: a pull request, a commit, a review or a date, none
+  of them required. A row written before its pull request has a number
+  gives what it has. A story a lesson tells stays in CLAUDE.md beside
+  its row (amendment, 2026-12-10, after #46's review round 3).
   The table is "Where each lesson was found" in the evidence file
   (R8), with the columns `Lesson` (the lesson's bold title, or its
   first words where it has none), `Found` and `Evidence`. Rows are owed
@@ -457,8 +475,8 @@ in every session though no session needs it to act.
   bold title, covers it, whichever spec or ADR that row names
   (amendment, 2026-12-10). A row keyed to a heading, `##` or `###`,
   alone or with "(its first paragraph)" or "(its introduction)",
-  covers every rule under that heading, its subsections included; a
-  key of several titles joined by ";" covers each title it names; and
+  covers every rule under that heading, its subsections included, and
+  never stands in for a lesson's own row; a key of several titles joined by ";" covers each title it names; and
   a key "<section>, <subsection>, <title or first words>" or
   "<section>, <subsection>, step N" covers that one.
   - *Check:* CLAUDE.md, as the build leaves it, says this test where it
@@ -634,8 +652,8 @@ in every session though no session needs it to act.
   passed); items in the wrong file by R1's test, or under the wrong
   heading; items said twice; lasting rules held only in memory; rows of
   the evidence file whose key matches no lesson or rule in CLAUDE.md,
-  CLAUDE.md's lessons with no row (every bullet under "Lessons
-  learned" owes one, R1), its rules outside them whose evidence names
+  CLAUDE.md's lessons with no row of their own (every lesson under
+  the `###` subsections of "Lessons learned" owes one, R1), its rules outside them whose evidence names
   this repository with no row, and the rules approved or implemented
   specs and accepted ADRs set in CLAUDE.md with no row that covers
   them (R1)
@@ -690,9 +708,10 @@ in every session though no session needs it to act.
   - *Check:* the brief exists with every point above, including what
     of memory is recorded and what stays local, a Dependabot pin move,
     a tool's own line, a missing or empty memory folder, the comparison
-    of rows with lessons both ways (every lesson under "Lessons
-    learned" owing a row, and a heading's or bold title's row counted
-    for the rules it covers, R1), telling a row
+    of rows with lessons both ways (every lesson under the `###`
+    subsections of "Lessons learned" owing a row of its own, and a
+    heading's or bold title's row counted only for the rules it covers,
+    R1), telling a row
     whose lesson has moved
     into `docs/this-repository.md` apart from one matching nothing, and
     of the rules approved or implemented specs and accepted ADRs set
@@ -767,7 +786,7 @@ in every session though no session needs it to act.
   sets adds that rule's row, naming the spec or ADR, in the same
   pull request, unless a row for a heading or bold title it sits under
   covers it (R1). A lesson commit that records a lesson under "Lessons
-  learned" adds its row (R1). Rows are owed only for CLAUDE.md's general lessons and rules
+  learned" adds its own row (R1). Rows are owed only for CLAUDE.md's general lessons and rules
   (R1). The build moves every row the old table held, and may rewrite a
   key that matches nothing, and text that calls the repository's file
   "this file", keeping each row's evidence. Every place in CLAUDE.md
@@ -783,8 +802,9 @@ in every session though no session needs it to act.
     search finds only CLAUDE.md's import line, so no `@` path names the
     evidence file; every row the old table held is in it, and each row's
     key matches a lesson or rule in CLAUDE.md, in one of the forms
-    above; every bullet under CLAUDE.md's "Lessons learned" (its
-    sub-bullets with it) has a row, by a script comparing the bullets
+    above; every bullet under the `###` subsections of CLAUDE.md's
+    "Lessons learned" (its sub-bullets with it) has a row of its own, a
+    heading's row not counting, by a script comparing the bullets
     with the rows' keys, its output in the build's description;
     CLAUDE.md's rule on
     lesson commits names the file, and so does its rule on a pull
@@ -933,9 +953,9 @@ in every session though no session needs it to act.
 
 - **F17. A lesson is recorded without a row** (amendment, 2026-12-10):
   a session records a lesson under "Lessons learned" and adds no row,
-  and where it came from is left to `git log -S`. Every such lesson
-  owes one (R1, R8); where no record holds more than which pull request
-  added it, the row says only that. Under R1, R6 and R8.
+  or counts its heading's row as one. Every such lesson owes a row of
+  its own, saying where it came from as far as the records show (R1,
+  R8). Under R1, R6 and R8.
   - *Check:* R8's check of every bullet against the rows; the brief
     asks the review to count lessons with no row.
 
@@ -944,8 +964,9 @@ in every session though no session needs it to act.
   names the spec that set the section, not the later one that set this
   rule, so a reader tracing the rule from the row alone lands on the
   wrong spec. Accepted: the row still sends the reader to where the
-  section's rules were first set, and `git log -S` on the rule's text
-  names the pull request, and so the spec, that added it; R6 reports a
+  section's rules were first set, and CLAUDE.md's history (`git log
+  -S` on a phrase within one line of the rule, say) shows the pull
+  request, and so the spec, that added it; R6 reports a
   rule only when no row covers it (R1). Under R1, R6 and R8.
   - *Check:* none beyond R6's; the decision accepts this.
 
@@ -1052,15 +1073,6 @@ use one.
   the files with a limit. Evidence: the warning, in the maintainer's
   session on #44's branch, 2026-12-09, and the binary's strings, read
   2026-12-10 in #44.
-- **Where a lesson came from can be found.** `git log -S` on CLAUDE.md
-  names the commit, and so the pull request, that added a lesson; that
-  pull request's description, its CHANGELOG.md entry and the lessons
-  recorded with it hold more, where any record does. R1 and F17 rely on
-  this. Evidence: round 3's fix in #44, 2026-12-10, which found the
-  adding pull request for each of nineteen lessons, five of them with
-  nothing more; one of the nineteen, "Requiring the GNU tools is always
-  an option", was then thought to owe no row, and since the decision
-  after review round 2 every lesson owes one.
 
 *Added by the amendment, 2026-12-09:*
 
@@ -1174,7 +1186,8 @@ use one.
   its row, and its Lessons introduction, where it says what evidence
   names this repository (R1, R8); `docs/reviewing/lessons-review.md`,
   for what the review counts (R6); and the evidence file, for a row for
-  every lesson under "Lessons learned" (R1, R8).
+  every lesson under the `###` subsections of "Lessons learned" (R1,
+  R8).
 - TODO.md (T158 closed by the build; T162 reworded to what is left of
   it, shortening lessons) and CHANGELOG.md, as every build
   does.
@@ -1202,8 +1215,9 @@ use one.
 - F4: the anchor search, the search for moved sections named in
   quotes, and the links in both files.
 - R8 (amendment): `git ls-files --error-unmatch` on the evidence file;
-  a script comparing every bullet under "Lessons learned" with the
-  rows' keys, its output listed (amendment, 2026-12-10);
+  a script comparing every bullet under the `###` subsections of
+  "Lessons learned" with the rows' keys, a heading's row not counting
+  for a lesson, its output listed (amendment, 2026-12-10);
   F2's search; a script comparing each row's key with the lessons' bold
   titles and the rules' sections in CLAUDE.md, and the rows with
   the old table's; the search for every place that says where lesson
