@@ -1415,6 +1415,15 @@ trigger.
   `os.stat` or `os.lstat` and the exception's type: `FileNotFoundError`
   or `NotADirectoryError` is "not there", any other `OSError` is
   "couldn't look".
+- **`os.walk` skips a folder it can't list, and says nothing.** Without
+  an `onerror`, Python 3.15.2's `os.walk` left a subfolder at mode 000
+  out of what it listed, and for a top folder at mode 000 listed nothing
+  at all, with no error either way (2026-12-10); a hash of a folder's
+  files then came out as the hash of an empty folder. Pass an `onerror`
+  that raises, and test an unreadable folder at the top and below it.
+  `pathlib`'s `rglob` does the same: it yields a subfolder at mode 000
+  as an entry and nothing inside it, with no error (3.15.2,
+  2026-12-10), so a listing built on it needs the same check.
 
 ### GitHub and GitHub Actions
 
@@ -1992,6 +2001,31 @@ trigger.
   passed. Read the layout that is on disk before a check relies on
   one, and expect these folders to appear the first time such a Claude
   Code runs.
+- **Claude Code's synced manifests give each entry a date.** In the
+  account folders a Claude Code installed apart from the desktop app
+  syncs into (2.1.341, 2026-12-10), the skills folder's `manifest.json`
+  gives each skill an `updatedAt` (with `skillId`, `name`, `source`,
+  and `isOwn` for the account's own), and the plugins folder's gives
+  each plugin an `updatedAt` and a `version`. The dates matched those
+  the desktop app's manifests give the same skills. An entry in the
+  plugins folder's manifest is named by the plugin's folder, not by the
+  name in its `plugin.json`, and seven of the twelve folders were named
+  by an id, so matching entries to plugins by their names finds none of
+  those. Read the manifest before saying a synced copy has no date, and
+  match its entries by folder.
+- **A skill's folder isn't all its use reads.** A script a skill
+  bundles can read files elsewhere in its plugin: superpowers'
+  `brainstorming/scripts/server.cjs` reads the plugin's own
+  `package.json` and `.codex-plugin/plugin.json` through
+  `path.join(__dirname, '../../..')` (read 2026-12-10). Two copies whose
+  skill folders hash the same can still differ in what they read, so a
+  comparison that hashes the skill's folder alone says so.
+- **A skill the account uploaded is synced twice.** The same Claude Code
+  synced each of the three skills the account had uploaded both as a
+  plugin of its own (`<name>:<name>`) and as a skill in the skills
+  folder, marked `isOwn` with `source` `plugin`, with identical files
+  (2026-12-10). A check that names synced skills by one rule sees one
+  skill under two names.
 - **Claude Code warns when its instruction files are too long, and
   counts imports.** At start-up, Claude Code 2.1.337 measures CLAUDE.md
   and every file it loads with it, imports included, in characters (the
