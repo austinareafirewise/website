@@ -6,6 +6,34 @@ history records), naming any [TODO.md](TODO.md) items it closed. How this file
 is kept is in [CLAUDE.md](CLAUDE.md#tracking-work-todomd-and-changelogmd).
 Work from before this file started is in the git history.
 
+## 2026-12-10
+
+- **Amend spec 0012: lesson evidence in a file no session loads**
+  ([#45](https://github.com/austinareafirewise/website/pull/45)).
+  A pull request of specs and ADRs. Spec 0012's evidence table, which
+  its build put in `docs/this-repository.md`, moves to
+  `docs/lessons-evidence.md`, which nothing imports, so no session pays
+  for text it needs only when a lesson is checked (goal G6, R8): every
+  CLAUDE.md lesson or rule whose evidence names this repository has a
+  row there, including rules approved or implemented specs and accepted
+  ADRs set; rows are added, changed, moved or removed in the commit that
+  changes their lesson, a commit touching only the evidence file being
+  a lesson commit too (R3); a lesson moved into
+  `docs/this-repository.md` takes its evidence inline; the review
+  compares rows and lessons both ways (R6); and a session on the
+  build's branch shows, in one `/memory` listing, CLAUDE.md and
+  `docs/this-repository.md` loaded and the evidence file not (R8).
+  Measuring the instruction files against Claude Code's limits, drafted
+  into the amendment, was taken out after review round 8 into T164.
+  Specs 0001 and 0011 point to the change. The setup record is brought
+  up to date (Claude Code 2.1.341, the desktop app 18.57950.2, the
+  built-in browser's new hash, six built-in plugins). Adds T163, the
+  setup check's Versions table, and T164. Lessons on stopping a watcher
+  when its work ends, a watcher that dies unseen, `strings` failing on
+  a newer Claude Code binary, settings that stop Claude Code loading
+  CLAUDE.md, and the desktop app moving a running session to another
+  Claude Code version.
+
 ## 2026-12-09
 
 - **Specs 0011 and 0012 and ADR 0022: records in tables, and general
