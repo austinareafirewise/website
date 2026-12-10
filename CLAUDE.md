@@ -2004,8 +2004,19 @@ trigger.
   gives each skill an `updatedAt` (with `skillId`, `name`, `source`,
   and `isOwn` for the account's own), and the plugins folder's gives
   each plugin an `updatedAt` and a `version`. The dates matched those
-  the desktop app's manifests give the same skills. Read the manifest
-  before saying a synced copy has no date.
+  the desktop app's manifests give the same skills. An entry in the
+  plugins folder's manifest is named by the plugin's folder, not by the
+  name in its `plugin.json`, and seven of the twelve folders were named
+  by an id, so matching entries to plugins by their names finds none of
+  those. Read the manifest before saying a synced copy has no date, and
+  match its entries by folder.
+- **A skill's folder isn't all its use reads.** A script a skill
+  bundles can read files elsewhere in its plugin: superpowers'
+  `brainstorming/scripts/server.cjs` reads the plugin's own
+  `package.json` and `.codex-plugin/plugin.json` through
+  `path.join(__dirname, '../../..')` (read 2026-12-10). Two copies whose
+  skill folders hash the same can still differ in what they read, so a
+  comparison that hashes the skill's folder alone says so.
 - **A skill the account uploaded is synced twice.** The same Claude Code
   synced each of the three skills the account had uploaded both as a
   plugin of its own (`<name>:<name>`) and as a skill in the skills
