@@ -1193,7 +1193,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   seconds, and `perl` with the same pattern 0.01 (BSD grep 2.6.0,
   2026-12-09); over the strings of Claude Code's binary, whose minified
   code sits on lines that long, it ran past two minutes (found in #40's
-  round 1). Search such text with `perl` or Python offsets.
+  round 1). Search such text with Python offsets (`str.find` and
+  slicing); `perl` handles a bounded repeat quickly, but a lookahead with
+  a variable-width part before it (`(.{0,2500})(?=…)`) over the 100 MB of
+  that binary's strings ran past two minutes, where Python took seconds
+  (found in #40's check of facts).
 - **`unittest` runs `addCleanup` functions after `tearDown`.** A cleanup
   that gives a locked folder its mode back ran after `tearDown` had
   removed the temporary folder, and failed with `FileNotFoundError`
@@ -1603,6 +1607,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   can hide inside another's, too: `git grep -i ruff` matches
   "trufflehog", so a search for a tool that "found" it proves nothing
   until it matches whole words (`-w`).
+- **A pipe inside backticks still splits a Markdown table's cell.**
+  GitHub's tables split a row at every `|` not escaped as `\|`, inside
+  code spans too, so a TODO.md row whose text held `` `str | None` ``
+  read as one column more than the table has, and a parser splitting
+  rows on ` | ` broke on it the same way (found in #40's check of facts).
+  Write `\|` inside a table cell.
 - **A whole-word search finds only the form it names.** `git grep -i -w
   nit` exits 1 with no output on CLAUDE.md, as if the word were absent,
   while `git grep -i -w -E 'nits?'` found the four places the review
