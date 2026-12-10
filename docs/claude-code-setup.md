@@ -38,7 +38,8 @@ copies with their records. **Exit 0** means it looked at everything and found
 no difference. **Exit 1** lists each difference; handle each by its kind:
 
 - **A plugin installed, removed or changed; a used skill changed, no longer installed, or with no folder
-  hash recorded; a skill in `~/.claude/skills/` added, changed or removed;
+  hash recorded; a used skill's identical copy found where the record has
+  no row, or a row for a place where it isn't found; a skill in `~/.claude/skills/` added, changed or removed;
   a command added, changed or removed; a command place recorded as absent
   that is there, recorded as present that is gone, not recorded at all, or
   recorded but no longer read; a version changed; a built-in plugin not
@@ -63,15 +64,27 @@ no difference. **Exit 1** lists each difference; handle each by its kind:
   if it is one of those, or to [the bundled skills](#bundled-skills) if it
   is a skill that comes with Claude Code, in the carry-over; `--list`
   prints each such name.
-- **A used skill found in more than one place**, such as the desktop
-  app's `anthropic-skills:pdf` and a copy a signed-in terminal session
-  downloaded into `~/.claude/skills/synced/`, **a skill synced into more
-  than one account folder** under `~/.claude/skills/synced/`, or both
-  straight under it and in an account folder, **or a
-  plugin installed more than once in one place** (`--list` shows a row for
-  each install). Which
+- **A used skill found in more than one place whose copies differ**, such
+  as the desktop app's `anthropic-skills:pdf` and an older copy a signed-in
+  terminal session downloaded into `~/.claude/skills/synced/`, **a skill
+  synced into more than one account folder** under
+  `~/.claude/skills/synced/`, or both straight under it and in an account
+  folder, **or a plugin installed more than once in one place** (`--list`
+  shows a row for each install), each of these identical or not. Which
   one a session loaded can't be told, so updating this document doesn't
-  clear it: the check reports it until only one is left. The session tells
+  clear it: the check reports it until only one is left, or, for a used
+  skill in more than one place, until its copies are identical again and
+  their rows recorded. A used skill whose copies in different places are
+  all identical counts as one, since which one a session loaded makes no
+  difference to what it read: it needs a row for each place, as `--list`
+  prints them. Until 2026-12-10 a used skill found in more than one place
+  was a difference whether or not its copies were identical (spec 0002,
+  R5). Two qualified names stay two skills, whatever their files hold: a
+  skill uploaded to the account, which a terminal Claude Code syncs both
+  as a plugin of its own (`<name>:<name>`) and as
+  `anthropic-skills:<name>`, is two, and a typed plain name matching both
+  is a difference no known step clears, since Claude Code syncs both
+  copies (spec 0002, F28). The session tells
   the maintainer, who decides which copy stays and removes the other from
   their own computer. The same goes for **two commands with one name**, in
   one place or in two, and **a typed name that matches more than one
@@ -88,7 +101,11 @@ no difference. **Exit 1** lists each difference; handle each by its kind:
 **Exit 2** means the script couldn't look, and says why (a plugin place
 empty or holding more than one account's folders, an entry in a `synced/`
 folder it can't place, a file it can't read or
-parse, a record file missing or listing a file twice, a version it can't
+parse, a manifest not in the shape it reads (not an object, its list of
+entries missing or not a list, an entry not an object, or two entries
+with one name or id), a folder it can't list where it looks for skills,
+commands or copies or in a folder it hashes (until 2026-12-10 such a
+folder was skipped without a word), a record file missing or listing a file twice, a version it can't
 read, no transcript entry naming Claude Code's version and a time, or the
 newest naming two, a commands folder or settings file it can't look at or read, no transcripts or
 none in a format it recognises, not macOS, or the script itself failing, when it names only the kind of error).
@@ -130,7 +147,12 @@ What the script reads, and what it can't see:
   and a skill folder with no `SKILL.md`, in an account folder or
   straight under `synced/`, mean it can't look. The same plugin or skill
   in two account folders is a difference, and so is a skill found both
-  straight under `synced/` and in an account folder. On the
+  straight under `synced/` and in an account folder. A synced copy's
+  "Updated" date comes from its account folder's `manifest.json`, from
+  the entry named by the copy's folder (for a plugin's skill or command,
+  its plugin's folder, often named by an id); there is none ("none
+  given") in the documented layout, or when the manifest or the entry is
+  missing or the entry has no date. On the
   maintainer's computer, `~/.claude/plugins/synced/` holds the twelve
   plugins of the table under "Plugins installed through the Claude
   account" other than `anthropic-skills` (Where: synced), and
@@ -424,15 +446,22 @@ the hash below shows when either changes.
 
 A plugin's version needn't move when one of its skills changes, so each
 used skill's own folder is compared too; for a plugin's command, a single
-file, the SHA-256 of that file.
+file, the SHA-256 of that file. A skill found in more than one place,
+with identical copies, has a row for each place, compared with its own
+copy; a synced copy's date is its account folder's (see above). Each
+of the four used here had an identical synced copy on 2026-12-10.
 
 <!-- check: used-skills -->
 | Skill | Loads from | Updated | Folder hash |
 | --- | --- | --- | --- |
 | anthropic-skills:built-in-browser | desktop app | 2026-12-10 | 27ab65f7bab87a9f4c4d2ec2ef2eb6db8d492b19370d69f7bf847505e8ad6fb1 |
+| anthropic-skills:built-in-browser | ~/.claude/skills/synced/built-in-browser | 2026-12-10 | 27ab65f7bab87a9f4c4d2ec2ef2eb6db8d492b19370d69f7bf847505e8ad6fb1 |
 | anthropic-skills:pdf | desktop app | 2026-12-01 | 09f741b34c59a9659bcf81282d89ea7d7ce28f75e88205e65d81c71766813e9f |
+| anthropic-skills:pdf | ~/.claude/skills/synced/pdf | 2026-12-01 | 09f741b34c59a9659bcf81282d89ea7d7ce28f75e88205e65d81c71766813e9f |
 | claude-md-management:revise-claude-md | desktop app | 2026-09-24 | d59ffd7ef2b793bdfda0efbeed6bb948cb9a455d1fe6cccb54fe4585788c68e9 |
+| claude-md-management:revise-claude-md | synced plugin | 2026-09-24 | d59ffd7ef2b793bdfda0efbeed6bb948cb9a455d1fe6cccb54fe4585788c68e9 |
 | superpowers:brainstorming | desktop app | 2026-11-12 | b161f60e88c62fa46287408859e2279ea2de6aeed579ff70c28ff23f81a3f9df |
+| superpowers:brainstorming | synced plugin | 2026-11-12 | b161f60e88c62fa46287408859e2279ea2de6aeed579ff70c28ff23f81a3f9df |
 
 ### Skills in `~/.claude/skills/`
 
