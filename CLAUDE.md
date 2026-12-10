@@ -1465,6 +1465,14 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   --allow-escape-sequences" and prints no log (gh 2.103.3, 2026-12-09,
   every job of a **Security scan** run; found in #41's round 2). A count
   taken from its output reads nothing: check its exit status.
+- `gh pr checks` exits 1 for two different outcomes: a check that
+  failed, after it has listed the checks, and its own failure before
+  listing any ("no checks reported on the '<branch>' branch", or an API
+  error), with nothing on standard output. Its help names only exit 8,
+  for a check still pending (gh 2.103.3's `pkg/cmd/pr/checks/checks.go`
+  and `internal/ghcmd/cmd.go`, read as source, not run; found in #43's
+  round 2). In its output to a pipe, a cancelled check reads `fail`.
+  Tell the two apart by what it printed, not by the exit status alone.
 - `gh pr diff <n>` takes no path filter: `gh pr diff 42 -- docs` exits
   1 with "accepts at most 1 arg(s), received 2" and prints nothing to
   standard output, so piped into `wc -l` it reads as an empty diff (gh
