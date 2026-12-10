@@ -57,7 +57,8 @@
     row the review finds out of step is fixed by a lesson-kind commit
     touching only the evidence file, in the pull request the review runs
     in (R6). The amendment's build runs only the review's new checks, the
-    rows both ways and the size, from the amended brief, by a fresh
+    rows both ways, the rules specs and ADRs set with no row, and the
+    size, from the amended brief, by a fresh
     subagent, and the "last reviewed" line gains their counts (R6). A
     commit that isn't a lesson commit but renames, rewrites the title of
     or removes a rule or lesson with a row changes the row in the same
@@ -368,7 +369,9 @@ in every session though no session needs it to act.
   evidence file (R8); the commit that records it says which file and
   why, in a line; and one can later be moved from one file to the
   other, in a commit that touches only those two files, and the
-  evidence file where a row's key changes, and says why.
+  evidence file where the move adds, changes or removes a row (R8), and
+  says why. A lesson moved into `docs/this-repository.md` takes its
+  evidence inline, and its row is removed.
   Everything CLAUDE.md now says of a lesson commit applies to a commit
   touching either file or both, and the evidence file with them: it changes nothing else, it is outside
   a review's scope but its claims are checked in the next round or the
@@ -487,8 +490,8 @@ in every session though no session needs it to act.
   on, a closed TODO.md ID used as current, a dated "until" that has
   passed); items in the wrong file by R1's test, or under the wrong
   heading; items said twice; lasting rules held only in memory; rows of
-  the evidence file whose key matches no lesson or rule in the two
-  files, CLAUDE.md's lessons and rules whose evidence names this
+  the evidence file whose key matches no lesson or rule in CLAUDE.md,
+  CLAUDE.md's lessons and rules whose evidence names this
   repository with no row, and the rules approved specs and accepted
   ADRs set in CLAUDE.md with no row of the spec or ADR that sets them
   (F12); and the combined size, counted in
@@ -540,7 +543,8 @@ in every session though no session needs it to act.
   together; either in the pull request the review runs in, or as a
   move is when that can't be; every other
   finding becomes a TODO.md item. The run's date and counts, among them
-  the rows with no lesson, the lessons with no row and the size, go in
+  the rows with no lesson, the lessons with no row, the rules specs and
+  ADRs set with no row, and the size, go in
   `docs/this-repository.md`'s
   "last reviewed" line (a tool's review, in its own line), in a commit
   of the pull request the review runs in that changes only that line
@@ -560,7 +564,8 @@ in every session though no session needs it to act.
     the first review is run in the pull request that builds this spec,
     after the first sort, its counts recorded in the "last reviewed"
     line; where that review ran before the amendment, the amendment's
-    build runs only the new checks (the rows both ways, and the size)
+    build runs only the new checks (the rows both ways, the rules specs
+    and ADRs set with no row, and the size)
     from the amended brief, by a fresh subagent, and adds their counts
     to the line. Seen in the repository as the pull request leaves it;
     each later review is seen in its own pull request.
@@ -628,7 +633,7 @@ in every session though no session needs it to act.
   - *Check:* the file is tracked (`git ls-files --error-unmatch`); F2's
     search finds only CLAUDE.md's import line, so no `@` path names the
     evidence file; every row the old table held is in it, and each row's
-    key matches a lesson or rule in the two files; CLAUDE.md's rule on
+    key matches a lesson or rule in CLAUDE.md; CLAUDE.md's rule on
     lesson commits names the file, and so does its rule on a pull
     request that adds a rule a spec or ADR sets; `git grep -n -i -E
     "evidence|where each lesson|was found"` on CLAUDE.md and
@@ -948,7 +953,8 @@ use one.
   evidence since the amendment, and its opening and its pointer under
   its lessons naming the evidence file (R8).
 - `docs/lessons-evidence.md`, new, with the table "Where each lesson was
-  found" (R8).
+  found" (R8), and `docs/README.md`, the index of the guides, which
+  gains a row for it.
 - `docs/reviewing/lessons-review.md`, new (R6), and
   `docs/reviewing/README.md`, which lists the briefs.
 - `docs/reviewing/code-review.md`, `spec-review.md`, `adr-review.md`,
@@ -1005,7 +1011,7 @@ use one.
   quotes, and the links in both files.
 - R8 (amendment): `git ls-files --error-unmatch` on the evidence file;
   F2's search; a script comparing each row's key with the lessons' bold
-  titles and the rules' sections in the two files, and the rows with
+  titles and the rules' sections in CLAUDE.md, and the rows with
   the old table's; the search for every place that says where lesson
   evidence is; the maintainer's session after the push, for
   `/memory`, both size warnings, and its model and context window,
