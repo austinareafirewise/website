@@ -47,7 +47,8 @@
     counted in characters (Python's `len`, not bytes), against 150,000,
     the total Claude Code recommends for the model our work uses, over
     which is a finding; the brief states the figure, and it is updated
-    if the model we work with changes (R6, F15).
+    if the model we work with changes (R6, F15). The size part was
+    withdrawn on 2026-12-10 by the decision after round 8.
   - **Amendment, from its builder check (Claude, 2026-12-09; open to
     review):** a row's key matches when it is a lesson's bold title or
     the start of one, the first words of a lesson without one, or a
@@ -59,8 +60,8 @@
     in, except a row whose lesson has moved into
     `docs/this-repository.md`, which is fixed as R3 sets a move (R6).
     (Amended 2026-12-10, after round 5.) The amendment's build runs only the review's new checks, the
-    rows both ways, the rules specs and ADRs set with no row, and the
-    size, from the amended brief, by a fresh
+    rows both ways and the rules specs and ADRs set with no row, from
+    the amended brief, by a fresh
     subagent, and the "last reviewed" line gains their counts (R6). A
     commit that isn't a lesson commit but renames, rewrites the title of
     or removes a rule or lesson with a row changes the row in the same
@@ -82,7 +83,8 @@
     user, a file Claude Code itself can't read), each fix adding more to
     review, for files the repository can't change. With it, as Claude
     recommended after round 3: a commit touching only the evidence file
-    is a lesson commit (R3).
+    is a lesson commit (R3). Its size part was withdrawn on 2026-12-10
+    by the decision after round 8; the evidence-only commit stands.
   - **Amendment, after its review round 6 (the maintainer,
     2026-12-10):** R8's session check confirms only that the evidence
     file isn't loaded, recording the session's Claude Code version; it
@@ -91,7 +93,9 @@
     (R8). Why: what those warnings count depends on the version and on
     a server-side flag neither the maintainer nor Claude can see ("What
     it relies on"), and judging by them drew findings in review rounds
-    2, 3 and 6. The context-window case (F16) went with it.
+    2, 3 and 6. The context-window case (F16) went with it. Its size
+    part was withdrawn on 2026-12-10 by the decision after round 8,
+    which also has the check show the two files loaded.
   - **Amendment, from its review round 2 (Claude, 2026-12-10; open to
     review):** a
     pull request that adds a rule a spec or ADR sets adds its row, and
@@ -106,7 +110,19 @@
     window becomes a TODO.md item (R6, F15). Why: at a smaller window the
     limit the files break is the per-file one, which a total doesn't
     follow (round 7), and following each window would bring back the
-    detail rounds 2, 3 and 6 found gaps in.
+    detail rounds 2, 3 and 6 found gaps in. Withdrawn on 2026-12-10 by
+    the next decision.
+  - **Amendment, after its review round 8 (the maintainer,
+    2026-12-10):** the size check is taken out of this amendment, into
+    a spec of its own (TODO.md, T164): R6's review no longer reports a
+    size, F15 is withdrawn, and R8's check no longer counts one. The
+    evidence still moves to a file nothing imports (G6, R8). R8's
+    session check confirms, in one `/memory` listing, that CLAUDE.md and
+    `docs/this-repository.md` loaded and the evidence file didn't. Why:
+    review rounds 2, 3, 6, 7 and 8 each found gaps in measuring the
+    files against limits that depend on Claude Code's version, the
+    session's context window, its settings and a flag its server sets,
+    and each narrowing showed a new one.
   - From the builder check (Claude, 2026-12-09; open to review): both
     files count as "this file" for every rule that puts CLAUDE.md first,
     and where they disagree CLAUDE.md wins until the review settles it
@@ -270,10 +286,11 @@ in every session though no session needs it to act.
   review finds is fixed or tracked.
 - **G5.** The conflicts, obsolete items, restatements and misplaced
   lessons found on 2026-12-09 are cleared.
-- **G6.** What this repository's files add to every session stays
-  within the total Claude Code recommends for instruction files, so the evidence for lessons, which
-  no session needs in order to act, is kept where it is read only when
-  it is needed (amendment, 2026-12-09).
+- **G6.** The evidence for lessons, which no session needs in order to
+  act, is kept out of what every session loads, and read only when it
+  is needed: every session pays for that text, and Claude Code advises
+  a limit on it, which the two files passed (Problem; amendment,
+  2026-12-09).
 
 ## Non-goals
 
@@ -511,19 +528,7 @@ in every session though no session needs it to act.
   CLAUDE.md's lessons and rules whose evidence names this
   repository with no row, and the rules approved or implemented specs
   and accepted ADRs set in CLAUDE.md with no row of the spec or ADR that sets them
-  (F12); and the combined size, counted in
-  characters (Python's `len`, not bytes), of CLAUDE.md and
-  `docs/this-repository.md` as the checkout holds them, against
-  150,000, the total Claude Code recommends for the model our work uses
-  at its default context window of 1,000,000 tokens,
-  reported as a finding when over it; the brief states the figure, and
-  it is updated if that model, or its default window, changes; and it
-  says that a session found running at another window becomes a
-  TODO.md item (F15). The brief says that instruction files outside the repository
-  (the user's, the managed and local ones, and those in folders above
-  the checkout) also count toward Claude Code's limit but aren't the
-  repository's to review: Claude Code's own start-up warning covers
-  them. It
+  (F12). It
   runs once a month, in the first pull request we open that month (a
   Dependabot update doesn't count), the month by the maintainer's own
   time zone, and
@@ -565,8 +570,8 @@ in every session though no session needs it to act.
   together; either in the pull request the review runs in, or as a
   move is when that can't be; every other
   finding becomes a TODO.md item. The run's date and counts, among them
-  the rows with no lesson, the lessons with no row, the rules specs and
-  ADRs set with no row, and the size, go in
+  the rows with no lesson, the lessons with no row and the rules specs
+  and ADRs set with no row, go in
   `docs/this-repository.md`'s
   "last reviewed" line (a tool's review, in its own line), in a commit
   of the pull request the review runs in that changes only that line
@@ -577,11 +582,7 @@ in every session though no session needs it to act.
     of rows with lessons both ways, telling a row whose lesson has moved
     into `docs/this-repository.md` apart from one matching nothing, and
     of the rules approved or implemented specs and accepted ADRs set
-    with the rows, and how each kind is fixed, and the
-    combined size of the two files, with the figure for the model at
-    its default window, a line that a session at another window becomes
-    a TODO.md item, and a line on the instruction files outside the
-    repository; CLAUDE.md's
+    with the rows, and how each kind is fixed; CLAUDE.md's
     ground rules say when the review runs and point to the brief (a
     conventional folder, R1); "Dividing the work" names the review among
     what fresh subagents keep, in its hold and in how work is watched;
@@ -589,8 +590,8 @@ in every session though no session needs it to act.
     the first review is run in the pull request that builds this spec,
     after the first sort, its counts recorded in the "last reviewed"
     line; where that review ran before the amendment, the amendment's
-    build runs only the new checks (the rows both ways, the rules specs
-    and ADRs set with no row, and the size)
+    build runs only the new checks (the rows both ways, and the rules
+    specs and ADRs set with no row)
     from the amended brief, by a fresh subagent, and adds their counts
     to the line. Seen in the repository as the pull request leaves it;
     each later review is seen in its own pull request.
@@ -664,13 +665,12 @@ in every session though no session needs it to act.
     "evidence|where each lesson|was found"` on CLAUDE.md and
     `docs/this-repository.md`, read line by line, finds every place that
     says where lesson evidence is naming `docs/lessons-evidence.md`,
-    the four above included; and a session the maintainer starts
-    in the checkout on the build's branch, after its push, doesn't list
-    the file among those it loaded (`/memory`), the build's
-    description recording this and the session's Claude Code version;
-    and the combined size of CLAUDE.md and `docs/this-repository.md`,
-    counted in characters by Python as R6's review counts it, is under
-    150,000. Seen in the repository, and in a session on the branch.
+    the four above included; and in a session the maintainer starts
+    in the checkout on the build's branch, after its push, with Claude
+    Code's default settings, one `/memory` listing shows CLAUDE.md and
+    `docs/this-repository.md` loaded and the evidence file not, the
+    build's description recording this and the session's Claude Code
+    version. Seen in the repository, and in a session on the branch.
 
 ## Failure cases
 
@@ -798,14 +798,11 @@ in every session though no session needs it to act.
   - *Check:* R7's and R8's checks.
 
 - **F15. The loaded files grow back past Claude Code's recommended
-  total** (amendment) as lessons are added: moving the table is a gain
-  made once. R6's review reports the size each time it runs, and a
-  finding over the total becomes a TODO.md item (T162, reworded by the
-  build, holds the other way to shrink: shortening lessons). Under R6.
-  - *Check:* the brief asks for the combined size of CLAUDE.md and
-    `docs/this-repository.md` against the figure for the model at its
-    default window, and says that a session found at another window
-    becomes a TODO.md item.
+  total** (amendment). Withdrawn on 2026-12-10, with the size check,
+  by the decision after round 8: keeping the files within Claude
+  Code's limits is a spec of its own (TODO.md, T164), and T162,
+  reworded by the build, holds the other way to shrink them
+  (shortening lessons).
 
 ## Threat model
 
@@ -892,53 +889,26 @@ use one.
   files under `.claude/rules/` and `~/.claude/rules/`, a managed
   (policy) CLAUDE.md, and the files these import with `@`
   (the import parser, below). `AGENTS.md` is loaded by a built-in
-  plugin: by default only where the project has no `CLAUDE.md`, and,
-  by that plugin's `instructionFiles` option, beside it or not at all.
-  A file under `docs/` with another name,
-  named in text or backticks only, is none of these. R8 relies on this.
-  Evidence: the binary's strings, read 2026-12-09; that a session
-  doesn't list the file is seen only after the build (R8's check).
-- **Claude Code's recommended total for instruction files, version
-  2.1.337.** At start-up it adds up the instruction files of the
-  user, project, local and managed kinds (`User`, `Project`, `Local`,
-  `Managed` in its code) and the files they import, and above a total that depends on the model warns
-  that they "add up to … chars, over the …-char total limit"; for Opus
-  5.5 the total was 150,000 characters, and its code sets no total below
-  120,000. It counts each file's length in characters, not bytes: the
-  files' lengths by Python's `len` (116,557 and 33,760) give the
-  warning's figures, where `wc -c` gives about 180 more (116,712 and
-  33,786, at c4c0eda). A second
-  warning names any one file "over the …-char limit" of its own. Both
-  limits come from the context window the session runs with, not from
-  the model alone: the per-file limit is the larger of 40,000 and the
-  window (200,000 when none is known) times 0.05 and a factor of 3 or
-  4 that depends on the model's name, and the total is the larger of
-  120,000 and the per-file limit. With Opus 5.5's 1,000,000-token
-  window, its default, both are 150,000; with a 200,000 window, the
-  per-file limit is 40,000 and the total 120,000. The window drops to
-  200,000 on the same model when `CLAUDE_CODE_DISABLE_1M_CONTEXT` is
-  set, when the account's long-context use is limited, and to whatever
-  `CLAUDE_CODE_MAX_CONTEXT_TOKENS` says when that is set with
-  `DISABLE_COMPACT`. A file over the per-file limit is left out of the
-  total it compares, though the total the warning prints counts every
-  file, and is warned of on its own; so with a 200,000 window a file as
-  long as CLAUDE.md draws the per-file warning. The total also leaves
-  out the project and local files when a flag the server sets
-  (`tengu_paper_halyard`) is on, which neither the maintainer nor
-  Claude can see; so the warnings show what Claude Code recommends, not
-  a measure of the two files, which R6 counts itself. The warnings are
-  advice: the files still load. G6, R6 and F15 rely on the figure
-  this gives. Evidence: the maintainer's session on #44's branch,
-  2026-12-09, which showed the warning and still listed
-  `docs/this-repository.md` as imported; and the binary read as text the
-  same day (the functions that set the per-file limit and the total,
-  the one that adds the total up, used only for the warnings, the one
-  that gives the session's window and the constants of 200,000 in it)
-  and on 2026-12-10 (the filter that applies the flag, `S2r`, through
-  `uBe` and `$St`).
-  Without the table,
-  the two loaded files would hold about 136,600 characters at #44's
-  b382340 (117,750 and 34,323, less the table's 15,506).
+  plugin: by default only where the project has no `CLAUDE.md`; by
+  that plugin's `instructionFiles` option, "loaded beside CLAUDE.md,
+  left out, or with the project instructions dropped"; and in its
+  `managed-only` mode "only auto-memory and your organization's files
+  load at start". A file under `docs/` with another name,
+  named in text or backticks only, is none of these. G2 and R8 rely on
+  this with Claude Code's default settings, under which CLAUDE.md and
+  its imports load; R8's session check is run with them. Evidence: the
+  binary's strings, read 2026-12-09, and the plugin's option and modes
+  read 2026-12-10; that a session lists the two files and not the
+  evidence file is seen only after the build (R8's check).
+- **Claude Code advises a total for instruction files, version
+  2.1.337.** At start-up it warns when the instruction files it loads
+  "add up to … chars, over the …-char total limit"; the warning is
+  advice, and the files still load. G6 relies on this only as the
+  reason the evidence moves: nothing in this amendment measures the
+  files against it, which a spec of its own will settle (TODO.md, T164).
+  Evidence: the maintainer's session on #44's branch, 2026-12-09, which
+  showed the warning (Problem) and still listed
+  `docs/this-repository.md` as imported.
 
 *As first approved:*
 
@@ -1036,10 +1006,10 @@ use one.
   F2's search; a script comparing each row's key with the lessons' bold
   titles and the rules' sections in CLAUDE.md, and the rows with
   the old table's; the search for every place that says where lesson
-  evidence is; the maintainer's session after the push, for
-  `/memory`, and its Claude Code version; the two files' size counted
-  by Python; the brief read for the size of the two files and its line on
-  the files outside the repository; the review's new checks, run by a
+  evidence is; the maintainer's session after the push, with default
+  settings, for one `/memory` listing showing CLAUDE.md and
+  `docs/this-repository.md` loaded and the evidence file not, and its
+  Claude Code version; the review's new checks, run by a
   fresh subagent from the amended brief, their counts in the "last
   reviewed" line.
 
@@ -1062,6 +1032,9 @@ None.
 - T147: records in tables (spec 0011), which holds the once-a-minute
   progress rule.
 - T157: running the scripts' Python tests.
+- T164: a spec for keeping the instruction files within Claude Code's
+  limits, which this amendment's size check became (amendment, after
+  round 8).
 - References under `.github/` (the pull request template, and comments
   in the workflows, scripts and accessibility check) to the sections
   the build moves: a pull request of their own, its TODO.md item added
