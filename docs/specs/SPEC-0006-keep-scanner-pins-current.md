@@ -1,6 +1,6 @@
 # Spec 0006: Keep the scanners' pins current
 
-- **Status:** implemented
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-08 ("Start T50"; earlier
   that day, T50 was to be done "soon", after #31). Clears TODO.md's T50,
   T103, T130 and T132.
@@ -50,6 +50,31 @@
     pin whose own file, or checksums file, changed after the cutoff is
     "couldn't look"; and a refresh the tool's own requirements block is
     refused with nothing changed (R1, R3).
+- **Amendments of 2026-12-09** (after #41 built R7 and the spec was
+  *implemented*; made in a pull request of specs and ADRs, with review
+  rounds, as spec 0001's R8 asks of a change that adds requirements; the
+  status is *approved* again until the pull request that builds them):
+  - The maintainer, 2026-12-09 (T142): a move doesn't go to a release
+    older than the pin unless that release is named on the command line;
+    with none named it refuses, changes nothing, and says why and what to
+    do instead (R3). The report agrees: where the only release past the
+    wait is older than the pin, it says to wait for a newer one or to
+    name the older one, not to move the pin (R1). Asked after the pin
+    report of 2026-12-09, when exiftool's pinned 13.55 was off CPAN and
+    the only release past the wait, 13.50, was older, so `move exiftool`
+    would have moved back to it and exited 0.
+  - The maintainer, 2026-12-09 (T133): `.github/a11y/.npmrc` sets npm's
+    `min-release-age` to 7, so every package npm resolves for the
+    accessibility check is held to the seven-day wait, not only those
+    Dependabot's `cooldown` names (R9). Asked to be specified here rather
+    than added on a pull request's scope statement.
+  - Claude's call, 2026-12-09: a move refused under R3's T142 bullet
+    exits with the status of R3's other refusals (1), not "couldn't"
+    (2), since nothing went wrong in looking: the move was declined.
+  - Claude's call, 2026-12-09: for Semgrep's rules, "older than the pin"
+    means a commit that comes before the pinned one on the rules' default
+    branch's first-parent history, the order R1 already uses for them,
+    not an earlier committer date.
 
 ## Problem
 
@@ -97,13 +122,19 @@ as `# via -r checkov.in` (T132).
   procedure exactly, so a move is quick and the same every time.
 - **G3.** Every package a move brings in has been out for at least seven
   days, the tool's own dependencies included.
+- **G4** (2026-12-09). A move never goes back to an older release
+  without someone choosing to (T142), and the accessibility check's npm
+  packages, which Dependabot moves, are held to the same seven-day wait,
+  every package npm resolves included (T133).
 
 ## Non-goals
 
 - Moving pins without a person: every move is a pull request someone
   opens and reviews.
 - The actions and the accessibility check's npm packages, which
-  Dependabot already moves, and the accessibility check's container
+  Dependabot already moves (R9 only holds the packages npm resolves there
+  to the wait; it doesn't change who moves them), and the accessibility
+  check's container
   image, which moves by hand with Playwright (`.github/a11y/README.md`;
   the maintainer's decision above).
 - Overriding a tool's own pins of its dependencies (ADR 0018).
@@ -152,7 +183,11 @@ as `# via -r checkov.in` (T132).
     tag's version on GitHub and CPAN), not by upload time.
   - A pin that isn't itself such a release (yanked, a pre-release,
     missing from its source, or not past the wait) is "couldn't look",
-    never "current".
+    never "current". Where that pin's newest release past the wait is
+    older than it (by the order R3's T142 bullet uses), the report's line
+    for it says to wait for a newer release past the wait, or to name the
+    older one with `move <pin> <version>`, and doesn't tell the reader to
+    move the pin, which R3 would refuse (T142).
   - The pins it expects come from a list of the eleven kept in the
     report script, the record (CLAUDE.md, "Take what a check expects
     from the record, never from what is there"); a new scanner's pin is
@@ -206,9 +241,13 @@ as `# via -r checkov.in` (T132).
     missing from a file; a `<tool>.in` the record names missing; an
     extra pin in a file; a source that fails; a held pin reported "held", with exit 0; a hold
     whose TODO.md item is gone, and one naming an unknown pin, each
-    "couldn't look", passing once its line is removed. Seen in the
-    repository as the pull request leaves it; for the files' own times,
-    the pull request that builds T136.
+    "couldn't look", passing once its line is removed; and for T142, a
+    pinned release that isn't usable whose newest release past the wait
+    is older, "couldn't look", its line naming both versions and saying
+    to wait or to name the older one, with no "move <pin>" on it or in
+    the summary. Seen in the repository as the pull request leaves it;
+    for the files' own times, the pull request that builds T136; for
+    T142, the pull request that builds it.
 - **R2. Told without looking.** A workflow runs the report once a month
   on a schedule, as `.github/dependabot.yml`'s updates run, and on
   demand. The run fails when the report finds a pin behind or couldn't
@@ -277,6 +316,25 @@ as `# via -r checkov.in` (T132).
   - *Semgrep's rules:* it writes the full SHA of the newest commit on
     the rules' default branch past the wait, as R1 defines it for the
     rules (first-parent history).
+  - *Never older unless named (T142):* when no version is given and the
+    release this requirement would choose is older than the pinned one,
+    the move is refused, with every file unchanged. Older is judged by
+    the order R1 uses for that pin, through the same parsing of versions
+    the report uses, never as strings: version order for the releases;
+    for Semgrep's rules, a commit before the pinned one on the default
+    branch's first-parent history. The refusal's message names the
+    pinned version, the older one it would have chosen, and the two ways
+    on: wait for a newer release past the wait, or name the older one
+    (`move <pin> <version>`). A version named on the command line is
+    moved to whether it is older or newer, and when it is older the
+    move's output says so on a line of its own ("older than the pinned
+    <version>"). When the pinned release can't be found among its
+    source's releases, so older can't be judged, a move with no version
+    named ends as "couldn't", naming the pin, with every file unchanged;
+    one with a version named is moved as before. A move that chooses the
+    pinned version itself regenerates as before (a Python tool's
+    `<tool>.txt`, a refresh). This governs only the pin itself: a
+    dependency uv moves under a refresh is as the refresh bullet says.
   - It ends by naming what is left to do by hand (R5).
   - *Check:* its tests show, by exit status and output, each kind of
     move (gitleaks and shellcheck included), a refusal of a release too
@@ -304,9 +362,20 @@ as `# via -r checkov.in` (T132).
     one with no newer release past the wait, and one whose newer
     release past the wait the tool's own requirements don't allow, each
     refused with both files byte for byte as they were; and the option refused for a pin
-    that isn't a Python tool. Each is judged by exit status and output.
-    Seen in the repository as the pull request leaves it; for T135 and
-    T136, the pull request that builds each.
+    that isn't a Python tool. For T142: with no version named, a newest
+    release past the wait older than the pinned one, refused with exit
+    status 1, every file byte for byte as it was, and the message naming
+    both versions and `move <pin> <version>`, one each for a release file
+    (exiftool, its pin off CPAN), a Python tool and the rules; the same
+    older version named on the command line, moved, exit 0, with the
+    "older than the pinned" line; a newer release chosen with none named,
+    moved with no such line; a pin written in another form than its
+    source's (a `v` prefix), compared by version; and a pinned release
+    missing from its source, "couldn't" (exit 2) with every file
+    unchanged when no version is named, and moved when one is. Each is
+    judged by exit status and output. Seen in the repository as the pull
+    request leaves it; for T135, T136 and T142, the pull request that
+    builds each.
 - **R4. The documents name the scripts.** `.github/scan/README.md`'s
   "Moving a pin" names the scripts, says when to run each and what a
   pass means, and keeps no command block (CLAUDE.md, "No code in
@@ -321,11 +390,17 @@ how a pin is held (R1) and that removing the hold's line clears it,
   and names R2's workflow, with what a failed run means for each
   outcome (a pin behind, couldn't look, a stale hold) and what to do.
   docs/08 §4.3's passage on re-enabling scheduled workflows names the
-  workflow too.
+  workflow too. Where the README tells the reader, for a pinned release
+  that isn't usable, to move the pin, and where "Moving a pin" says what
+  `move <pin>` chooses, it says that a move won't go to a release older
+  than the pin unless that version is named, and that when the only
+  release past the wait is older, the choice is to wait for a newer one
+  or to name the older one if the pinned one must go now (T142).
 TODO.md's T55, whose row
   names the README's command block, is updated to match.
   - *Check:* read each, the README's account of the workflow's failed
-    runs and docs/08 §4.3's naming of it included; `git grep` for "Dependabot isn't set up to move",
+    runs and docs/08 §4.3's naming of it included, and, once T142 is
+    built, its account of a move that won't go older; `git grep` for "Dependabot isn't set up to move",
     "nothing updates that" and `uv pip compile`, limited to
     `.github/scan/README.md`, `.github/scan/tools.env`,
     `.github/actions/install-gitleaks/action.yml` and
@@ -379,6 +454,74 @@ TODO.md's T55, whose row
     request; running uv as R3 does, with that cutoff, on `checkov.in`
     produces a file byte for byte the same as the committed one. Seen in
     the repository as the pull request leaves it.
+- **R9. The accessibility check's packages held to the wait (T133).**
+  `.github/a11y/.npmrc` sets `min-release-age=7`, with a comment saying
+  what it does and why, so that npm itself won't choose a release less
+  than seven days old for any package it resolves in that folder: in
+  Dependabot's version updates, which pass npm a `--min-release-age` of
+  their own from `cooldown` and leave a higher or equal `.npmrc` value in
+  place, and in our own `npm install` or `npm update` there, which
+  nothing else holds to the wait. `npm ci`, which the check's scripts
+  run, installs the locked versions as before. Dependabot's security
+  updates pass `--min-release-age=0` on purpose, which overrides
+  `.npmrc`: a security fix isn't held to the wait, as a security update
+  on the scanners isn't held by `cooldown` either. The comment and
+  `.github/a11y/README.md`'s "Pins" say so, and say that npm older than
+  11.10 ignores the setting.
+  - *Check:* in a copy of `.github/a11y`, with npm 11.10 or later, `npm
+    ci` exits 0 with the setting in place, and resolving a package with
+    a release less than seven days old (`npm install <package>@<tag>`
+    whose tag names a release that young) chooses an older release, or
+    fails, with the setting and takes the young one without it, both
+    judged by exit status and output; `.github/a11y/README.md` and the
+    file's comment say what R9 says, read. Seen in the repository as the
+    pull request that builds R9 leaves it; whether a Dependabot version
+    update on this folder respects it is seen only when one is opened,
+    and recorded in CHANGELOG.md's entry for the next pull request after
+    it (Dependabot has opened none there as of 2026-12-09).
+
+## Failure cases
+
+For what the amendments of 2026-12-09 add (spec 0008, R3); the
+requirements built before then name their failure cases in their own
+checks.
+
+- **F1.** The pinned release isn't usable (exiftool's 13.55, off CPAN)
+  and the newest release past the wait is older than it: a move with no
+  version named is refused, not moved and not "couldn't", and the report
+  says to wait or to name the older one. Under R1 and R3.
+  - *Check:* R1's and R3's checks cover it (the release-file case is
+    exiftool's).
+- **F2.** The pinned release can't be found among its source's releases
+  at all (deleted, or a rules commit not on the first-parent history),
+  so older can't be judged: a move with no version named ends as
+  "couldn't", every file unchanged, naming the pin; one with a version
+  named is moved, since naming it is the maintainer's choice. Under R3.
+  - *Check:* R3's check covers both.
+- **F3.** The chosen release is the pinned one (a Python tool
+  regenerated, or a refresh with the tool's version unchanged): not
+  older, so moved as before. Under R3.
+  - *Check:* the existing tests of a regeneration at the same version and
+    of a refresh still pass unchanged, in the pull request that builds
+    T142.
+- **F4.** The pin is written in a form other than its source's (a `v`
+  prefix, say): compared by version, through the parsing the report
+  uses, never as strings. Under R3.
+  - *Check:* R3's check covers it.
+- **F5.** The npm that runs is older than 11.10 and ignores
+  `min-release-age`, or Dependabot can't read npm's version and drops
+  its own `--min-release-age` (it logs and carries on): with an older
+  npm nothing holds the resolved packages to the wait, and with
+  Dependabot's lapse `.npmrc` still does. Neither is detected by the
+  check itself; the README says which npm the setting needs. Under R9.
+  - *Check:* the README's "Pins" names the npm version, read; R9's check
+    is run with npm 11.10 or later and records the version.
+- **F6.** No release of a package resolved is past the wait (a package
+  first published less than seven days ago): npm stops with an error
+  rather than installing it, so an update that needs it fails, and waits.
+  Under R9.
+  - *Check:* R9's check covers the young-release case; this failure is
+    npm's own, documented (What it relies on), and not tested further.
 
 ## Threat model
 
@@ -404,7 +547,9 @@ None of the site's principles: nothing here reaches the site. CLAUDE.md:
   the new workflow runs only on its schedule and on demand, not on
   pushes, so it isn't a check the ruleset requires, and has nothing to
   skip (R2).
-- "Clear items together" (ADR 0008): T50, T103, T130 and T132 share these files.
+- "Clear items together" (ADR 0008): T50, T103, T130 and T132 share these files;
+  the amendments of 2026-12-09 take on T142 (the same script) and T133
+  (the same rule, the seven-day wait).
 
 ## Design
 
@@ -459,6 +604,46 @@ the `created_at` and `updated_at` of each asset in the releases API's
 answer, which the report already reads for `published_at`; no new
 source is needed.
 
+The amendments of 2026-12-09 add to ADR 0017, whose script they change,
+without contradicting it: it says a move can't take a release or a
+dependency that isn't past the wait, and says nothing of one older than
+the pin (T142); and it chose a report and a script for the scanners,
+leaving the accessibility check's packages to Dependabot, which R9 holds
+to the same wait through npm's own setting (T133). ADR 0018 is
+unaffected: T142 governs the pin, not its dependencies.
+
+## What it relies on
+
+For what the amendments of 2026-12-09 add (spec 0008, R2):
+
+- **MetaCPAN's `release/versions/Image-ExifTool`.** R1's and R3's
+  older-than test needs the pinned exiftool release among the releases
+  read even after CPAN drops it; MetaCPAN lists releases no longer on
+  CPAN with status `backpan` and their versions. Relied on by R1 and
+  R3. Evidence, 2026-12-09: a run, `curl
+  https://fastapi.metacpan.org/v1/release/versions/Image-ExifTool`,
+  listing 13.66 `latest`, 13.65 `cpan`, 13.55 `backpan` and 13.50
+  `cpan`.
+- **npm 11.10 or later's `min-release-age`.** Only versions available
+  more than the given number of days ago are installed, and with none
+  available the command errors (npm's documentation, `config.md`,
+  "min-release-age"). Relied on by R9. Evidence, 2026-12-09: a run, in a
+  scratch copy of `.github/a11y` with npm 11.20.0: `npm ci` exited 0
+  with the setting; `npm install typescript@next` resolved to 7.0.2 with
+  it and to 7.2.0-dev.20261209.1 without it.
+- **Dependabot's npm updater.** For a version update with a `cooldown`,
+  it passes npm `--min-release-age` with the cooldown's days, leaves a
+  higher `.npmrc` value in place, passes `--min-release-age=0` for a
+  security update, needs npm 11.10.0 or later, and drops its own value
+  with only a log line when it can't read npm's version. Relied on by
+  R9. Evidence, 2026-12-09: its source read as text at
+  `dependabot/dependabot-core` `b36cac44ec`,
+  `npm_and_yarn/lib/dependabot/npm_and_yarn/file_updater/npm_lockfile_updater.rb`
+  (`effective_min_release_age_arg`) and `file_updater.rb`
+  (`cooldown_release_age_days`), added in `3d343af337` (2026-07-02); not
+  run, and whether GitHub's hosted Dependabot runs this code isn't shown
+  by the source (R9's after-merge check).
+
 ## Files and documents affected
 
 New: the scripts in `.github/scripts/`, their tests in `scripts/tests/`,
@@ -478,7 +663,16 @@ this spec's status line and `docs/specs/README.md`, once R7 and these
 are all built (to *implemented*). Searched, changed only if they
 describe how a move chooses a release or what it can't do:
 `.github/scan/tools.env` (header), `docs/08-making-changes.md` §4.2 and
-§4.3, and the gitleaks action's comment.
+§4.3, and the gitleaks action's comment. For T142:
+`.github/scripts/scanner-pins.py` (its move, its report's line for an
+unusable pin, its usage text) and its tests; `.github/scan/README.md`
+("Moving a pin" and the account of failed runs); TODO.md (T142 removed);
+CHANGELOG.md. For T133: `.github/a11y/.npmrc` (new);
+`.github/a11y/README.md` ("Pins"); TODO.md (T133 removed); CHANGELOG.md.
+Searched, changed only if they describe how the accessibility check's
+packages are held to the wait: `.github/dependabot.yml`'s comments and
+docs/08. This spec's status line and `docs/specs/README.md` go to
+*implemented* once both are built.
 
 ## Test plan
 
@@ -487,7 +681,7 @@ and with the clean case run. R2 by the pull request's own checks and, after
 the merge, a run on demand. R4 to R6 by reading. R7 by the pull
 request's own Security scan run. T135's and T136's parts of R1, R3 and
 R6 as those requirements' checks say, in the pull requests that build
-them.
+them. T142's parts of R1, R3 and R4, and R9, likewise.
 
 ## Rollout and rollback
 
@@ -495,7 +689,9 @@ Nothing publishes the site, and no AWS access is needed. The workflow
 starts on its schedule once merged; GitHub disables a scheduled workflow
 in a public repository after 60 days with no activity (docs/08 §4.3).
 Rolled back by reverting; a pin moved under R7 is moved back the same
-way, with R3's script.
+way, with R3's script, naming the version to go back to, since a move
+won't go older unless it is named (T142). R9 is rolled back by deleting
+`.github/a11y/.npmrc`.
 
 ## Open questions
 
