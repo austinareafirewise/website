@@ -105,25 +105,34 @@ places):
   nothing. A missing or renamed file is a finding: Claude Code
   loads CLAUDE.md alone without saying so.
 
-- **The evidence file against the lessons, both ways.** A row's key is
-  a lesson's bold title, or its first words where it has none, or, for a
-  rule, the rule's section and its title or first words. Report:
+- **The evidence file against the lessons, both ways.** A row's key
+  takes one of the forms spec 0012's R1 and R8 set: for a lesson, its
+  bold title, or its first words where it has none, naming that lesson
+  alone (first words matching the start of one lesson only); for a rule,
+  its section and its title or first words, a heading (alone or with
+  "(its first paragraph)" or "(its introduction)"), titles joined by
+  ";", or a section, subsection and title or step. A key is matched
+  whole first, and split at ";" or "," only when it matches nothing
+  whole. Report:
   - **rows that match nothing:** a row of `docs/lessons-evidence.md`
     whose key matches no lesson or rule in CLAUDE.md, or whose evidence
     no longer fits its lesson. Tell apart a row whose key matches a
     lesson that is now in `docs/this-repository.md` (a **moved
     lesson's row**) from one that matches nothing in either file;
-  - **lessons with no row:** a lesson or rule in CLAUDE.md whose
-    evidence names this repository (a pull request, a review round, a
-    path other than the conventional ones, a TODO.md, spec or ADR
-    number), whether that evidence is still in CLAUDE.md's text or
+  - **lessons with no row:** a lesson under the `###` subsections of
+    CLAUDE.md's "Lessons learned" with no row of its own, whatever its
+    evidence names (every one owes a row; a heading's row, or a key of
+    titles joined by ";", never counts for a lesson), and a rule outside
+    them whose evidence names this repository (a pull request, a review
+    round, a path other than the conventional ones, a TODO.md, spec or
+    ADR number), whether that evidence is still in CLAUDE.md's text or
     nowhere, with no row;
   - **spec and ADR rules with no row:** a rule in CLAUDE.md that an
     approved or implemented spec or an accepted ADR sets, with no row
-    naming that spec or ADR. A row keyed to the section or bold title
-    the rule sits under covers it, whichever spec or ADR that row names
-    (the maintainer, 2026-12-10), so report only a rule with no row of
-    its own and none for its section or title.
+    naming that spec or ADR. A row keyed to a heading the rule sits
+    under, subsections included, or to its bold title covers it,
+    whichever spec or ADR that row names (the maintainer, 2026-12-10),
+    so report only a rule with no row that covers it.
 
   Say how you matched them (a script, say, with its output), and quote
   a key you found matching and one you found not.
@@ -194,9 +203,13 @@ Not for the reader; kept here so the template says it in one place.
 - A row that matches nothing anywhere, or is out of step with its
   lesson, and a spec or ADR rule with no row, are fixed by a lesson
   commit touching only `docs/lessons-evidence.md`.
-- A lesson or rule in CLAUDE.md with no row is fixed by one lesson
-  commit that moves its evidence into a row, touching CLAUDE.md and
-  `docs/lessons-evidence.md` together.
+- A lesson with no row of its own is fixed by a lesson commit adding
+  its row to `docs/lessons-evidence.md`, touching CLAUDE.md too only
+  when the lesson's text names this repository, which then moves to the
+  row. A rule in CLAUDE.md whose evidence names this repository in its
+  text, with no row, is fixed by one lesson commit that moves that
+  evidence into a row, touching CLAUDE.md and `docs/lessons-evidence.md`
+  together.
 - Each of these goes in the pull request the review runs in, or, when
   that can't be, as a move does; a missing or imported evidence file
   becomes a TODO.md item unless fixed there.
