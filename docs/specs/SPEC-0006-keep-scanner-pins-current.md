@@ -288,10 +288,17 @@ as `# via -r checkov.in` (T132).
     pin that can't be judged (a string that won't parse), "couldn't
     look", its line saying to name a version (`move exiftool 13.66`,
     say), with no `move <pin>` that names no version on it or in the
-    summary; the
+    summary; a rules pin the walk back doesn't meet, made on a side
+    branch, "couldn't look" (exit 2), its line still saying why ("isn't
+    on the default branch's first-parent history") and naming
+    `move semgrep-rules <version>` (with the newest commit past the
+    wait where the walk found one, as above), with no `move semgrep-rules` that names no version; the
     existing test that expects the report's line to end `: move exiftool`
     (`scripts/tests/test_scanner_pins.py`, lines 436–438 at this spec's
-    amendment) changes with it. Seen in the repository as the pull request leaves it;
+    amendment) changes with it, and so does
+    `test_rules_pin_not_on_first_parent_history` (lines 450–459), which
+    today expects the line to end at "first-parent history" and will
+    expect it to go on to name `move semgrep-rules <version>`. Seen in the repository as the pull request leaves it;
     for the files' own times, the pull request that builds T136; for
     T142, the pull request that builds it.
 - **R2. Told without looking.** A workflow runs the report once a month
@@ -384,8 +391,10 @@ as `# via -r checkov.in` (T132).
     Semgrep's rules, the walk back doesn't meet it) does a move with no
     version named end as "couldn't" (2), naming the pin, with every file
     unchanged; one with a version named is moved as before. For Semgrep's rules,
-    when the walk back to the pinned commit ends (at the page limit, or
-    at the start of the history) without meeting it, a named move still
+    when the walk back ends without meeting the pinned commit, however
+    it ends (at the page limit, at the start of the history, or by
+    passing the pinned commit's date without meeting it, as for a commit
+    made on a side branch and merged later), a named move still
     goes ahead, and its output says on a line of its own that it
     couldn't tell whether the named commit is older than the pinned one;
     a source that can't be read is still "couldn't" (exit 2). A move that chooses the
@@ -436,9 +445,12 @@ as `# via -r checkov.in` (T132).
     newest release past the wait is newer, refused (exit 1) with every
     file unchanged when that release is older, and moved when a version
     is named; a pin string that won't parse, "couldn't" (exit 2) with
-    every file unchanged when no version is named; and a
-    named rules move whose pinned commit the walk doesn't meet, moved,
-    exit 0, with the line saying it couldn't tell; and a named version
+    every file unchanged when no version is named; a rules pin the walk
+    doesn't meet, one for each way the walk ends (the page limit, the
+    start of the history, and a pinned commit made on a side branch),
+    "couldn't" (exit 2) with every file unchanged when no version is
+    named, and, when one is named, moved, exit 0, with the line saying
+    it couldn't tell; and a named version
     refused as not usable (exiftool's `move exiftool 13.44`, off CPAN),
     its message saying to name a usable release, with no `move <pin>`
     that names no version: the existing test that expects it to end
@@ -590,7 +602,9 @@ checks.
   file unchanged, naming the pin; one with a version named is moved,
   since naming it is the maintainer's choice. Under R3.
   For Semgrep's rules, a walk back that ends without meeting the pinned
-  commit (the page limit, or the start of the history) is this case: a
+  commit, however it ends (the page limit, the start of the history, or
+  passing the pinned commit's date, as for a commit made on a side
+  branch), is this case: a
   named move goes ahead and says it couldn't tell whether the named
   commit is older. The report's line for such a pin, and the README,
   say what R1 and R4 say.

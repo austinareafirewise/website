@@ -579,9 +579,12 @@ used whenever one might apply and that they override default behaviour.
     installed, and cleared by listing it as removed (R1, T146); a name
     the document lists as removed, matched the same way, isn't a
     difference and isn't counted. A typed plain name that matches
-    nothing installed and more than one row of the used or removed
-    lists is a difference ("typed name matches N recorded names"), as
-    one matching more than one installed skill is; commands are matched
+    nothing installed and more than one distinct recorded name (its
+    kind and name) among the used list's and the removed table's skill
+    and command rows is a difference ("typed name matches N recorded
+    names"), as one matching more than one installed skill is; a used
+    row and a removed row for the same skill or command are one name, so
+    a removed skill typed by its plain name isn't a difference; commands are matched
     by their exact name only, as installed commands are. Any other is cleared by adding it to
     the document as a bundled skill, or, when it was a skill or command
     since removed that the document never recorded, by recording it as
@@ -675,7 +678,9 @@ used whenever one might apply and that they override default behaviour.
   different plugin's skill of the same plain name installed (0, not
   installed again); a removed row with no row in the used list (1); a
   typed plain name matching nothing installed and two recorded names
-  (1), and a typed plain name matching only a recorded command
+  (1), and a removed skill, with its row in the used list and in the
+  removed table, typed by its plain name (0, one name, not two); a
+  typed plain name matching only a recorded command
   `sub:x` by its last part (not matched); a name
   typed by its plain name matching an installed skill, while another
   of that plain name is listed as removed (counted as the installed
@@ -935,7 +940,8 @@ For what the second amendment of 2026-12-09 adds (T146, T151; spec
   one recorded or removed name (two plugins' `status` skills, both
   since removed). It is a difference (1), as one matching more than one
   installed skill is: which one was typed can't be told. Under R5.
-  - *Check:* R5's tests (two recorded names, 1).
+  - *Check:* R5's tests (two recorded names, 1; one removed skill's
+    used and removed rows, one name, 0).
 - **F15.** A row of the removed table has no row in the used list (one
   added by hand). It is a difference (1), cleared by adding the used
   row or deleting the removed one. Under R5.
