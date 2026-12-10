@@ -25,8 +25,11 @@ Work from before this file started is in the git history.
   found four skills in two places. `docs/claude-code-setup.md` says so.
   Closes T169, T170, T171 and T172. Adds T173 (several pull requests at
   once, in worktrees, as the maintainer asked) and T174 (the script's
-  other globs). Lesson: stop a watcher when the work it watches ends,
-  not when one piece of it does.
+  other globs). Review found the copies check passing without reading a
+  file in a folder it could list but not enter, and a folder hash's
+  "can't look" not saying which plugin or skill; both fixed. Lessons:
+  stop a watcher when the work it watches ends, not when one piece of it
+  does; `pathlib`'s `is_file()` reads a file it can't look at as absent.
 - **Amend spec 0002: identical copies of a used skill count as one, and
   the synced folders' account layout**
   ([#48](https://github.com/austinareafirewise/website/pull/48)).
