@@ -59,6 +59,9 @@
     "Lessons" heading. Spec 0008 holds those rules. This spec's status
     goes back to *approved* when that change merges, and to
     *implemented* when the pull request that builds spec 0008 merges.
+  - 2026-12-09, in the pull request of spec 0012 (ADR 0022): R1 points to
+    spec 0012 for which file a lesson goes in. No requirement here is
+    added, removed or altered, so the status stays *implemented*.
 
 ## Problem
 
@@ -110,7 +113,10 @@ working aids, not records.
   "When to stop" already give, which this spec doesn't change, except
   while a fork holds CLAUDE.md or a reviewer reads the checkout, when R5
   says where it waits. The
-  exception for a weakness that isn't fixed stays.
+  exception for a weakness that isn't fixed stays. Which file a lesson
+  goes in, CLAUDE.md or the repository's file it imports, is set by spec
+  0012 (ADR 0022); "CLAUDE.md" in R1 to R3 means whichever of the two
+  that spec places it in.
   - *Check:* the ground rule says the new parts and points to those
     routes, and to R5's part for a fork's hold and a reviewer's round,
     rather than restating

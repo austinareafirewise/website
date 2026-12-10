@@ -124,6 +124,10 @@
     out of step; and F1's check is met by the two documents saying such
     text is left out, since text never reported never counts toward the
     cap or the stop rules (ADR 0004, Consequences).
+  - 2026-12-09, in the pull request of spec 0012 (ADR 0022): R13 points to
+    spec 0012, which may place what it names in the repository's file
+    CLAUDE.md imports. No requirement here is added, removed or altered,
+    so the status stays *implemented*.
 
 ## Problem
 
@@ -463,7 +467,8 @@ check: how a reviewer tells it is met.
   everything under `.claude/` except `.claude/skills/` (`.claude/*`, then
   `!.claude/skills/`; a rule for `.claude/` itself can't be undone for a
   folder inside it). Its comment, and CLAUDE.md's note on `.claude/` under
-  "Lessons learned", say what the folder holds and what is tracked.
+  "Lessons learned", say what the folder holds and what is tracked; spec
+  0012 may move that note to the repository's file CLAUDE.md imports.
   - *Check:* `git check-ignore` reports a path under `.claude/state/`,
     `.claude/tools/`, `.claude/settings.local.json` and
     `.claude/launch.json` as ignored, and a file under `.claude/skills/` as
