@@ -567,8 +567,11 @@ def user_skills(context: Context, found: Found) -> None:
         name = folder.name
         key = f"synced/{name}" if is_synced else name
         if key in found.user_skills:
-            # Two account folders each holding it: keep both apart, never merge.
-            message = f"skill synced into more than one account folder: {key}"
+            # Synced into two places: keep both apart, never merge.
+            if folder.parent == synced or found.user_skills[key].parent == synced:
+                message = f"skill synced both straight under synced/ and in an account folder: {key}"
+            else:
+                message = f"skill synced into more than one account folder: {key}"
             if message not in found.duplicates:
                 found.duplicates.append(message)
             continue

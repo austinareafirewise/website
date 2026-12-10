@@ -657,6 +657,23 @@ class CheckClaudeSetupTest(unittest.TestCase):
         self.assertIn("a folder in ~/.claude/skills/synced/<id>_<id>/ holds no SKILL.md", output)
         self.assertNoSyncedIds(output)
 
+    def test_synced_skill_folder_straight_under_synced_without_a_skill(self) -> None:
+        # The old `*/SKILL.md` glob skipped such a folder without a word, and passed.
+        self.synced_account("skills")
+        (self.f.home / ".claude" / "skills" / "synced" / "empty").mkdir()
+        self.assertCantLook("an entry in ~/.claude/skills/synced/ is neither a skill, an account folder")
+
+    def test_synced_skill_both_straight_under_synced_and_in_an_account_folder(self) -> None:
+        write(self.synced_account("skills") / "notes" / "SKILL.md", "notes\n")
+        write(self.f.home / ".claude" / "skills" / "synced" / "notes" / "SKILL.md", "notes\n")
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 1, output)
+        self.assertIn("skill synced both straight under synced/ and in an account folder: synced/notes",
+                      output)
+        self.assertNotIn("more than one account folder", output)
+        self.assertNoSyncedIds(output)
+
     def test_synced_in_two_account_folders(self) -> None:
         for account in (SYNCED, OTHER_SYNCED):
             self.synced_plugin(self.synced_account("plugins", account), "design", "design")

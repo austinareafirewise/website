@@ -66,7 +66,8 @@ no difference. **Exit 1** lists each difference; handle each by its kind:
 - **A used skill found in more than one place**, such as the desktop
   app's `anthropic-skills:pdf` and a copy a signed-in terminal session
   downloaded into `~/.claude/skills/synced/`, **a skill synced into more
-  than one account folder** under `~/.claude/skills/synced/`, **or a
+  than one account folder** under `~/.claude/skills/synced/`, or both
+  straight under it and in an account folder, **or a
   plugin installed more than once in one place** (`--list` shows a row for
   each install). Which
   one a session loaded can't be told, so updating this document doesn't
@@ -122,8 +123,10 @@ What the script reads, and what it can't see:
   `.last-complete-round` and `manifest.json`, and in the plugins folder
   `.marketplaces.json` and each plugin's `<folder>.meta.json`; and
   Finder's `.DS_Store` anywhere there. Any other entry it can't place,
-  and a skill folder with no `SKILL.md`, mean it can't look. The same
-  plugin or skill in two account folders is a difference. On the
+  and a skill folder with no `SKILL.md`, in an account folder or
+  straight under `synced/`, mean it can't look. The same plugin or skill
+  in two account folders is a difference, and so is a skill found both
+  straight under `synced/` and in an account folder. On the
   maintainer's computer, `~/.claude/plugins/synced/` holds the twelve
   plugins of the table under "Plugins installed through the Claude
   account" other than `anthropic-skills` (Where: synced), and
