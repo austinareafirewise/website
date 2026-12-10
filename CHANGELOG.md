@@ -47,8 +47,9 @@ Work from before this file started is in the git history.
   with its evidence beside it. Where each general lesson and rule was
   found is in a table in `docs/lessons-evidence.md`, which nothing
   imports, so no session loads it until a task needs it (spec 0012's
-  amendment, #45): 86 rows, the 78 of the first sort and rows for four
-  lessons and four rules set by spec 0001 and ADR 0001; each lesson
+  amendment, #45): 89 rows, from the 78 of the first sort, with rows
+  for ten lessons and four rules set by spec 0001 and ADR 0001, and
+  three pairs of rows that said the same thing made one; each lesson
   commit keeps it in step, and the review compares its rows with the
   lessons both ways. Each new lesson is placed in one file or the other
   when it is recorded. A new brief,
