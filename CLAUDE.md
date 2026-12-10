@@ -1732,6 +1732,16 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   list what is still running (Terminal tabs, background commands,
   monitors, agents) and stop whatever nothing reads (the maintainer,
   2026-12-09).
+- **A watcher that dies leaves no trace where it is watched.** The
+  ticker that adds a row to the progress table each minute ran under
+  `set -e`, and read the table's modification time; when the table was
+  moved aside to start a new one, `stat` failed in that moment and the
+  ticker ended, printing one line to its own log (2026-12-09, 22:25).
+  The table simply stopped moving, which looked like nothing happening,
+  and no row was added for 2 hours 40 minutes, until the maintainer
+  asked about the gaps. Have a watcher wait out what it can expect (a
+  file briefly missing) rather than stop, and check that it is still
+  running, not only what it last reported.
 - **Key a watcher's heartbeat on the last one it printed, not on the
   clock.** A watcher that printed a heartbeat when the time so far fell
   in the first 15 seconds of a minute, checking every 15 seconds,
