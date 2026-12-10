@@ -1720,6 +1720,28 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   harmless notice that it couldn't give the command a process group of
   its own (the command still ran). Close each tab when its run ends, so
   the next one can run where it can be watched.
+- **A watcher never ends by itself: stop it when the work it watches
+  ends.** "Close the tab when its run ends" never fires for a watcher (a
+  loop, a `tail -F`, a background monitor), which runs until it is
+  stopped. On 2026-12-09 two watcher tabs, one for a spec's build and one
+  for a pull request already merged, had been printing a line a minute
+  for 6.4 and 2.5 hours, long after their work had ended, until the
+  maintainer asked whether they were still in use. Stop a watcher, and
+  anything that reads it, in the same step as the work it watches ends
+  (a merge, a build, a review round); and at each new piece of work,
+  list what is still running (Terminal tabs, background commands,
+  monitors, agents) and stop whatever nothing reads (the maintainer,
+  2026-12-09).
+- **A watcher that dies leaves no trace where it is watched.** The
+  ticker that adds a row to the progress table each minute ran under
+  `set -e`, and read the table's modification time; when the table was
+  moved aside to start a new one, `stat` failed in that moment and the
+  ticker ended, printing one line to its own log (2026-12-09, 22:25).
+  The table simply stopped moving, which looked like nothing happening,
+  and no row was added for 2 hours 40 minutes, until the maintainer
+  asked about the gaps. Have a watcher wait out what it can expect (a
+  file briefly missing) rather than stop, and check that it is still
+  running, not only what it last reported.
 - **Key a watcher's heartbeat on the last one it printed, not on the
   clock.** A watcher that printed a heartbeat when the time so far fell
   in the first 15 seconds of a minute, checking every 15 seconds,
@@ -1855,6 +1877,44 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   to one file aren't two commands to Claude Code, and the managed folder
   isn't always read: a check that counts paths can report more than
   Claude Code loads.
+- **`strings` can fail on a newer Claude Code binary, printing
+  nothing.** Apple's `strings -a` (Command Line Tools) on Claude Code
+  2.1.341's binary exits 1 at once with "malformed object (segname of
+  section 0 in LC_SEGMENT_64 command 2 does not match the segment's
+  segname)", where the same command read 2.1.337's (2026-12-10; found
+  in #45's round 6). A search fed from it reads nothing: check its exit
+  status, and read the binary as bytes (Python) instead.
+- **A setting can stop Claude Code loading CLAUDE.md at start-up.**
+  Claude Code 2.1.337's built-in AGENTS.md plugin has an
+  `instructionFiles` option that loads AGENTS.md beside CLAUDE.md,
+  leaves it out, or drops the project's instructions, and a
+  "managed-only" mode in which "only auto-memory and your
+  organization's files load at start" (its strings, read as text, not
+  run; found in #45's round 7). So "CLAUDE.md always loads" holds only
+  for the default settings: a rule that relies on it says so.
+- **No settings file shows everything that stops CLAUDE.md loading.**
+  Besides the settings the lesson above names, Claude Code 2.1.337
+  drops CLAUDE.md when `CLAUDE_CODE_DISABLE_CLAUDE_MDS` is set (in the
+  environment, or a settings file's `env`), still reads a legacy
+  `projectInstructions` setting as `instructionFiles`, skips it under
+  `--bare`, and takes `claudeMdExcludes` from policy settings that can
+  come from its server or a managed preferences file (its strings,
+  read as text, not run; found in #45's round 10). To show CLAUDE.md
+  loaded, look at what the session lists (`/memory`), not at the
+  settings.
+- **The desktop app can move a running session to another Claude Code
+  version.** The app updated itself from 18.57950.1 to 18.57950.2 in
+  the night of 2026-12-09, bringing Claude Code 2.1.341 beside 2.1.337,
+  and this session moved to 2.1.341 part-way through #45: its
+  transcript's entries are 2.1.337 until 05:39Z and 2.1.341 from
+  06:54Z on 2026-12-10, though one 2.1.341 entry, written later, is
+  stamped 05:33Z, before the app's copy of 2.1.341 existed (05:49Z), so
+  the earliest timestamp of a version doesn't show when a session moved
+  to it. The setup record that
+  pull request had brought up to date earlier then failed
+  `scripts/check-claude-setup.py` (found in #45's round 11). Run the
+  check again before asking for approval, not only when the pull
+  request starts.
 - **Minified names repeat in Claude Code's program.** In 2.1.337's
   strings, `SE`, `QD`, `MYe`, `Tu`, `UL`, `BS`, `NOe` and others each have
   several unrelated definitions, so a search for `function X(` can land

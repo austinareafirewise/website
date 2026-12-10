@@ -1,7 +1,7 @@
 # What Claude Code uses in our work
 
-As of **2026-12-09**, on the maintainer's computer (macOS, the Claude
-desktop app 18.57950.1, Claude Code 2.1.337).
+As of **2026-12-10**, on the maintainer's computer (macOS, the Claude
+desktop app 18.57950.2, Claude Code 2.1.341).
 
 A Claude Code session in this repository loads more than the repository
 provides: plugins installed through the Claude account, plugins and tools
@@ -242,7 +242,7 @@ missing, a newer or older Claude Code brings it back.
 | --- | --- | --- |
 | `Claude_Browser` | The desktop app's browser pane | Built into the desktop app |
 | `terminal` | Running long commands where the maintainer can watch | Built into the desktop app |
-| `ccd_connectors`, `ccd_directory`, `ccd_pr`, `ccd_session`, `ccd_turn`, `ccd_view` | The desktop app's own controls: the task list, sessions, pull request status, its panes | Built into the desktop app |
+| `ccd_connectors`, `ccd_directory`, `ccd_pr`, `ccd_session`, `ccd_settings`, `ccd_turn`, `ccd_view` | The desktop app's own controls: the task list, sessions, pull request status, its panes, its Code settings | Built into the desktop app |
 
 They come with the desktop app and are versioned and licensed with it,
 under Anthropic's terms for the app rather than an open licence, so no
@@ -268,11 +268,13 @@ now (Versions, below).
 | Claude Code version | 2.1.309 |
 | Claude Code version | 2.1.335 |
 | Claude Code version | 2.1.337 |
+| Claude Code version | 2.1.341 |
 | MCP server | Claude_Browser |
 | MCP server | ccd_connectors |
 | MCP server | ccd_directory |
 | MCP server | ccd_pr |
 | MCP server | ccd_session |
+| MCP server | ccd_settings |
 | MCP server | ccd_turn |
 | MCP server | ccd_view |
 | MCP server | terminal |
@@ -377,7 +379,7 @@ file, the SHA-256 of that file.
 <!-- check: used-skills -->
 | Skill | Loads from | Updated | Folder hash |
 | --- | --- | --- | --- |
-| anthropic-skills:built-in-browser | desktop app | 2026-12-10 | 96bbcefe50c4cd01e9a5f68b06b654bc310411ca7a729273cc725abbeeeed9b5 |
+| anthropic-skills:built-in-browser | desktop app | 2026-12-10 | 27ab65f7bab87a9f4c4d2ec2ef2eb6db8d492b19370d69f7bf847505e8ad6fb1 |
 | anthropic-skills:pdf | desktop app | 2026-12-01 | 09f741b34c59a9659bcf81282d89ea7d7ce28f75e88205e65d81c71766813e9f |
 | claude-md-management:revise-claude-md | desktop app | 2026-09-24 | d59ffd7ef2b793bdfda0efbeed6bb948cb9a455d1fe6cccb54fe4585788c68e9 |
 | superpowers:brainstorming | desktop app | 2026-11-12 | b161f60e88c62fa46287408859e2279ea2de6aeed579ff70c28ff23f81a3f9df |
@@ -447,9 +449,15 @@ desktop app below. A built-in plugin that is removed may not show.
 | cc-plugin-agents-md@builtin |
 | cc-plugin-diff@builtin |
 | cc-plugin-easel@builtin |
+| cc-plugin-example-prompts@builtin |
+| cc-plugin-keep-awake@builtin |
 | cc-plugin-plugin-authoring@builtin |
 | cc-plugin-privacy@builtin |
+| cc-plugin-promos@builtin |
 | cc-plugin-telemetry@builtin |
+| cc-plugin-terminal-progress@builtin |
+| cc-plugin-tips@builtin |
+| cc-plugin-title-mark@builtin |
 | cc-plugin-verbs@builtin |
 
 ### Versions
@@ -457,8 +465,21 @@ desktop app below. A built-in plugin that is removed may not show.
 <!-- check: versions -->
 | Program | Version |
 | --- | --- |
-| Claude Code | 2.1.337 |
-| Claude desktop app | 18.57950.1 |
+| Claude Code | 2.1.341 |
+| Claude desktop app | 18.57950.2 |
+
+A second Claude Code, 2.1.341, has been installed on its own since
+2026-12-09: `~/.local/bin/claude`, a link to
+`~/.local/share/claude/versions/2.1.341`. It appeared, at 23:09 that day,
+when the desktop app's own copy (2.1.337) was run by its full path in a
+Terminal tab; our work hasn't used it, beyond running it with
+`--version` to confirm what it is. The check doesn't
+read it: the Claude Code version it compares is the one the transcripts
+name. The desktop app has since updated itself (to 18.57950.2) and
+brought its own copy of 2.1.341, under
+`~/Library/Application Support/Claude/claude-code/2.1.341/`, beside
+2.1.337; our sessions have run on Claude Code 2.1.341 since
+2026-12-10, as the transcripts record.
 
 ## The maintainer's own settings
 
