@@ -1,0 +1,339 @@
+# Spec 0011: Keep review logs, checks of facts, searches and progress reports in tables
+
+- **Status:** draft
+- **Asked for by:** the maintainer, 2026-12-09; TODO.md, T147
+- **Decisions** (each with who made it and when):
+  - Review logs, checks of facts, the builder check's record, the search
+    of other specs and ADRs, and progress reports are kept as real
+    Markdown tables, headers given once and a row for each entry (the
+    maintainer, 2026-12-09, during #40).
+  - Progress is one running table in `.claude/state/progress.md`, newest
+    row first, just under the header, the file shown to the maintainer
+    in the app's file pane rather than a one-row table in each message
+    (the maintainer, 2026-12-09, during #40).
+  - Each piece of work gets a progress table of its own, under a title
+    naming it, and the previous one's file is kept under another name,
+    because a file reused under the last pull request's title misleads
+    whoever watches it (the maintainer, 2026-12-09, at the start of #41).
+  - The progress script moves from `.claude/tools/`, which git ignores
+    (spec 0001's check of what `.claude/` ignores), to `scripts/`, with
+    tests, since the process depends on it and "No code in documents"
+    puts a procedure of more than one command in a script (Claude,
+    2026-12-09; open to review).
+  - No ADR of its own: the form of a record is easy to change, so this
+    spec adds to ADR 0015 and ADR 0019 rather than recording a new
+    decision (Claude, 2026-12-09; open to review).
+
+## Problem
+
+CLAUDE.md's "One round", step 7, asks for each round to be recorded in
+the pull request description's review log with its counts, and "Writing
+one" asks for the builder check's counts above round 1, but neither says
+in what form. Before #39 each pull request wrote its rounds as lines of
+prose or a list, which are hard to compare from one round to the next.
+#39 to #41 (2026-12-09) used a table for the rounds, and #40 and #41 one
+for the checks of facts too; but #39's builder checks were four lines of
+counts in parentheses, and its search of other specs and ADRs (spec
+0008, R6) a paragraph and three bullets of prose. While work runs, the
+main session reports to the maintainer about once a minute ("Dividing
+the work"); since #40 it has done so as rows of one running table in
+`.claude/state/progress.md`, added by `.claude/tools/progress-row.sh`, a
+script git ignores, with no tests, that writes the file without checking
+what it read. Nothing records these forms, so the next session, or
+another maintainer, may not use them.
+
+## Goals
+
+- **G1.** Each record named above has one tabular form, set where the
+  rule for that record is set, so rounds, checks and searches can be
+  compared at a glance.
+- **G2.** Progress reports keep one running table per piece of work,
+  titled for it, written by a tracked, tested script.
+
+## Non-goals
+
+- What a round, a check of facts, a builder check or a search must do,
+  or when it runs: CLAUDE.md, ADR 0015, spec 0008 and ADR 0019 set that,
+  and this spec changes only the form of their records.
+- How often running work is checked and reported, and what each report
+  shows (spec 0004, R7): unchanged; this spec sets only where a report
+  is written.
+- The other scripts in `.claude/tools/` (the merge check, T14; the
+  backup script): they stay where they are.
+
+## Requirements
+
+Each requirement has an ID that later pull requests cite, and an acceptance
+check: how a reviewer tells it is met, and when it can be seen.
+
+- **R1. The review log's rounds.** CLAUDE.md's "One round", step 7, says
+  the review log records the rounds in one table, a row for each round,
+  with the columns `Round`, `Blocking`, `Should fix`, `Question`,
+  `Verified / not reproduced` and `Fixed / declined`. A count goes in
+  each count column; a short reason (a stop rule hit and the
+  maintainer's choice, a finding declined and why) goes in the last
+  cell, after its counts. A round that found nothing material says so in
+  that cell. The review log's comment in
+  `.github/pull_request_template.md` gives the header row and points to
+  step 7.
+  - *Check:* step 7 and the template's comment say so, with the six
+    column names. Seen in the repository as the pull request that builds
+    this spec leaves it. That it is followed is seen only after that pull
+    request merges, in the review log of the first pull request with
+    review rounds opened after it.
+- **R2. Checks of facts.** The same step, and CLAUDE.md's "When to stop"
+  where it sets the check of facts, say each check of facts is recorded
+  in the review log, below the rounds (or alone, for a pull request that
+  gets only checks of facts), in one table, a row for each check, with
+  the columns `Check of facts`, `Claims checked`, `False`, `Unsettled`
+  and `Fixed or taken out`: the check's number; what it read (the
+  commits, and the changelog entry and TODO.md rows against the branch);
+  how many claims it found false and how many it couldn't settle; and
+  what was done with each. The template's comment gives this header row
+  too.
+  - *Check:* as R1's, for the five column names. Seen as R1's is.
+- **R3. The builder check's record.** CLAUDE.md's "Writing one", where it
+  says the builder check goes in the review log above round 1, says it is
+  a table above the rounds, a row for each builder check (one for each
+  spec or amendment checked, as spec 0008's R1 runs them), with the
+  columns `Builder check` (the spec or amendment), `Questions`,
+  `Answered already`, `Claude's calls`, `The maintainer's` and `The
+  maintainer's answered` (yes, or which are open). A pull request in
+  which no builder check runs says so above the rounds in one line,
+  with the reason (spec 0008's R1 says when it runs). The template's
+  comment gives this header row.
+  - *Check:* as R1's, for the six column names and the line for no
+    builder check. Seen in the repository as the pull request that builds
+    this spec leaves it; that it is followed, only after it merges, in
+    the review log of the first pull request of specs and ADRs opened
+    after it.
+- **R4. The search of other specs and ADRs.** Where CLAUDE.md's
+  "Writing one" sets the search (spec 0008, R6), it says its list is a
+  table, a row for each search, with the columns `Search`, `Pattern`,
+  `Files covered`, `Places found` and `What was done`; a place found is
+  named by its file and requirement or section, and what was done is
+  "brought into line", "added to, not edited" (an accepted ADR) or
+  "judged to agree", with the reason in a few words. A search that
+  found nothing has its row, saying so, and the line it was first shown
+  to match (spec 0008's Test plan). The comment of the template's "Other
+  specs and ADRs" section, and the placeholders for the list in
+  `docs/reviewing/spec-review.md` and `docs/reviewing/adr-review.md`,
+  give the header row.
+  - *Check:* "Writing one", the template's comment and both placeholders
+    say so, with the five column names. Seen as R3's is.
+- **R5. Progress reports in one table per piece of work.** CLAUDE.md's
+  "Dividing the work", where it says the main session reports to the
+  maintainer, says each report is a row added to the table in
+  `.claude/state/progress.md`, newest first, just under its header row,
+  with the columns `Clock` (from `date`), `Work`, `Time so far` (a clock
+  reading, 1:13), `State` (the work's real state, as that part lists it
+  for each kind of work) and `Estimate`; that the file is shown to the
+  maintainer in the app's file pane, opened without a line number; and
+  that each piece of work (a pull request, or a branch before it has
+  one) has a table of its own: before its first row the file is started
+  afresh under a title naming the work (its pull request number once
+  known, its branch, and the TODO.md items it takes on), and the
+  previous file is kept as `.claude/state/progress-<name>.md`, where
+  `<name>` is its pull request (`pr41`) or, without one, its branch's
+  description. Only the main session adds rows; a fork's progress
+  reaches the table through the main session's check of its state file.
+  "Keeping state on local disk" names the file among the state files.
+  - *Check:* both parts say so, with the five column names. Seen in the
+    repository as the pull request that builds this spec leaves it; that
+    it is followed is seen only in `.claude/state/`, which git ignores,
+    after the merge.
+- **R6. A tracked, tested script writes the table.** A script in
+  `scripts/`, with tests in `scripts/tests/` run as the repository's
+  other script tests are, does the two steps R5 needs: start a piece of
+  work's table (keep the previous file under its name, then write the
+  title and the header), and add a row below the header. It refuses,
+  with a message naming what is wrong and a non-zero exit, and changes
+  no file, when: the table file is missing or its header isn't where a
+  row must go (adding a row); the name the previous file would be kept
+  under is already taken (starting); or a row doesn't have the table's
+  five cells. A `|` inside a cell is written `\|`, as GitHub's tables
+  need (CLAUDE.md's lesson "A pipe inside backticks still splits a
+  Markdown table's cell"); the script escapes it. It writes the new
+  text in full to a temporary file beside the table and then moves it
+  into place, so a failure leaves the old file whole. It masks nothing,
+  and writes only under `.claude/state/`. CLAUDE.md names it where R5's
+  rule is, and says when to run it and what a pass means ("No code in
+  documents"). `.claude/tools/progress-row.sh` is retired: the session
+  that builds this deletes it from its own checkout, and its notes in
+  `.claude/state/` name the new script.
+  - *Check:* the tests pass, exit 0, and include each refusal above (each
+    seen to fail for its reason, with the file unchanged), a start that
+    keeps the previous file, a start with no previous file, a row added
+    to a table that has rows and to one that has none, and a cell with a
+    `|`. Seen in the repository as the pull request that builds this spec
+    leaves it.
+- **R7. Why, and what came before.** Each rule R1 to R5 changes says
+  what was done before and why it changed ("Keeping the documents
+  right"): until the pull request that builds this spec, the forms
+  weren't set, and pull requests before #39 wrote their rounds, and
+  before #40 their checks of facts, as prose or lists, and builder
+  checks and searches stayed so; the maintainer asked for tables on
+  2026-12-09, so rounds and checks can be compared at a glance; and the
+  progress table was reused under the previous pull request's title
+  until #41, which misled the maintainer, who watches it.
+  - *Check:* each changed passage says so. Seen in the repository as the
+    pull request that builds this spec leaves it.
+- **R8. Documents in step.** Every document that describes these records
+  or the progress script is brought into line in the pull request that
+  builds this spec, found by searching the repository, lines joined, for
+  "review log", "check of facts", "builder check", "Other specs and
+  ADRs", "progress" and "progress-row", and for each file R1 to R6 name;
+  the pull request's description lists the searches and what each found.
+  - *Check:* the description lists them, and each passage found either
+    agrees or was changed. Seen in the pull request that builds this
+    spec.
+
+## Failure cases
+
+- **F1.** A round or check needs more than a cell can hold (a long
+  reason, a finding that didn't reproduce, with its evidence): the cell
+  says it in a few words, and the rest goes in a paragraph below the
+  table, as #40's log did for round 1's "elsewhere" list. Under R1, R2.
+  - *Check:* R1's and R2's checks cover it: step 7 says where the rest
+    goes.
+- **F2.** A cell holds a `|` (a type such as `str | None`, a pattern with
+  an alternation): it is written `\|`, by hand in a description and by
+  the script in a progress row. Under R1 to R4, R6.
+  - *Check:* R6's test of a cell with a `|`; for the review log and the
+    search, the template's comments say so.
+- **F3.** No builder check runs (a build, a correction, a change that
+  isn't a requirement's): one line above the rounds says so and why, not
+  an empty table. Under R3.
+  - *Check:* R3's check covers it.
+- **F4.** A search of other specs and ADRs finds nothing: its row says
+  so, with the line it was shown to match. Under R4.
+  - *Check:* R4's check covers it.
+- **F5.** The progress file is missing, or its header isn't on the lines
+  where a row goes (it was edited by hand, or started by something
+  else): adding a row refuses and changes nothing. Under R6.
+  - *Check:* R6's check covers it.
+- **F6.** Starting a table when the name for the previous file is already
+  taken (a pull request's table started twice): the script refuses and
+  overwrites nothing. Under R6.
+  - *Check:* R6's check covers it.
+- **F7.** Starting the first table, with no previous file: it writes the
+  new file and keeps nothing. Under R6.
+  - *Check:* R6's check covers it.
+- **F8.** A row with fewer or more than five cells: refused. Under R6.
+  - *Check:* R6's check covers it.
+- **F9.** The script fails partway (the disk is full, the session is
+  stopped): the table file is the old one, whole, because the new text
+  is moved into place only once written. Under R6.
+  - *Check:* R6's tests include a failure while writing (the temporary
+    file can't be written), with the old file unchanged.
+- **F10.** A piece of work has no pull request yet when its table starts:
+  its title names the branch and items, and the pull request number is
+  added to the title when the pull request is opened. Under R5.
+  - *Check:* R5's check covers it: "Dividing the work" says so.
+
+## Threat model
+
+Honest mistakes by the author (Claude) and the maintainer: a record
+written in a form the next reader can't compare, a progress table that
+names the wrong work, a script that loses the table. Not a determined
+insider: nothing here is a safety check, and the progress table is a
+local working aid, never pushed.
+
+## Principles and rules touched
+
+None of the principles in "How the website is run": nothing here changes
+the site. Rules in CLAUDE.md: "Reviewing a pull request", step 7 and
+"When to stop" (R1, R2); "Specifying a change", under "Writing one" (R3,
+R4); "Dividing the work" and "Keeping state on local disk" (R5, R6);
+"Keeping the documents right" and "No code in documents" (R6, R7, R8);
+and the standard, for the script and its tests (R6).
+
+## Design
+
+The records keep what they hold today; only their form is set. ADR
+0015's Confirmation says each pull request's description carries a
+review log with each round's counts by rank, what reproduced, and what
+was fixed or declined; ADR 0019 adds a line for the builder check above
+round 1. This spec adds to both, which aren't edited (spec 0001, R17):
+the log is a table, and so is the builder check's line. It relies on ADR
+0015 and ADR 0019, and creates no ADR (a decision above).
+
+The progress script replaces `.claude/tools/progress-row.sh`, which adds
+a row by copying the file's first four lines, the row, and the rest into
+a temporary file and moving it into place, with no check of what it
+read. It moves to `scripts/`, where the repository's other scripts that
+a session runs live, with tests beside theirs; it writes only under
+`.claude/state/`, which stays ignored.
+
+## What it relies on
+
+- **GitHub's Markdown tables (GitHub Flavored Markdown, as github.com
+  rendered it on 2026-12-09).** A header row, a delimiter row, and a row
+  for each entry render as a table in a pull request's description, and
+  a `|` not written `\|` splits a cell, inside a code span too. Relied on
+  by R1 to R4, R6. Evidence, 2026-12-09: a run: the descriptions of #40
+  and #41, read with `gh pr view <n> --json body`, hold such tables,
+  which github.com shows as tables; the split is CLAUDE.md's lesson "A
+  pipe inside backticks still splits a Markdown table's cell", found in
+  #40's check of facts.
+- **The Claude desktop app's file pane (its version on 2026-12-09).** A
+  Markdown file opened without a line number is shown rendered, a table
+  as a table; opened at a line, it is shown as plain text. Relied on by
+  R5. Evidence, 2026-12-09: what the maintainer saw, in this session,
+  opening `.claude/state/progress.md` both ways.
+
+## Files and documents affected
+
+By this pull request: this spec, `docs/specs/README.md` and
+`CHANGELOG.md`.
+
+By the pull request that builds this spec:
+
+- `CLAUDE.md`: "Reviewing a pull request", step 7 and "When to stop" (R1,
+  R2, R7); "Specifying a change", under "Writing one" (R3, R4, R7);
+  "Dividing the work" and "Keeping state on local disk" (R5, R6, R7).
+- `.github/pull_request_template.md`: the review log's comment (R1, R2,
+  R3) and the "Other specs and ADRs" comment (R4).
+- `docs/reviewing/spec-review.md` and `docs/reviewing/adr-review.md`: the
+  placeholder for the search's list (R4).
+- `scripts/`: the new progress script; `scripts/tests/`: its tests (R6).
+- `docs/08-making-changes.md`, where it says a description ends with the
+  log of its review rounds, and `docs/reviewing/README.md`, where it says
+  how a builder check is recorded, if R8's search finds that they
+  describe the form (R8).
+- `docs/specs/README.md` (this spec's status), `CHANGELOG.md` and
+  `TODO.md` (T147's row removed), as every build does.
+- Outside the repository: `.claude/tools/progress-row.sh`, deleted from
+  the building session's checkout (R6).
+
+## Test plan
+
+- R1 to R5, R7: rules and templates; each check above is read in the
+  pull request that builds this spec, and its evidence list names, for
+  each, the file and lines that meet it.
+- R6: the script's tests, run with the repository's other script tests,
+  each refusal seen to fail for its reason with the file unchanged (F5,
+  F6, F8, F9), and the successful cases (F7, a row added to an empty
+  table and to one with rows, F2's `|`).
+- R8: each search run with lines joined, and shown to find a known
+  passage that wraps.
+- That the forms are followed is seen only after the build merges: in
+  the review log of the next pull request with rounds and of the next
+  pull request of specs and ADRs, and in `.claude/state/progress.md`.
+
+## Rollout and rollback
+
+Nothing publishes the site, and nothing needs AWS access or a setting
+changed. This spec merges first, in a pull request of specs and ADRs; the
+pull request that builds it follows. To undo the build, revert its pull
+request and restore `.claude/tools/progress-row.sh` from the session's
+backup; this spec stays, as every spec does (ADR 0003).
+
+## Open questions
+
+None.
+
+## Follow-ups
+
+- T14: the merge check, the other script in `.claude/tools/` that the
+  process depends on, moved into a tracked script with tests.
