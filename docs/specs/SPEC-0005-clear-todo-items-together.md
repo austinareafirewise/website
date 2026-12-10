@@ -86,6 +86,11 @@
     item. That "related" keeps the existing definition (shares the
     pull request's files or rules) was answered already by R1's own
     text.
+  - A pull request of specs and ADRs names the items it takes on in its
+    description, and the spec-review and ADR-review briefs get the same
+    placeholder for them as the code-review brief, rather than a spec's
+    decisions recording them: the maintainer, 2026-12-09, answering a
+    question from the pull request's review round 3.
 
 ## Problem
 
@@ -165,9 +170,13 @@ ADRs are kept or how pull requests are written:
   spec in its description, since an approved spec isn't edited, and
   their work there lands only as TODO.md-only commits or as drafts in
   the work's local state, so the reviewers' yardstick is the spec as
-  before. Since a reviewer doesn't read the description, those items
-  also go in each review round's brief: `docs/reviewing/code-review.md`
-  gains a placeholder for them beside its follow-up list, and
+  before. A pull request of specs and ADRs names the items it takes on
+  in its description too, not in a spec's or ADR's own text, which
+  would keep a note about one pull request in a lasting record. Since a
+  reviewer doesn't read the description, those items also go in each
+  review round's brief: `docs/reviewing/code-review.md`,
+  `docs/reviewing/spec-review.md` and `docs/reviewing/adr-review.md`
+  each gain a placeholder for them beside the follow-up list, and
   `docs/reviewing/fact-check.md` has the check of facts compare each
   one's mark, cleared or split back out, with TODO.md and the
   pull request's CHANGELOG.md entry. `.github/pull_request_template.md`'s section "TODO.md items
@@ -195,8 +204,10 @@ ADRs are kept or how pull requests are written:
     split back out, and that an item split back out with a draft in
     local state says so in its TODO.md row; the pull request template's section is "TODO.md
     items taken on", as above, and §2.2 says the same;
-    `docs/reviewing/code-review.md` has the placeholder for items taken
-    on beyond the spec, and `docs/reviewing/fact-check.md` asks for
+    a pull request of specs and ADRs names the items it takes on in its
+    description; `docs/reviewing/code-review.md`,
+    `docs/reviewing/spec-review.md` and `docs/reviewing/adr-review.md`
+    each have the placeholder for items taken on, and `docs/reviewing/fact-check.md` asks for
     their marks to be compared with TODO.md and the CHANGELOG.md entry.
     Seen in the
     repository as the pull request that builds it leaves it; that it is
