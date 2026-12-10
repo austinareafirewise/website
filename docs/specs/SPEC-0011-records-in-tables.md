@@ -92,7 +92,9 @@
     general rule's history note, dated and in words in CLAUDE.md, with
     the pull request numbers R7 names in `docs/this-repository.md`'s
     table (Claude, 2026-12-09, answering review round 2; open to
-    review).
+    review). Since spec 0012's amendment of 2026-12-09, that table is in
+    a file CLAUDE.md doesn't import (spec 0012, R8), and "the table" here
+    means that one.
   - From review round 1 (Claude, 2026-12-09; open to review): a fork's
     diff also counts files git doesn't track or ignore, with their
     lines, since `git diff --shortstat HEAD` leaves them out; and the CI

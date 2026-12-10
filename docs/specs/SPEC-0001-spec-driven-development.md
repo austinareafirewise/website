@@ -128,6 +128,10 @@
     point to spec 0012, which may place what they name in the repository's file
     CLAUDE.md imports. No requirement here is added, removed or altered,
     so the status stays *implemented*.
+  - 2026-12-09, in the pull request of spec 0012's amendment: R4 points
+    to spec 0012's R3, under which a lesson's commit may also touch the
+    evidence file. No requirement here is added, removed or altered, so
+    the status stays *implemented*.
 
 ## Problem
 
@@ -255,7 +259,8 @@ check: how a reviewer tells it is met.
   only its own new CHANGELOG.md entry; the removal of the TODO.md rows it
   closes, with the changes to other rows that removal needs; TODO.md
   items and lessons it turns up, each as a commit touching only that
-  file, as CLAUDE.md asks of every pull request; and any commit brought
+  file (a lesson's commit may also touch the evidence file: spec 0012,
+  R3), as CLAUDE.md asks of every pull request; and any commit brought
   in under "Nothing waits outside the repository". These are checked as
   facts like any others, not as
   corrections. A correction's pull request names, for each change, its
