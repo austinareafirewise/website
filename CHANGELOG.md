@@ -9,7 +9,7 @@ Work from before this file started is in the git history.
 ## 2026-12-09
 
 - **Move Semgrep to 1.188.0 with every dependency refreshed**
-  ([#??](https://github.com/austinareafirewise/website/pull/??)).
+  ([#41](https://github.com/austinareafirewise/website/pull/41)).
   Semgrep's pin moved from 1.182.1 to 1.188.0 with
   `.github/scripts/scanner-pins.py move`, at the cutoff
   2026-12-03T00:00:00Z, refreshing each of its dependencies that had a
