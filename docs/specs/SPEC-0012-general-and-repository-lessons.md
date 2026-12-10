@@ -70,6 +70,22 @@
     R7 word that name it pass R1's test (R1); and ADRs 0004, 0005 and
     0019, which put CLAUDE.md first, are named as accepted ADRs this
     spec and ADR 0022 add to (Design).
+  - From review round 4 (Claude, 2026-12-09; open to review): a
+    Dependabot pull request that moves a pin counts for the review of
+    that tool's lessons, which runs in the next pull request we open,
+    since Dependabot's branch isn't ours to push to, and a review of one
+    tool's lessons writes a line of its own, not the whole review's
+    "last reviewed" line (R6); a memory folder missing or empty is
+    "couldn't look", not clean (R6, F10); a general rule's pointer to
+    the spec or ADR that sets it is a row of "Where each lesson was
+    found" (R1); and R2's evidence is seen on the build's branch after
+    its push.
+  - R5's deploy rule means that Claude never starts the **Deploy to
+    Amplify** workflow by hand; a merge, which deploys a change under
+    `src/` on its own (docs/08 §3.1) and needs the maintainer's approval
+    anyway, is unaffected (the maintainer, 2026-10-31, in the
+    instruction the memory note records; worded here in answer to
+    review round 4).
 
 ## Problem
 
@@ -217,7 +233,9 @@ items above were found only because the maintainer asked.
   in the `Lesson` column. Where
   a general rule is set by one of this repository's specs or ADRs, the
   rule stays in CLAUDE.md without naming it, and the pointer to the spec
-  or ADR goes in the repository's file.
+  or ADR is a row of the same table, keyed by the rule (its section's
+  heading and its bold title or first words), with the spec or ADR in
+  `Evidence`.
   - *Check:* CLAUDE.md, as the build leaves it, says this test where it
     says where lessons go (R3); a reader taking ten items at random
     from each file (an item is a bullet, or a paragraph outside a list;
@@ -229,7 +247,8 @@ items above were found only because the maintainer asked.
     R3, R6 and R7 that name it all pass), and none in the repository's file that
     is general; and a search of CLAUDE.md, lines joined, for each "Until"
     note finds none that names a spec, ADR, pull request or TODO.md
-    number, each such reference being in the table. Seen in the
+    number, each such reference being in the table; and each rule R4
+    shortens or strips of a spec or ADR name has its row there. Seen in the
     repository as the pull request that builds it leaves it.
 
 - **R2. The repository's file.** What is particular to this repository
@@ -248,11 +267,10 @@ items above were found only because the maintainer asked.
   wins") means both files; where the two disagree, that is a conflict
   R6's review reports, and until it is settled CLAUDE.md's text wins.
   - *Check:* the import line is in CLAUDE.md, outside code, and names
-    a file git tracks; a session started in the checkout after the
-    merge lists `docs/this-repository.md` among the files it loaded
+    a file git tracks; a session started in the checkout on the build's
+    branch, after its push, lists `docs/this-repository.md` among the files it loaded
     (Claude Code's `/memory` command, or `/context`): the maintainer
-    starts a new session in the checkout on the build's branch after its
-    push, since a running session doesn't load CLAUDE.md again, and the
+    starts that session, since a running session doesn't load CLAUDE.md again, and the
     build's pull request records in its description what it listed. Seen in the repository, and in a session on the
     branch.
 
@@ -268,7 +286,7 @@ items above were found only because the maintainer asked.
   a review's scope but its claims are checked in the next round or the
   check of facts, and it waits while a fork holds the file or a fresh
   reviewer reads the checkout. A commit that changes only the "last
-  reviewed" line of `docs/this-repository.md` (R6) is a record commit
+  reviewed" line, or a tool's line, of `docs/this-repository.md` (R6) is a record commit
   of the same kind, allowed in any pull request a lesson commit is. The rules that name "this file" or
   "CLAUDE.md" as where lessons go say both files.
   - *Check:* CLAUDE.md's ground rule and Lessons introduction say each
@@ -338,8 +356,10 @@ items above were found only because the maintainer asked.
 - **R5. Lasting rules held only in memory.** The build records in the
   repository each lasting rule the inventory found only in the
   maintainer's local memory, by R1's test: in
-  `docs/this-repository.md`, that the maintainer runs the **Deploy to
-  Amplify** workflow for now, not Claude, and that work which publishes
+  `docs/this-repository.md`, that for now the maintainer, not Claude,
+  starts the **Deploy to Amplify** workflow by hand (a merge, which
+  deploys a change under `src/` on its own, as docs/08 §3.1 says, is
+  unaffected), and that work which publishes
   nothing (checks, scripts, documents, settings) comes before changes
   under `src/`; in CLAUDE.md, that a new linter or scanner is set up
   broadly, with its stricter rule sets switched on, and narrowed only
@@ -351,7 +371,7 @@ items above were found only because the maintainer asked.
   memory note records it, with the date the note gives, or, where it
   gives none, the date it was first recorded there, said so.
   - *Check:* each of the four rules is in the file R1 places it in, with
-    its date; neither file names a person's private details or the
+    its date, the deploy rule agreeing with docs/08 §3.1; neither file names a person's private details or the
     backup's folder. Seen in the repository as the pull request leaves
     it.
 
@@ -370,7 +390,16 @@ items above were found only because the maintainer asked.
   Dependabot update doesn't count), the month by the maintainer's own
   time zone, and
   also in any pull request that moves a tool's pin, for the lessons
-  about that tool (as CLAUDE.md's Semgrep lesson already asks). It is
+  about that tool (as CLAUDE.md's Semgrep lesson already asks); for a
+  pin a Dependabot pull request moved, that tool's review runs in the
+  next pull request we open, as "Nothing waits outside the repository"
+  brings in such a merge's records. A review of one tool's lessons
+  records its own dated line ("Tool lessons last reviewed: <tool>,
+  <date>") and doesn't change the whole review's "last reviewed" line.
+  When the memory folder is missing or empty (a clone where
+  `scripts/setup-claude-memory.py` hasn't run, say), the review reports
+  that it couldn't look there, not that it found nothing, and its "last
+  reviewed" line says memory wasn't read (F10). It is
   not a review round: it has no cap, and its findings don't hold the
   pull request it runs in. A lasting rule found only in memory is
   recorded in the file R1's test places it in, or as a TODO.md item in
@@ -380,10 +409,12 @@ items above were found only because the maintainer asked.
   it is a correction (CLAUDE.md, "A correction") or a move between the
   two files (R3), is fixed in a commit of that kind in the next pull
   request. The run's date and counts go in `docs/this-repository.md`'s
-  "last reviewed" line, in a commit of the pull request the review runs
-  in that changes only that line (R3).
+  "last reviewed" line (a tool's review, in its own line), in a commit
+  of the pull request the review runs in that changes only that line
+  (R3).
   - *Check:* the brief exists with every point above, including what
-    of memory is recorded and what stays local; CLAUDE.md's
+    of memory is recorded and what stays local, a Dependabot pin move,
+    a tool's own line, and a missing or empty memory folder; CLAUDE.md's
     ground rules say when the review runs and point to the brief (a
     conventional folder, R1); and
     the first review is run in the pull request that builds this spec,
@@ -489,6 +520,15 @@ items above were found only because the maintainer asked.
   `.claude/state/session.md`, as a lesson for CLAUDE.md does today.
   Under R3.
   - *Check:* R3's check covers it.
+
+- **F10.** The memory folder is missing or empty when the review (R6)
+  runs: in a new clone, a second maintainer's checkout, or anywhere the
+  memory setup script hasn't run. The review would otherwise report no
+  lasting rules held only in memory, having read none. It reports that
+  it couldn't look there, and the "last reviewed" line says memory
+  wasn't read. Under R6.
+  - *Check:* the brief says so, and a review run against a copy of the
+    checkout with no memory folder reports "couldn't look" for it.
 
 ## Threat model
 
@@ -614,7 +654,9 @@ use one.
   the build.
 - R6: the brief read against R6's points; the first review run in the
   build's pull request, its counts in the "last reviewed" line; F1's
-  case, a copy of the checkout with the file renamed, reported by it.
+  case, a copy of the checkout with the file renamed, reported by it;
+  F10's case, a copy with no memory folder, reported as "couldn't
+  look".
 - F4: the anchor search, the search for moved sections named in
   quotes, and the links in both files.
 
