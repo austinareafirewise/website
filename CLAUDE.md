@@ -1703,9 +1703,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - **A search for a phrase in Markdown misses it wherever a line wraps.**
   `git grep` and `grep` match one line at a time, so a phrase split over
   two lines isn't found: a search for "of its own" in CLAUDE.md missed
-  three of the rules it was meant to find, at the ends of lines. Join
-  the lines first (or search for each word pair across the break) when
-  a check relies on finding every use.
+  three of the rules it was meant to find, at the ends of lines.
+  `git log -S` is the same: given a lesson's whole title, which wraps,
+  it printed nothing and exited 0, while the title's first line found
+  the commit that added it (Apple Git 2.54.0, 2026-12-10; found in
+  #46's round 3). Join the lines first (or search for each word pair
+  across the break) when a check relies on finding every use.
 - **A mutation must break only what its test is about.** To show the
   scan tests failed for their reason, a "never skips" mutation also
   replaced the reason the decision gave, so tests that check the reason
