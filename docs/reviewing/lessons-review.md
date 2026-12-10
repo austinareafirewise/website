@@ -34,7 +34,9 @@ memory folder, below.
 
 ## Read
 
-- CLAUDE.md, and `docs/this-repository.md`, which it imports, in full.
+- CLAUDE.md, and `docs/this-repository.md`, which it imports, in full;
+  and `docs/lessons-evidence.md`, which nothing imports, where the
+  evidence for CLAUDE.md's general lessons and rules is.
 - The accepted ADRs in `docs/decisions/`, and the approved or implemented
   specs in `docs/specs/`, that set rules for how work is done (the
   indexes, `README.md` in each folder, give their status).
@@ -72,15 +74,17 @@ places):
   The conventional files and folders a general rule works through are
   not this repository's own things, and a general rule may name them:
   TODO.md, CHANGELOG.md, `.claude/state/`, `docs/specs/`,
-  `docs/decisions/`, `docs/reviewing/` with the briefs in it, and
-  `docs/this-repository.md`. General items belong in CLAUDE.md,
+  `docs/decisions/`, `docs/reviewing/` with the briefs in it,
+  `docs/this-repository.md`, and the evidence file
+  `docs/lessons-evidence.md`. General items belong in CLAUDE.md,
   particular ones in `docs/this-repository.md`; a mixed item is split,
   its general rule in CLAUDE.md and the example that ties it here in
   `docs/this-repository.md`; one that can't be split belongs in
   CLAUDE.md. Evidence that names this repository (a pull request, a
   review round, a spec, ADR or TODO.md number, a path other than the
-  conventional ones) belongs in `docs/this-repository.md`'s table "Where
-  each lesson was found", not in CLAUDE.md.
+  conventional ones) belongs in the table "Where each lesson was found"
+  in `docs/lessons-evidence.md`, not in CLAUDE.md; a lesson in
+  `docs/this-repository.md` keeps its evidence inline, and has no row.
 - **Under the wrong heading** in its file.
 - **Said twice:** an item that repeats another, or restates in full a
   rule a spec or ADR sets (CLAUDE.md's lesson on pointing to a rule where
@@ -98,6 +102,32 @@ places):
   the file, while plain `git ls-files` exits 0 either way, printing
   nothing. A missing or renamed file is a finding: Claude Code
   loads CLAUDE.md alone without saying so.
+
+- **The evidence file against the lessons, both ways.** A row's key is
+  a lesson's bold title, or its first words where it has none, or, for a
+  rule, the rule's section and its title or first words. Report:
+  - **rows that match nothing:** a row of `docs/lessons-evidence.md`
+    whose key matches no lesson or rule in CLAUDE.md, or whose evidence
+    no longer fits its lesson. Tell apart a row whose key matches a
+    lesson that is now in `docs/this-repository.md` (a **moved
+    lesson's row**) from one that matches nothing in either file;
+  - **lessons with no row:** a lesson or rule in CLAUDE.md whose
+    evidence names this repository (a pull request, a review round, a
+    path other than the conventional ones, a TODO.md, spec or ADR
+    number), whether that evidence is still in CLAUDE.md's text or
+    nowhere, with no row;
+  - **spec and ADR rules with no row:** a rule in CLAUDE.md that an
+    approved or implemented spec or an accepted ADR sets, with no row
+    naming that spec or ADR.
+
+  Say how you matched them (a script, say, with its output), and quote
+  a key you found matching and one you found not.
+- **The evidence file itself:** that it is tracked and nothing imports
+  it. Run `git ls-files --error-unmatch -- docs/lessons-evidence.md` and
+  quote its exit status and output (exit 1: git doesn't track it, renamed
+  or deleted, a finding); and search CLAUDE.md and
+  `docs/this-repository.md`, outside code spans and blocks, for a bare
+  `@` path naming it, which would load it in every session.
 
 If you find something you can't settle (a fact you can't check, or a
 conflict whose right answer is a choice), report it as **unsettled**, with
@@ -130,7 +160,9 @@ personal data and secrets out of your report.
 
 No cap, and no padding: "Nothing found" is a valid result for any
 heading. Give, at the top, the counts by kind (conflicts, no longer true,
-wrong file, wrong heading, said twice, only in memory, import, unsettled)
+wrong file, wrong heading, said twice, only in memory, import, rows that
+match nothing, moved lessons' rows, lessons with no row, spec and ADR
+rules with no row, the evidence file, unsettled)
 and whether memory was read. Then each finding under its kind.
 
 End the report with a "Lessons" heading listing anything a tool, script
@@ -142,14 +174,27 @@ channel for a lesson.
 Not for the reader; kept here so the template says it in one place.
 
 - A finding that an item is in the wrong file is fixed by moving it, in a
-  lesson-kind commit touching only CLAUDE.md and `docs/this-repository.md`
-  that says why, in the pull request the review runs in; if that pull
-  request is already approved, or a fork or reviewer holds either file,
-  in the next pull request we open.
+  lesson-kind commit touching only CLAUDE.md and
+  `docs/this-repository.md`, and `docs/lessons-evidence.md` where the move
+  adds, changes or removes a row, that says why, in the pull request the
+  review runs in; if that pull request is already approved, or a fork or
+  reviewer holds one of the files, in the next pull request we open.
 - Any other correction gets a correction pull request, as CLAUDE.md's "A
   correction" sets one, or becomes a TODO.md item; every other finding,
   an unsettled one included, becomes a TODO.md item, in general terms
   where it touches a weakness that isn't fixed.
+- A moved lesson's row is fixed as a move is: its evidence goes inline
+  beside the lesson in `docs/this-repository.md` and the row is removed,
+  in one lesson commit touching both files.
+- A row that matches nothing anywhere, or is out of step with its
+  lesson, and a spec or ADR rule with no row, are fixed by a lesson
+  commit touching only `docs/lessons-evidence.md`.
+- A lesson or rule in CLAUDE.md with no row is fixed by one lesson
+  commit that moves its evidence into a row, touching CLAUDE.md and
+  `docs/lessons-evidence.md` together.
+- Each of these goes in the pull request the review runs in, or, when
+  that can't be, as a move does; a missing or imported evidence file
+  becomes a TODO.md item unless fixed there.
 - A lasting rule found only in memory is recorded in the file R1's test
   places it in (a lesson-kind commit), or as a TODO.md item.
 - The run is recorded in `docs/this-repository.md`, in a commit of the
@@ -157,7 +202,9 @@ Not for the reader; kept here so the template says it in one place.
   - a full review: `Last reviewed: <YYYY-MM-DD>, in #<PR>: <n> conflicts,
     <n> no longer true, <n> in the wrong file, <n> under the wrong
     heading, <n> said twice, <n> only in memory, <n> about the import,
-    <n> unsettled<; memory wasn't read>.`
+    <n> rows with no lesson (<n> of them moved lessons'), <n> lessons
+    with no row, <n> spec and ADR rules with no row, <n> about the
+    evidence file, <n> unsettled<; memory wasn't read>.`
   - one tool's review, in a line of its own that leaves the full
     review's line as it is: `Tool lessons last reviewed: <tool>,
     <YYYY-MM-DD>, in #<PR>: <n> findings<; memory wasn't read>.`

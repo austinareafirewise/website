@@ -1,0 +1,110 @@
+# Where each lesson was found
+
+This file holds the evidence for CLAUDE.md's general lessons and rules
+wherever it names this repository (a pull request, a review round, a
+path, a TODO.md, spec or ADR number), and the spec or ADR that sets each
+general rule. No session loads it on its own: CLAUDE.md doesn't import
+it, and its name isn't one Claude Code loads, so it costs a session
+nothing until a task needs it (spec 0012, R8). Read it to check a
+lesson's claim, or to trace why a rule was set.
+
+Each lesson commit keeps it in step, as CLAUDE.md's ground rule "Record
+every lesson learned" says: a commit that records, moves, retitles,
+merges or removes a lesson or rule with a row, or with evidence that
+names this repository, adds, changes or removes the row in the same
+commit. A row's `Lesson` is the lesson's bold title, or its first words
+where it has none, or, for a rule, its section and the rule's title or
+first words. Rows are owed only for CLAUDE.md's general lessons and
+rules: the lessons in `docs/this-repository.md` keep their evidence
+inline beside them.
+
+## Where each lesson was found
+
+| Lesson | Found | Evidence |
+| --- | --- | --- |
+| The standard, A new linter or scanner is set up broadly | 2026-12-09 | The maintainer's words, for ESLint (TODO.md, T124): "Let's be expansive in terms of what we import for these kinds of tools that we choose to bring in"; recorded from local memory by spec 0012, R5 |
+| Ground rules, Every change goes through a pull request; Merging | — | Set by ADR 0014 (squash merges through pull requests); the merge-message script is TODO.md, T14 |
+| Ground rules, Record every lesson learned | 2026-12-08; 2026-12-09 | Set by spec 0004, R1 (every lesson recorded, with its trigger) and spec 0012, R3, with ADR 0022 (which file it goes in); the evidence file, and the rows a lesson commit keeps in step: spec 0012, R3 and R8 (amendment, #45) |
+| Ground rules, Review the lessons and rules regularly | 2026-12-09 | Set by spec 0012, R6, F8 and F10, and ADR 0022; the Semgrep pin lesson already asked for a tool's lessons to be checked when its pin moves; comparing the evidence file's rows with the lessons both ways: spec 0012, R6 (amendment, #45) |
+| Keeping state on local disk, What the work runs on | 2026-12-09 | A build's plan: spec 0008, R4 |
+| Tracking work: TODO.md and CHANGELOG.md, Nothing waits outside the repository | 2026-11-02 | The start-of-pull-request setup check: spec 0002, R5 (built 2026-12-07); the evidence file allowed in the carried-over commit: spec 0012, R3 (amendment, #45) |
+| Tracking work: TODO.md and CHANGELOG.md, Clear items together | 2026-12-08 | Set by ADR 0008 and spec 0005; ADR 0021 and spec 0005's R1 add that a pull request takes on every related item it can. Before 2026-12-08 the standard, How the website is run, Nothing waits outside the repository, step 2 of One round, spec 0001 and some TODO.md rows each asked for an item "in a pull request of its own", and TODO.md had grown to 103 items (spec 0005, Problem) |
+| Specifying a change (its first paragraph) | 2026-12-07 | Set by spec 0001 and ADR 0002; the practice ended with the pull request that built spec 0001; cases raised mid-review and left for later were in #11 and #14 |
+| Specifying a change, When a spec is needed | — | Set by spec 0001, R4; a revert follows docs/08 §2.5 |
+| Specifying a change, A correction | 2026-12-08 | Set by spec 0001, R4, built 2026-12-08; the corrections that each waited for a spec were T87, T91 and T92; the check of the changelog entry and TODO.md rows again, after a change is taken out, is spec 0001, R4 and spec 0005 (the example entry was "closes T87"); the evidence file allowed with a correction's lessons: spec 0012, R3 (amendment, #45) |
+| Specifying a change, Where specs live | 2026-12-08 | File names: spec 0005, R3; specs never deleted: ADR 0003 |
+| Specifying a change, Writing one | 2026-12-09 | Set by spec 0008: R1 (the builder check, when it runs and doesn't), R2 and R3 (an amendment's "What it relies on" and "Failure cases"), R6 (the search of other specs and ADRs); the rule applies to pull requests of specs and ADRs opened after spec 0008 was built (2026-12-09). Before it, in #35 review rounds found a builder's gaps a few at a time, and in #36 they found other specs still stating rules the new one changed (spec 0008, Problem) |
+| Specifying a change, Reviewing a spec | 2026-12-09 | The brief's checks of what a spec relies on, its failure cases and the search: spec 0008, R2, R3 and R6 |
+| Specifying a change, Approval and changes | 2026-12-08 | Set by spec 0001, R8; several specs and ADRs in one pull request: spec 0005; a pointer added to another spec: spec 0008, R6 |
+| Specifying a change, Building against a spec | 2026-12-09 | The plan: spec 0008, R4, built in the pull request that built spec 0008 |
+| Recording decisions (its first paragraph) | 2026-12-07 | Set by ADR 0001; the practice ended with the pull request that built spec 0001 |
+| Recording decisions, Where ADRs live | 2026-12-08 | File names: spec 0005, R3; ADRs never deleted: ADR 0003 |
+| Recording decisions, Reviewing and accepting one; Using them | 2026-12-09 | The search before round 1, and naming an accepted ADR a change adds to: spec 0008, R6 |
+| Recording decisions, Third-party text kept in the repository | — | SeniorGate's skills: ADR 0004; reference copies: ADR 0005 and spec 0002, R2 |
+| Claude Code sessions (its first paragraph) | 2026-12-07 | Set by spec 0002 and ADR 0005 |
+| Claude Code sessions, Dividing the work | 2026-12-08 | Set by spec 0004 and ADR 0007; the builder check kept by a fresh subagent: spec 0008, R1, adding to ADR 0007; the review of lessons: spec 0012, R6, with ADR 0022 adding to ADR 0007; the hold during a reviewer's reading: spec 0004, R5, after a lesson committed during round 1 of #27 changed CLAUDE.md under the reviewer |
+| Claude Code sessions, Dividing the work, Watching and reporting | 2026-12-08; 2026-12-09 | What each kind of work shows: spec 0004, R7; the progress table's row at least once a minute: the maintainer, 2026-12-09, set by spec 0011 (records in tables) and stated here by spec 0012, R4, point 4 |
+| Reviewing a pull request, Before the first round | 2026-12-09 | When a draft spec has a builder check: spec 0008, R1 |
+| Reviewing a pull request, One round, step 4 | 2026-12-07 | The cap of five and no nits: SeniorGate's, adopted by ADR 0004, in the pull request that built spec 0001 |
+| Lessons learned (its introduction) | 2026-12-09 | Set by spec 0012, R1 and R3, and ADR 0022; the evidence kept in `docs/lessons-evidence.md`, which nothing imports, and a spec's or ADR's rule given its row: spec 0012, R1 and R8 (amendment, #45) |
+| Test a new check on the branch as it will be pushed | #33 | The security scans read only the files git tracks (`.github/scripts/security-scan.sh` lists them with `git ls-files`); in #33, Bandit and Semgrep passed locally on 15 and 75 files, and failed in CI on 17 and 78, with seven findings in the new script and its tests |
+| Semgrep's parser changes between minor releases | #41, review round 1 (2026-12-09); the 2026-12-08 trial and the move to 1.188.0 | The three samples were tried on 1.188.0 in #41's round 1; the files it reads better are this repository's, and their entries in `semgrep-allowed.txt` (`docs/this-repository.md`'s lesson "Semgrep's allowed entries go stale when its pin moves") |
+| `uv pip compile -o <file>` reads the file it is about to replace as preferences | 2026-12-08 and 2026-12-09; #41's check of facts | The requirements file rebuilt byte for byte, and the one the cutoffs of 2026-12-01 and 2026-12-02 both reproduced, was `checkov.txt`; `soupsieve==3.0.4` was planted in `checkov.txt`; the `# via` line differed from the committed `semgrep.txt` (`# via -r .github/scan/requirements/semgrep.in`), compiled from another folder as `semgrep.in`, found in #41's check of facts; `--upgrade-package` with a wrong name was tried on a copy of `bandit.txt`; the `rich` refresh was in this repository's scanner requirements |
+| `git grep -E` reads neither `\b` nor `\s` | 2026-12-09; #39, review round 2 | The word searched for with `\b` was a TODO.md ID, `T108` (`git grep -E '\bT108\b'`); the `\s` case was found in #39's round 2 |
+| `${1:?message}` with `$1` unset exits 127 under `bash -c` | #41, review round 2 | Found in #41's round 2 |
+| A glob can expand to a name that starts with `-` | #42's builder check | Found in #42's builder check |
+| macOS's `cat` has no `-A` | #43, review round 3 | Found in #43's round 3 |
+| The shell's grep can fail on a pattern with bounded repeats | #37, review round 1; #38, review round 1 | ugrep's complexity limit found in #37's round 1; `/usr/bin/grep`'s limit of 255 found in #38's round 1 |
+| A bounded repeat on a very long line is slow in `/usr/bin/grep` | #40, review round 1 and check of facts | The slow grep over the binary's strings found in #40's round 1; the slow `perl` lookahead in #40's check of facts |
+| `unittest` runs `addCleanup` functions after `tearDown` | #40, review round 3's fixes | Found in #40's round 3 fixes |
+| Build a file's new text before opening it for writing | #36 (2026-12-09) | The emptied CLAUDE.md was committed in #36, caught before the push and undone |
+| `pathlib` reads "can't look" as "not there" in newer Pythons | #40, review round 3 | Found in #40's round 3 |
+| A squash merge's subject and message are set by the repository's settings | #11, #12 | GitHub's squash merge stored the messages of #11 and #12 with no trailing newline; this repository's settings are those named in the lesson (`docs/this-repository.md`, GitHub and GitHub Actions) |
+| `gh api` refuses a response holding terminal escape codes | #41, review round 2 | Every job of a **Security scan** run, found in #41's round 2 |
+| `gh pr checks` exits 1 for two different outcomes | #43, review rounds 2 and 3 | The exit statuses found in #43's round 2; `fail` and `skipping` in round 3 |
+| `gh pr diff <n>` takes no path filter | #42, review round 5 | Found in #42's round 5 |
+| GitHub's documentation source names a control through a variable | #39, review round 5 | The page that showed "Security and quality" was this repository's own (2026-12-09), found in #39's round 5 |
+| Dependabot's npm cooldown reaches past the packages it names | #41, review round 1 | The security updates' behaviour found in #41's round 1 |
+| npm's `min-release-age` counts back from now | #42's builder check | Found in #42's builder check; the comparison with our scanners' cutoff is `docs/this-repository.md`'s lesson "npm's wait and our scanners' wait differ" |
+| Dependabot raises an alert on each manifest that names a package | 2026-12-08 | `docs/this-repository.md`'s lesson "Dependabot's alerts for our scanners count twice" |
+| A Dependabot security update on a requirements file compiled with uv | #16 (2026-12-07) | `docs/this-repository.md`'s lesson "A Dependabot security update rewrote a uv-compiled file unseen" |
+| Claude Code's safety checks won't let it run code fetched from a CDN | PR #11 | `docs/this-repository.md`, Checking the live site |
+| Read a tool's licence before running it on your code | 2026-12-08 | This repository has no licence (`docs/this-repository.md`, Writing and reviewing) |
+| Comments and docs drift from the code | This repository | Each of the four quoted claims was made, wrongly, in this repository's comments or documents |
+| A negative sample must look like the real thing | Merging #39 (2026-12-09) | The control was the merge check's (`.claude/tools/merge-check.sh`, the maintainer's local tool) negative control |
+| A test that something didn't happen must also show the run worked | #24, review round 5 | Found in #24's round 5 |
+| Say in a spec when an acceptance check can only be seen after the merge | Spec 0003's R5; spec 0001's R3 | Spec 0003's R5 asks for a Markdown-only push that shows each check skipping; the spec template asks this since spec 0001's R3 |
+| Fill each round's brief from its template | #17 | Round 3's brief in #17 was copied from round 2's |
+| Define an exception by what it covers, not by what it leaves out | #20 | The exception for a correction (spec 0001, R4), in #20's rounds 1 to 5 |
+| Point to a rule where it is set; don't restate it | #26 | The spec in #26 restated CLAUDE.md's review rules |
+| A pipe inside backticks still splits a Markdown table's cell | #40's check of facts | Found in #40's check of facts |
+| A whole-word search finds only the form it names | #39, review round 1 | The four places counted were before this lesson added its own use of the word; found in #39's round 1 |
+| Search for the files a rule touches, and record the searches | #36, review rounds 3 and 6 | The sweep for spec 0008's rules (#36, round 3) brought spec 0001's R10 into line and missed spec 0005's R5, which says what `.github/pull_request_template.md` gives; round 6 found it |
+| A fork carries the main session's habits | The pull request after #42 (#43, 2026-12-09) | The fork committed and pushed #43's branch |
+| Two writers lose rows unless they take a lock | #42, review round 3 | Found in #42's round 3; the progress table is `.claude/state/progress.md` |
+| Report time so far as measured, as a clock reading, every time | #29, #30 | The drift into prose and the "0:30" guess were in #29 and #30 |
+| Time running work from when it started, not from its state file | #42, review round 3 | The rewritten state file was a reviewer's in #42's round 3 |
+| Watch running work more often than you report it | #29, #30 | The watcher that printed once a minute was #29's and #30's |
+| A session's transcript can be gone when its session is | 2026-12-09 | The checkout was this repository's; `docs/this-repository.md`'s lesson "A deleted session's transcript is outside spec 0002's R5" |
+| Find typed commands in a transcript by the entry, not the tag | 2026-12-09 | The transcript was this checkout's |
+| One kind of entry doesn't show how another is recorded | #35, review round 2 | The rule was written into spec 0002 in #35's round 2; the transcripts were this checkout's |
+| A plugin can bring commands as well as skills | Spec 0002's build of T98 (2026-12-09) | `docs/this-repository.md`'s lesson "`check-claude-setup.py` reads a plugin's commands" |
+| Claude Code loads a file it reaches twice only once | #40, review round 5 | Found in #40's round 5 |
+| Search minified code by what tells a thing apart | #42, review round 3 | The missed `statusline` and the prompt commands named by a variable were found in #42's round 3 |
+| A plugin's skill can share its plain name with one of Claude Code's own commands | #40, review round 4 | Found in #40's round 4 |
+| Claude Code names a command by its path below the commands folder | #39's builder check; #40, review round 2 | The naming found in #39's builder check; the per-folder rule in #40's round 2 |
+| Dividing the work, One agent each (the lesson "Don't change the checkout while a reviewer reads it", merged into the rule) | #27, review round 1 | A lesson committed in the checkout during #27's round 1 changed CLAUDE.md under the reviewer and moved the checkout's head past the commit its brief named |
+| Tracking work, "Clear items together" (lesson merged into the rule) | 2026-12-08 | By 2026-12-08 TODO.md held 103 items, a debt that kept the work from the site itself; the rules that asked for "a pull request of its own" were changed to match on 2026-12-08, at the maintainer's request (spec 0005) |
+| Specifying a change, "Writing one", the search of other specs and ADRs (lesson merged into the rule) | #36, review rounds 1 and 3 (2026-12-09) | Spec 0008 changed how specs are written, reviewed and built; rounds 1 and 3 of #36 found spec 0001's R3, R11 and R6 and spec 0004's R6 still stating the old rule, a sweep found spec 0001's R10 and spec 0004's R3, R5 and R7, and three accepted ADRs it adds to (0004, 0007, 0015); the maintainer asked for the search on 2026-12-09 |
+| Claude Code warns when its instruction files are too long, and counts imports | #44, R2's session check (2026-12-09) | The maintainer's session showed CLAUDE.md (116.6k) and `docs/this-repository.md` (33.8k) over the 150.0k limit; on `main` (abd1d99) CLAUDE.md was 124,959 characters (125,110 bytes); TODO.md, T162 |
+| The desktop app's Claude Code isn't on the shell's path, and running it installs another | #44, R2's session check (2026-12-09) | The maintainer ran the app's copy in a Terminal tab to check R2; `~/.local/bin/claude` was absent before and linked to 2.1.341 at 23:09 |
+| A claim that updating a tool fixes something holds only for a release you may use now | 2026-12-08 | This repository's wait is the scanners' seven-day wait, set in `.github/scan/README.md` |
+| `git ls-files -- <path>` exits 0 for a path git doesn't track | #44, the first lessons review (2026-12-09) | Found running F1's case of spec 0012, with `docs/this-repository.md` renamed in a throwaway clone; the brief's import check names `--error-unmatch` since |
+| `strings` can fail on a newer Claude Code binary | #45, review round 6 (2026-12-10) | Found in #45's round 6, reading Claude Code's binary for spec 0012's amendment |
+| A setting can stop Claude Code loading CLAUDE.md at start-up | #45, review round 7 (2026-12-10) | Found in #45's round 7; spec 0012's R8 relies on it ("What it relies on") |
+| No settings file shows everything that stops CLAUDE.md loading | #45, review round 10 (2026-12-10) | Found in #45's round 10, which led spec 0012's R8 to take the `/memory` listing, not the settings, as its evidence |
+| The desktop app can move a running session to another Claude Code version | #45, review round 11 (2026-12-10) | The pull request was #45; the record was `docs/claude-code-setup.md`, which `scripts/check-claude-setup.py` checks, and which #45 had brought up to date in its first commit (3849bf9) |
+| Specifying a change, A spec about a weakness that isn't fixed | 2026-12-07 | Set by spec 0001, R5 |
+| Specifying a change, Status | 2026-12-07 | Set by spec 0001, R2 |
+| Recording decisions, When one is needed | 2026-12-07 | Set by spec 0001, R16, and ADR 0001 |
+| Recording decisions, No ADR describes a weakness that isn't fixed | 2026-12-07 | Set by spec 0001, R5 |

@@ -32,6 +32,9 @@ named under "What it builds">.
   (the two files together are "CLAUDE.md" below): the standard, "How the
   website is run" with its
   table, "Reviewing a pull request", and "Lessons learned".
+- `docs/lessons-evidence.md`, which nothing imports, when you check a
+  lesson's claim or its evidence: it says where each of CLAUDE.md's
+  general lessons and rules was found.
 - TODO.md.
 - The yardstick below, and the files the pull request changes, in full.
 

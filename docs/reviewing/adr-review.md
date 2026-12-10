@@ -37,6 +37,9 @@ and the only file in `.claude/state/` you may read.
   website is run" with its
   table, "Recording decisions", "Reviewing a pull request", and "Lessons
   learned".
+- `docs/lessons-evidence.md`, which nothing imports, when you check a
+  lesson's claim or its evidence: it says where each of CLAUDE.md's
+  general lessons and rules was found.
 - TODO.md, the other accepted ADRs in `docs/decisions/`, and the specs in
   `docs/specs/` that the ADR names or that bear on it.
 - <The sources the ADR cites, or "Nothing more.">

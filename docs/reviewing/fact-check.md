@@ -80,6 +80,9 @@ the details file `.claude/state/specs/SPEC-NNNN-details.md`, which holds
 what a spec keeps out of public text>. Read CLAUDE.md, with
 `docs/this-repository.md`, which it imports, for the repository's rules;
 the lessons in both apply to how you check.
+Where a claim is a lesson's evidence (where it was found), check it
+against `docs/lessons-evidence.md`, which nothing imports, and check that
+file's rows the commits change as you would any other claim.
 
 ## How
 

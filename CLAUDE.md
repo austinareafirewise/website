@@ -4,8 +4,10 @@ This file holds the standard all work meets, the rules for working, and
 what has been learned the hard way, written so that each holds in any
 project worked this way. What is particular to this repository — what it
 is, the principles its website is run by, its maintainers, settings,
-pinned tools and scripts, and the evidence behind the lessons below — is
-in `docs/this-repository.md`, which this file imports:
+pinned tools and scripts — is in `docs/this-repository.md`, which this
+file imports, and the evidence behind the lessons below is in
+`docs/lessons-evidence.md`, which nothing imports, so a session reads it
+only when a task needs it:
 
 @docs/this-repository.md
 
@@ -124,19 +126,28 @@ stops. Neither lowers the other.
   - *Which file:* each lesson or rule goes in this file if it is general
     and in `docs/this-repository.md` if it is particular to this
     repository, by the test in [Lessons learned](#lessons-learned); a
-    mixed one is split, and one that can't be split goes in this file.
+    mixed one is split, and one that can't be split goes in this file,
+    with its evidence row, if it has one, in `docs/lessons-evidence.md`.
     The commit that records it says which file and why, in a line. One
     can later be moved from one file to the other, in a commit that
-    touches only those two files and says why.
+    touches only those two files, and the evidence file where the move
+    adds, changes or removes a row, and says why; a lesson moved into
+    `docs/this-repository.md` takes its evidence inline, and its row is
+    removed.
   - *How it goes in:* a lesson commit touches only one or both of the two
-    files. It goes in the pull request the lesson came from; with no pull
-    request open, or after approval (a lesson pushed then would need
-    approving again), as [Nothing waits outside the
+    lesson files, with the evidence file where a row changes, or the
+    evidence file alone (a row added, changed or removed). One that
+    records, moves, retitles, merges or removes a lesson or rule with a
+    row, or with evidence that names this repository, adds, changes or
+    removes the row in the same commit, so each row's key matches a lesson
+    or rule as they stand. It goes in the pull request the lesson came
+    from; with no pull request open, or after approval (a lesson pushed
+    then would need approving again), as [Nothing waits outside the
     repository](#tracking-work-todomd-and-changelogmd) says; one the final
-    check of facts teaches, as [When to stop](#when-to-stop) says. While
-    a fork holds either file, or a fresh reviewer reads the checkout, it
-    waits, noted in `.claude/state/session.md`, as [Dividing the
-    work](#dividing-the-work) says. A lesson commit doesn't change the
+    check of facts teaches, as [When to stop](#when-to-stop) says. While a
+    fork holds one of the three files, or a fresh reviewer reads the
+    checkout, it waits, noted in `.claude/state/session.md`, as [Dividing
+    the work](#dividing-the-work) says. A lesson commit doesn't change the
     scope of the review, but its factual claims are checked in the next
     round, or in the check of facts, like any others — lessons have been
     wrong. A commit that changes only `docs/this-repository.md`'s "last
@@ -246,30 +257,31 @@ Claude Code session's. CHANGELOG.md records what was done.
   when it merges, so nothing about that merge is left to record later.
   Dependabot's dependency updates are the exception: the git history records
   them, and a row such a merge closes is removed as the next bullet says.
-- **Nothing waits outside the repository.** Anything that couldn't go into the
-  pull request it belongs to — a TODO.md item finished without a pull request
-  of ours (a setting changed, a Dependabot merge), an item or lesson learned
-  after approval or in the final check of facts, a correction to an earlier
-  changelog entry — is noted in `.claude/state/session.md` straight away, and
-  goes in as the **first commit of the next pull request we open**, whatever
-  that pull request is for: a commit touching only TODO.md, CHANGELOG.md,
-  the setup record `docs/this-repository.md` names, and the two lesson
-  files, whose claims that pull request's review checks like any
-  lesson commit's, and whose changelog entry names any item closed that way.
-  Only the record goes in early; the fix for something found below the
-  standard still gets a pull request whose spec or scope names it, as [the
-  standard](#the-standard) and **Clear items together** below say. So every
-  pull request starts by checking which TODO.md items are now done and what
-  is waiting, and by the start-of-pull-request checks
-  `docs/this-repository.md` lists; when one of those can't look, the
-  session stops and tells the maintainer before the pull request's own
-  work. The one thing that does wait is the detail of a weakness that
-  isn't fixed, which stays out of the repository until it is (next
-  bullet). Until 2026-11-02 such changes waited instead for a `docs` pull
-  request of their own (or, for a Dependabot merge, the next one to touch
-  TODO.md); that left them recorded only on one computer, sometimes across
-  several merges, and a changelog entry known to be wrong stayed wrong on
-  `main` in the meantime.
+- **Nothing waits outside the repository.** Anything that couldn't go into
+  the pull request it belongs to — a TODO.md item finished without a pull
+  request of ours (a setting changed, a Dependabot merge), an item or
+  lesson learned after approval or in the final check of facts, a
+  correction to an earlier changelog entry — is noted in
+  `.claude/state/session.md` straight away, and goes in as the **first
+  commit of the next pull request we open**, whatever that pull request is
+  for: a commit touching only TODO.md, CHANGELOG.md, the setup record
+  `docs/this-repository.md` names, the two lesson files and the evidence
+  file `docs/lessons-evidence.md`, whose claims that pull request's review
+  checks like any lesson commit's, and whose changelog entry names any
+  item closed that way. Only the record goes in early; the fix for
+  something found below the standard still gets a pull request whose spec
+  or scope names it, as [the standard](#the-standard) and **Clear items
+  together** below say. So every pull request starts by checking which
+  TODO.md items are now done and what is waiting, and by the
+  start-of-pull-request checks `docs/this-repository.md` lists; when one
+  of those can't look, the session stops and tells the maintainer before
+  the pull request's own work. The one thing that does wait is the detail
+  of a weakness that isn't fixed, which stays out of the repository until
+  it is (next bullet). Until 2026-11-02 such changes waited instead for a
+  `docs` pull request of their own (or, for a Dependabot merge, the next
+  one to touch TODO.md); that left them recorded only on one computer,
+  sometimes across several merges, and a changelog entry known to be wrong
+  stayed wrong on `main` in the meantime.
 - **A weakness that isn't fixed** goes into TODO.md only in general terms —
   naming the area that needs work, not what is wrong or how it could be
   used — or not at all. Its details go to the maintainer in the
@@ -386,11 +398,13 @@ gives every review round a settled yardstick.
     description; that takes the place of a scope and threat model. Besides
     its corrections it holds only its own new CHANGELOG.md entry; the
     removal of the TODO.md rows it closes, with the changes to other rows
-    that needs; the TODO.md items and lessons it turns up, each as a commit
-    touching only that file; and any commit brought in under Nothing waits
-    outside the repository. It gets a check of its factual claims
-    (`docs/reviewing/fact-check.md`) instead of review rounds, and the
-    maintainer's approval like any other pull request.
+    that needs; the TODO.md items and lessons it turns up, each as a
+    commit touching only that file (for a lesson, the files a lesson
+    commit may touch, the evidence file among them); and any commit
+    brought in under Nothing waits outside the repository. It gets a check
+    of its factual claims (`docs/reviewing/fact-check.md`) instead of
+    review rounds, and the maintainer's approval like any other pull
+    request.
   - *The check* confirms, for each change, that its source says what the
     corrected text now says, and reports a change that does more than
     correct: one that changes a rule, requirement or principle where it
@@ -880,8 +894,10 @@ merge, more work, or a change of approach.
 Whatever teaches a lesson — a security tool, an independent reviewer, or
 our own review — it is recorded as the ground rule [Record every lesson
 learned](#ground-rules) says, written as the general rule rather than the
-story, so the same mistake isn't made twice. Each goes where this test
-places it:
+story, so the same mistake isn't made twice. Where each lesson below was
+found, when that names this repository, is in `docs/lessons-evidence.md`,
+which no session loads on its own: read it to check a lesson's claim or
+trace why a rule was set. Each goes where this test places it:
 
 - *General:* it would hold, as written without this repository's names,
   in another project the maintainer works on — how a tool, a shell, git,
@@ -893,8 +909,9 @@ places it:
   date that show it. A general rule may name the conventional files and
   folders it works through — TODO.md, CHANGELOG.md, `.claude/state/`,
   `docs/specs/`, `docs/decisions/`, `docs/reviewing/` with the briefs in
-  it, and `docs/this-repository.md` itself, where it says where
-  something goes — since another project that works this way has the
+  it, `docs/this-repository.md` itself, and the evidence file
+  `docs/lessons-evidence.md` beside it, where it says where something
+  goes — since another project that works this way has the
   same layout.
 - *Particular to this repository:* it names or depends on this
   repository's own things — the website and its principles, the status
@@ -908,13 +925,21 @@ places it:
   `docs/this-repository.md`, or is dropped where it adds nothing to the
   rule. Evidence that names this repository (a pull request, a review
   round, a path other than the conventional ones, a TODO.md, spec or ADR
-  number) goes in that file's table "Where each lesson was found", keyed
-  by the lesson's bold title, or its first words where it has none. A
+  number) goes in the table "Where each lesson was found" in
+  `docs/lessons-evidence.md`, keyed by the lesson's bold title, or its
+  first words where it has none. Rows are owed only for this file's
+  general lessons and rules; the lessons in `docs/this-repository.md`
+  keep their evidence inline. A
   general rule's note of a practice it retired ("Until <date> …, because
   …") stays here, dated, its reason in words, without spec, ADR, pull
   request or TODO.md numbers; the numbered reference goes in the same
   table, keyed by the rule's section and its bold title or first words,
-  as does the spec or ADR that sets a general rule.
+  as does the spec or ADR that sets a general rule. A pull request that
+  adds to this file a rule a spec or ADR sets adds that rule's row,
+  naming the spec or ADR; and one that renames, retitles or removes a
+  rule or lesson with a row, whether or not in a lesson commit (a
+  spec's build, say), changes the row in the same pull request, as
+  "Change one, check them all" asks.
 - An item that fits both kinds or neither, or that two careful readers
   would place differently, is split as above; where it can't be split,
   it goes here, the file every project would have, and the commit says
@@ -1838,8 +1863,8 @@ trigger.
   nothing.** Apple's `strings -a` (Command Line Tools) on Claude Code
   2.1.341's binary exits 1 at once with "malformed object (segname of
   section 0 in LC_SEGMENT_64 command 2 does not match the segment's
-  segname)", where the same command read 2.1.337's (2026-12-10; found
-  in #45's round 6). A search fed from it reads nothing: check its exit
+  segname)", where the same command read 2.1.337's (2026-12-10). A
+  search fed from it reads nothing: check its exit
   status, and read the binary as bytes (Python) instead.
 - **A setting can stop Claude Code loading CLAUDE.md at start-up.**
   Claude Code 2.1.337's built-in AGENTS.md plugin has an
@@ -1847,7 +1872,7 @@ trigger.
   leaves it out, or drops the project's instructions, and a
   "managed-only" mode in which "only auto-memory and your
   organization's files load at start" (its strings, read as text, not
-  run; found in #45's round 7). So "CLAUDE.md always loads" holds only
+  run, 2026-12-10). So "CLAUDE.md always loads" holds only
   for the default settings: a rule that relies on it says so.
 - **No settings file shows everything that stops CLAUDE.md loading.**
   Besides the settings the lesson above names, Claude Code 2.1.337
@@ -1856,22 +1881,21 @@ trigger.
   `projectInstructions` setting as `instructionFiles`, skips it under
   `--bare`, and takes `claudeMdExcludes` from policy settings that can
   come from its server or a managed preferences file (its strings,
-  read as text, not run; found in #45's round 10). To show CLAUDE.md
+  read as text, not run, 2026-12-10). To show CLAUDE.md
   loaded, look at what the session lists (`/memory`), not at the
   settings.
 - **The desktop app can move a running session to another Claude Code
   version.** The app updated itself from 18.57950.1 to 18.57950.2 in
   the night of 2026-12-09, bringing Claude Code 2.1.341 beside 2.1.337,
-  and this session moved to 2.1.341 part-way through #45: its
-  transcript's entries are 2.1.337 until 05:39Z and 2.1.341 from
-  06:54Z on 2026-12-10, though one 2.1.341 entry, written later, is
-  stamped 05:33Z, before the app's copy of 2.1.341 existed (05:49Z), so
-  the earliest timestamp of a version doesn't show when a session moved
-  to it. The setup record that
-  pull request had brought up to date earlier then failed
-  `scripts/check-claude-setup.py` (found in #45's round 11). Run the
-  check again before asking for approval, not only when the pull
-  request starts.
+  and a running session moved to 2.1.341 part-way through a pull
+  request: its transcript's entries are 2.1.337 until 05:39Z and
+  2.1.341 from 06:54Z on 2026-12-10, though one 2.1.341 entry, written
+  later, is stamped 05:33Z, before the app's copy of 2.1.341 existed
+  (05:49Z), so the earliest timestamp of a version doesn't show when a
+  session moved to it. The record of what Claude Code loads, which that
+  pull request had brought up to date earlier, then failed its check.
+  Run such a check again before asking for approval, not only when the
+  pull request starts.
 - **Search minified code by what tells a thing apart, and take a name's
   meaning from where it is used.** In Claude Code 2.1.337's strings,
   `SE`, `QD`, `MYe`, `Tu`, `UL`, `BS`, `NOe` and others each have several
@@ -1916,14 +1940,23 @@ trigger.
   for a file the plugin is known to hold, or read each
   `plugin_<id>/.claude-plugin/plugin.json` for its name.
 - **Claude Code warns when its instruction files are too long, and
-  counts imports.** At start-up, Claude Code 2.1.337 adds up CLAUDE.md
-  and every file it imports, and above a recommended total warns that
-  they "add up to … chars, over the …-char total limit", naming the
-  largest; the limit depends on the model (150,000 characters for Opus
-  5.5; its code sets no total below 120,000), and it is advice only: the
-  files still load (2026-12-09, seen in a session and read in its binary
-  as text). Splitting a file and importing the parts doesn't shrink what
-  a session reads; only less text does.
+  counts imports.** At start-up, Claude Code 2.1.337 measures CLAUDE.md
+  and every file it loads with it, imports included, in characters (the
+  text's length, not its bytes), and warns when one file is over a
+  per-file limit, or when they "add up to … chars, over the …-char
+  total limit", giving the total of them all and naming the largest. It
+  is advice only: the files still load. Both limits follow the
+  session's context window: a file's limit is 5% of the window's tokens
+  times 3 characters (4 for some older models), and at least 40,000;
+  the total's is that or 120,000, whichever is more. So with a 1M
+  window, as Opus 5.5 had, each limit is 150,000; with a 200k window,
+  40,000 a file and 120,000 in all. `CLAUDE_CODE_MAX_CONTEXT_TOKENS`
+  sets the window only when `DISABLE_COMPACT` is set too. AGENTS.md is
+  among the files only where it loads, by default only where a project
+  has no CLAUDE.md. (The warning and the 150,000 seen in a session,
+  2026-12-09; the rest from its binary, read as text, not run,
+  2026-12-10.) Splitting a file and importing the parts doesn't shrink
+  what a session reads; only less text does.
 - **The desktop app's Claude Code isn't on the shell's path, and running
   it installs another.** The app keeps its own copy under
   `~/Library/Application Support/Claude/claude-code/<version>/`, so

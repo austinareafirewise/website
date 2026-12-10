@@ -38,6 +38,9 @@ out of public text (spec 0001, R5)>.
   (the two files together are "CLAUDE.md" below): the standard, "How the
   website is run" with its
   table, "Reviewing a pull request", and "Lessons learned".
+- `docs/lessons-evidence.md`, which nothing imports, when you check a
+  lesson's claim or its evidence: it says where each of CLAUDE.md's
+  general lessons and rules was found.
 - TODO.md, and the accepted ADRs in `docs/decisions/` that the spec names
   or that bear on what it changes.
 - <Any other document the spec changes or relies on.>
