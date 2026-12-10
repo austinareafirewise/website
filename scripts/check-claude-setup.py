@@ -474,21 +474,21 @@ SYNCED_BOOKKEEPING = {
 }
 
 
-def synced_place(synced: Path, context: Context) -> bool:
-    """Whether a `synced/` folder is there to read.
+def folder_there(folder: Path, context: Context) -> bool:
+    """Whether a folder the check reads (`~/.claude/skills/`, a `synced/`) is there.
 
     Decided by `kind_of`, not `Path.is_dir()`, which reads a folder below
     one that can't be searched as not there. Not there is False; there but
     not a folder, or not to be looked at, can't be looked at.
     """
     try:
-        kind = kind_of(synced)
+        kind = kind_of(folder)
     except OSError as error:
-        raise CantLook(f"can't look at {shown(synced, context)}: {type(error).__name__}") from error
+        raise CantLook(f"can't look at {shown(folder, context)}: {type(error).__name__}") from error
     if kind is None:
         return False
     if kind != "folder":
-        raise CantLook(f"{shown(synced, context)} isn't a folder")
+        raise CantLook(f"{shown(folder, context)} isn't a folder")
     return True
 
 
@@ -566,7 +566,7 @@ def claude_code_plugins(context: Context, found: Found) -> None:
     places = [context.claude_dir / "plugins" / "synced"]
     if context.plugin_root and (context.plugin_root / "synced").resolve() != places[0].resolve():
         places.append(context.plugin_root / "synced")
-    for synced in (place for place in places if synced_place(place, context)):
+    for synced in (place for place in places if folder_there(place, context)):
         for folder in synced_folders(synced, "plugins", context, found):
             plugin = read_plugin(folder, "synced", "synced from the account", context)
             found.add_plugin(plugin)
@@ -575,11 +575,24 @@ def claude_code_plugins(context: Context, found: Found) -> None:
 
 def user_skills(context: Context, found: Found) -> None:
     skills = context.claude_dir / "skills"
-    if not skills.is_dir():
+    if not folder_there(skills, context):
         return
-    own = [(s.parent, False) for s in sorted(skills.glob("*/SKILL.md"))]
+    # Listed with os.scandir, not glob(), which finds nothing and says
+    # nothing in a folder that can be entered but not listed.
+    try:
+        with os.scandir(skills) as listing:
+            names = sorted(entry.name for entry in listing)
+    except OSError as error:
+        raise CantLook(f"can't list {shown(skills, context)}/: {type(error).__name__}") from error
+    own: list[tuple[Path, bool]] = []
+    for name in names:
+        try:
+            if kind_of(skills / name / "SKILL.md") is not None:
+                own.append((skills / name, False))
+        except OSError as error:
+            raise CantLook(f"can't look in {shown(skills / name, context)}/: {type(error).__name__}") from error
     synced = skills / "synced"
-    if synced_place(synced, context):
+    if folder_there(synced, context):
         own += [(folder, True) for folder in synced_folders(synced, "skills", context, found)]
     for folder, is_synced in own:
         name = folder.name

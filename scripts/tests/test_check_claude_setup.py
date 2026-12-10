@@ -734,6 +734,21 @@ class CheckClaudeSetupTest(unittest.TestCase):
                 self.assertIn(f"~/.claude/{kind}/synced", output)
                 self.assertNoSyncedIds(output)
 
+    def test_own_skills_folder_that_cant_be_listed(self) -> None:
+        # glob() on a folder that can be entered but not listed found
+        # nothing and raised nothing, and the check passed unread.
+        skills = self.f.home / ".claude" / "skills"
+        write(skills / "mine" / "SKILL.md", "mine\n")
+        status, output = self.run_check()
+        self.assertEqual(status, 1, output)
+        self.assertIn("skill in ~/.claude/skills not recorded: mine", output)
+        skills.chmod(0o311)
+        self.locked.append(skills)
+        status, output = self.run_check()
+        self.assertEqual(status, 2, output)
+        self.assertIn("~/.claude/skills", output)
+        self.assertIn("PermissionError", output)
+
     def test_synced_is_a_file(self) -> None:
         for kind in ("skills", "plugins"):
             with self.subTest(kind=kind):
