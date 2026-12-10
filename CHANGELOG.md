@@ -27,8 +27,9 @@ Work from before this file started is in the git history.
   and the entries beside them that are neither, which the setup check
   can't read yet (adds T165). Lessons: Claude Code syncs the account's
   plugins and skills into folders of its own, one level deeper than a
-  folder of plugins or skills; and `git log -S`, too, finds nothing for
-  a phrase split across lines.
+  folder of plugins or skills; the desktop app keeps only its newest
+  Claude Code, so keep what a claim rests on when it is read; and `git
+  log -S`, too, finds nothing for a phrase split across lines.
 - **Amend spec 0012: lesson evidence in a file no session loads**
   ([#45](https://github.com/austinareafirewise/website/pull/45)).
   A pull request of specs and ADRs. The evidence table, which spec 0012
