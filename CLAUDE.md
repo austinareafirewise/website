@@ -1902,6 +1902,16 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   read as text, not run; found in #45's round 10). To show CLAUDE.md
   loaded, look at what the session lists (`/memory`), not at the
   settings.
+- **The desktop app can move a running session to another Claude Code
+  version.** The app updated itself from 18.57950.1 to 18.57950.2 in
+  the night of 2026-12-09, bringing Claude Code 2.1.341 beside 2.1.337,
+  and this session's transcript records 2.1.341 from
+  2026-12-10T05:33:27Z by its timestamps (the round that found it gave
+  a later time), part-way through #45; the setup record that
+  pull request had brought up to date earlier then failed
+  `scripts/check-claude-setup.py` (found in #45's round 11). Run the
+  check again before asking for approval, not only when the pull
+  request starts.
 - **Minified names repeat in Claude Code's program.** In 2.1.337's
   strings, `SE`, `QD`, `MYe`, `Tu`, `UL`, `BS`, `NOe` and others each have
   several unrelated definitions, so a search for `function X(` can land
