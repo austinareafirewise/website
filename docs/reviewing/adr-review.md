@@ -32,9 +32,14 @@ and the only file in `.claude/state/` you may read.
 ## Read first
 
 - The ADR in full, and `docs/decisions/TEMPLATE.md`.
-- CLAUDE.md in full: the standard, "How the website is run" with its
+- CLAUDE.md in full, with `docs/this-repository.md`, which it imports
+  (the two files together are "CLAUDE.md" below): the standard, "How the
+  website is run" with its
   table, "Recording decisions", "Reviewing a pull request", and "Lessons
   learned".
+- `docs/lessons-evidence.md`, which nothing imports, when you check a
+  lesson's claim or its evidence: it says where each of CLAUDE.md's
+  general lessons and rules was found.
 - TODO.md, the other accepted ADRs in `docs/decisions/`, and the specs in
   `docs/specs/` that the ADR names or that bear on it.
 - <The sources the ADR cites, or "Nothing more.">
@@ -57,7 +62,8 @@ spec marks as the author's (Claude's) is open to review like the rest of it
 ## What you are judging
 
 Whether the ADR records a real decision truthfully, and agrees with the
-specs, the accepted ADRs and CLAUDE.md. A finding is **should fix** or
+specs, the accepted ADRs, CLAUDE.md and `docs/this-repository.md`. A
+finding is **should fix** or
 **blocking** when a reader would decide differently, or follow the decision
 wrongly, because of it; a **question** is something only the maintainer can
 settle. Text that misleads no one is left out.
@@ -90,7 +96,8 @@ goes in a separate "Elsewhere in the repository" list.
 - **It needs an ADR at all** (CLAUDE.md, "Recording decisions"), and says
   nothing about a weakness that isn't fixed.
 - **It agrees** with the spec that led to it, if any, the other accepted
-  ADRs, and CLAUDE.md; or it says which one it supersedes. An accepted ADR is
+  ADRs, CLAUDE.md and `docs/this-repository.md`; or it says which one it
+  supersedes. An accepted ADR is
   never rewritten: a pull request may change only its status line.
 
 ## Other specs and ADRs
@@ -129,7 +136,8 @@ set:
   ranked by what a reader would do with it.
 - **Line numbers** are checked against the files on this branch at `<sha>`
   (SeniorGate's check against an `after/` file belongs to its benchmark).
-- **CLAUDE.md wins** wherever SeniorGate's skills differ from it, apart
+- **CLAUDE.md wins**, with `docs/this-repository.md`, wherever
+  SeniorGate's skills differ from them, apart
   from the cap and the leaving out of nits above (ADR 0004).
   `seniorgate-core`'s optional gate step doesn't apply: its script isn't
   copied.

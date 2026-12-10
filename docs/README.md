@@ -36,6 +36,8 @@ The optional board-editing and members systems add a few dollars a month
 | [05-runbook.md](05-runbook.md) | Everything afterwards — editing, rollback, removing people, costs | reference |
 | [06-cms-design.md](06-cms-design.md) | How the board-editing feature works and why it is built that way | reference |
 | [08-making-changes.md](08-making-changes.md) | **For whoever edits the code** — Claude Code, pushing to GitHub, and which of the three deploy paths a change needs | reference |
+| [this-repository.md](this-repository.md) | What is particular to this repository, which CLAUDE.md imports: how the website is run and where it stands, the maintainers, the branch and merge settings, and this repository's own lessons | reference |
+| [lessons-evidence.md](lessons-evidence.md) | Where each of CLAUDE.md's general lessons and rules was found, and the spec or ADR that sets a rule; nothing imports it, so a session reads it only when it needs it | reference |
 | [claude-code-setup.md](claude-code-setup.md) | What Claude Code uses in our work, from outside the repository: where each comes from, its pin, and how to check it | reference |
 
 Do them in order. Step 2 fails in confusing ways if step 1 was not finished.
@@ -47,7 +49,7 @@ set up:
 | --- | --- |
 | [specs/](specs/README.md) | What each change must do, agreed and reviewed before its code is written |
 | [decisions/](decisions/README.md) | Architectural decisions (ADRs): each significant choice, the options weighed, and why |
-| [reviewing/](reviewing/README.md) | The briefs given to the fresh agents that check a pull request: its reviewers, its checks of facts, and a draft spec's builder check |
+| [reviewing/](reviewing/README.md) | The briefs given to the fresh agents that check a pull request: its reviewers, its checks of facts, a draft spec's builder check, and the regular review of lessons |
 
 [`infra/site-stack.yaml`](../infra/site-stack.yaml) is the template. It is
 commented throughout, and the comments explain *why*, not just what — it is

@@ -1,6 +1,6 @@
 # Spec 0012: Keep general lessons and rules apart from this repository's, and review them regularly
 
-- **Status:** approved
+- **Status:** implemented
 - **Asked for by:** the maintainer, 2026-12-09; TODO.md, T158
 - **Decisions** (each with who made it and when):
   - Lessons and rules are of two kinds: general, recorded in CLAUDE.md,

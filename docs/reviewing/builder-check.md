@@ -50,7 +50,8 @@ keeps out of public text (spec 0001, R5)>.
 ## Read first
 
 - The draft in full, and `docs/specs/TEMPLATE.md`.
-- CLAUDE.md in full, and TODO.md.
+- CLAUDE.md in full, with `docs/this-repository.md`, which it imports,
+  and TODO.md.
 - The accepted ADRs in `docs/decisions/` that the draft names, and the
   ADRs proposed in the same pull request: <list them, or "none">.
 - Every file the draft says it will change, as it stands now, and what

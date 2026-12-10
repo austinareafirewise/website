@@ -6,8 +6,9 @@ stop"). Used after the "Done" round, for the lessons, TODO.md updates and
 other commits pushed after it; for a pull request that needs only a check
 of facts (a correction, CLAUDE.md "Specifying a change"; one that changes
 only TODO.md and its changelog entry; a change to a spec that only corrects
-wording or facts; the spec an urgent fix owes, recording what was built; a
-spec merged as withdrawn; an ADR merged as rejected); and to re-check what
+wording or facts, or adds the details it held back; the spec an urgent fix
+owes, recording what was built; a spec merged as withdrawn; an ADR merged
+as rejected); and to re-check what
 an earlier check found wrong. Copy it to
 .claude/state/<work>/factcheck-brief<-N>.md, fill in every <placeholder>,
 delete these comments, and give it to a fresh subagent (not a fork). Unlike
@@ -77,8 +78,12 @@ file you may write in the checkout, and the only file in `.claude/state/`
 you may read, apart from the samples a spec names in its "What it relies
 on" section (under `.claude/state/<work>/samples/`, spec 0008, R2)<, and
 the details file `.claude/state/specs/SPEC-NNNN-details.md`, which holds
-what a spec keeps out of public text>. Read CLAUDE.md for the repository's
-rules; its "Lessons learned" apply to how you check.
+what a spec keeps out of public text>. Read CLAUDE.md, with
+`docs/this-repository.md`, which it imports, for the repository's rules;
+the lessons in both apply to how you check.
+Where a claim is a lesson's evidence (where it was found), check it
+against `docs/lessons-evidence.md`, which nothing imports, and check that
+file's rows the commits change as you would any other claim.
 
 ## How
 

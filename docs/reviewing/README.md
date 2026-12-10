@@ -12,6 +12,7 @@ pushed to GitHub. How review works is CLAUDE.md's "Reviewing a pull request".
 | [adr-review.md](adr-review.md) | What to check in an ADR, and a review round of an ADR in a pull request of its own |
 | [code-review.md](code-review.md) | A review round of a change built against a spec, or of one that needs no spec and has review rounds |
 | [fact-check.md](fact-check.md) | A check of factual claims, which has no cap: after the last round, and instead of rounds for a correction and the other kinds CLAUDE.md's "Reviewing a pull request" names |
+| [lessons-review.md](lessons-review.md) | The regular review of lessons and rules in CLAUDE.md and `docs/this-repository.md`, monthly and whenever a tool's pin moves (spec 0012, R6); not a review round, and with no cap |
 
 Review rounds report at most five findings, most severe first, and leave out
 nits, as SeniorGate's review mode does (ADR 0004); a check of facts reports

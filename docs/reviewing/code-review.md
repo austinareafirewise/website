@@ -28,8 +28,13 @@ named under "What it builds">.
 
 ## Read first
 
-- CLAUDE.md in full: the standard, "How the website is run" with its
+- CLAUDE.md in full, with `docs/this-repository.md`, which it imports
+  (the two files together are "CLAUDE.md" below): the standard, "How the
+  website is run" with its
   table, "Reviewing a pull request", and "Lessons learned".
+- `docs/lessons-evidence.md`, which nothing imports, when you check a
+  lesson's claim or its evidence: it says where each of CLAUDE.md's
+  general lessons and rules was found.
 - TODO.md.
 - The yardstick below, and the files the pull request changes, in full.
 
@@ -66,8 +71,8 @@ doubting it. Or "Nothing.">
   request's terms for an honest mistake a maintainer or volunteer could
   make>; a check that can pass without having looked; a statement that is
   false, misleading or missing where a reader would act on it; a breach of
-  a rule in CLAUDE.md; or a change that contradicts the spec or an accepted
-  ADR without one superseding it.
+  a rule in CLAUDE.md or `docs/this-repository.md`; or a change that
+  contradicts the spec or an accepted ADR without one superseding it.
 - **Should fix** or **blocking**, too: a change that needs a spec but has
   none (CLAUDE.md, "Specifying a change": it fits none of the listed
   exceptions), or that makes a decision needing an ADR without one
@@ -108,7 +113,8 @@ set:
   of the code and follow CLAUDE.md's "Keeping the documents right".
 - **Line numbers** are checked against the files on this branch at `<sha>`
   (SeniorGate's check against an `after/` file belongs to its benchmark).
-- **CLAUDE.md wins** wherever SeniorGate's skills differ from it, apart
+- **CLAUDE.md wins**, with `docs/this-repository.md`, wherever
+  SeniorGate's skills differ from them, apart
   from the cap and the leaving out of nits above (ADR 0004).
   `seniorgate-core`'s optional gate step doesn't apply: its script isn't
   copied.

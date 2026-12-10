@@ -34,8 +34,13 @@ out of public text (spec 0001, R5)>.
 ## Read first
 
 - The spec in full, and `docs/specs/TEMPLATE.md`.
-- CLAUDE.md in full: the standard, "How the website is run" with its
+- CLAUDE.md in full, with `docs/this-repository.md`, which it imports
+  (the two files together are "CLAUDE.md" below): the standard, "How the
+  website is run" with its
   table, "Reviewing a pull request", and "Lessons learned".
+- `docs/lessons-evidence.md`, which nothing imports, when you check a
+  lesson's claim or its evidence: it says where each of CLAUDE.md's
+  general lessons and rules was found.
 - TODO.md, and the accepted ADRs in `docs/decisions/` that the spec names
   or that bear on what it changes.
 - <Any other document the spec changes or relies on.>
@@ -73,7 +78,8 @@ Classify each finding as:
 - **extraneous:** a requirement that serves no goal; design detail that
   constrains the build for no stated reason; repetition;
 - **ambiguous:** two careful readers could build different things from it;
-- **contradictory:** with itself, CLAUDE.md, TODO.md, an accepted ADR,
+- **contradictory:** with itself, CLAUDE.md, `docs/this-repository.md`,
+  TODO.md, an accepted ADR,
   another spec, or the repository as it stands.
 
 Check the spec's layout too: every section the template has is present, in
@@ -149,7 +155,8 @@ set:
   ranked by what a builder would do with it.
 - **Line numbers** are checked against the files on this branch at `<sha>`
   (SeniorGate's check against an `after/` file belongs to its benchmark).
-- **CLAUDE.md wins** wherever SeniorGate's skills differ from it, apart
+- **CLAUDE.md wins**, with `docs/this-repository.md`, wherever
+  SeniorGate's skills differ from them, apart
   from the cap and the leaving out of nits above (ADR 0004).
   `seniorgate-core`'s optional gate step doesn't apply: its script isn't
   copied.

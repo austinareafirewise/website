@@ -58,6 +58,49 @@ Work from before this file started is in the git history.
 
 ## 2026-12-09
 
+- **Build spec 0012: general lessons in CLAUDE.md, this repository's in
+  docs/this-repository.md**
+  ([#44](https://github.com/austinareafirewise/website/pull/44)).
+  CLAUDE.md now holds the rules and lessons that would hold in another
+  project, and imports `docs/this-repository.md`, which holds what is
+  particular to this repository: how the website is run and its status
+  table, the maintainers, the branch and merge settings, the scanning
+  rule, the third-party copies, and this repository's own lessons, each
+  with its evidence beside it. Where each general lesson and rule was
+  found is in a table in `docs/lessons-evidence.md`, which nothing
+  imports, so no session loads it until a task needs it (spec 0012's
+  amendment, #45): 201 rows, from the 78 of the first sort, a row of
+  its own for each of the 167 lessons, as the amendment in #46 asks,
+  and 34 for rules, among them four set by spec 0001 and ADR 0001, with
+  three pairs of rows that said the same thing made one; each lesson
+  commit keeps it in step, and the review compares its rows with the
+  lessons both ways. CLAUDE.md is 127,267 characters, against `main`'s
+  130,754 when `main` was last merged in. Each new lesson is placed in one file or the other
+  when it is recorded. A new brief,
+  `docs/reviewing/lessons-review.md`, reviews both files and local
+  memory once a month and whenever a tool's pin moves; the first review
+  ran here, three times as the rules changed, and its findings were
+  fixed or added to TODO.md; the third merged the lesson that a check
+  is code into the rule "No code in documents". The first
+  sort merged overlapping lessons, gave the grep, Python, Claude Code and
+  watching lessons headings of their own, reworded the Semgrep parser
+  lesson for 1.188.0, and recorded four rules held until then only in
+  local memory (the maintainer starts deploys by hand, housekeeping
+  first, the local backup, new linters set up broadly). "Dividing the
+  work" states the once-a-minute progress row. Spec 0012 is
+  *implemented*. Closes T158; adds T160, T161, T166 (a heading for the
+  lessons about pins and package registries) and T162 (shortening the lessons, so the
+  instruction files stay well within Claude Code's recommended limits), and brings T55, T82,
+  T147, T155 and T159 up to date. Lessons: `git ls-files` exits 0 for a
+  path git doesn't track; Claude Code warns when its instruction files,
+  imports included, pass limits that follow the session's context
+  window; and the desktop app's copy
+  of Claude Code isn't on the shell's path, and running it there installs
+  another; `find`, like `grep`, is a shell function in Claude Code's
+  shell; each run of an agent gets a state file of its own; and a
+  filter that skips lines by a text prefix can skip a row too. The
+  desktop app's `built-in-browser` skill
+  changed in place, recorded in `docs/claude-code-setup.md`.
 - **Specs 0011 and 0012 and ADR 0022: records in tables, and general
   lessons apart from this repository's**
   ([#43](https://github.com/austinareafirewise/website/pull/43)).
