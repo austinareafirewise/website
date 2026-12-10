@@ -56,7 +56,12 @@ Work from before this file started is in the git history.
   `ccd_session_mgmt` MCP server a session here used. Closes T165; adds
   T167 (weighing the accessibility-review skill), and adds and closes
   T168, the amendment of spec 0002 review round 1 found this needed,
-  which #48 made.
+  which #48 made. Review found the check passing without reading a
+  `synced/` folder, or `~/.claude/skills/`, that it couldn't list; both
+  are now "can't look". Adds T172 (a test that passes only inside a
+  checkout); T169 to T171 corrected. Lessons: `pathlib`'s `glob`, too,
+  skips a folder it can't list; a test can pass only because of where it
+  runs.
 - **Amend spec 0012: a row for every lesson, rows for headings, and R4
   in characters** ([#46](https://github.com/austinareafirewise/website/pull/46)).
   A pull request of specs and ADRs, from round 3 of spec 0012's build
