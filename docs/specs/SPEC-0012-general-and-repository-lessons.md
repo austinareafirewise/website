@@ -130,6 +130,113 @@
     CLAUDE.md and its import loaded. Why: round 10 found more such
     settings, some from policy settings no file shows, so the list
     could never be shown complete.
+  - **Amendment, after #44's review round 3 (the maintainer,
+    2026-12-10):** three decisions. First, R4's "CLAUDE.md is shorter"
+    is counted in characters, the text's length, not in lines (R4, Test
+    plan). Why: the build's lines grew, with rewrapping and with the
+    lessons merged in from `main` during the build, while its text
+    shrank (1,922 lines and 124,959 characters before the build; 1,984
+    and 124,810 at round 3), and characters are what Claude Code's
+    limits on instruction files count (What it relies on). Second, a
+    row keyed to the section or bold title a rule sits under covers
+    each rule a spec or ADR sets there, whichever spec or ADR that row
+    names (R1, R6, R8). Why: the second lessons review counted eleven
+    rules with no row naming the spec or ADR that set them, most of
+    them under a section whose row points to where its rules were set;
+    a row for each would repeat what that row already points to. Third, a lesson whose
+    evidence is a story from our work here (something a fork, a review,
+    the maintainer or this checkout did or met, dated or not) owes a
+    row though it names no pull request, round, path or number (R1, R6,
+    R8). Why: round 3 found lessons of that kind with no row, which
+    neither the review nor a lesson commit would have added, since
+    nothing in them marked their evidence as this repository's. The
+    third decision, and the second's reach of a section's row, were
+    superseded on 2026-12-10 by the decision after review round 2.
+  - **Amendment, from its builder check (the maintainer,
+    2026-12-10):** the section-row decision needs no ADR (Design).
+    R4 compares CLAUDE.md's length with `main`'s CLAUDE.md at the
+    build's last merge of `main` (their merge base), not with the
+    file before the build began (R4, F19, Test plan). Why: lessons
+    recorded on `main` while the build is open come in with each
+    merge of `main`, and aren't the build's to shorten. A story from
+    our work here stays in CLAUDE.md beside its row, which names its
+    source; "the maintainer", "a fork" and "a review" are roles, not
+    this repository's own things (R1). A dated tool trial (a version
+    and date that show how a tool behaves) and a rule's "(the
+    maintainer, <date>)" are not stories, and owe no row (R1). Why:
+    the story is what makes the lesson's rule clear, and the row says
+    where to check it; a trial's version and date already stay with
+    the lesson, as R1 asks. What a story is, and that a trial or an
+    attribution owes no row, were superseded on 2026-12-10 by the
+    decision after review round 2; the rest stands.
+  - **Amendment, from its builder check (Claude, 2026-12-10; open to
+    review):** a row keyed to a section, its first paragraph
+    included, covers the rules in that section's own text, not those
+    under its `###` subsections, which have their own headings; a row
+    keyed to a numbered step covers that step only (R1, R6, R8). The
+    build runs R6's changed checks again (lessons owing a row, story
+    lessons among them, and the rules specs and ADRs set with no row)
+    from the amended brief, by a fresh subagent, and replaces those
+    counts in the "last reviewed" line (R6). Story lessons are counted
+    within "lessons with no row", with no field of their own (R6).
+    R8's verdict list covers the bullets under CLAUDE.md's "Lessons
+    learned", one verdict a bullet, its sub-bullets with it, and each
+    rule elsewhere whose "Until <date>" note tells a story from our
+    work here (R8; the rules' part from review round 1). The reach of
+    a section's row, story lessons as a kind, and the rules' stories
+    were superseded on 2026-12-10 by the decision after review round
+    2; that the build runs R6's changed checks again stands.
+  - **Amendment, from its review round 1 (Claude, 2026-12-10; open to
+    review):** R1 gives a test for a story (an event in our work beyond
+    running a tool to see what it does) with an example of each kind;
+    a section's row is keyed by its heading alone or with "(its first
+    paragraph)" or "(its introduction)", and R8 lists that form and a
+    numbered step's among the keys that match (R1, R8); R6 and R8 read
+    a rule's "Until <date>" note that tells a story like a lesson's
+    (R6, R8). Why: round 1 found two readers would count stories,
+    section rows and rules' stories differently. Superseded on
+    2026-12-10 by the decision after review round 2.
+  - **Amendment, after its review round 2 (the maintainer,
+    2026-12-10):** every bullet under CLAUDE.md's "Lessons learned"
+    owes a row (its sub-bullets with it), whose evidence names at least
+    the pull request that added the lesson, found with `git log -S` on
+    CLAUDE.md, and what that pull request's records add; there is no
+    test of whether a lesson's evidence is a story, and none is needed.
+    A story in a lesson stays in CLAUDE.md beside its row. Rules
+    outside "Lessons learned" owe rows as before (R1). A row keyed to a
+    heading, `##` or `###`, alone or with "(its first paragraph)" or
+    "(its introduction)", covers every rule under that heading, its
+    subsections included; a key of several titles joined by ";" covers
+    each title it names; and a key "<section>, <subsection>, <title or
+    first words>" or "<section>, <subsection>, step N" covers that one
+    (R1, R8). Why: review rounds 1 and 2 each found a new edge in where
+    a story ends and in what a section's row reaches, and a rule that
+    asks no judgment has no edge to find; CLAUDE.md's lesson "Point to
+    a rule where it is set; don't restate it" prefers the simpler rule,
+    even at the cost of detail. Which bullets owe a row, that a row's
+    evidence names the pull request found with `git log -S`, and a
+    heading's row covering a lesson were superseded on 2026-12-10 by
+    the decision after #46's review round 3; the rest stands.
+  - **Amendment, after #46's review round 3 (the maintainer,
+    2026-12-10):** the lessons that owe a row are the bullets under the
+    `###` subsections of CLAUDE.md's "Lessons learned", each with a row
+    of its own (its sub-bullets with it); the bullets of its
+    introduction are rules. A row's evidence says where the lesson came
+    from as far as the records show (a pull request, a commit, a review
+    or a date), none of them required; `git log -S` is one way to look,
+    not a required one. A row keyed to a heading, alone or with "(its
+    first paragraph)" or "(its introduction)", covers rules, and never
+    stands in for a lesson's own row (R1, R6, R8, F17). Why: that
+    round found the `git log -S` method unreliable, since it finds nothing for
+    a phrase a line break splits, and requiring a pull request left a
+    row written before its pull request exists with nothing to name.
+  - From review round 5 (Claude, 2026-12-10; open to review): a
+    lesson's row has a key naming that lesson alone; keys of titles
+    joined by ";" and keys of a heading are for rules only, and a
+    lesson's first-words key matches the start of one lesson only (R1,
+    R8). Why: "a row of its own" and a ";" key covering each title it
+    names could otherwise be read as both counting and not counting
+    for two lessons.
   - From the builder check (Claude, 2026-12-09; open to review): both
     files count as "this file" for every rule that puts CLAUDE.md first,
     and where they disagree CLAUDE.md wins until the review settles it
@@ -341,13 +448,22 @@ in every session though no session needs it to act.
   it needs to, since another project that adopts the same way of working
   has the same layout. A *mixed* item is split: its
   general rule stays in CLAUDE.md, written without this repository's
-  names, and the example or story that ties it here moves to the
+  names ("the maintainer", "a fork" and "a review" are roles, not its
+  names; amendment, 2026-12-10), and the example or story that ties it
+  here, where it names them, moves to the
   repository's file, or is dropped where it adds nothing to the rule.
   A general lesson keeps in CLAUDE.md its rule and the tool version and
   date that show it; its evidence that names this repository (a pull
   request, a review round, a path other than the conventional ones, a
-  TODO.md, spec or ADR number) moves
-  to the table "Where each lesson was found" in the evidence file
+  TODO.md, spec or ADR number) moves to the table. Every lesson under
+  the `###` subsections of CLAUDE.md's "Lessons learned" (a bullet, its
+  sub-bullets with it; the introduction's bullets are rules) has a row
+  of its own, whose evidence says where the lesson came from as far as
+  the records show: a pull request, a commit, a review or a date, none
+  of them required. A row written before its pull request has a number
+  gives what it has. A story a lesson tells stays in CLAUDE.md beside
+  its row (amendment, 2026-12-10, after #46's review round 3).
+  The table is "Where each lesson was found" in the evidence file
   (R8), with the columns `Lesson` (the lesson's bold title, or its
   first words where it has none), `Found` and `Evidence`. Rows are owed
   only for CLAUDE.md's general lessons and rules; the lessons in
@@ -362,7 +478,20 @@ in every session though no session needs it to act.
   rule stays in CLAUDE.md without naming it, and the pointer to the spec
   or ADR is a row of the same table, keyed by the rule (its section's
   heading and its bold title or first words), with the spec or ADR in
-  `Evidence`.
+  `Evidence`; a row keyed to a heading the rule sits under, or to its
+  bold title, covers it, whichever spec or ADR that row names
+  (amendment, 2026-12-10). A row keyed to a heading, `##` or `###`,
+  alone or with "(its first paragraph)" or "(its introduction)",
+  covers every rule under that heading, its subsections included, and
+  never stands in for a lesson's own row; a key of several titles joined by ";" covers each title it names; and
+  a key "<section>, <subsection>, <title or first words>" or
+  "<section>, <subsection>, step N" covers that one. A key is first
+  matched whole against a lesson's bold title or a rule's title, and is
+  read as titles joined by ";", or as a section, subsection and title
+  split at ",", only when it matches none whole, since titles can hold
+  either mark. A lesson's row has a key naming that lesson alone: keys
+  of titles joined by ";" and keys of a heading are for rules only, and
+  a lesson's first-words key matches the start of one lesson only.
   - *Check:* CLAUDE.md, as the build leaves it, says this test where it
     says where lessons go (R3); a reader taking ten items at random
     from each file (an item is a bullet, or a paragraph outside a list;
@@ -376,7 +505,8 @@ in every session though no session needs it to act.
     is general; and a search of CLAUDE.md, lines joined, for each "Until"
     note finds none that names a spec, ADR, pull request or TODO.md
     number, each such reference being in the table; and each rule R4
-    shortens or strips of a spec or ADR name has its row there. Seen in the
+    shortens or strips of a spec or ADR name has its row there, or one
+    for a heading or bold title that covers it. Seen in the
     repository as the pull request that builds it leaves it.
 
 - **R2. The repository's file.** What is particular to this repository
@@ -495,8 +625,11 @@ in every session though no session needs it to act.
     spec or ADR counts as held where that spec or ADR states it, and the
     table names it; a story R1 drops is listed in the table as dropped,
     with why), apart from the obsolete facts named in point 5 (a reviewer compares the old file with the
-    two new ones, section by section); and CLAUDE.md is shorter than it was
-    before the build. Seen in the repository as the pull request leaves it.
+    two new ones, section by section); and CLAUDE.md is shorter than
+    `main`'s CLAUDE.md at the build's last merge of `main` (their merge
+    base), counted in characters (the text's length, as Python's `len`
+    counts it), not in lines (amendment, 2026-12-10).
+    Seen in the repository as the pull request leaves it.
 
 - **R5. Lasting rules held only in memory.** The build records in the
   repository each lasting rule the inventory found only in the
@@ -532,10 +665,12 @@ in every session though no session needs it to act.
   passed); items in the wrong file by R1's test, or under the wrong
   heading; items said twice; lasting rules held only in memory; rows of
   the evidence file whose key matches no lesson or rule in CLAUDE.md,
-  CLAUDE.md's lessons and rules whose evidence names this
-  repository with no row, and the rules approved or implemented specs
-  and accepted ADRs set in CLAUDE.md with no row of the spec or ADR that sets them
-  (F12). It
+  CLAUDE.md's lessons with no row of their own (every lesson under
+  the `###` subsections of "Lessons learned" owes one, R1), its rules outside them whose evidence names
+  this repository with no row, and the rules approved or implemented
+  specs and accepted ADRs set in CLAUDE.md with no row that covers
+  them (R1)
+  (F12, F17). It
   runs once a month, in the first pull request we open that month (a
   Dependabot update doesn't count), the month by the maintainer's own
   time zone, and
@@ -570,11 +705,14 @@ in every session though no session needs it to act.
   goes inline beside that lesson and the row is removed, in one lesson
   commit touching both files; a row whose key matches nothing anywhere,
   or out of step with its lesson, and a rule a spec or ADR sets with
-  no row, are fixed by a
-  lesson-kind commit (R3) touching only the evidence file, and a lesson or rule in CLAUDE.md whose evidence names
-  this repository and has no row by one lesson commit (R3) that moves
-  that evidence into a row, touching CLAUDE.md and the evidence file
-  together; either in the pull request the review runs in, or as a
+  no row, are fixed by a lesson-kind commit (R3) touching only the
+  evidence file that adds or changes the row; every lesson with no row
+  of its own is fixed by a lesson commit (R3) adding its row to the
+  evidence file, touching CLAUDE.md too only when its text names this
+  repository (R1), which then moves to the row; and a rule in CLAUDE.md
+  whose evidence names this repository in CLAUDE.md's text and has no
+  row by one lesson commit (R3) that moves that evidence into a row,
+  touching CLAUDE.md and the evidence file together; either in the pull request the review runs in, or as a
   move is when that can't be; every other
   finding becomes a TODO.md item. The run's date and counts, among them
   the rows with no lesson, the lessons with no row and the rules specs
@@ -586,7 +724,11 @@ in every session though no session needs it to act.
   - *Check:* the brief exists with every point above, including what
     of memory is recorded and what stays local, a Dependabot pin move,
     a tool's own line, a missing or empty memory folder, the comparison
-    of rows with lessons both ways, telling a row whose lesson has moved
+    of rows with lessons both ways (every lesson under the `###`
+    subsections of "Lessons learned" owing a row of its own, and a
+    heading's or bold title's row counted only for the rules it covers,
+    R1), telling a row
+    whose lesson has moved
     into `docs/this-repository.md` apart from one matching nothing, and
     of the rules approved or implemented specs and accepted ADRs set
     with the rows, and how each kind is fixed; CLAUDE.md's
@@ -600,7 +742,10 @@ in every session though no session needs it to act.
     build runs only the new checks (the rows both ways, and the rules
     specs and ADRs set with no row)
     from the amended brief, by a fresh subagent, and adds their counts
-    to the line. Seen in the repository as the pull request leaves it;
+    to the line; after the amendment of 2026-12-10, its build runs the
+    checks that amendment changed (lessons with no row, and the rules
+    with no row that covers them) the same way, and replaces those
+    counts. Seen in the repository as the pull request leaves it;
     each later review is seen in its own pull request.
 
 - **R7. The briefs and the setup record.** Every brief in
@@ -645,13 +790,21 @@ in every session though no session needs it to act.
   repository, adds, changes or removes the row in the same commit, so
   each row's `Lesson` key matches a lesson or rule as they stand: a
   lesson's bold title or the start of one, the first words of a lesson
-  without one, or a rule's section and the rule's title or first words.
+  without one, a rule's section and the rule's title or first words, a
+  heading alone or with "(its first paragraph)" or "(its
+  introduction)", several titles joined by ";", or "<section>,
+  <subsection>, <title or first words>" or "<section>, <subsection>,
+  step N", a key matched whole first and split at ";" or "," only when
+  it matches no title whole, a lesson's key naming that lesson alone
+  (R1; amendment, 2026-12-10).
   A commit that isn't a lesson commit but renames, rewrites the title of
   or removes a rule or lesson with a row (a spec's build, say) changes
   the row in the same pull request, as "Change one, check them all"
   asks; and a pull request that adds to CLAUDE.md a rule a spec or ADR
-  sets adds that rule's row, naming the spec or ADR (R1), in the same
-  pull request. Rows are owed only for CLAUDE.md's general lessons and rules
+  sets adds that rule's row, naming the spec or ADR, in the same
+  pull request, unless a row for a heading or bold title it sits under
+  covers it (R1). A lesson commit that records a lesson under "Lessons
+  learned" adds its own row (R1). Rows are owed only for CLAUDE.md's general lessons and rules
   (R1). The build moves every row the old table held, and may rewrite a
   key that matches nothing, and text that calls the repository's file
   "this file", keeping each row's evidence. Every place in CLAUDE.md
@@ -659,16 +812,32 @@ in every session though no session needs it to act.
   (CLAUDE.md's opening and its "Lessons learned" introduction,
   `docs/this-repository.md`'s opening and its pointer under its own
   lessons) names the evidence file, and `docs/this-repository.md`
-  holds no table of evidence of its own. It is read by R6's review, by a
+  holds no table of evidence of its own. The evidence file's opening
+  says every lesson under the `###` subsections of "Lessons learned"
+  has a row of its own, and points to R1 and R8 for the key forms,
+  rather than limiting rows to evidence that names this repository or
+  listing only the old forms. It is read by R6's review, by a
   reviewer or check of facts checking a lesson's evidence (R7), and by
   anyone tracing why a rule was set. It is a document under "Keeping the
   documents right".
   - *Check:* the file is tracked (`git ls-files --error-unmatch`); F2's
     search finds only CLAUDE.md's import line, so no `@` path names the
     evidence file; every row the old table held is in it, and each row's
-    key matches a lesson or rule in CLAUDE.md; CLAUDE.md's rule on
+    key matches a lesson or rule in CLAUDE.md, in one of the forms
+    above; every bullet under the `###` subsections of CLAUDE.md's
+    "Lessons learned" (its sub-bullets with it) has a row of its own, a
+    heading's row and a ";" key not counting, and no first-words key
+    matching the start of two lessons, by a script comparing the
+    bullets with the rows' keys, its output in the build's
+    description; the evidence file's opening says what this
+    requirement asks of it;
+    CLAUDE.md's rule on
     lesson commits names the file, and so does its rule on a pull
-    request that adds a rule a spec or ADR sets; `git grep -n -i -E
+    request that adds a rule a spec or ADR sets; that rule on lesson
+    commits and the "Lessons learned" introduction each say that every
+    lesson under the `###` subsections adds its own row, and neither
+    makes a lesson's row depend on its evidence naming this
+    repository; `git grep -n -i -E
     "evidence|where each lesson|was found"` on CLAUDE.md and
     `docs/this-repository.md`, read line by line, finds every place that
     says where lesson evidence is naming `docs/lessons-evidence.md`,
@@ -785,7 +954,8 @@ in every session though no session needs it to act.
   one. Since no session loads the file, nobody notices by reading.
   The lesson commit keeps them in step (R8), and R6's review compares
   rows with lessons both ways. Under R3, R6 and R8.
-  - *Check:* R8's check of keys in the build; the brief asks for the
+  - *Check:* R8's check of keys and of lessons owing rows in the build;
+    the brief asks for the
     comparison both ways.
 
 - **F13. The evidence file is renamed or deleted** (amendment). No
@@ -809,6 +979,37 @@ in every session though no session needs it to act.
   Code's limits is a spec of its own (TODO.md, T164), and T162,
   reworded by the build, holds the other way to shrink them
   (shortening lessons).
+
+- **F17. A lesson is recorded without a row** (amendment, 2026-12-10):
+  a session records a lesson under "Lessons learned" and adds no row,
+  or counts its heading's row as one. Every such lesson owes a row of
+  its own, saying where it came from as far as the records show (R1,
+  R8). Under R1, R6 and R8.
+  - *Check:* R8's check of every bullet against the rows, and of what
+    CLAUDE.md's rule on lesson commits and its Lessons introduction say;
+    the brief asks the review to count lessons with no row.
+
+- **F18. A rule is covered only by a row that names another spec or
+  ADR** (amendment, 2026-12-10): the row for its section or bold title
+  names the spec that set the section, not the later one that set this
+  rule, so a reader tracing the rule from the row alone lands on the
+  wrong spec. Accepted: the row still sends the reader to where the
+  section's rules were first set, and CLAUDE.md's history (`git log
+  -S` on a phrase within one line of the rule, say) shows the pull
+  request, and so the spec, that added it; R6 reports a
+  rule only when no row covers it (R1). Under R1, R6 and R8.
+  - *Check:* none beyond R6's; the decision accepts this.
+
+- **F19. A length is counted in bytes, or in lines** (amendment,
+  2026-12-10): `wc -c` counts bytes, which a non-ASCII character
+  (`§`, `—`) makes more than characters, and `wc -l` counts lines,
+  which rewrapping changes without changing the text; either can
+  report a CLAUDE.md that grew as shorter, or one that shrank as
+  longer. R4 counts characters, as Python's `len` counts the decoded
+  text. Under R4.
+  - *Check:* R4's check names the measure, and the build's description
+    gives both lengths in characters, `main`'s at the merge base and the
+    build's, with the command that measured them.
 
 ## Threat model
 
@@ -878,12 +1079,30 @@ speak of a lesson going in "a commit touching only the file it goes
 in"; R8 adds the evidence file to that commit, which adds to ADR 0022
 without changing it, as an accepted ADR isn't edited.
 
+The amendment of 2026-12-10 settles which lessons and rules owe a row,
+and how R4 measures length: details of rules this spec already sets,
+each decided with its reason in the header, so it adds no ADR; and no
+ADR says anything of rows or of how a file's length is counted, so it
+changes and adds to none (the search of other specs and ADRs, in its
+pull request).
+
 The review is a brief, not a script: deciding whether a lesson is
 general is a judgement, and a conflict between two rules is found by
 reading them. A fresh reader is used for the same reason review rounds
 use one.
 
 ## What it relies on
+
+*Added by the amendment, 2026-12-10:*
+
+- **Claude Code counts its instruction files' limits in characters,
+  version 2.1.337.** Its start-up warning, quoted below, gives the
+  files' total in "chars", and its binary, read as text, measures each
+  file by its text's length, not its bytes. R4's measure relies on
+  this only as the reason it counts characters; nothing in R4 compares
+  the files with a limit. Evidence: the warning, in the maintainer's
+  session on #44's branch, 2026-12-09, and the binary's strings, read
+  2026-12-10 in #44.
 
 *Added by the amendment, 2026-12-09:*
 
@@ -992,6 +1211,16 @@ use one.
   0009's R2 and spec 0010's R1, R4 and F9 each got a pointer to this
   spec in its pull request, found by the search of other specs and
   ADRs.
+- *Amendment, 2026-12-10:* CLAUDE.md's ground rule on lesson commits,
+  where it says a pull request adding a rule a spec or ADR sets adds
+  its row, and where it says every lesson under the `###` subsections
+  adds its own row, whatever its evidence names, and its Lessons
+  introduction, where it says what evidence names this repository and
+  that every lesson has a row (R1, R8); `docs/reviewing/lessons-review.md`,
+  for what the review counts (R6); and the evidence file, for a row for
+  every lesson under the `###` subsections of "Lessons learned", and
+  for its opening, which says so and points to R1 and R8 for the key
+  forms (R1, R8).
 - TODO.md (T158 closed by the build; T162 reworded to what is left of
   it, shortening lessons) and CHANGELOG.md, as every build
   does.
@@ -1008,8 +1237,9 @@ use one.
   find only the import line.
 - R4: the table of moves; the section-by-section comparison of the old
   CLAUDE.md with the two new files, so that no fact or evidence is
-  lost; `wc -l CLAUDE.md` below its count before
-  the build.
+  lost; CLAUDE.md's length in characters (Python's `len` of its text)
+  below that of `main`'s CLAUDE.md at the build's merge base
+  (amendment, 2026-12-10).
 - R6: the brief read against R6's points; the first review run in the
   build's pull request, its counts in the "last reviewed" line; F1's
   case, a copy of the checkout with the file renamed, reported by it;
@@ -1018,6 +1248,9 @@ use one.
 - F4: the anchor search, the search for moved sections named in
   quotes, and the links in both files.
 - R8 (amendment): `git ls-files --error-unmatch` on the evidence file;
+  a script comparing every bullet under the `###` subsections of
+  "Lessons learned" with the rows' keys, a heading's row not counting
+  for a lesson, its output listed (amendment, 2026-12-10);
   F2's search; a script comparing each row's key with the lessons' bold
   titles and the rules' sections in CLAUDE.md, and the rows with
   the old table's; the search for every place that says where lesson

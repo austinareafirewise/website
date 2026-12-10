@@ -1703,9 +1703,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - **A search for a phrase in Markdown misses it wherever a line wraps.**
   `git grep` and `grep` match one line at a time, so a phrase split over
   two lines isn't found: a search for "of its own" in CLAUDE.md missed
-  three of the rules it was meant to find, at the ends of lines. Join
-  the lines first (or search for each word pair across the break) when
-  a check relies on finding every use.
+  three of the rules it was meant to find, at the ends of lines.
+  `git log -S` is the same: given a lesson's whole title, which wraps,
+  it printed nothing and exited 0, while the title's first line found
+  the commit that added it (Apple Git 2.54.0, 2026-12-10; found in
+  #46's round 3). Join the lines first (or search for each word pair
+  across the break) when a check relies on finding every use.
 - **A mutation must break only what its test is about.** To show the
   scan tests failed for their reason, a "never skips" mutation also
   replaced the reason the decision gave, so tests that check the reason
@@ -1915,6 +1918,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   `scripts/check-claude-setup.py` (found in #45's round 11). Run the
   check again before asking for approval, not only when the pull
   request starts.
+- **The desktop app keeps only its newest Claude Code.** By 12:30
+  Central on 2026-12-10 its folder of Claude Code versions held only
+  2.1.341; the 2.1.337 that several lessons say they read as text was
+  gone, so what they rest on can't be read again. Keep what a claim
+  rests on (the strings read, or a copy) when it is read.
 - **Minified names repeat in Claude Code's program.** In 2.1.337's
   strings, `SE`, `QD`, `MYe`, `Tu`, `UL`, `BS`, `NOe` and others each have
   several unrelated definitions, so a search for `function X(` can land
@@ -1959,6 +1967,28 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   7.0.2, two skill folders, a test folder, a docs folder, an image and
   two other tools' plugin files, and not `skills/brainstorming/`. Search for a file the plugin is known to hold, or
   read each `plugin_<id>/.claude-plugin/plugin.json` for its name.
+- **Claude Code syncs the account's plugins and skills into folders of
+  its own when it runs, one level deeper than a folder of plugins or
+  skills.** A Claude Code installed apart from the desktop app
+  (2.1.341), started in a terminal on 2026-12-10 for a `/memory` check,
+  made two, each named `<account id>_<organization id>` with an empty
+  `.bucket-<account id>_<organization id>` file beside it:
+  `~/.claude/plugins/synced/…/`, holding a `manifest.json`, a
+  `.marketplaces.json` and, for each of the twelve plugins installed
+  through the Claude account other than `anthropic-skills`, a folder
+  named by an id or by the plugin's name, with its
+  `.claude-plugin/plugin.json`, and a `<folder>.meta.json` beside it
+  naming where it came from; and `~/.claude/skills/synced/…/`, holding
+  a `manifest.json` and 18 skill folders, each with its `SKILL.md`.
+  Each also holds a `.staging/` folder and a `.last-complete-round`
+  file, which are neither plugins nor skills, so a check that reads
+  these folders must skip or refuse them by name. A
+  check that read each folder directly under `synced/` as a plugin
+  failed there with "can't look"; one that globbed
+  `skills/synced/*/SKILL.md` would have found none of the 18, and
+  passed. Read the layout that is on disk before a check relies on
+  one, and expect these folders to appear the first time such a Claude
+  Code runs.
 - **A new or changed spec can change what other specs and ADRs say.**
   Spec 0008 changed how specs are written, reviewed and built, and
   rounds 1 and 3 of #36 each found an approved or implemented spec still
