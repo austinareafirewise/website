@@ -288,7 +288,8 @@ gh pr merge <number> --squash --delete-branch --match-head-commit <sha>
 
 Claude Code also writes the subject and message itself, checks them for
 secrets and personal data before merging, and passes them with `--subject`
-and `--body-file` (CLAUDE.md, "Merging").
+and `--body-file` (CLAUDE.md, "Merging"; the command is in
+`docs/this-repository.md`, "Ground rules").
 
 A change under `src/` is live about a minute after the merge (§3.1).
 

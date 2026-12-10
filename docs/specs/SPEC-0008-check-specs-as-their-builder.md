@@ -434,7 +434,7 @@ it.
 R6 makes a step of the search the maintainer asked for after this pull
 request's review round 3, and of the CLAUDE.md lesson that pull request
 records ("A new or changed spec can change what other specs and ADRs
-say"). It adds nothing to how an accepted ADR changes: it is still
+say"; since spec 0012's build, part of CLAUDE.md's rule "Writing one"). It adds nothing to how an accepted ADR changes: it is still
 superseded, never rewritten (spec 0001, R17; ADR 0003).
 
 This spec relies on nothing outside the repository but the superpowers

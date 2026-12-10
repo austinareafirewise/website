@@ -78,8 +78,9 @@ determined insider". For a change that guards nothing, "None", and why.>
 
 ## Principles and rules touched
 
-<Which of "How the website is run" and which rules in CLAUDE.md the change
-touches, and the requirements that meet each.>
+<Which of the principles in "How the website is run"
+(`docs/this-repository.md`) and which rules in CLAUDE.md or
+`docs/this-repository.md` the change touches, and the requirements that meet each.>
 
 ## Design
 

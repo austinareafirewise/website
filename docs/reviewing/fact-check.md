@@ -77,8 +77,9 @@ file you may write in the checkout, and the only file in `.claude/state/`
 you may read, apart from the samples a spec names in its "What it relies
 on" section (under `.claude/state/<work>/samples/`, spec 0008, R2)<, and
 the details file `.claude/state/specs/SPEC-NNNN-details.md`, which holds
-what a spec keeps out of public text>. Read CLAUDE.md for the repository's
-rules; its "Lessons learned" apply to how you check.
+what a spec keeps out of public text>. Read CLAUDE.md, with
+`docs/this-repository.md`, which it imports, for the repository's rules;
+the lessons in both apply to how you check.
 
 ## How
 

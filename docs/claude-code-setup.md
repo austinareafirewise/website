@@ -14,7 +14,8 @@ and keep pinned copies, rather than switching anything off, is in
 [ADR 0005](decisions/ADR-0005-record-and-copy-what-claude-code-uses.md).
 
 Nothing from outside the repository outranks it: where a skill, agent,
-command, hook's text or memory differs from [CLAUDE.md](../CLAUDE.md), an
+command, hook's text or memory differs from [CLAUDE.md](../CLAUDE.md), with
+[`docs/this-repository.md`](this-repository.md), which it imports, an
 accepted ADR or an approved spec, those win (CLAUDE.md, "Claude Code
 sessions").
 
@@ -470,8 +471,8 @@ desktop app below. A built-in plugin that is removed may not show.
   worktree reads the main checkout's local settings, so one run covers them
   all; an older Claude Code reads each worktree's own file, and a worktree
   there keeps Claude Code's default memory folder. The memory folder is a
-  working aid, not a record: what should last goes into CLAUDE.md, TODO.md
-  or `.claude/state/`.
+  working aid, not a record: what should last goes into CLAUDE.md or
+  `docs/this-repository.md`, TODO.md or `.claude/state/`.
 - **A status line**, from the visualmode.dev article "Add a stylish and
   info-dense status line to Claude Code", in `~/.claude/statusline.sh`
   (read in full before it was installed, 2026-12-07; it makes no network
