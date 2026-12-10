@@ -176,7 +176,18 @@
     counts in the "last reviewed" line (R6). Story lessons are counted
     within "lessons with no row", with no field of their own (R6).
     R8's verdict list covers the bullets under CLAUDE.md's "Lessons
-    learned", one verdict a bullet, its sub-bullets with it (R8).
+    learned", one verdict a bullet, its sub-bullets with it, and each
+    rule elsewhere whose "Until <date>" note tells a story from our
+    work here (R8; the rules' part from review round 1).
+  - **Amendment, from its review round 1 (Claude, 2026-12-10; open to
+    review):** R1 gives a test for a story (an event in our work beyond
+    running a tool to see what it does) with an example of each kind;
+    a section's row is keyed by its heading alone or with "(its first
+    paragraph)" or "(its introduction)", and R8 lists that form and a
+    numbered step's among the keys that match (R1, R8); R6 and R8 read
+    a rule's "Until <date>" note that tells a story like a lesson's
+    (R6, R8). Why: round 1 found two readers would count stories,
+    section rows and rules' stories differently.
   - From the builder check (Claude, 2026-12-09; open to review): both
     files count as "this file" for every rule that puts CLAUDE.md first,
     and where they disagree CLAUDE.md wins until the review settles it
@@ -401,6 +412,16 @@ in every session though no session needs it to act.
   to the table, except that a story stays in CLAUDE.md beside its row,
   which names its source (amendment, 2026-12-10; a dated tool trial and
   a rule's "(the maintainer, <date>)" are not stories, and owe no row).
+  The test (amendment, 2026-12-10): a lesson's text is a story when it
+  tells an event in our work beyond running a tool to see what it
+  does: who met it and while doing what, and what then broke or was
+  found. A version and date that show how a tool behaves, and a note
+  that the maintainer asked for a rule or made it, on a date, are not.
+  So "Claude Code syncs the account's plugins and skills into folders
+  of its own" owes a row (a check failed during our work, started for
+  a `/memory` check), while "Requiring the GNU tools is always an
+  option" (the maintainer asked for it on 2026-12-09) and "`npm ci`
+  ignores `min-release-age`" (npm 11.20.0, 2026-12-10) don't.
   The table is "Where each lesson was found" in the evidence file
   (R8), with the columns `Lesson` (the lesson's bold title, or its
   first words where it has none), `Found` and `Evidence`. Rows are owed
@@ -418,10 +439,11 @@ in every session though no session needs it to act.
   heading and its bold title or first words), with the spec or ADR in
   `Evidence`; a row keyed to the section, or to the bold title, the
   rule sits under covers it, whichever spec or ADR that row names
-  (amendment, 2026-12-10): a section's row, its first paragraph
-  included, covers the rules in the section's own text, not those under
-  its `###` subsections, and a numbered step's row covers that step
-  only.
+  (amendment, 2026-12-10): a section's row, keyed by its heading alone
+  or by its heading and "(its first paragraph)" or "(its
+  introduction)", covers the rules in the section's own text, not
+  those under its `###` subsections, and a numbered step's row
+  ("<section>, <subsection>, step N") covers that step only.
   - *Check:* CLAUDE.md, as the build leaves it, says this test where it
     says where lessons go (R3); a reader taking ten items at random
     from each file (an item is a bullet, or a paragraph outside a list;
@@ -652,8 +674,9 @@ in every session though no session needs it to act.
     of memory is recorded and what stays local, a Dependabot pin move,
     a tool's own line, a missing or empty memory folder, the comparison
     of rows with lessons both ways (a lesson whose evidence is a story
-    from our work here counted among those owing a row, and a section's
-    or bold title's row counted for the rules under it), telling a row
+    from our work here counted among those owing a row, a rule's
+    "Until <date>" note telling one among them, and a section's or bold
+    title's row counted for the rules under it), telling a row
     whose lesson has moved
     into `docs/this-repository.md` apart from one matching nothing, and
     of the rules approved or implemented specs and accepted ADRs set
@@ -717,7 +740,10 @@ in every session though no session needs it to act.
   repository, adds, changes or removes the row in the same commit, so
   each row's `Lesson` key matches a lesson or rule as they stand: a
   lesson's bold title or the start of one, the first words of a lesson
-  without one, or a rule's section and the rule's title or first words.
+  without one, a rule's section and the rule's title or first words, a
+  section's heading alone or with "(its first paragraph)" or "(its
+  introduction)", or a numbered step's "<section>, <subsection>, step
+  N" (R1; amendment, 2026-12-10).
   A commit that isn't a lesson commit but renames, rewrites the title of
   or removes a rule or lesson with a row (a spec's build, say) changes
   the row in the same pull request, as "Change one, check them all"
@@ -743,7 +769,10 @@ in every session though no session needs it to act.
     whose evidence names this repository, a story from our work here
     included (R1), has a row, the bullets under CLAUDE.md's "Lessons
     learned" read one by one against the rows (a bullet's sub-bullets
-    with it) and the verdict on each listed in the build's description; CLAUDE.md's rule on
+    with it), and each rule elsewhere in CLAUDE.md whose "Until <date>"
+    note tells a story from our work here read against the rows (its
+    own, its section's or its bold title's counting), and the verdict
+    on each listed in the build's description; CLAUDE.md's rule on
     lesson commits names the file, and so does its rule on a pull
     request that adds a rule a spec or ADR sets; `git grep -n -i -E
     "evidence|where each lesson|was found"` on CLAUDE.md and
