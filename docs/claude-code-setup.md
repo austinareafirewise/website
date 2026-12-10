@@ -75,7 +75,11 @@ no difference. **Exit 1** lists each difference; handle each by its kind:
   the maintainer, who decides which copy stays and removes the other from
   their own computer. The same goes for **two commands with one name**, in
   one place or in two, and **a typed name that matches more than one
-  skill, or a command and a skill**.
+  skill, or a command and a skill**. A copy Claude Code synced from the
+  account is cleared by removing it; whether Claude Code syncs a removed
+  copy back hasn't been tried. If one comes back, the difference stands
+  until it is understood, and what was seen is recorded as a lesson
+  (spec 0002, R6).
 - **A row the record lists twice** (a new `--list` row pasted under the
   old one, say): take out the stale row in the carry-over.
 - **The memory setting missing or wrong.** Run
