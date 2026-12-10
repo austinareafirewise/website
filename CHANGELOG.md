@@ -27,11 +27,43 @@ Work from before this file started is in the git history.
   folder's manifest. Adds R5's tests and failure cases F17 to F30, and
   ADR 0005 is one it adds to. It is the amendment T168 asks for; T168's
   row is on #47's branch, not on `main`, so #47 removes it before it
-  merges. Adds T169, the build of the amendment. Lessons: Python's
-  `os.walk` skips a folder it can't list without a word; Claude Code's
-  synced manifests give each entry a date, and name a plugin's entry by
-  its folder; a skill the account uploaded is synced twice; a skill's
-  folder isn't all its use reads.
+  merges. Records as known limits that "identical" judges a skill's own
+  folder only, that a link is hashed by where it points and not
+  followed, and that a typed name matching both copies of an uploaded
+  skill is a difference no step is known to clear (F28). Adds T169, the
+  build of the amendment, and T170 and T171, two places where the setup
+  script reads a manifest or a folder it can't fully read as if it had
+  read it. Lessons: Python's `os.walk` and `pathlib`'s `rglob` skip a
+  folder they can't list without a word; Claude Code's synced manifests
+  give each entry a date, and name a plugin's entry by its folder; a
+  skill the account uploaded is synced twice; a skill's folder isn't all
+  its use reads. (This entry was completed in #47: as merged, it left
+  out the known limits, T170, T171 and the `rglob` lesson.)
+- **Teach the setup check the synced plugin and skill folders**
+  ([#47](https://github.com/austinareafirewise/website/pull/47)).
+  Builds spec 0002's R5 for the folders a Claude Code run apart from the
+  desktop app syncs the account into. `scripts/check-claude-setup.py`
+  now reads `~/.claude/plugins/synced/` and `~/.claude/skills/synced/`
+  both as Claude Code's docs describe them and as Claude Code 2.1.341
+  lays them out, one level down in a folder named for the account and
+  organization; it skips by name the entries that are neither plugins
+  nor skills, can't look at any other, and reports a plugin or skill
+  found in two account folders. Until now it stopped with "can't look"
+  at the plugins folder, and globbed the skills folder one level too
+  shallow, so it would have passed without reading its 18 skills; a test
+  now fails on that. `docs/claude-code-setup.md` records the twelve
+  synced plugins (Where: synced), the 18 synced skills, and the
+  `ccd_session_mgmt` MCP server a session here used. Closes T165; adds
+  T167 (weighing the accessibility-review skill), and adds and closes
+  T168, the amendment of spec 0002 review round 1 found this needed,
+  which #48 made. Review found the check passing without reading a
+  `synced/` folder, or `~/.claude/skills/`, that it couldn't list; both
+  are now "can't look". The setup record also says, as spec 0002's R6
+  does, that whether Claude Code syncs a removed copy back hasn't been
+  tried, and what follows if one comes back. Adds T172 (a test that passes only inside a
+  checkout); T169 to T171 corrected. Lessons: `pathlib`'s `glob`, too,
+  skips a folder it can't list; a test can pass only because of where it
+  runs.
 - **Amend spec 0012: a row for every lesson, rows for headings, and R4
   in characters** ([#46](https://github.com/austinareafirewise/website/pull/46)).
   A pull request of specs and ADRs, from round 3 of spec 0012's build

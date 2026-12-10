@@ -65,21 +65,29 @@ no difference. **Exit 1** lists each difference; handle each by its kind:
   prints each such name.
 - **A used skill found in more than one place**, such as the desktop
   app's `anthropic-skills:pdf` and a copy a signed-in terminal session
-  downloaded into `~/.claude/skills/synced/`, **or a plugin installed more
-  than once in one place** (`--list` shows a row for each install). Which
+  downloaded into `~/.claude/skills/synced/`, **a skill synced into more
+  than one account folder** under `~/.claude/skills/synced/`, or both
+  straight under it and in an account folder, **or a
+  plugin installed more than once in one place** (`--list` shows a row for
+  each install). Which
   one a session loaded can't be told, so updating this document doesn't
   clear it: the check reports it until only one is left. The session tells
   the maintainer, who decides which copy stays and removes the other from
   their own computer. The same goes for **two commands with one name**, in
   one place or in two, and **a typed name that matches more than one
-  skill, or a command and a skill**.
+  skill, or a command and a skill**. A copy Claude Code synced from the
+  account is cleared by removing it; whether Claude Code syncs a removed
+  copy back hasn't been tried. If one comes back, the difference stands
+  until it is understood, and what was seen is recorded as a lesson
+  (spec 0002, R6).
 - **A row the record lists twice** (a new `--list` row pasted under the
   old one, say): take out the stale row in the carry-over.
 - **The memory setting missing or wrong.** Run
   `python3 scripts/setup-claude-memory.py` again; nothing is committed.
 
 **Exit 2** means the script couldn't look, and says why (a plugin place
-empty or holding more than one account's folders, a file it can't read or
+empty or holding more than one account's folders, an entry in a `synced/`
+folder it can't place, a file it can't read or
 parse, a record file missing or listing a file twice, a version it can't
 read, no transcript entry naming Claude Code's version and a time, or the
 newest naming two, a commands folder or settings file it can't look at or read, no transcripts or
@@ -108,23 +116,32 @@ What the script reads, and what it can't see:
   Code's docs say that folder stays there whatever that setting says;
   spec 0002 puts it under the setting's folder when it is set; so the
   script reads both. Skills of the developer's own,
-  and those synced from the account, are in `~/.claude/skills/`. Of
-  these, two exist on the maintainer's computer, both made on
-  2026-12-10 by the Claude Code installed apart from the desktop app,
-  when it was started in a terminal, and each in a folder named for the
-  account and organization, one level deeper than the script reads:
-  `~/.claude/plugins/synced/` holds the twelve plugins of the table
-  under "Plugins installed through the Claude account" other than
-  `anthropic-skills`, at the versions given there; and
-  `~/.claude/skills/synced/` holds 18 skills, the three uploaded to the
-  account (`editorial-standards`, `policy-commentary`,
-  `printable-form-design`) and 15 that share their names with skills of
-  the desktop app's `anthropic-skills` (`pdf` and `built-in-browser`
-  among them). Beside them, each folder also holds a `.staging/` folder
-  and a `.last-complete-round` file, and the plugins folder a
-  `.marketplaces.json`, which are neither plugins nor skills. The
-  script says it can't look at the first, and globs the second one
-  level too shallow (TODO.md, T165).
+  and those synced from the account, are in `~/.claude/skills/`. Claude
+  Code's docs put each synced plugin or skill straight under `synced/`;
+  the Claude Code installed apart from the desktop app (2.1.341), started
+  in a terminal on 2026-12-10, put them one level down instead, in a
+  folder named for the account and organization (shown as `<id>_<id>`),
+  with an empty `.bucket-<id>_<id>` file beside it. The script reads both
+  layouts, and every account folder. Inside an account folder it skips by
+  name what is neither a plugin nor a skill: `.staging/`,
+  `.last-complete-round` and `manifest.json`, and in the plugins folder
+  `.marketplaces.json` and each plugin's `<folder>.meta.json`; and
+  Finder's `.DS_Store` anywhere there. Any other entry it can't place,
+  and a skill folder with no `SKILL.md`, in an account folder or
+  straight under `synced/`, mean it can't look. The same plugin or skill
+  in two account folders is a difference, and so is a skill found both
+  straight under `synced/` and in an account folder. On the
+  maintainer's computer, `~/.claude/plugins/synced/` holds the twelve
+  plugins of the table under "Plugins installed through the Claude
+  account" other than `anthropic-skills` (Where: synced), and
+  `~/.claude/skills/synced/` holds 18 skills (listed under "Skills in
+  `~/.claude/skills/`"): the three uploaded to the account
+  (`editorial-standards`, `policy-commentary`, `printable-form-design`)
+  and 15 that share their names with skills of the desktop app's
+  `anthropic-skills`, `pdf` and `built-in-browser` among them. Until
+  2026-12-10 the script read only the documented layout, so it couldn't
+  look at the plugins folder, and globbed the skills folder one level too
+  shallow, finding none of its skills.
 - Usage comes from Claude Code's session transcripts, under
   `~/.claude/projects/`, for this checkout and each of its worktrees,
   subagents' transcripts included. Transcripts of checkouts no longer in
@@ -258,7 +275,7 @@ missing, a newer or older Claude Code brings it back.
 | --- | --- | --- |
 | `Claude_Browser` | The desktop app's browser pane | Built into the desktop app |
 | `terminal` | Running long commands where the maintainer can watch | Built into the desktop app |
-| `ccd_connectors`, `ccd_directory`, `ccd_pr`, `ccd_session`, `ccd_settings`, `ccd_turn`, `ccd_view` | The desktop app's own controls: the task list, sessions, pull request status, its panes, its Code settings | Built into the desktop app |
+| `ccd_connectors`, `ccd_directory`, `ccd_pr`, `ccd_session`, `ccd_session_mgmt`, `ccd_settings`, `ccd_turn`, `ccd_view` | The desktop app's own controls: the task list, sessions and the account's usage, pull request status, its panes, its Code settings | Built into the desktop app |
 
 They come with the desktop app and are versioned and licensed with it,
 under Anthropic's terms for the app rather than an open licence, so no
@@ -290,6 +307,7 @@ now (Versions, below).
 | MCP server | ccd_directory |
 | MCP server | ccd_pr |
 | MCP server | ccd_session |
+| MCP server | ccd_session_mgmt |
 | MCP server | ccd_settings |
 | MCP server | ccd_turn |
 | MCP server | ccd_view |
@@ -350,6 +368,10 @@ own `~/.claude/skills/`, where Claude Code loads it as a skill of your own
 
 ### Plugins installed through the Claude account
 
+Each is installed in the desktop app (Where: desktop app), and all but
+`anthropic-skills` also where the Claude Code run apart from it syncs the
+account (Where: synced), so most appear twice below.
+
 The maintainer's own uploaded skills have no public home yet:
 `printable-form-design` (designing printable forms, logs and trackers to be
 filled in by hand), `editorial-standards` (editorial checks for formal
@@ -378,6 +400,18 @@ below shows when either changes.
 | research-superpowers | desktop app | 0.41.1 | https://github.com/leiverkus/research-superpowers | Patrick Leiverkus | no | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" drift-check; SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | none | 9a145eb28cfb65b77bbc0d06ff6b033cf2daa894610957a6196b2578887bcf19 |
 | superpowers | desktop app | 7.0.2 | https://github.com/obra/superpowers | Jesse Vincent | yes | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | none | 7b445035c5a3e9a6de519d52fd0a8de2036e094ddbba5233ee7f84c84149cc09 |
 | writing-desk | desktop app | 0.1.0 | https://github.com/najikay/claude-writing-desk | Naji Kayal | no | none | none | — |
+| claude-md-management | synced | 1.0.0 | synced from the account | Anthropic | yes | none | none | — |
+| cowork-plugin-management | synced | 0.2.2 | synced from the account | Anthropic | no | none | none | — |
+| design | synced | 1.2.0 | synced from the account | Anthropic | no | none | asana: https://mcp.asana.com/v2/mcp; atlassian: https://mcp.atlassian.com/v1/mcp; figma: https://mcp.figma.com/mcp; gmail: http; google calendar: http; intercom: https://mcp.intercom.com/mcp; linear: https://mcp.linear.app/mcp; notion: https://mcp.notion.com/mcp; slack: https://mcp.slack.com/mcp | f86a9a2f7405598826bd50246056f5406df04bde2585b01787cb250dc24698e2 |
+| editorial-standards | synced | none given | synced from the account | none given | no | none | none | — |
+| ghost-writer | synced | 1.0.0 | https://github.com/simonediroma/claude-ghost-writer | simone di roma | no | none | none | — |
+| policy-commentary | synced | none given | synced from the account | none given | no | none | none | — |
+| printable-form-design | synced | none given | synced from the account | none given | no | none | none | — |
+| research-desk | synced | 0.4.1 | https://github.com/najikay/claude-research-skills | Naji Kayal | no | none | reference-lookup-hosted: https://research-desk-checker.fly.dev/mcp; reference-lookup: python3 ${CLAUDE_PLUGIN_ROOT}/servers/reference_lookup/server.py | c333dc9816508452f4534fb07396e99ce61ec51fe77e8d8cf0fce477daae7936 |
+| research-integrity | synced | 1.5.0 | https://github.com/ChaseHendrick/Research-Integrity | Chase Hendrick | no | none | none | — |
+| research-superpowers | synced | 0.41.1 | https://github.com/leiverkus/research-superpowers | Patrick Leiverkus | no | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" drift-check; SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | none | 9a145eb28cfb65b77bbc0d06ff6b033cf2daa894610957a6196b2578887bcf19 |
+| superpowers | synced | 7.0.2 | https://github.com/obra/superpowers | Jesse Vincent | yes | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | none | 7b445035c5a3e9a6de519d52fd0a8de2036e094ddbba5233ee7f84c84149cc09 |
+| writing-desk | synced | 0.1.0 | https://github.com/najikay/claude-writing-desk | Naji Kayal | no | none | none | — |
 
 Three are used here: `anthropic-skills` (its `pdf` and `built-in-browser`
 skills), and `superpowers` and `claude-md-management`, each only for one
@@ -405,8 +439,24 @@ file, the SHA-256 of that file.
 <!-- check: user-skills -->
 | Skill | Folder hash |
 | --- | --- |
-
-None today.
+| synced/built-in-browser | 27ab65f7bab87a9f4c4d2ec2ef2eb6db8d492b19370d69f7bf847505e8ad6fb1 |
+| synced/canvas-design | 3e734287fc32af6b43a67bc6c8bc34dc6bff30b8eec55cebed06adba537a079e |
+| synced/chrome-browser | c0c17eebd5045d718498a7a81e1e1931db103809a079762ae815fb61ed567cf5 |
+| synced/computer-use | d60ca795d14a729620c45bbb24760c4844a878106e8cb4ee853f506e408a1d0d |
+| synced/deep-research | 921528baad5b2429c21021529840538141c7f7e854203b2858d48d8bacdce569 |
+| synced/doc-coauthoring | d25cc378766faccc1ef912ba08ee277b55c7a7dc7d8161b373e4ff3a3c0199f1 |
+| synced/docs | de815eae805ce8b969b47900f6afb9f3c8a343af8c29dda50d9f8fa12e1a9e87 |
+| synced/docx | e0ee3c256acf16606c8ef9aa7d908ab361cb002adb2f72992434662075f6fa81 |
+| synced/editorial-standards | f2907b2776616374a09d92ef31b2c616613a4514128bb74c2e49a9ff4c264708 |
+| synced/google-workspace | 5fbbac2a5581e881ff4f6f9840acf7a0f3913e9a6df793c590eef9c123c6b804 |
+| synced/import-memory | adb8f424200c42818f7ff97201d1cd9164d0618175ff614f7ba77d5090bf2705 |
+| synced/morning | 0b62c8ebc2b0ed22b6d560b08eeec01b47b5cec1b9ede3579079acba22523efd |
+| synced/pdf | 09f741b34c59a9659bcf81282d89ea7d7ce28f75e88205e65d81c71766813e9f |
+| synced/policy-commentary | e8a1f3284fdb6d17b39f2257a63d49e2d25223bf13be42c75d92c5f38a606ae5 |
+| synced/pptx | 40196c480983b0c23afddb7e8f59327c37a80383b565918f21a91d06f11e1631 |
+| synced/printable-form-design | a1cc665b19cef02b2434f471975b2dc111f737d22a8679308fa9c81429378e83 |
+| synced/skill-creator | ecbf49a820964960a3186d8d4414ec1b717c48105372c0919d03467039ba5f13 |
+| synced/xlsx | 1944152f313263985dac4db80815d725eee2d112de25a9ac5f38adf9a706525f |
 
 ### Bundled skills
 
