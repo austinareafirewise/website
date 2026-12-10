@@ -1965,12 +1965,16 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   (2.1.341), started in a terminal on 2026-12-10 for a `/memory` check,
   made two, each named `<account id>_<organization id>` with an empty
   `.bucket-<account id>_<organization id>` file beside it:
-  `~/.claude/plugins/synced/…/`, holding a `manifest.json` and, for
-  each of the twelve plugins installed through the Claude account, a
-  folder named by an id or by the plugin's name, with its
+  `~/.claude/plugins/synced/…/`, holding a `manifest.json`, a
+  `.marketplaces.json` and, for each of the twelve plugins installed
+  through the Claude account other than `anthropic-skills`, a folder
+  named by an id or by the plugin's name, with its
   `.claude-plugin/plugin.json`, and a `<folder>.meta.json` beside it
   naming where it came from; and `~/.claude/skills/synced/…/`, holding
-  a `manifest.json` and 18 skill folders, each with its `SKILL.md`. A
+  a `manifest.json` and 18 skill folders, each with its `SKILL.md`.
+  Each also holds a `.staging/` folder and a `.last-complete-round`
+  file, which are neither plugins nor skills, so a check that reads
+  these folders must skip or refuse them by name. A
   check that read each folder directly under `synced/` as a plugin
   failed there with "can't look"; one that globbed
   `skills/synced/*/SKILL.md` would have found none of the 18, and
