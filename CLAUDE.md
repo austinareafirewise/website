@@ -1738,12 +1738,19 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
 - **Claude Code loads a file it reaches twice only once.** Its Markdown
   loader skips a file whose inode it has already loaded from another
   place, through a link or a hard link ("Skipping duplicate file … same
-  inode"), and its skill loader skips the managed folder's skills when
-  the session takes its managed settings from its organization (2.1.337's
+  inode"), and its skill loader skips the managed folder's skills in
+  some cases, among them when the session takes its managed settings
+  from its organization and its own account could have written that
+  folder (2.1.337's
   binary read as text, 2026-12-09; found in #40's round 5). So two paths
   to one file aren't two commands to Claude Code, and the managed folder
   isn't always read: a check that counts paths can report more than
   Claude Code loads.
+- **Minified names repeat in Claude Code's program.** In 2.1.337's
+  strings, `SE`, `QD`, `MYe`, `Tu`, `UL`, `BS`, `NOe` and others each have
+  several unrelated definitions, so a search for `function X(` can land
+  on the wrong one (found in #40's round 2 and its check of facts). Take
+  a function's meaning from the text at its call site.
 - **A plugin's skill can share its plain name with one of Claude Code's
   own commands.** On 2026-12-09 the installed `ghost-writer` plugin held
   skills named `status`, `resume` and `review`, and `/status` and
