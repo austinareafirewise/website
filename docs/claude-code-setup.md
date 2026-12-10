@@ -108,14 +108,19 @@ What the script reads, and what it can't see:
   spec 0002 puts it under the setting's folder when it is set; so the
   script reads both. Skills of the developer's own,
   and those synced from the account, are in `~/.claude/skills/`. Of
-  these, only `~/.claude/plugins/synced/` exists on the maintainer's
-  computer: the Claude Code installed apart from the desktop app made
-  it on 2026-12-10, when it was started in a terminal. It holds the
-  twelve plugins of the table under "Plugins installed through the
-  Claude account" other than `anthropic-skills`, at the versions given
-  there, in a folder named for the account and organization, one level
-  deeper than the script reads, so the script says it can't look
-  (TODO.md, T165).
+  these, two exist on the maintainer's computer, both made on
+  2026-12-10 by the Claude Code installed apart from the desktop app,
+  when it was started in a terminal, and each in a folder named for the
+  account and organization, one level deeper than the script reads:
+  `~/.claude/plugins/synced/` holds the twelve plugins of the table
+  under "Plugins installed through the Claude account" other than
+  `anthropic-skills`, at the versions given there; and
+  `~/.claude/skills/synced/` holds 18 skills, the three uploaded to the
+  account (`editorial-standards`, `policy-commentary`,
+  `printable-form-design`) and 15 that share their names with skills of
+  the desktop app's `anthropic-skills` (`pdf` and `built-in-browser`
+  among them). The script says it can't look at the first, and globs
+  the second one level too shallow (TODO.md, T165).
 - Usage comes from Claude Code's session transcripts, under
   `~/.claude/projects/`, for this checkout and each of its worktrees,
   subagents' transcripts included. Transcripts of checkouts no longer in
