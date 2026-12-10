@@ -29,6 +29,11 @@ SKILLS_ACCOUNT = ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", "ffffffff-0000-1111-22
 PLUGIN_ID = "plugin_01TestPluginIdentifier"
 HOOKED_ID = "plugin_01HookedPluginIdent"
 MARKETPLACE_ID = "mkt_01TestMarketplaceId"
+# The folder a Claude Code run apart from the desktop app syncs the account
+# into: `<account>_<organization>` under each `synced/` folder.
+SYNCED = "12121212-3434-5656-7878-909090909090_abababab-cdcd-efef-0101-232323232323"
+OTHER_SYNCED = "34343434-5656-7878-9090-121212121212_cdcdcdcd-efef-0101-2323-454545454545"
+SYNCED_PLUGIN_ID = "56565656-7878-9090-1212-343434343434"
 
 
 def write(path: Path, text: str) -> Path:
@@ -560,6 +565,109 @@ class CheckClaudeSetupTest(unittest.TestCase):
         write(self.f.home / ".claude" / "plugins" / "synced" / "team" / ".claude-plugin" / "plugin.json", "{")
         self.assertCantLook("can't parse a plugin manifest")
 
+    # -- the account folders a terminal Claude Code syncs into (T165)
+
+    def synced_account(self, kind: str, account: str = SYNCED) -> Path:
+        """An account folder as Claude Code 2.1.341 lays it out, with its bookkeeping entries."""
+        synced = self.f.home / ".claude" / kind / "synced"
+        write(synced / f".bucket-{account}", "")
+        folder = synced / account
+        write(folder / "manifest.json", "{}")
+        write(folder / ".last-complete-round", "{}")
+        (folder / ".staging").mkdir(parents=True)
+        if kind == "plugins":
+            write(folder / ".marketplaces.json", "{}")
+        return folder
+
+    def synced_plugin(self, account: Path, folder: str, name: str) -> None:
+        self.f.plugin(account / folder, {"name": name, "version": "1.0.0"})
+        write(account / f"{folder}.meta.json", "{}")
+
+    def assertNoSyncedIds(self, output: str) -> None:
+        for identifier in (*SYNCED.split("_"), *OTHER_SYNCED.split("_"), SYNCED_PLUGIN_ID):
+            self.assertNotIn(identifier, output)
+
+    def test_synced_account_folder_read_when_recorded(self) -> None:
+        account = self.synced_account("plugins")
+        self.synced_plugin(account, SYNCED_PLUGIN_ID, "team")
+        self.synced_plugin(account, "design", "design")
+        write(self.synced_account("skills") / "notes" / "SKILL.md", "notes\n")
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        self.assertIn("no differences", output)
+        _, lines = check.run(self.f.context, list_only=True)
+        listed = "\n".join(lines)
+        self.assertIn("| team | synced | 1.0.0 |", listed)
+        self.assertIn("| design | synced | 1.0.0 |", listed)
+        self.assertIn("| synced/notes |", listed)
+        self.assertNoSyncedIds(output + listed)
+
+    def test_synced_account_plugin_not_recorded(self) -> None:
+        self.synced_plugin(self.synced_account("plugins"), SYNCED_PLUGIN_ID, "team")
+        status, output = self.run_check()
+        self.assertEqual(status, 1, output)
+        self.assertIn("plugin installed but not recorded: team (synced)", output)
+        self.assertNoSyncedIds(output)
+
+    def test_synced_account_plugin_without_a_manifest(self) -> None:
+        account = self.synced_account("plugins")
+        (account / SYNCED_PLUGIN_ID).mkdir()
+        status, output = self.run_check()
+        self.assertEqual(status, 2, output)
+        self.assertIn("can't parse a plugin manifest (~/.claude/plugins/synced/<id>_<id>/<id>/", output)
+        self.assertNoSyncedIds(output)
+
+    def test_synced_bookkeeping_entries_are_skipped(self) -> None:
+        for kind in ("plugins", "skills"):
+            write(self.synced_account(kind) / ".DS_Store", "finder")
+            write(self.f.home / ".claude" / kind / "synced" / ".DS_Store", "finder")
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        self.assertIn("no differences", output)
+
+    def test_synced_unexpected_entries_cant_be_looked_at(self) -> None:
+        cases = [
+            ("plugins", "notes.txt"), ("plugins", "stray.meta.json"),
+            ("skills", ".marketplaces.json"), ("skills", "notes.txt"),
+        ]
+        for kind, name in cases:
+            with self.subTest(kind=kind, name=name):
+                self.tearDown()
+                self.setUp()
+                write(self.synced_account(kind) / name, "x")
+                status, output = self.run_check()
+                self.assertEqual(status, 2, output)
+                self.assertIn(f"can't look: an entry in ~/.claude/{kind}/synced/<id>_<id>/ is neither", output)
+                self.assertNoSyncedIds(output)
+
+    def test_synced_unexpected_entry_beside_the_account_folders(self) -> None:
+        for kind in ("plugins", "skills"):
+            with self.subTest(kind=kind):
+                self.tearDown()
+                self.setUp()
+                self.synced_account(kind)
+                write(self.f.home / ".claude" / kind / "synced" / "notes.txt", "x")
+                self.assertCantLook(f"an entry in ~/.claude/{kind}/synced/ is neither")
+
+    def test_synced_skill_folder_without_a_skill(self) -> None:
+        (self.synced_account("skills") / "empty").mkdir()
+        status, output = self.run_check()
+        self.assertEqual(status, 2, output)
+        self.assertIn("a folder in ~/.claude/skills/synced/<id>_<id>/ holds no SKILL.md", output)
+        self.assertNoSyncedIds(output)
+
+    def test_synced_in_two_account_folders(self) -> None:
+        for account in (SYNCED, OTHER_SYNCED):
+            self.synced_plugin(self.synced_account("plugins", account), "design", "design")
+            write(self.synced_account("skills", account) / "notes" / "SKILL.md", "notes\n")
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 1, output)
+        self.assertIn("plugin installed more than once: design (synced)", output)
+        self.assertIn("skill synced into more than one account folder: synced/notes", output)
+        self.assertNoSyncedIds(output)
+
     # -- skills in ~/.claude/skills
 
     def test_user_skill_not_recorded(self) -> None:
@@ -580,6 +688,18 @@ class CheckClaudeSetupTest(unittest.TestCase):
         status, output = self.run_check()
         self.assertEqual(status, 1, output)
         self.assertEqual(output.count("used skill found in 2 places: anthropic-skills:pdf"), 1, output)
+
+    def test_synced_account_skill_not_recorded(self) -> None:
+        # Globbed one level too shallow, this skill went unseen and the check passed.
+        write(self.synced_account("skills") / "notes" / "SKILL.md", "notes\n")
+        status, output = self.run_check()
+        self.assertEqual(status, 1, output)
+        self.assertIn("skill in ~/.claude/skills not recorded: synced/notes", output)
+        self.assertNoSyncedIds(output)
+
+    def test_synced_account_skill_shares_a_used_skills_name(self) -> None:
+        write(self.synced_account("skills") / "pdf" / "SKILL.md", "pdf skill\n")
+        self.assertDifference("used skill found in 2 places: anthropic-skills:pdf")
 
     def test_mcp_server_named_by_an_id_is_masked(self) -> None:
         server = "1a59c906-04da-521d-bda7-7f71b9f9e01c"

@@ -461,6 +461,71 @@ def desktop_plugins(context: Context, found: Found) -> None:
         plugin_items(plugin, folder, "desktop app", str(entry.get("updatedAt") or NONE_GIVEN)[:10], found)
 
 
+# The folder a Claude Code run apart from the desktop app syncs the account
+# into, under each `synced/` folder, and the file it leaves beside it.
+SYNCED_ACCOUNT = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                            r"_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+# The entries in an account folder that are neither plugins nor skills, as
+# Claude Code 2.1.341 wrote them on 2026-12-10, and the `.DS_Store` Finder
+# leaves in a folder it has shown (left out of folder hashes too).
+SYNCED_BOOKKEEPING = {
+    "plugins": {".staging", ".last-complete-round", "manifest.json", ".marketplaces.json", ".DS_Store"},
+    "skills": {".staging", ".last-complete-round", "manifest.json", ".DS_Store"},
+}
+
+
+def synced_folders(synced: Path, kind: str, context: Context, found: Found) -> list[Path]:
+    """Each plugin or skill folder Claude Code synced from the account into `synced`.
+
+    Two layouts are read. Claude Code's docs put each plugin or skill
+    straight under `synced/`; Claude Code 2.1.341 puts them one level down,
+    in a folder named `<account>_<organization>`, with a `.bucket-` file of
+    the same name beside it and its own bookkeeping inside. Every account
+    folder is read. Any other entry can't be placed, so the check can't look
+    rather than pass it unread.
+    """
+    marker = ".claude-plugin/plugin.json" if kind == "plugins" else "SKILL.md"
+
+    def entries(folder: Path) -> list[Path]:
+        try:
+            return sorted(folder.iterdir())
+        except OSError as error:
+            raise CantLook(f"can't list {shown(folder, context)}/: {type(error).__name__}") from error
+
+    folders: list[Path] = []
+    for entry in entries(synced):
+        if entry.name == ".DS_Store" and entry.is_file():
+            continue
+        if entry.name.startswith(".bucket-") and SYNCED_ACCOUNT.fullmatch(entry.name[8:]) and entry.is_file():
+            found.identifiers.update(entry.name[8:].split("_"))
+            continue
+        if entry.is_dir() and SYNCED_ACCOUNT.fullmatch(entry.name):
+            found.identifiers.update(entry.name.split("_"))
+            siblings = {e.name for e in entries(entry) if e.is_dir()}
+            for inner in entries(entry):
+                if inner.name in SYNCED_BOOKKEEPING[kind]:
+                    continue
+                if (kind == "plugins" and inner.is_file() and inner.name.endswith(".meta.json")
+                        and inner.name[:-10] in siblings):
+                    continue
+                if not inner.is_dir():
+                    raise CantLook(f"an entry in {shown(entry, context)}/ is neither a {kind[:-1]} "
+                                   "nor one Claude Code is known to keep there")
+                if kind == "skills" and not (inner / marker).is_file():
+                    raise CantLook(f"a folder in {shown(entry, context)}/ holds no SKILL.md")
+                folders.append(inner)
+            continue
+        if entry.is_dir() and (entry / marker).is_file():
+            folders.append(entry)
+            continue
+        if kind == "plugins" and entry.is_dir():
+            folders.append(entry)  # read_plugin says it can't look, naming the manifest
+            continue
+        raise CantLook(f"an entry in {shown(synced, context)}/ is neither a {kind[:-1]}, an account "
+                       "folder nor one Claude Code is known to keep there")
+    return folders
+
+
 def claude_code_plugins(context: Context, found: Found) -> None:
     root = context.plugin_root or (context.claude_dir / "plugins")
     record = root / "installed_plugins.json"
@@ -484,7 +549,7 @@ def claude_code_plugins(context: Context, found: Found) -> None:
     if context.plugin_root and (context.plugin_root / "synced").resolve() != places[0].resolve():
         places.append(context.plugin_root / "synced")
     for synced in (place for place in places if place.is_dir()):
-        for folder in sorted(p for p in synced.iterdir() if p.is_dir()):
+        for folder in synced_folders(synced, "plugins", context, found):
             plugin = read_plugin(folder, "synced", "synced from the account", context)
             found.add_plugin(plugin)
             plugin_items(plugin, folder, "synced plugin", NONE_GIVEN, found)
@@ -494,14 +559,23 @@ def user_skills(context: Context, found: Found) -> None:
     skills = context.claude_dir / "skills"
     if not skills.is_dir():
         return
-    for skill in sorted(skills.glob("*/SKILL.md")) + sorted((skills / "synced").glob("*/SKILL.md")):
-        synced = skill.parent.parent.name == "synced"
-        name = skill.parent.name
-        key = f"synced/{name}" if synced else name
-        found.user_skills[key] = skill.parent
-        qualified = f"anthropic-skills:{name}" if synced else name
+    own = [(s.parent, False) for s in sorted(skills.glob("*/SKILL.md"))]
+    synced = skills / "synced"
+    if synced.is_dir():
+        own += [(folder, True) for folder in synced_folders(synced, "skills", context, found)]
+    for folder, is_synced in own:
+        name = folder.name
+        key = f"synced/{name}" if is_synced else name
+        if key in found.user_skills:
+            # Two account folders each holding it: keep both apart, never merge.
+            message = f"skill synced into more than one account folder: {key}"
+            if message not in found.duplicates:
+                found.duplicates.append(message)
+            continue
+        found.user_skills[key] = folder
+        qualified = f"anthropic-skills:{name}" if is_synced else name
         found.plugin_skills.setdefault(qualified, []).append(
-            ("~/.claude/skills/" + key, skill.parent, NONE_GIVEN)
+            ("~/.claude/skills/" + key, folder, NONE_GIVEN)
         )
 
 
