@@ -1099,22 +1099,25 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   all of them, from `start.line` to `end.line`. A finding can cover a whole
   template, and a key on its first line alone let an edit further down
   pass as already excused.
-- Semgrep's bash parser reports a file as only partly parsed when it meets
-  `<` inside a `${var:?message}` expansion (`${1:?usage: x.sh <tool>}`), or
-  a `case` written on one line (`case "$m" in a) echo ok ;; *) exit 2 ;;
-  esac`); written over several lines, the same `case` parses. In a script
-  Semgrep must read in full, write such checks out over several lines, or
-  as an `if` with an `echo`.
-- Semgrep's bash parser also stops at two assignments on one line
-  followed by `;` (`a=1 b="x"; return`); one assignment, or the two on a
-  line of their own, parse.
+- Up to 1.182.1, Semgrep's bash parser reported a file as only partly
+  parsed when it met `<` inside a `${var:?message}` expansion (`${1:?usage:
+  x.sh <tool>}`), a `case` written on one line (`case "$m" in a) echo ok
+  ;; *) exit 2 ;; esac`), or two assignments on one line followed by `;`
+  (`a=1 b="x"; return`). 1.188.0 reads all three (tried 2026-12-09, a
+  sample of each; found in #41's round 1). So a version change can make a
+  parser lesson false as well as an allowed entry stale: check the
+  lessons about a tool whenever its pin moves.
 - Semgrep lists a file it gave up on (`"type": "Timeout"`) in the same
   `errors` as one it couldn't parse; tell them apart by `type`, and never
   excuse a time-out, which can come and go with the machine's load.
 - Semgrep's parser changes between minor releases: moving from the
-  pinned 1.182.1 to 1.188.0, two of our files that parsed became
-  failures and three entries in `semgrep-allowed.txt` stopped matching
-  (tried 2026-12-08).
+  pinned 1.182.1 to 1.188.0, two of our files it couldn't read at all
+  became files it reads in part, one it read in part it now reads in
+  full, and so the three entries in `semgrep-allowed.txt` for them
+  stopped matching (tried 2026-12-08; seen again in the move,
+  2026-12-09). The entries name how each file fails (`Syntax error`,
+  `PartialParsing`), so a file read better fails the scan as surely as
+  one read worse.
   Run `.github/scripts/scan-locally.sh semgrep` before planning a move of
   its pin, not after.
 - A package being imported and its code being run are different
@@ -1193,7 +1196,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   seconds, and `perl` with the same pattern 0.01 (BSD grep 2.6.0,
   2026-12-09); over the strings of Claude Code's binary, whose minified
   code sits on lines that long, it ran past two minutes (found in #40's
-  round 1). Search such text with `perl` or Python offsets.
+  round 1). Search such text with Python offsets (`str.find` and
+  slicing); `perl` handles a bounded repeat quickly, but a lookahead with
+  a variable-width part before it (`(.{0,2500})(?=…)`) over the 100 MB of
+  that binary's strings ran past two minutes, where Python took seconds
+  (found in #40's check of facts).
 - **`unittest` runs `addCleanup` functions after `tearDown`.** A cleanup
   that gives a locked folder its mode back ran after `tearDown` had
   removed the temporary folder, and failed with `FileNotFoundError`
@@ -1357,6 +1364,9 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   with `set -e` and the ERR trap off, all the way through: a failed
   command inside it carries on unnoticed. Call it on its own and have it
   set a variable for the answer.
+- `${1:?message}` with `$1` unset exits 127 under `bash -c` but 1 in a
+  script file (`/bin/bash` and bash 5.3, 2026-12-09; found in #41's round
+  2). A usage error that must exit with a set status says so itself.
 - A failure inside `<(...)` is never seen: the loop reading from it just
   gets less input, and nothing reports the exit status. Write the output
   to a file as a checked command first, then read the file.
@@ -1435,6 +1445,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   analysis found (HTTP 404)" and a hint that `admin:repo_hook` is
   needed. Read the API's own message as well as gh's hint before
   deciding which it is.
+- `gh api` refuses a response holding terminal escape codes: on
+  `actions/jobs/<id>/logs`, whose lines carry colour codes, it exits 1
+  with "the response contains terminal escape sequences; pass
+  --allow-escape-sequences" and prints no log (gh 2.103.3, 2026-12-09,
+  every job of a **Security scan** run; found in #41's round 2). A count
+  taken from its output reads nothing: check its exit status.
 - `gh` finds its repository from the git checkout it runs in. Run outside
   one (from a scratch folder, say), `gh run view <id> --log` exits 1 with
   "failed to determine base repo" and prints no log, so a count taken
@@ -1468,6 +1484,17 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   shows that label, 2026-12-09; found in #39's round 5). Read the
   rendered page (`https://docs.github.com/api/article/body?pathname=/en/<path>`
   gives it as Markdown) before quoting what a control is called.
+- Dependabot's npm cooldown reaches past the packages it names: since
+  dependabot-core 3d343af337 (2026-07-02), a version update hands its
+  cooldown to npm as `--min-release-age` (npm 11.10 or later), so every
+  package npm resolves into the lock file is held to it; its pip and uv
+  updaters do nothing like it, and if it can't read npm's version it
+  drops the limit with only a log line. A security update passes
+  `--min-release-age=0` on purpose, so that no wait blocks a fix, and
+  that overrides a `.npmrc` setting too (`npm_lockfile_updater.rb` at
+  b36cac44ec, read as source, not run; the security updates found in
+  #41's round 1; whether GitHub's hosted
+  Dependabot runs that commit isn't shown).
 - Repository visibility, rulesets and merge settings are settings, not
   files: say exactly what to set, and who has to set it.
 - Dependabot raises an alert on each manifest that names a package:
@@ -1603,6 +1630,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   can hide inside another's, too: `git grep -i ruff` matches
   "trufflehog", so a search for a tool that "found" it proves nothing
   until it matches whole words (`-w`).
+- **A pipe inside backticks still splits a Markdown table's cell.**
+  GitHub's tables split a row at every `|` not escaped as `\|`, inside
+  code spans too, so a TODO.md row whose text held `` `str | None` ``
+  read as one column more than the table has, and a parser splitting
+  rows on ` | ` broke on it the same way (found in #40's check of facts).
+  Write `\|` inside a table cell.
 - **A whole-word search finds only the form it names.** `git grep -i -w
   nit` exits 1 with no output on CLAUDE.md, as if the word were absent,
   while `git grep -i -w -E 'nits?'` found the four places the review

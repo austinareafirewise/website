@@ -1,6 +1,6 @@
 # Spec 0006: Keep the scanners' pins current
 
-- **Status:** approved
+- **Status:** implemented
 - **Asked for by:** the maintainer, 2026-12-08 ("Start T50"; earlier
   that day, T50 was to be done "soon", after #31). Clears TODO.md's T50,
   T103, T130 and T132.

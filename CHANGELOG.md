@@ -8,6 +8,28 @@ Work from before this file started is in the git history.
 
 ## 2026-12-09
 
+- **Move Semgrep to 1.188.0 with every dependency refreshed**
+  ([#41](https://github.com/austinareafirewise/website/pull/41)).
+  Semgrep's pin moved from 1.182.1 to 1.188.0 with
+  `.github/scripts/scanner-pins.py move`, at the cutoff
+  2026-12-03T00:00:00Z, refreshing each of its dependencies that had a
+  newer release past the wait that Semgrep allows (28 named): 29 packages
+  moved, Semgrep included, 4 added and 3 dropped, the result the same as a
+  compile from nothing at that cutoff (T103; the maintainer decided on 2026-12-09 to refresh them
+  all). `opentelemetry-api` moved to 1.45.3, past both its advisories'
+  fixed versions, so its row leaves the README's table of dismissed
+  alerts; the `mcp` and `wcmatch` rows were judged again against
+  1.188.0's installed source, which still pins `mcp==1.29.0` and allows
+  only `wcmatch~=8.3`. In `semgrep-allowed.txt`, the new parser reads
+  `install-scanner.sh` in full, so its entry was removed; it reads
+  `security-scan.sh` and `src/admin/training/check.mjs` in part rather
+  than not at all, so their entries now name the parts it skips; and its
+  two new findings in `check.mjs`, a regular expression that can't
+  backtrack badly and a message printed to the terminal, are listed with
+  their reasons. Spec 0006 is *implemented*; the evidence it owes after
+  the merge (a run of the **Scanner pins** workflow, and the alerts shown
+  fixed) is T156. Closes T103.
+
 - **Build spec 0002's last amendments: typed skills and commands,
   Claude Code's version from the transcripts, and the command folders**
   ([#40](https://github.com/austinareafirewise/website/pull/40)).

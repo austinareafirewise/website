@@ -270,15 +270,20 @@ real when the tool moves the package itself.
 
 | Package | Comes with | What the tool uses it for | Why our scans don't reach the affected code | Dismissal reason | Cleared for real by |
 | --- | --- | --- | --- | --- | --- |
-| `mcp` | Semgrep | Its MCP server and client (`semgrep mcp`) | `semgrep scan` imports it at start-up but starts no MCP server or client, and we run only `semgrep scan` (`.github/scripts/security-scan.sh`) | `not_used` | A Semgrep release that moves `mcp` to 1.30.0 or later |
-| `opentelemetry-api` | Semgrep | Tracing | Tracing is only switched on by `--trace`, which we don't pass, and no trace context is handed to it | `not_used` | Semgrep 1.188.0 or later (T103) |
-| `wcmatch` | Semgrep | Matching file paths against include and exclude patterns | It is used, but only on our own repository's paths, against patterns from our command line and the pinned rules folders, none with more than two `*` in one part of a path | `tolerable_risk` | A Semgrep release that moves `wcmatch` to 11.2 or later |
+| `mcp` | Semgrep | Its MCP server and client (`semgrep mcp`) | `semgrep scan` imports it at start-up but starts no MCP server or client, and we run only `semgrep scan` (`.github/scripts/security-scan.sh`); judged again against Semgrep 1.188.0's installed source on 2026-12-09, which still pins `mcp==1.29.0` and uses it only for the `semgrep mcp` command (`semgrep/commands/mcp.py`, which `semgrep/cli.py` imports at start-up, hence the import) and its own `semgrep/mcp/` package | `not_used` | A Semgrep release that moves `mcp` to 1.30.0 or later |
+| `wcmatch` | Semgrep | Matching file paths against include and exclude patterns | It is used, but only on our own repository's paths, against patterns from our command line and the pinned rules folders, none with more than two `*` in one part of a path; judged again against Semgrep 1.188.0's installed source on 2026-12-09, which still allows only `wcmatch~=8.3` (8.5.2 pinned) and uses it only in `target_manager.py`'s path matching | `tolerable_risk` | A Semgrep release that moves `wcmatch` to 11.2 or later |
 | `asteval` | Checkov | Working out Terraform variables | We run `--framework cloudformation` only | `not_used` | A Checkov release that moves `asteval` to 1.0.9 or later |
 | `ecdsa` | Checkov | Verifying the signatures of external checks (`--external-checks-public-key`) | We pass no external checks and no public key | `not_used` | A fixed `ecdsa` release, which doesn't exist yet |
 
 Each row was judged on 2026-12-08 against the advisories then open on its
 package (`mcp` 5, `opentelemetry-api` 2, `wcmatch` 1, `asteval` 2, `ecdsa`
-1), and its reason covers only those. A new alert on a package listed here
+1), and its reason covers only those. On 2026-12-09 Semgrep moved to
+1.188.0 with every dependency refreshed (T103): that brought
+`opentelemetry-api` to 1.45.3, past both its advisories' fixed versions
+(1.45.1 and 1.45.2), so its row was removed and its alerts are cleared for
+real; the `mcp` and `wcmatch` rows were judged again against 1.188.0, and
+the `asteval` and `ecdsa` rows still hold, as Checkov's pin and the scan's
+command line didn't change. A new alert on a package listed here
 is judged on its own before it is dismissed, and its row updated to match.
 
 Each row also holds only while the scan is run as it is now. Whenever a pin
