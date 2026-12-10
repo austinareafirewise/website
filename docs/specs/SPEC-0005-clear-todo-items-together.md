@@ -1,6 +1,6 @@
 # Spec 0005: Clear TODO.md items together, and tidy how specs and ADRs are kept
 
-- **Status:** implemented
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-08 (after #27 merged: finish
   the work on specs and ADRs before anything else, and clear as many
   TODO.md items in one pull request as possible); TODO.md, T69, T101,
@@ -58,6 +58,21 @@
     request of specs and ADRs. Spec 0008 holds those rules. This spec's
     status goes back to *approved* when that change merges, and to
     *implemented* when the pull request that builds spec 0008 merges.
+  - 2026-12-09, amending R1 for T155 in a pull request of specs and
+    ADRs, with ADR 0021: a pull request takes on every related TODO.md
+    item it can, even one that may have to be split back out. The
+    maintainer set the rule on 2026-12-09: "if we can clear multiple
+    related TODO items with a single PR, then we should try to do so.
+    Even if that means taking on something that ends up having to be
+    split back out, our work on that item during this PR may [help] us
+    better shape that problem for future work." ADR 0021 records the
+    options weighed. This spec's status goes back to *approved* when
+    that change merges, and to *implemented* when the pull request that
+    builds the amended R1 merges.
+  - That CLAUDE.md's change for T155 is set here, in R1, where the rule
+    it changes ("an item that needs a spec waits until a spec names
+    it") is set, rather than in a spec of its own: Claude's call,
+    2026-12-09, open to review, pending the maintainer's answer.
 
 ## Problem
 
@@ -123,14 +138,31 @@ ADRs are kept or how pull requests are written:
   rules, and that its spec or scope statement names each one it clears,
   by ID. An item shares them when its change falls within the pull
   request's spec or scope, or touches the same passage or rule (not
-  merely the same file). An item that needs a spec waits until a spec
-  names it, and one spec may name several. An item is never folded into a pull request whose spec or
-  scope doesn't name it, as the standard already says, since that hides
-  it from its review. Its bullet on choosing what to do next says that,
+  merely the same file). A pull request also takes on each related item it can, even
+  one that may have to be split back out (ADR 0021): one that needs a
+  spec or ADR it doesn't carry, a decision not yet made, or a pull
+  request of another kind (a pin's, a spec's). Its spec or scope
+  statement names each such item from the start, and says, before
+  approval, whether it was cleared or split back out. An item split
+  back out stays in TODO.md: its part in the pull request is finding
+  out, recording what was found in its row (a TODO.md-only commit),
+  drafting in the work's local state the spec, amendment or question it
+  needs, or putting a decision to the maintainer; nothing of its own
+  change merges without the spec or scope that covers it. CHANGELOG.md's
+  entry names only the items closed. One spec may name several items.
+  An item is never folded into a pull request whose spec or scope
+  doesn't name it, as the standard already says, since that hides it
+  from its review. Its bullet on choosing what to do next says that,
   having chosen the item at the top, the session gathers the items that
-  share them. It points to ADR 0008.
-  - *Check:* "Tracking work" says each of these and points to ADR 0008.
-    Seen in the repository as the pull request leaves it.
+  share them, even if some may be split back out. It points to ADR 0008
+  and ADR 0021.
+  - *Check:* "Tracking work", under "Clear items together", says each
+    of these and points to ADR 0021 as well as ADR 0008; "To choose
+    what to do next" says to gather related items even if some may be
+    split back out. Seen in the repository as the pull request that
+    builds it leaves it; that it is followed, only after it merges, in
+    the next pull request's spec or scope statement, which names the
+    related items it took on and what became of each.
 - **R2. The other rules that ask for a pull request of its own.** Each
   place below is brought into line with R1 by pointing to it, or kept,
   as listed. Kept places keep their own reason; changed places drop "of
@@ -304,6 +336,31 @@ ADRs are kept or how pull requests are written:
     `trufflehog (gate)`). Seen in the repository as the pull request
     leaves it.
 
+## Failure cases
+
+These are for R1 as amended on 2026-12-09 (T155); the cases of the
+requirements approved before then were not listed, as the template
+didn't yet ask for them.
+
+- **F1.** An item taken on turns out not to be related after all: it
+  comes out of the pull request, its TODO.md row unchanged but for what
+  was learned, and the spec or scope statement says so. Under R1.
+  - *Check:* R1's check covers it.
+- **F2.** An item's shaping work grows round after round: CLAUDE.md's
+  "When to stop" applies to it as to the rest of the pull request, and
+  the maintainer may split it out sooner. Under R1.
+  - *Check:* R1's check covers it.
+- **F3.** An item split back out of an implementation pull request
+  leaves a spec draft as what was found: the draft stays in
+  `.claude/state/<work>/`, and the item's TODO.md row says that a draft
+  exists; no spec text merges outside a pull request of specs and ADRs
+  (spec 0001, R8). Under R1.
+  - *Check:* R1's check covers it.
+- **F4.** Approval is asked for while an item's fate is undecided: the
+  spec or scope statement says, for each item taken on, whether it was
+  cleared or split back out, and none is left open. Under R1.
+  - *Check:* R1's check covers it.
+
 ## Threat model
 
 None: these are rules for how work is grouped and kept, not a safety
@@ -332,7 +389,8 @@ R1 and R2 are a rule for how we work, chosen from real alternatives: ADR
 0008, which this spec creates. R3 and R4 build spec 0001's R1, R3 and
 R14 as this pull request changes them. ADR 0009, in the same pull
 request, turns down hosted code-quality services (T102); this spec
-doesn't rely on it.
+doesn't rely on it. R1 as amended on 2026-12-09 relies on ADR 0021,
+proposed in the same pull request, which adds to ADR 0008 (not edited).
 
 The pull request that builds this spec also builds the requirements this
 pull request amends or adds in other specs: spec 0001's R1, R3, R4,
@@ -344,6 +402,11 @@ too.
 The renames are one commit that only moves files, so git's rename
 detection keeps each file's history; links are updated in the commits
 after it.
+
+## What it relies on
+
+None, for R1 as amended on 2026-12-09: it is a rule for how we work,
+and relies on no behaviour of anything outside this repository.
 
 ## Files and documents affected
 
@@ -363,6 +426,14 @@ after it.
 - Changed for spec 0002's R5, R6 and R8: `scripts/check-claude-setup.py`,
   its tests, and `docs/claude-code-setup.md`.
 - New: `.github/pull_request_template.md` (R5).
+- Changed by the build of R1 as amended on 2026-12-09: CLAUDE.md's
+  "Tracking work", under "Clear items together" and "To choose what to
+  do next"; `docs/08-making-changes.md` §2.2, where it says a pull
+  request takes on as many items as share its files or rules (lines
+  197–201 today); the lesson "Clear as many TODO.md items in one pull
+  request as it can carry", to add the 2026-12-09 widening; and, as R7
+  asks, what came before: until that build, an item that needed a spec
+  waited until a spec named it.
 - Later, in the pull request of spec 0008: R5 points to it, with a
   later decision, and this spec's status goes back to *approved* (and
   to *implemented* when the pull request that builds spec 0008 merges).
