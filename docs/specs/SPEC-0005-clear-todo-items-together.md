@@ -71,8 +71,8 @@
     builds the amended R1 merges.
   - That CLAUDE.md's change for T155 is set here, in R1, where the rule
     it changes ("an item that needs a spec waits until a spec names
-    it") is set, rather than in a spec of its own: Claude's call,
-    2026-12-09, open to review, pending the maintainer's answer.
+    it") is set, rather than in a spec of its own: the maintainer,
+    2026-12-09.
   - Claude's calls, 2026-12-09, from the builder check (open to
     review): a pull request that builds an approved spec names the
     items it takes on beyond the spec in its description, since an
@@ -152,8 +152,8 @@ ADRs are kept or how pull requests are written:
   by ID. An item shares them when its change falls within the pull
   request's spec or scope, or touches the same passage or rule (not
   merely the same file). A pull request also takes on each related item it can
-  (related as defined here: the item's change would touch the same
-  files, passage or rule), even
+  (related as defined above: it shares the pull request's files or
+  rules), even
   one that may have to be split back out (ADR 0021): one that needs a
   spec or ADR it doesn't carry, a decision not yet made, or a pull
   request of another kind (a spec's, or a new reference copy or pin of
@@ -165,7 +165,12 @@ ADRs are kept or how pull requests are written:
   spec in its description, since an approved spec isn't edited, and
   their work there lands only as TODO.md-only commits or as drafts in
   the work's local state, so the reviewers' yardstick is the spec as
-  before. `.github/pull_request_template.md`'s section "TODO.md items
+  before. Since a reviewer doesn't read the description, those items
+  also go in each review round's brief: `docs/reviewing/code-review.md`
+  gains a placeholder for them beside its follow-up list, and
+  `docs/reviewing/fact-check.md` has the check of facts compare each
+  one's mark, cleared or split back out, with TODO.md and the
+  pull request's CHANGELOG.md entry. `.github/pull_request_template.md`'s section "TODO.md items
   cleared" becomes "TODO.md items taken on": each by ID, marked cleared
   or split back out, with where its findings went; and
   `docs/08-making-changes.md` §2.2 says the same. An item split
@@ -185,7 +190,11 @@ ADRs are kept or how pull requests are written:
     of these and points to ADR 0021 as well as ADR 0008; "To choose
     what to do next" says to gather related items even if some may be
     split back out; the pull request template's section is "TODO.md
-    items taken on", as above, and §2.2 says the same. Seen in the
+    items taken on", as above, and §2.2 says the same;
+    `docs/reviewing/code-review.md` has the placeholder for items taken
+    on beyond the spec, and `docs/reviewing/fact-check.md` asks for
+    their marks to be compared with TODO.md and the CHANGELOG.md entry.
+    Seen in the
     repository as the pull request that builds it leaves it; that it is
     followed, only after it merges, in the next pull request that takes
     on a related item (one that takes on none, such as a correction or
@@ -461,7 +470,10 @@ and relies on no behaviour of anything outside this repository.
 - Changed by the build of R1 as amended on 2026-12-09: CLAUDE.md's
   "Tracking work", under "Clear items together" and "To choose what to
   do next"; `.github/pull_request_template.md` ("TODO.md items
-  cleared" becomes "TODO.md items taken on"); `docs/08-making-changes.md` §2.2, where it says a pull
+  cleared" becomes "TODO.md items taken on"); `docs/reviewing/code-review.md`
+  (a placeholder for the items taken on beyond the spec) and
+  `docs/reviewing/fact-check.md` (their marks compared with TODO.md and
+  the CHANGELOG.md entry); `docs/08-making-changes.md` §2.2, where it says a pull
   request takes on as many items as share its files or rules (lines
   197–201 today); the lesson "Clear as many TODO.md items in one pull
   request as it can carry", to add the 2026-12-09 widening; and, as R7
@@ -496,7 +508,8 @@ ADR 0008 with a new ADR.
 ## Open questions
 
 None. Every question the draft left open was answered by the maintainer
-on 2026-12-08 (Decisions).
+on 2026-12-08, and every question the amendment of 2026-12-09 left open
+on 2026-12-09 (Decisions).
 
 ## Follow-ups
 

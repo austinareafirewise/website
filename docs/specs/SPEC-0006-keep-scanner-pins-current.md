@@ -202,6 +202,12 @@ as `# via -r checkov.in` (T132).
     older one with `move <pin> <version>`, filled in with the pin and the
     older version (`move exiftool 13.50`), and doesn't tell the reader to
     move the pin without naming a version, which R3 would refuse (T142).
+    Where the pinned release is missing from its source, so older can't
+    be judged, its line says to name the version to move to with
+    `move <pin> <version>` (filled in with the pin, and the newest
+    release past the wait where there is one), since R3 ends a move
+    with no version named as "couldn't" there, and doesn't tell the
+    reader to move the pin without naming a version.
   - The pins it expects come from a list of the eleven kept in the
     report script, the record (CLAUDE.md, "Take what a check expects
     from the record, never from what is there"); a new scanner's pin is
@@ -259,7 +265,10 @@ as `# via -r checkov.in` (T132).
     pinned release that isn't usable whose newest release past the wait
     is older, "couldn't look", its line naming both versions and saying
     to wait or to name the older one (`move exiftool 13.50`, say), with
-    no `move <pin>` that names no version on it or in the summary; the
+    no `move <pin>` that names no version on it or in the summary; a
+    pinned release missing from its source, "couldn't look", its line
+    saying to name a version (`move exiftool 13.66`, say), with no
+    `move <pin>` that names no version on it or in the summary; the
     existing tests that expect the line to end `: move exiftool`
     (`scripts/tests/test_scanner_pins.py`, lines 436–438 and 697–698 at
     this spec's amendment) change with it. Seen in the repository as the pull request leaves it;
@@ -419,12 +428,16 @@ how a pin is held (R1) and that removing the hold's line clears it,
   `move <pin>` chooses, it says that a move won't go to a release older
   than the pin unless that version is named, and that when the only
   release past the wait is older, the choice is to wait for a newer one
-  or to name the older one if the pinned one must go now (T142).
+  or to name the older one if the pinned one must go now (T142). Where
+  it tells the reader what to do about a pinned release missing from
+  its source, it says to move the pin by naming the version, since a
+  move with no version named ends as "couldn't" there.
 TODO.md's T55, whose row
   names the README's command block, is updated to match.
   - *Check:* read each, the README's account of the workflow's failed
     runs and docs/08 §4.3's naming of it included, and, once T142 is
-    built, its account of a move that won't go older; `git grep` for "Dependabot isn't set up to move",
+    built, its account of a move that won't go older and of a pinned
+    release missing from its source; `git grep` for "Dependabot isn't set up to move",
     "nothing updates that" and `uv pip compile`, limited to
     `.github/scan/README.md`, `.github/scan/tools.env`,
     `.github/actions/install-gitleaks/action.yml` and
@@ -530,8 +543,10 @@ checks.
   For Semgrep's rules, a walk back that ends without meeting the pinned
   commit (the page limit, or the start of the history) is this case: a
   named move goes ahead and says it couldn't tell whether the named
-  commit is older.
-  - *Check:* R3's check covers each.
+  commit is older. The report's line for such a pin, and the README,
+  say to name the version to move to (R1, R4).
+  - *Check:* R3's check covers each; R1's and R4's checks cover the
+    report's line and the README.
 - **F3.** The chosen release is the pinned one (a Python tool
   regenerated, or a refresh with the tool's version unchanged): not
   older, so moved as before. Under R3.

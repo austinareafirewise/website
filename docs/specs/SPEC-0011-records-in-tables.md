@@ -31,7 +31,8 @@
     with no count of true claims).
   - From the builder check (Claude, 2026-12-09; open to review): the
     progress script takes each cell as a separate argument and escapes
-    a `|` itself; stamps the Clock cell from the system clock, so the
+    a `|` itself; stamps the Clock cell from the system clock, in local
+    time, so the
     caller gives four cells; reads and writes one file at a fixed path
     with a fixed layout; is told the previous file's name when a table
     starts; and has a third operation, retitle, for the pull request's
@@ -179,7 +180,8 @@ check: how a reviewer tells it is met, and when it can be seen.
   Adding a row compares lines 3 and 4 byte for byte, and line 1 only by
   its prefix `# Progress: `. The script takes each cell as a separate
   argument, the caller giving `Work`, `Time so far`, `State` and
-  `Estimate`, and stamps `Clock` itself from the system clock (`HH:MM`;
+  `Estimate`, and stamps `Clock` itself from the system clock, in local
+  time (`HH:MM`, as the maintainer's own clock reads;
   CLAUDE.md's lesson "Take times from the clock, never from memory").
   It refuses,
   with a message naming what is wrong and a non-zero exit, and changes
@@ -202,7 +204,7 @@ check: how a reviewer tells it is met, and when it can be seen.
     seen to fail for its reason, with the file unchanged), a start that
     keeps the previous file, a start with no previous file, a row added
     to a table that has rows and to one that has none, its Clock cell
-    the time of the run, a retitle that changes line 1 only, a cell with
+    the local time of the run (compared with the local clock, not UTC), a retitle that changes line 1 only, a cell with
     a `|`, and a cell with a `\|` left as it was. Seen in the repository as the pull request that builds this spec
     leaves it.
 - **R7. Why, and what came before.** Each rule R1 to R5 changes says

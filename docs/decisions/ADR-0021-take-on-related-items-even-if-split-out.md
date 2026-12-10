@@ -61,8 +61,9 @@ Chosen option: "Every related item the pull request can take on, even
 one that may be split back out", because it puts the maintainer's rule
 into practice within the limits the other drivers set. A related item is
 named from the start, in the pull request's spec or scope statement
-or, beyond an approved spec (which isn't edited), in its description,
-so review sees it; whatever part of it the pull request can't carry (code
+or, beyond an approved spec (which isn't edited), in its description
+and in each review round's brief, since a reviewer doesn't read the
+description, so review sees it; whatever part of it the pull request can't carry (code
 whose spec isn't approved, a decision not yet made, a pin that waits)
 comes back out, so nothing skips the route it needs (a new reference
 copy or pin of third-party text still comes in a pull request with no
@@ -98,11 +99,12 @@ such an item.
 
 Each pull request names, by ID, every item it takes on, in its spec or
 scope statement or, beyond an approved spec, in its description's
-"TODO.md items taken on", and says of each whether it is cleared or
-split back out; its
+"TODO.md items taken on" and in each review round's brief, and says
+of each whether it is cleared or split back out; its
 CHANGELOG.md entry names the items it closes and no others. A reviewer
 reports an item whose change merges without a spec or scope that covers
-it. CLAUDE.md's "Tracking work", under "Clear items together", states the
+it, and a check of facts compares each item's mark with TODO.md and the
+CHANGELOG.md entry. CLAUDE.md's "Tracking work", under "Clear items together", states the
 rule.
 
 ## Pros and Cons of the Options
