@@ -61,8 +61,8 @@ Work from before this file started is in the git history.
   local memory (the maintainer starts deploys by hand, housekeeping
   first, the local backup, new linters set up broadly). "Dividing the
   work" states the once-a-minute progress row. Spec 0012 is
-  *implemented*. Closes T158; adds T160, T161 and T162 (the two files are over Claude
-  Code's recommended total for instruction files), and brings T55, T82,
+  *implemented*. Closes T158; adds T160, T161 and T162 (shortening the lessons, so the
+  instruction files stay well within Claude Code's recommended limits), and brings T55, T82,
   T147, T155 and T159 up to date. Lessons: `git ls-files` exits 0 for a
   path git doesn't track; Claude Code warns when its instruction files,
   imports included, pass limits that follow the session's context
