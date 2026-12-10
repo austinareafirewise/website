@@ -1368,7 +1368,9 @@ trigger.
   names with a NUL as GNU's does: write `--null`, which both read the
   same way. So a search tried at the prompt can behave differently in a
   script: when a result depends on grep, try it as the script will run
-  it.
+  it. `find` is a shell function there too, defined by the app to run
+  its own program first (`type find`, Claude Code 2.1.341,
+  2026-12-10), so the same holds for it.
 - **The shell's grep can fail on a pattern with bounded repeats, and the
   failure can pass for "nothing found".** In Claude Code's shell, `grep
   -o -i -E '.{0,110}(builder check|open question).{0,110}' CLAUDE.md`
@@ -1783,6 +1785,12 @@ trigger.
   maintainer had to ask twice. Take the time from a recorded start, and
   when several pieces of work run at once, give each its own clock rather
   than one number.
+- **Give each run its own state file.** A brief that named the state
+  file an earlier run of the same kind had left (a second lessons
+  review, 2026-12-10) pointed the new agent at a file the rules tell it
+  to read as its predecessor's, so it could have carried on from that
+  run's plan rather than start afresh; it had to be told by message. Name
+  each run's state file uniquely (`-2`, `-3`), as review rounds are.
 - **Time running work from when it started, not from its state file.**
   A reviewer rewrote its state file about 2:35 into a round (2026-12-09),
   and both watchers, which timed it from the file's creation (`stat -f
