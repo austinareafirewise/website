@@ -1915,6 +1915,11 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   `scripts/check-claude-setup.py` (found in #45's round 11). Run the
   check again before asking for approval, not only when the pull
   request starts.
+- **The desktop app keeps only its newest Claude Code.** By 12:30
+  Central on 2026-12-10 its folder of Claude Code versions held only
+  2.1.341; the 2.1.337 that several lessons say they read as text was
+  gone, so what they rest on can't be read again. Keep what a claim
+  rests on (the strings read, or a copy) when it is read.
 - **Minified names repeat in Claude Code's program.** In 2.1.337's
   strings, `SE`, `QD`, `MYe`, `Tu`, `UL`, `BS`, `NOe` and others each have
   several unrelated definitions, so a search for `function X(` can land
