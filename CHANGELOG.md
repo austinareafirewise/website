@@ -26,7 +26,9 @@ Work from before this file started is in the git history.
   than not at all, so their entries now name the parts it skips; and its
   two new findings in `check.mjs`, a regular expression that can't
   backtrack badly and a message printed to the terminal, are listed with
-  their reasons. Spec 0006 is *implemented*. Closes T103.
+  their reasons. Spec 0006 is *implemented*; the evidence it owes after
+  the merge (a run of the **Scanner pins** workflow, and the alerts shown
+  fixed) is T156. Closes T103.
 
 - **Build spec 0002's last amendments: typed skills and commands,
   Claude Code's version from the transcripts, and the command folders**
