@@ -29,7 +29,8 @@ checkout before you start, and your progress there as you go, each line
 stamped with the time from `date`. If you were started to replace an
 earlier reader of this review, read that file first and carry on from
 it. It is the only file you may write in the checkout. The only files in
-`.claude/state/` you may read are those in the memory folder, below.
+`.claude/state/` you may read are your own state file and those in the
+memory folder, below.
 
 ## Read
 

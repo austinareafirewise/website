@@ -120,7 +120,11 @@ either way. *Falls short*: a gap, described in its row.
   - a check that can't tell scans in full;
   - a check added later defines what it reads before it is made
     required;
-  - a weekly full run on `main` is the safety net.
+  - a weekly full run on `main` of every check that can skip is the
+    safety net;
+  - the secrets checks never skip a push that brings a commit, and
+    `gitleaks` (**Check for secrets**) has no weekly run (TruffleHog's
+    weekly run is one of **Security scan**'s jobs).
 
   Until 2026-12-08 every check scanned in full on every push, so a change
   to one document waited minutes for scanners that had nothing of it to
