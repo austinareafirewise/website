@@ -8,6 +8,35 @@ Work from before this file started is in the git history.
 
 ## 2026-12-09
 
+- **Move Semgrep to 1.188.0 with every dependency refreshed, and hold
+  the accessibility check's npm packages to the seven-day wait**
+  ([#??](https://github.com/austinareafirewise/website/pull/??)).
+  Semgrep's pin moved from 1.182.1 to 1.188.0 with
+  `.github/scripts/scanner-pins.py move`, at the cutoff
+  2026-12-03T00:00:00Z, refreshing each of its dependencies that had a
+  newer release past the wait that Semgrep allows (28 named): 29 packages
+  moved, Semgrep included, 4 added and 3 dropped, the result the same as a
+  compile from nothing at that cutoff (T103; the maintainer decided on 2026-12-09 to refresh them
+  all). `opentelemetry-api` moved to 1.45.3, past both its advisories'
+  fixed versions, so its row leaves the README's table of dismissed
+  alerts; the `mcp` and `wcmatch` rows were judged again against
+  1.188.0's installed source, which still pins `mcp==1.29.0` and allows
+  only `wcmatch~=8.3`. In `semgrep-allowed.txt`, the new parser reads
+  `install-scanner.sh` in full, so its entry was removed; it reads
+  `security-scan.sh` and `src/admin/training/check.mjs` in part rather
+  than not at all, so their entries now name the parts it skips; and its
+  two new findings in `check.mjs`, a regular expression that can't
+  backtrack badly and a message printed to the terminal, are listed with
+  their reasons. Spec 0006 is *implemented*. `.github/a11y/.npmrc` sets
+  npm's `min-release-age` to 7, so every package npm puts in that
+  folder's lock file is held to the wait, not only those Dependabot's
+  cooldown names (T133): Dependabot's source already passes its cooldown
+  to npm, but drops it, with only a log line, when it can't read npm's
+  version. Tried in a copy of the folder with npm 11.20.0: `npm ci`
+  installed the locked versions as before, and `typescript@next`
+  resolved to 7.0.2 with the setting and to a build from that day
+  without it. Closes T103 and T133.
+
 - **Build spec 0002's last amendments: typed skills and commands,
   Claude Code's version from the transcripts, and the command folders**
   ([#40](https://github.com/austinareafirewise/website/pull/40)).
