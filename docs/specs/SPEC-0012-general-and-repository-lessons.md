@@ -123,6 +123,13 @@
     files against limits that depend on Claude Code's version, the
     session's context window, its settings and a flag its server sets,
     and each narrowing showed a new one.
+  - **Amendment, after its review round 10 (the maintainer,
+    2026-12-10):** the precondition added after round 9, that R8's
+    session check runs with no setting that changes which instruction
+    files load, is dropped: the `/memory` listing is the evidence that
+    CLAUDE.md and its import loaded. Why: round 10 found more such
+    settings, some from policy settings no file shows, so the list
+    could never be shown complete.
   - From the builder check (Claude, 2026-12-09; open to review): both
     files count as "this file" for every rule that puts CLAUDE.md first,
     and where they disagree CLAUDE.md wins until the review settles it
@@ -666,13 +673,10 @@ in every session though no session needs it to act.
     `docs/this-repository.md`, read line by line, finds every place that
     says where lesson evidence is naming `docs/lessons-evidence.md`,
     the four above included; and in a session the maintainer starts
-    in the checkout on the build's branch, after its push, with no
-    setting that changes which instruction files load (the AGENTS.md
-    plugin's `instructionFiles` option or its `managed-only` mode, or
-    `claudeMdExcludes`), as the settings files show, one `/memory`
-    listing shows CLAUDE.md and `docs/this-repository.md` loaded and
-    the evidence file not, the build's description recording this, that
-    no such setting was set, and the session's Claude Code version. Seen in the repository, and in a session on the branch.
+    in the checkout on the build's branch, after its push, one
+    `/memory` listing shows CLAUDE.md and `docs/this-repository.md`
+    loaded and the evidence file not, the build's description recording
+    this and the session's Claude Code version. Seen in the repository, and in a session on the branch.
 
 ## Failure cases
 
@@ -899,13 +903,17 @@ use one.
   or absolute paths of CLAUDE.md files to exclude from loading … Only
   applies to User, Project, and Local memory types". A file under
   `docs/` with another name, named in text or backticks only, is none
-  of these. G2 and R8 rely on this with no setting that changes which
-  instruction files load (the plugin's option or its `managed-only`
-  mode, or `claudeMdExcludes`), under which CLAUDE.md and its imports
-  load; R8's session check is run so, as the settings files show, the
-  build's description recording that. Evidence: the binary's strings,
+  of these. Settings can stop CLAUDE.md loading: among them the
+  plugin's option and its `managed-only` mode, `claudeMdExcludes`, the
+  `CLAUDE_CODE_DISABLE_CLAUDE_MDS` environment variable, and `--bare`,
+  which skips "CLAUDE.md auto-discovery"; some come from policy
+  settings that no file in the checkout or under `~/.claude` shows.
+  So G2 and R8 rely on CLAUDE.md and its imports loading as a session
+  shows it, and the evidence that they loaded is the session's
+  `/memory` listing (R8's check), not the settings. Evidence: the binary's strings,
   read 2026-12-09, and the plugin's option and modes and
-  `claudeMdExcludes` read 2026-12-10; that a session lists the two files and not the
+  `claudeMdExcludes`, `CLAUDE_CODE_DISABLE_CLAUDE_MDS` and `--bare`
+  read 2026-12-10; that a session lists the two files and not the
   evidence file is seen only after the build (R8's check).
 - **Claude Code advises a total for instruction files, version
   2.1.337.** At start-up it warns when the instruction files it loads
@@ -1013,9 +1021,7 @@ use one.
   F2's search; a script comparing each row's key with the lessons' bold
   titles and the rules' sections in CLAUDE.md, and the rows with
   the old table's; the search for every place that says where lesson
-  evidence is; the maintainer's session after the push, with no
-  setting that changes which instruction files load (as R8's check
-  names them, the build's description recording that), for one
+  evidence is; the maintainer's session after the push, for one
   `/memory` listing showing CLAUDE.md and
   `docs/this-repository.md` loaded and the evidence file not, and its
   Claude Code version; the review's new checks, run by a
