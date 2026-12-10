@@ -168,11 +168,11 @@ stops. Neither lowers the other.
   goes in the imported file, so that this file can be carried to another
   project.
 - **Review the lessons and rules regularly.** A fresh subagent, from the
-  brief `docs/reviewing/lessons-review.md`, reads both files, the process
-  rules in the specs and ADRs, the briefs in `docs/reviewing/` and the
-  local memory folder, and reports conflicts, items no longer true, items
-  in the wrong file or under the wrong heading, items said twice, and
-  lasting rules held only in memory. It runs in the first pull request we
+  brief `docs/reviewing/lessons-review.md`, reads both files, the
+  evidence file, the process rules in the specs and ADRs, the briefs in
+  `docs/reviewing/` and the local memory folder, and reports what spec
+  0012's R6 and that brief list (conflicts, items no longer true or
+  misplaced, rows and lessons out of step, among others). It runs in the first pull request we
   open each month, the month by the maintainer's own time zone (a
   Dependabot update doesn't count); a month with no pull request of ours
   isn't made up twice: the review runs once, in the first one opened
@@ -346,7 +346,11 @@ rules. The one exception is third-party text kept exactly as published
   drift apart. A single command may stay in the text: one that only runs one
   of our scripts, or one standard command such as `git clone <url>`, `gh
   auth login` or `gh pr merge <n> --squash`. Two or more commands that must
-  run together are a procedure, and belong in a script. Data a script reads
+  run together are a procedure, and belong in a script. A check is code
+  too: shell meant to be copied out of Markdown can't be linted or tested
+  where it lives, and a check written that way drew new findings round
+  after round, each fix exposing another way it could pass without
+  looking, so it goes in a script with tests. Data a script reads
   from a document is data rather than code, and may stay. A comment in code
   describes the code next to it rather than giving steps to follow, so the
   first two rules apply to it and this one doesn't. Documents written
@@ -934,15 +938,15 @@ trace why a rule was set. Each goes where this test places it:
   rule. Evidence that names this repository (a pull request, a review
   round, a path other than the conventional ones, a TODO.md, spec or ADR
   number) goes in the table "Where each lesson was found" in
-  `docs/lessons-evidence.md`, keyed by the lesson's bold title, or its
-  first words where it has none. Rows are owed only for this file's
+  `docs/lessons-evidence.md`, keyed as spec 0012's R1 and R8 set (a
+  lesson by its bold title, or its first words where it has none). Rows are owed only for this file's
   general lessons and rules; the lessons in `docs/this-repository.md`
   keep their evidence inline. A
   general rule's note of a practice it retired ("Until <date> …, because
   …") stays here, dated, its reason in words, without spec, ADR, pull
   request or TODO.md numbers; the numbered reference goes in the same
-  table, keyed by the rule's section and its bold title or first words,
-  as does the spec or ADR that sets a general rule. When a row is added,
+  table, keyed by the rule's section and title, or a heading, as R1 and
+  R8 set, as does the spec or ADR that sets a general rule. When a row is added,
   changed or removed is set by the ground rule [Record every lesson
   learned](#ground-rules), under *How it goes in*.
 - An item that fits both kinds or neither, or that two careful readers
@@ -995,11 +999,6 @@ trigger.
   hash of the matched text counts as the data: a short or guessable value
   can be confirmed from its hash, so print one only where the log stays
   local.
-- **A check is code: keep it in a script, not in a document.** Shell meant to
-  be copied out of Markdown can't be linted or tested where it lives, and a
-  check written that way drew new findings round after round, each fix
-  exposing another way it could pass without looking. Put it in a script with
-  tests, and have the document say when to run it and what a pass means.
 - **Test a new check on the branch as it will be pushed**, files it adds
   included. A scanner tried before its own lock files were committed passed
   locally, then failed on GitHub: it misread hashes in those files as tokens.
@@ -1190,11 +1189,6 @@ trigger.
     committed file in that one line. A byte-for-byte check that a file is
     reproducible runs from the repository root, with the path the script
     uses.
-- Dependabot's `uv` ecosystem keeps `uv pip compile`'s `--universal` and
-  `--generate-hashes` only when the compiled file's own text holds them
-  (`compile_file_updater.rb`, dependabot-core at 788a977, read in the
-  source, not run): a file compiled with `--no-header`, which drops the
-  command line, loses `--universal` on its next regeneration.
 - A claim that updating a tool fixes something holds only for a release
   you may use now. Check it against the releases already past whatever
   wait applies to new releases before saying so.
@@ -1579,6 +1573,11 @@ trigger.
   `# via` paths; its alerts are then marked fixed on both the input and
   the output file. Read a dependency update's whole diff, not only the
   version it names.
+- Dependabot's `uv` ecosystem keeps `uv pip compile`'s `--universal` and
+  `--generate-hashes` only when the compiled file's own text holds them
+  (`compile_file_updater.rb`, dependabot-core at 788a977, read in the
+  source, not run): a file compiled with `--no-header`, which drops the
+  command line, loses `--universal` on its next regeneration.
 - GitHub's commits API with `sha=<branch>&until=<date>` lists every
   commit reachable from the branch, through every parent, by its own
   committer date: a commit made on a pull request branch before the date
@@ -1626,6 +1625,12 @@ trigger.
   are common ("can't be skipped", "looks inside .docx", "the hooks don't
   run for merge", "the repository is private"). Test each claim before
   writing it.
+- **A filter that skips lines by a text prefix can skip a row too.** A
+  script that dropped a Markdown table's header line by
+  `startswith('| Lesson')` also dropped the row `| Lessons learned (its
+  introduction) |`, and counted 195 rows of 196 without saying so
+  (Python, 2026-12-10). Match the whole header cell, and check the
+  number of rows kept against a count taken another way.
 - **Test harnesses lie too.** An empty commit message, an absolute path
   that a path-based rule doesn't match, or the wrong tool invocation each
   made a test report the opposite of the truth. When a result surprises
