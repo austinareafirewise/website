@@ -8,6 +8,22 @@ Work from before this file started is in the git history.
 
 ## 2026-12-10
 
+- **Teach the setup check the synced plugin and skill folders**
+  ([#47](https://github.com/austinareafirewise/website/pull/47)).
+  Builds spec 0002's R5 for the folders a Claude Code run apart from the
+  desktop app syncs the account into. `scripts/check-claude-setup.py`
+  now reads `~/.claude/plugins/synced/` and `~/.claude/skills/synced/`
+  both as Claude Code's docs describe them and as Claude Code 2.1.341
+  lays them out, one level down in a folder named for the account and
+  organization; it skips by name the entries that are neither plugins
+  nor skills, can't look at any other, and reports a plugin or skill
+  found in two account folders. Until now it stopped with "can't look"
+  at the plugins folder, and globbed the skills folder one level too
+  shallow, so it would have passed without reading its 18 skills; a test
+  now fails on that. `docs/claude-code-setup.md` records the twelve
+  synced plugins (Where: synced), the 18 synced skills, and the
+  `ccd_session_mgmt` MCP server a session here used. Closes T165; adds
+  T167 (weighing the accessibility-review skill).
 - **Amend spec 0012: a row for every lesson, rows for headings, and R4
   in characters** ([#46](https://github.com/austinareafirewise/website/pull/46)).
   A pull request of specs and ADRs, from round 3 of spec 0012's build
