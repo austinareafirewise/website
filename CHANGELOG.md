@@ -74,7 +74,7 @@ Work from before this file started is in the git history.
   and 34 for rules, among them four set by spec 0001 and ADR 0001, with
   three pairs of rows that said the same thing made one; each lesson
   commit keeps it in step, and the review compares its rows with the
-  lessons both ways. CLAUDE.md is 127,275 characters, against `main`'s
+  lessons both ways. CLAUDE.md is 127,267 characters, against `main`'s
   130,754 when `main` was last merged in. Each new lesson is placed in one file or the other
   when it is recorded. A new brief,
   `docs/reviewing/lessons-review.md`, reviews both files and local
