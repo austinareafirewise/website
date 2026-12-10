@@ -1364,6 +1364,9 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   with `set -e` and the ERR trap off, all the way through: a failed
   command inside it carries on unnoticed. Call it on its own and have it
   set a variable for the answer.
+- `${1:?message}` with `$1` unset exits 127 under `bash -c` but 1 in a
+  script file (`/bin/bash` and bash 5.3, 2026-12-09; found in #41's round
+  2). A usage error that must exit with a set status says so itself.
 - A failure inside `<(...)` is never seen: the loop reading from it just
   gets less input, and nothing reports the exit status. Write the output
   to a file as a checked command first, then read the file.
@@ -1442,6 +1445,12 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   analysis found (HTTP 404)" and a hint that `admin:repo_hook` is
   needed. Read the API's own message as well as gh's hint before
   deciding which it is.
+- `gh api` refuses a response holding terminal escape codes: on
+  `actions/jobs/<id>/logs`, whose lines carry colour codes, it exits 1
+  with "the response contains terminal escape sequences; pass
+  --allow-escape-sequences" and prints no log (gh 2.103.3, 2026-12-09,
+  every job of a **Security scan** run; found in #41's round 2). A count
+  taken from its output reads nothing: check its exit status.
 - `gh` finds its repository from the git checkout it runs in. Run outside
   one (from a scratch folder, say), `gh run view <id> --log` exits 1 with
   "failed to determine base repo" and prints no log, so a count taken
