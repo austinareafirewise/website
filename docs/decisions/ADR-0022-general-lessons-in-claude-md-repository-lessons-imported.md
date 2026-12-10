@@ -63,9 +63,12 @@ is placed and moved, the first sort, and the regular review.
 - Bad, because a session that loads CLAUDE.md without the import (the
   file renamed, the line removed) silently loses this repository's
   rules; the regular review is what notices (spec 0012, F1).
-- Bad, because accepted ADRs and specs that cite a lesson "in CLAUDE.md"
-  stay as written; a lesson they cite that moves is found where the
-  repository's file says it went.
+- Bad, because accepted ADRs and specs that cite a lesson or a section
+  "in CLAUDE.md" stay as written: ADRs 0010, 0012, 0013, 0014 and 0020
+  name sections the first sort moves ("How the website is run" and its
+  table, "Ground rules", "Merging"), and ADR 0012's confirmation looks
+  for that table in CLAUDE.md. A lesson or section they cite that moves
+  is found where the repository's file says it went.
 
 ### Confirmation
 
@@ -121,8 +124,11 @@ differ"), ADR 0005 (this repository's rules first, over what is loaded
 from outside it) and ADR 0019 (CLAUDE.md, accepted ADRs and approved
 specs win over any skill). Under spec 0012's R2, "CLAUDE.md" in each
 means CLAUDE.md and the file it imports, and where the two disagree
-CLAUDE.md wins until the regular review settles it. It changes no other
-ADR's decision: spec 0004's R1 to R3 set that every lesson is recorded
+CLAUDE.md wins until the regular review settles it. It also adds to ADR
+0007: the regular review joins the work fresh subagents keep, held and
+watched as a fresh reviewer is, as ADR 0019 added the builder check. It
+changes no other ADR's decision: spec 0004's R1 to R3 set that every
+lesson is recorded
 and how it reaches the main session, and spec 0012 changes only where. ADRs 0006, 0007, 0013 and 0020
 cite lessons in CLAUDE.md by name; each cited lesson is general and stays
 there. Look at this again if Claude Code stops loading `@path` imports

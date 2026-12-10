@@ -86,6 +86,15 @@
     anyway, is unaffected (the maintainer, 2026-10-31, in the
     instruction the memory note records; worded here in answer to
     review round 4).
+  - From review round 5 (Claude, 2026-12-09; open to review): F4 leaves
+    accepted ADRs, which are never rewritten, and the specs that carry
+    this pull request's pointer out of its update and its check, and
+    ADR 0022 records the ADRs that keep naming moved sections; a move
+    between the two files that R6's review finds is a lesson-kind
+    commit, and any other correction it finds gets a correction pull
+    request or a TODO.md item (R6); and R6's review is a fresh reviewer
+    for "Dividing the work", which adds it to what fresh subagents keep,
+    the hold and the watching, adding to ADR 0007 (R6, F9).
 
 ## Problem
 
@@ -401,14 +410,22 @@ items above were found only because the maintainer asked.
   that it couldn't look there, not that it found nothing, and its "last
   reviewed" line says memory wasn't read (F10). It is
   not a review round: it has no cap, and its findings don't hold the
-  pull request it runs in. A lasting rule found only in memory is
+  pull request it runs in. It is a fresh reviewer for CLAUDE.md's
+  "Dividing the work": the build adds it to that section's list of what
+  fresh subagents keep, to the hold (no one changes the checkout while
+  it reads, apart from files under `.claude/state/`), and to how running
+  work is watched, as a fresh reviewer is (F9). A lasting rule found
+  only in memory is
   recorded in the file R1's test places it in, or as a TODO.md item in
   general terms; only a memory note's own private content, and any
   detail of a weakness that isn't fixed, stays out of anything pushed.
-  Each finding becomes a TODO.md item, or, when
-  it is a correction (CLAUDE.md, "A correction") or a move between the
-  two files (R3), is fixed in a commit of that kind in the next pull
-  request. The run's date and counts go in `docs/this-repository.md`'s
+  A finding that is a move between the two files is made as a
+  lesson-kind commit (R3) in the pull request the review runs in, or,
+  if that pull request is approved or a fork or reviewer holds a file,
+  in the next one we open. Any other correction gets a correction pull
+  request, as CLAUDE.md's "A correction" sets one, or becomes a TODO.md
+  item; every other finding becomes a TODO.md item. The run's date and
+  counts go in `docs/this-repository.md`'s
   "last reviewed" line (a tool's review, in its own line), in a commit
   of the pull request the review runs in that changes only that line
   (R3).
@@ -416,7 +433,9 @@ items above were found only because the maintainer asked.
     of memory is recorded and what stays local, a Dependabot pin move,
     a tool's own line, and a missing or empty memory folder; CLAUDE.md's
     ground rules say when the review runs and point to the brief (a
-    conventional folder, R1); and
+    conventional folder, R1); "Dividing the work" names the review among
+    what fresh subagents keep, in its hold and in how work is watched;
+    and
     the first review is run in the pull request that builds this spec,
     after the first sort, its counts recorded in the "last reviewed"
     line. Seen in the repository as the pull request leaves it; each
@@ -478,12 +497,20 @@ items above were found only because the maintainer asked.
   `docs/`. Each such reference in a Markdown document or brief outside
   dated records is updated to the new place in the build;
   CHANGELOG.md's entries, which record what was true when written, are
-  left as they are. References under `.github/` (the pull request
+  left as they are. So are accepted ADRs, which are never rewritten
+  (CLAUDE.md, "Recording decisions"): ADRs 0010, 0012, 0013, 0014 and
+  0020 name sections the first sort moves ("How the website is run" and
+  its table, "Ground rules", "Merging"), and keep naming CLAUDE.md as of
+  their date, a cost ADR 0022 records; and so are the specs that carry
+  this pull request's pointer to this spec (Files and documents
+  affected), whose pointer already says "CLAUDE.md" there means either
+  file. References under `.github/` (the pull request
   template, and comments in the workflows, scripts and accessibility
   check) are left to a follow-up pull request, since a change there is
   code or starts the scans; until it merges they read "CLAUDE.md" as
   both files (R2). Under R4.
-  - *Check:* outside CHANGELOG.md and `.github/`: `git grep -n
+  - *Check:* outside CHANGELOG.md, `.github/`, `docs/decisions/` and the
+    specs that carry the pointer: `git grep -n
     "CLAUDE.md#"`, each anchor resolving to a heading in the file it
     names; a search, lines joined, for each moved section's name in
     quotes near "CLAUDE.md", each place naming the file that now holds
@@ -516,10 +543,12 @@ items above were found only because the maintainer asked.
   - *Check:* R6's text in CLAUDE.md says so.
 
 - **F9.** A lesson commit is due while a fork holds one of the two
-  files, or a fresh reviewer reads the checkout. It waits, noted in
+  files, or a fresh reviewer reads the checkout (a review round, a
+  check of facts, a builder check, or R6's review). It waits, noted in
   `.claude/state/session.md`, as a lesson for CLAUDE.md does today.
   Under R3.
-  - *Check:* R3's check covers it.
+  - *Check:* R3's check covers it, and R6's check that "Dividing the
+    work" holds the checkout for R6's review.
 
 - **F10.** The memory folder is missing or empty when the review (R6)
   runs: in a new clone, a second maintainer's checkout, or anywhere the
@@ -547,7 +576,8 @@ sessions follow true and findable.
 - "Keeping the documents right": the imported file is one of the
   documents, and a move is checked like any change (R2, F4).
 - "Claude Code sessions" and "Dividing the work", for the hold on files
-  during forks and review rounds (R3, F9).
+  during forks and review rounds (R3, F9), and for R6's review, which
+  joins what fresh subagents keep, the hold and the watching (R6).
 - "Reviewing a pull request", for what each brief tells its reader to
   read (R7).
 - "Tracking work", for where the review's findings go (R6).
@@ -574,8 +604,10 @@ recording those options and the maintainer's choice. It adds to three
 accepted ADRs, which aren't edited: ADRs 0004, 0005 and 0019 each say
 CLAUDE.md's rules come first or win (over SeniorGate's skills, over
 what is loaded from outside the repository, over any skill), and R2
-makes "CLAUDE.md" in each mean both files. It changes no other ADR's
-decision; spec 0004 set that every lesson is recorded, and this spec
+makes "CLAUDE.md" in each mean both files. It also adds to ADR 0007,
+whose list of what fresh subagents keep gains R6's review, as ADR 0019
+added the builder check to it. It changes no other ADR's decision;
+spec 0004 set that every lesson is recorded, and this spec
 changes where.
 
 The review is a brief, not a script: deciding whether a lesson is
@@ -610,7 +642,8 @@ use one.
 
 - `CLAUDE.md`: the import line; the ground rule and Lessons introduction
   (R3); everything the first sort moves, shortens, merges or corrects
-  (R4); the general rule from memory (R5); when the review runs (R6).
+  (R4); the general rule from memory (R5); when the review runs, and
+  "Dividing the work" for the review (R6).
 - `docs/this-repository.md`, new (R2, R4, R5, R6).
 - `docs/reviewing/lessons-review.md`, new (R6), and
   `docs/reviewing/README.md`, which lists the briefs.

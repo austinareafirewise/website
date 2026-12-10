@@ -109,6 +109,10 @@
     with `GH_PROMPT_DISABLED=1` and is stopped after 10 seconds, as the
     reviewer's `git ls-remote` is (`gh help environment` names that
     setting, gh 2.103.3).
+  - From review round 5 (Claude, 2026-12-09; open to review): forks
+    share the checkout, so a `fork` line names the paths the fork holds,
+    and its row counts only changes under them; without that, two forks
+    running at once would each show both forks' changes as their own.
 
 ## Problem
 
@@ -272,7 +276,8 @@ check: how a reviewer tells it is met, and when it can be seen.
   and removes it as it stops, and a tick that finds that file naming a
   process still running refuses to start (one naming a process that has
   gone is stale, and replaced). Each line of `watching.txt` is
-  `fork <start> <state file>`, `reviewer <start> <state file> <scratch
+  `fork <start> <state file> <path>…` (one or more paths the fork
+  holds, files or folders), `reviewer <start> <state file> <scratch
   folder> <commit>` (the commit its brief pins it to), `command <start>
   <log>` or `ci <start> <pull request number>`, where `<start>` is seconds since the epoch and a path
   is relative to the checkout's top level unless it starts with `/`.
@@ -285,10 +290,11 @@ check: how a reviewer tells it is met, and when it can be seen.
   lesson "Time running work from when it started, not from its state
   file"), and its `State` is what spec 0004's R7 lists for that kind of
   work:
-  - a fork: its diff so far (`git diff --shortstat HEAD`, `HEAD` read
-    at each pass, so staged and unstaged changes both count, together
-    with the files `git status --porcelain --untracked-files=all` lists
-    as untracked, which git doesn't ignore, each counted as a file added
+  - a fork: its diff so far, under the paths its line names only
+    (`git diff --shortstat HEAD -- <path>…`, `HEAD` read at each pass,
+    so staged and unstaged changes both count, together with the files
+    `git status --porcelain --untracked-files=all -- <path>…` lists as
+    untracked, which git doesn't ignore, each counted as a file added
     with all its lines: files, lines added and removed, or none) and the
     last line its state file
     records that isn't blank;
@@ -580,6 +586,13 @@ check: how a reviewer tells it is met, and when it can be seen.
   - *Check:* R6's tests, with a fork whose only change is a new file,
     and one with a new file and a tracked change.
 
+- **F26.** Two forks run at once in the one checkout, each holding its
+  own files: a diff of the whole checkout would show both forks'
+  changes in each fork's row. Each row counts only the paths its
+  `fork` line names. Under R6.
+  - *Check:* R6's tests, with two `fork` lines naming different files,
+    both files changed: each row shows one file and its own lines.
+
 ## Threat model
 
 Honest mistakes by the author (Claude) and the maintainer: a record
@@ -717,7 +730,7 @@ By the pull request that builds this spec:
   with the file unchanged (F5, F6, F8, F9, F11, F12), and the successful
   cases (F7, a row added to an empty table and to one with rows, a
   retitle, F2's `|`); the tick, run for a set number of passes with its
-  clock and wait replaced (F13, F14, F16 to F18, F20, F21, F23 to F25); two
+  clock and wait replaced (F13, F14, F16 to F18, F20, F21, F23 to F26); two
   writers at once, in separate processes (F15); a second tick (F19);
   and the name and title refusals (F22).
 - R8: each search run with lines joined, and shown to find a known
