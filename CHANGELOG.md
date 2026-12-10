@@ -8,6 +8,29 @@ Work from before this file started is in the git history.
 
 ## 2026-12-09
 
+- **Build spec 0012: general lessons in CLAUDE.md, this repository's in
+  docs/this-repository.md**
+  ([#44](https://github.com/austinareafirewise/website/pull/44)).
+  CLAUDE.md now holds the rules and lessons that would hold in another
+  project, and imports `docs/this-repository.md`, which holds what is
+  particular to this repository: how the website is run and its status
+  table, the maintainers, the branch and merge settings, the scanning
+  rule, the third-party copies, this repository's own lessons, and a
+  table of where each general lesson was found. Each new lesson is
+  placed in one file or the other when it is recorded. A new brief,
+  `docs/reviewing/lessons-review.md`, reviews both files and local
+  memory once a month and whenever a tool's pin moves; the first review
+  ran here, and its findings were fixed or added to TODO.md. The first
+  sort merged overlapping lessons, gave the grep, Python, Claude Code and
+  watching lessons headings of their own, reworded the Semgrep parser
+  lesson for 1.188.0, and recorded four rules held until then only in
+  local memory (the maintainer starts deploys by hand, housekeeping
+  first, the local backup, new linters set up broadly). "Dividing the
+  work" states the once-a-minute progress row. Spec 0012 is
+  *implemented*. Closes T158; adds T160 and T161, and brings T55, T82,
+  T147, T155 and T159 up to date. Lesson: `git ls-files` exits 0 for a
+  path git doesn't track. The desktop app's `built-in-browser` skill
+  changed in place, recorded in `docs/claude-code-setup.md`.
 - **Specs 0011 and 0012 and ADR 0022: records in tables, and general
   lessons apart from this repository's**
   ([#43](https://github.com/austinareafirewise/website/pull/43)).
