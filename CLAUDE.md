@@ -1226,6 +1226,12 @@ rules](#ground-rules)) keeps both files in order.
   `'^[[:space:]]+pull_request:'` matched. Write `-w`, or `-P`, or POSIX
   classes, and try a pattern on a line known to match before trusting
   "nothing found".
+- **`git ls-files -- <path>` exits 0 for a path git doesn't track**,
+  printing nothing (Apple Git 2.54.0, 2026-12-09); only `git ls-files
+  --error-unmatch -- <path>` exits 1, with "did not match any file(s)
+  known to git". A check that a file is tracked uses `--error-unmatch`,
+  or treats empty output as "not tracked", never the plain command's
+  exit status.
 
 ### Git hooks
 
