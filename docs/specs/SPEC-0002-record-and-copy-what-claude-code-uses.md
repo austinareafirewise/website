@@ -249,13 +249,18 @@
     - Claude's calls, 2026-12-10, answering the builder check (open to
       review):
       - A synced copy's "Updated" value, in its row of the table of used
-        skills, comes from the synced folder's own `manifest.json`: for a
-        synced skill its entry's `updatedAt`, for a synced plugin's skill
-        or command its plugin's entry's `updatedAt`, as the desktop app's
-        rows take theirs from the app's manifests. A synced plugin's entry
-        is the one whose `name` is the plugin's folder name, not the name
-        in its `plugin.json` (the folder is often named by an id); with no
-        such entry, the row's "Updated" is "none given". "Identical" is still
+        skills, comes from the account folder's `manifest.json` (the one
+        beside the plugins, or the skills, in `synced/<account folder>/`):
+        for a synced skill its entry's `updatedAt`, for a synced plugin's
+        skill or command its plugin's entry's `updatedAt`, as the desktop
+        app's rows take theirs from the app's manifests. An entry is the
+        one whose `name` is the folder's name: the skill's folder, or the
+        plugin's folder, not the name in its `plugin.json` (the folder is
+        often named by an id). A manifest that is there but can't be
+        parsed stops the check (can't look, 2); a manifest that isn't
+        there, no matching entry, or an entry with no `updatedAt` gives
+        "none given", as does the documented layout, plugins and skills
+        straight under `synced/`, which has no manifest (F30). "Identical" is still
         judged by the folder hash alone; each row's "Updated" is compared
         with its own place, so a date that moves is a difference as for
         any used skill (R1, R5).
@@ -390,9 +395,11 @@ used whenever one might apply and that they override default behaviour.
   it is found (since 2026-12-10, when identical copies became one, R5),
   and the date the
   app's manifest gives for it (`updatedAt`), or, for a synced copy, the
-  synced folder's own `manifest.json` (its own entry's, or its plugin's,
-  a plugin's entry being the one whose `name` is the plugin's folder
-  name; "none given" when there is none),
+  account folder's `manifest.json` (its own entry's, or its plugin's,
+  an entry being the one whose `name` is the skill's or the plugin's
+  folder name; "none given" when the manifest isn't there, as in the
+  documented layout, or has no such entry, or the entry no `updatedAt`;
+  can't look, 2, when the manifest can't be parsed, R5),
   where there is one, since a
   plugin's version needn't move when one of its skills changes
   (`anthropic-skills` stayed at 1.0.0 while its `pdf` skill was updated). Plugins built into the desktop app are
@@ -893,7 +900,12 @@ used whenever one might apply and that they override default behaviour.
   folder's `manifest.json`, for a synced plugin whose folder is named by
   an id unlike the name in its `plugin.json` (its row matching, 0; the
   manifest's date changed, 1, though the hash didn't move; no entry
-  whose `name` is the folder's, "none given"); a skill the account
+  whose `name` is the folder's, "none given"); for a synced skill, its
+  entry matched by its folder's name (0), and for synced copies: the
+  account folder's `manifest.json` missing ("none given"), there but
+  not parseable (2), with no entry for the copy ("none given"), with an
+  entry that has no `updatedAt` ("none given"), and plugins and skills
+  in the documented layout straight under `synced/` ("none given"); a skill the account
   uploaded, synced as `<name>:<name>` and as `anthropic-skills:<name>`
   with identical files, counted as two skills, and a typed plain name
   matching both (1); for the folder hash: a used skill's folder, and a
@@ -910,7 +922,9 @@ used whenever one might apply and that they override default behaviour.
   file, a `.meta.json` with no plugin folder of its name, and, in the
   skills folder, a `.marketplaces.json` (2 each); a stray file beside
   the account folders (2); a skill folder in an account folder with no
-  `SKILL.md` (2); the same plugin and the same skill in two account
+  `SKILL.md` (2); a folder straight under `~/.claude/skills/synced/`
+  with no `SKILL.md` (2, a case the old `*/SKILL.md` glob skipped
+  without a word); the same plugin and the same skill in two account
   folders (1 each: "plugin installed more than once", "skill synced
   into more than one account folder"), the copies identical (still 1
   each); a skill both straight under `synced/` and in an account folder
@@ -1215,10 +1229,12 @@ For what the amendment of 2026-12-10 adds on the synced folders' layout:
   - *Check:* R5's tests (a stray file inside and beside the account
     folders, a `.meta.json` with no plugin folder, a
     `.marketplaces.json` in the skills folder: 2 each).
-- **F23.** A synced skill folder holds no `SKILL.md`, or a synced
+- **F23.** A synced skill folder holds no `SKILL.md`, in an account
+  folder or straight under `~/.claude/skills/synced/`, or a synced
   plugin folder no manifest (a sync interrupted, say). The check can't
   look (2). Under R5.
-  - *Check:* R5's tests (each, 2).
+  - *Check:* R5's tests (each, 2, the folder straight under
+    `~/.claude/skills/synced/` among them).
 - **F24.** The developer signs in to a second account, so a second
   account folder appears. Every account folder is read; a plugin or
   skill in both is a difference (1), cleared as a plugin installed more
@@ -1262,6 +1278,19 @@ For what the builder check of the amendment of 2026-12-10 settled:
   (1), identical or not, cleared by the maintainer removing a copy
   (R6). Under R5 and R6.
   - *Check:* R5's tests (a skill in both, 1).
+
+For what review round 2 of the amendment found:
+
+- **F30.** A synced copy's date can't be read from its account folder's
+  `manifest.json`: the manifest isn't there (a sync interrupted, say,
+  or the documented layout, which has none), has no entry whose `name`
+  is the copy's folder name, or has one with no `updatedAt`; or the
+  manifest can't be parsed. The first three give "none given" in the
+  row's "Updated", compared like any recorded value (R1); the last
+  stops the check (can't look, 2). Under R1 and R5.
+  - *Check:* R5's tests (the manifest missing, not parseable, with no
+    entry, with an entry without `updatedAt`, and the documented
+    layout: "none given", 2, "none given", "none given", "none given").
 
 
 ## Threat model
@@ -1489,6 +1518,10 @@ For what the amendment of 2026-12-10 alters (spec 0008, R2):
   in its `plugin.json`: they matched for 5 of the 12, and the other 7
   folders, `superpowers` and `claude-md-management` among them, are
   named by an id. So an entry is matched to a plugin by its folder.
+  Each skill entry's `name` was likewise the skill's folder name, for
+  all 18 (read the same way). Nothing shows a manifest in the
+  documented layout, straight under `synced/`, so there the rows are
+  "none given" (F30).
 - **An uploaded skill is synced under two names.** The rule that one
   skill is one qualified name (R5, F28) relies on what Claude Code syncs
   for a skill the account uploaded. Evidence, 2026-12-10: each of the

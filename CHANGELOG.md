@@ -24,11 +24,14 @@ Work from before this file started is in the git history.
   difference, even when its copies are identical. The hash the check
   takes of a folder stops it with "can't look" on any folder it can't
   list, wherever it is used. A synced copy's date comes from its
-  folder's manifest. Adds R5's tests and failure cases F17 to F29, and
-  ADR 0005 is one it adds to. It is the amendment T168 (#47) asks for.
-  Lessons: Python's `os.walk` skips a folder it can't list without a
-  word; Claude Code's synced manifests give each entry a date; a skill
-  the account uploaded is synced twice.
+  folder's manifest. Adds R5's tests and failure cases F17 to F30, and
+  ADR 0005 is one it adds to. It is the amendment T168 asks for; T168's
+  row is on #47's branch, not on `main`, so #47 removes it before it
+  merges. Adds T169, the build of the amendment. Lessons: Python's
+  `os.walk` skips a folder it can't list without a word; Claude Code's
+  synced manifests give each entry a date, and name a plugin's entry by
+  its folder; a skill the account uploaded is synced twice; a skill's
+  folder isn't all its use reads.
 - **Amend spec 0012: a row for every lesson, rows for headings, and R4
   in characters** ([#46](https://github.com/austinareafirewise/website/pull/46)).
   A pull request of specs and ADRs, from round 3 of spec 0012's build
