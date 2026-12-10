@@ -115,9 +115,15 @@ ADR.
 
 ## More Information
 
-Spec 0012 (T158) builds this. It adds to no accepted ADR: spec 0004's R1
-to R3 set that every lesson is recorded and how it reaches the main
-session, and spec 0012 changes only where. ADRs 0006, 0007, 0013 and 0020
+Spec 0012 (T158) builds this. It adds to three accepted ADRs, which
+aren't edited: ADR 0004 ("CLAUDE.md's rules win wherever SeniorGate's
+differ"), ADR 0005 (this repository's rules first, over what is loaded
+from outside it) and ADR 0019 (CLAUDE.md, accepted ADRs and approved
+specs win over any skill). Under spec 0012's R2, "CLAUDE.md" in each
+means CLAUDE.md and the file it imports, and where the two disagree
+CLAUDE.md wins until the regular review settles it. It changes no other
+ADR's decision: spec 0004's R1 to R3 set that every lesson is recorded
+and how it reaches the main session, and spec 0012 changes only where. ADRs 0006, 0007, 0013 and 0020
 cite lessons in CLAUDE.md by name; each cited lesson is general and stays
 there. Look at this again if Claude Code stops loading `@path` imports
 from CLAUDE.md, or if the repository's file grows past what a session can

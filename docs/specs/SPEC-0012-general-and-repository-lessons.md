@@ -50,9 +50,9 @@
     too (CLAUDE.md, "Reviewing and accepting one").
   - A general rule may name the conventional files and folders it works
     through (TODO.md, CHANGELOG.md, `.claude/state/`, `docs/specs/`,
-    `docs/decisions/`, `docs/reviewing/` and the briefs in it), since
-    another project that adopts the same way of working has the same
-    layout; spec, ADR, TODO.md and pull request numbers, the site's
+    `docs/decisions/`, `docs/reviewing/` and the briefs in it, and the
+    imported file, `docs/this-repository.md`), since another project
+    that adopts the same way of working has the same layout; spec, ADR, TODO.md and pull request numbers, the site's
     details, settings, pins and this repository's own scripts are
     particular and move (the maintainer, 2026-12-09, answering review
     round 1).
@@ -64,6 +64,12 @@
     table of `docs/this-repository.md`, keyed by the rule (R1). And
     `docs/claude-code-setup.md`'s sentence on where what should last goes
     names the repository's file too (R7).
+  - From review round 3 (Claude, 2026-12-09; open to review): the
+    imported file, `docs/this-repository.md`, counts with the
+    conventional files a general rule may name, so the rules R3, R6 and
+    R7 word that name it pass R1's test (R1); and ADRs 0004, 0005 and
+    0019, which put CLAUDE.md first, are named as accepted ADRs this
+    spec and ADR 0022 add to (Design).
 
 ## Problem
 
@@ -187,8 +193,10 @@ items above were found only because the maintainer asked.
   paths of its other files, and spec, ADR, TODO.md and pull request
   numbers. The conventional files and folders a general rule works
   through are not this repository's own things: TODO.md, CHANGELOG.md,
-  `.claude/state/`, `docs/specs/`, `docs/decisions/`, and
-  `docs/reviewing/` with the briefs in it. A general rule names them as
+  `.claude/state/`, `docs/specs/`, `docs/decisions/`,
+  `docs/reviewing/` with the briefs in it, and `docs/this-repository.md`
+  itself, which a general rule names where it says where something goes
+  (R3, R6, R7). A general rule names them as
   it needs to, since another project that adopts the same way of working
   has the same layout. A *mixed* item is split: its
   general rule stays in CLAUDE.md, written without this repository's
@@ -215,9 +223,10 @@ items above were found only because the maintainer asked.
     from each file (an item is a bullet, or a paragraph outside a list;
     the reader is the build's round-1 reviewer, from its brief, and the
     sample and its result go in the review log) finds none in CLAUDE.md that names this repository's
-    own things, apart from the import line (R2) and the sentence saying
-    what the imported file is (the conventional files and folders above
-    not counting as its own things), and none in the repository's file that
+    own things, the conventional files and folders above, the imported
+    file among them, not counting as its own things (so the import line,
+    R2, the sentence saying what the imported file is, and the rules of
+    R3, R6 and R7 that name it all pass), and none in the repository's file that
     is general; and a search of CLAUDE.md, lines joined, for each "Until"
     note finds none that names a spec, ADR, pull request or TODO.md
     number, each such reference being in the table. Seen in the
@@ -521,7 +530,11 @@ general rules first, then this repository's.
 The rule about where lessons go is a choice of how we work, made from
 real alternatives (one file; a standing spec; an imported file), so it
 gets an ADR in the same pull request of specs and ADRs, ADR 0022,
-recording those options and the maintainer's choice. It adds to no accepted ADR's
+recording those options and the maintainer's choice. It adds to three
+accepted ADRs, which aren't edited: ADRs 0004, 0005 and 0019 each say
+CLAUDE.md's rules come first or win (over SeniorGate's skills, over
+what is loaded from outside the repository, over any skill), and R2
+makes "CLAUDE.md" in each mean both files. It changes no other ADR's
 decision; spec 0004 set that every lesson is recorded, and this spec
 changes where.
 
@@ -571,8 +584,9 @@ use one.
   a section the build moves (F4); references under `.github/` wait for
   a follow-up.
 - `docs/08-making-changes.md`, which names CLAUDE.md's "Merging" (its
-  §3, under F4) and cites the lesson "A push runs the workflows in the
-  pushed commit" (under F4 if that lesson's evidence or title moves);
+  §2.3, under F4) and cites the lesson "A push runs the workflows in
+  the pushed commit" (its §2.4; under F4 if that lesson's evidence or
+  title moves);
   it says nothing of where lessons go.
 - ADR 0022, with this spec, for where lessons are kept (Design).
 - Other specs that name CLAUDE.md as where lessons, or a note the first

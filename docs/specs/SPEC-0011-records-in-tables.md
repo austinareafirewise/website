@@ -65,8 +65,8 @@
     of an hour or more is written h:mm:ss; a name or title that could
     write outside `.claude/state/` or break line 1 is refused; the watch
     list is changed only through two more operations of the script,
-    `watch` and `unwatch`; the look at GitHub never prompts and gives up
-    after 10 seconds; a fork's diff counts staged and unstaged changes,
+    `watch` and `unwatch`; each look at GitHub (`git ls-remote` and `gh
+    pr checks`) never prompts and gives up after 10 seconds; a fork's diff counts staged and unstaged changes,
     a reviewer's checkout counts untracked files as a change, and its
     scratch files are counted in every subfolder; a search that finds
     several places gets a row for each; and a log's lines end at a line
@@ -103,6 +103,12 @@
     checks` exits 1 both when a check failed, after listing the checks,
     and when it fails before listing any, so exit 1 gives the checks'
     row only when it listed at least one check.
+  - From review round 3 (Claude, 2026-12-09; open to review): a check
+    `gh pr checks` lists as `skipping` (skipped or neutral) is a result
+    the row shows, not output it can't parse; and `gh pr checks` runs
+    with `GH_PROMPT_DISABLED=1` and is stopped after 10 seconds, as the
+    reviewer's `git ls-remote` is (`gh help environment` names that
+    setting, gh 2.103.3).
 
 ## Problem
 
@@ -303,8 +309,9 @@ check: how a reviewer tells it is met, and when it can be seen.
     return or both, so a progress bar's carriage returns never reach a
     cell;
   - CI: each check of the pull request and its result so far (`gh pr
-    checks <number>`, its name and pass, fail or pending, joined with
-    "; "). `gh pr checks` exits 0 when every check passed and 8 while
+    checks <number>`, its name and pass, fail, pending or skipping,
+    joined with "; "), run with `GH_PROMPT_DISABLED=1` so it never stops
+    to ask, and stopped after 10 seconds, which gives "couldn't tell". `gh pr checks` exits 0 when every check passed and 8 while
     any is pending, listing the checks in both cases, and those exits
     give the row. It exits 1 both when a check failed, after listing the
     checks, and when it fails before listing any: so exit 1 with at
@@ -406,11 +413,12 @@ check: how a reviewer tells it is met, and when it can be seen.
     started when the first's process has gone; a name with `/` or `..`
     and a title with a line break refused; `watch` and `unwatch`, and
     each refusing a line not in R6's forms or a name not listed; a CI
-    row; a log whose last lines end in carriage returns; a cell cut at
+    row, one of its checks listed as `skipping`; a log whose last lines
+    end in carriage returns; a cell cut at
     140 characters; a time of over an hour as h:mm:ss; a scratch folder
     with a subfolder, and none; an untracked file reported as a changed
-    checkout; and the look at GitHub stopped after 10 seconds with
-    "couldn't tell". Seen in the repository as the pull request that builds this spec
+    checkout; and each look at GitHub (`git ls-remote` and `gh pr
+    checks`) stopped after 10 seconds with "couldn't tell". Seen in the repository as the pull request that builds this spec
     leaves it.
 - **R7. Why, and what came before.** Each rule R1 to R5 changes says
   what was done before and why it changed ("Keeping the documents
@@ -534,10 +542,12 @@ check: how a reviewer tells it is met, and when it can be seen.
   refused at every pass. The tick ends a line at a carriage return too.
   Under R6.
   - *Check:* R6's test of such a log.
-- **F21.** The look at GitHub stops to ask for a key, or hangs: the
-  tick would miss its minute. It never prompts, is stopped after 10
-  seconds, and says "couldn't tell". Under R6.
-  - *Check:* R6's test with the look replaced by one that doesn't end.
+- **F21.** A look at GitHub (`git ls-remote` for a reviewer, `gh pr
+  checks` for CI) stops to ask for a key, or hangs: the tick would miss
+  its minute. Each never prompts, is stopped after 10 seconds, and says
+  "couldn't tell". Under R6.
+  - *Check:* R6's tests with each look replaced in turn by one that
+    doesn't end: a `git` stub and a `gh` stub.
 - **F22.** A `--previous` name holds `/` or `..`, or a title a line
   break: the kept file could land outside `.claude/state/`, or line 1
   break and every later row be refused. Both are refused. Under R6.
@@ -549,8 +559,9 @@ check: how a reviewer tells it is met, and when it can be seen.
   8, and 1 with checks listed, give the checks' row; any other, or
   output it can't parse, gives "couldn't tell". Under R6.
   - *Check:* R6's tests, with `gh` replaced by a stub that prints
-    checks and exits 8 (one pending), 1 (one failed), 0 (all passed) and
-    4 (another failure).
+    checks and exits 8 (one pending), 1 (one failed), 0 (all passed,
+    and again with one check listed as `skipping`, which the row shows
+    as skipping) and 4 (another failure).
 - **F25.** `gh pr checks` exits 1 having listed nothing: no check is
   reported yet (the CI line is added as the session pushes, before
   GitHub has registered any), or `gh` itself failed. A tick that read
@@ -639,17 +650,20 @@ a session runs live, with tests beside theirs; it writes only under
   1 when a check failed, after listing the checks, and also when it
   fails before listing any, such as when no checks are reported on the
   branch, with a message on standard error. A cancelled check is listed
-  as `fail`. Relied on by R6, F23 and F25. Evidence, 2026-12-09:
+  as `fail`, and a skipped or neutral one as `skipping`, a fourth result
+  besides pass, fail and pending. Relied on by R6, F21, F23 and F25. Evidence, 2026-12-09:
   `gh pr checks --help` reads "Additional exit codes: 8: Checks
   pending", and `gh pr checks 43` exited 0 with every check passed
   (run); gh's own source at v2.103.3, read as text, not run:
   `pkg/cmd/pr/checks/checks.go` returns `SilentError` when a check
   failed and `PendingError` when one is pending (lines 248 to 251), and
   the error "no checks reported on the '<branch>' branch" before
-  printing anything (line 303); `internal/ghcmd/cmd.go` maps an error to
-  exit 1 and a pending result to 8 (lines 44 to 48); and
-  `pkg/cmd/pr/checks/output.go` prints a cancelled check as `fail`
-  (lines 51 to 55).
+  printing anything (line 303); `internal/ghcmd/cmd.go` defines exits 1
+  and 8 (lines 44 to 48) and maps an error to 1 and a pending result to
+  8 (lines 188 to 191); `pkg/cmd/pr/checks/aggregate.go` puts a SKIPPED
+  or NEUTRAL check in the bucket `skipping` (lines 76 to 78); and
+  `pkg/cmd/pr/checks/output.go` prints a cancelled check as `fail` and
+  every other bucket as it is (lines 51 to 56).
 - **`git diff --shortstat HEAD` leaves out untracked files (Apple Git
   2.54.0).** Relied on by R6 and F24. Evidence, 2026-12-09: a run in a
   throwaway repository: with only a new untracked file it printed
