@@ -1705,6 +1705,18 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   CLAUDE.md under it and moved the checkout's head past that commit. Hold
   a commit until the round ends, as [Dividing the work](#dividing-the-work)
   says.
+- **Time running work from when it started, not from its state file.**
+  A reviewer rewrote its state file about 2:35 into a round (#42's round
+  3, 2026-12-09), and both watchers, which timed it from the file's
+  creation (`stat -f %B`), reported 0:13. Record each agent's start when
+  it is launched, and time it from that.
+- **Two writers lose rows unless they take a lock.** A script that reads
+  the progress table, writes a temporary file and renames it over the
+  table kept 30 of 60 rows when two copies ran at once, 30 times
+  (2026-12-09; found in #42's round 3): a rename protects against a
+  crash part-way, not against a second writer, and the copies shared one
+  temporary name. Holding a lock across the read, write and rename (a
+  directory made with `mkdir`, which is atomic) kept 60 of 60.
 - **Wait on what a command actually writes.** A background wait for a
   line its script never printed (an `EXIT` line, when the script ended
   on another) waited for ever, and showed as a task still running. Key a
@@ -1813,6 +1825,14 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   several unrelated definitions, so a search for `function X(` can land
   on the wrong one. Take
   a function's meaning from the text at its call site.
+- **Search minified code for what tells a thing apart, not for one
+  order of its keys.** A search of Claude Code 2.1.337's strings for
+  `type:"prompt",name:"` found three of its own prompt commands (`init`,
+  `insights`, `team-onboarding`) and missed `statusline`, whose
+  definition lists `description` before `name` (2026-12-09; found in
+  #42's round 3, which also reported prompt commands whose name comes
+  from a variable). Search for the field that marks the kind of thing
+  (`type:"prompt"`), and read each match.
 - **A plugin's skill can share its plain name with one of Claude Code's
   own commands.** On 2026-12-09 the installed `ghost-writer` plugin held
   skills named `status`, `resume` and `review`, and `/status` and
