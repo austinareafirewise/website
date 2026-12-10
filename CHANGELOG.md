@@ -69,11 +69,13 @@ Work from before this file started is in the git history.
   with its evidence beside it. Where each general lesson and rule was
   found is in a table in `docs/lessons-evidence.md`, which nothing
   imports, so no session loads it until a task needs it (spec 0012's
-  amendment, #45): 108 rows, from the 78 of the first sort, with rows
-  for 29 lessons and four rules set by spec 0001 and ADR 0001, and
+  amendment, #45): 196 rows, from the 78 of the first sort, a row of
+  its own for each of the 167 lessons, as the amendment in #46 asks,
+  and 29 for rules, among them four set by spec 0001 and ADR 0001, with
   three pairs of rows that said the same thing made one; each lesson
   commit keeps it in step, and the review compares its rows with the
-  lessons both ways. Each new lesson is placed in one file or the other
+  lessons both ways. CLAUDE.md is 126,940 characters, against `main`'s
+  130,754 when `main` was last merged in. Each new lesson is placed in one file or the other
   when it is recorded. A new brief,
   `docs/reviewing/lessons-review.md`, reviews both files and local
   memory once a month and whenever a tool's pin moves; the first review
