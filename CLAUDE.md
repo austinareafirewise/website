@@ -70,8 +70,9 @@ stops. Neither lowers the other.
     request, by number, is approved, after the last push to it. A comment on
     GitHub, or an approval given before later pushes, doesn't count. If
     approval comes before review is done (see below), say so and ask.
-  - Before merging, check that the required checks passed on the head
-    commit, and note that commit's SHA. A check that only reports passes
+  - Before merging, check that every check that must pass
+    (`docs/this-repository.md` lists them), report-only checks included,
+    passed on the head commit, and note that commit's SHA. A check that only reports passes
     whatever it counts, so its success says nothing about findings; but
     one that failed means the check didn't do its job (the tool failed,
     read nothing, missed its known sample, or found a suppression).
