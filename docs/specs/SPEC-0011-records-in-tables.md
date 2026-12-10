@@ -1,6 +1,6 @@
 # Spec 0011: Keep review logs, checks of facts, searches and progress reports in tables
 
-- **Status:** draft
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-09; TODO.md, T147
 - **Decisions** (each with who made it and when):
   - Review logs, checks of facts, the builder check's record, the search
