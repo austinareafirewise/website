@@ -29,8 +29,9 @@ Work from before this file started is in the git history.
   regular review. Specs 0011 and 0012 are *approved* and ADR 0022 is
   *accepted*, until the specs are built. Adds T159, the references
   under `.github/` to the sections spec 0012 moves. Lessons on `gh pr
-  checks`' exit statuses and results, macOS's `cat`, and requiring the
-  GNU tools on macOS.
+  checks`' exit statuses and results, macOS's `cat`, a fork committing
+  and pushing though its brief says not to, and requiring the GNU tools
+  on macOS.
 - **Amend specs 0002, 0005 and 0006, and add ADR 0021**
   ([#42](https://github.com/austinareafirewise/website/pull/42)).
   A pull request of specs and ADRs. Spec 0006: `scanner-pins.py move
