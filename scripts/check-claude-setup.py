@@ -18,12 +18,19 @@ Run it at the start of every pull request, on the maintainer's computer
 - each skill in `~/.claude/skills/` (`synced/` included), and each skill
   used here, by a hash of its own folder; a used skill found in more than
   one place is a difference, since a transcript can't say which one loaded;
-- the desktop app's and Claude Code's versions;
+- each place Claude Code reads commands from for a session in the main
+  checkout (`~/.claude/commands/`, the checkout's `.claude/commands/`, the
+  managed settings folder's, and each added directory's), whether it is
+  there, and each command in it, named as Claude Code names it, by the
+  SHA-256 of its file;
+- the desktop app's version, and Claude Code's: the version the newest
+  transcript entry names;
 - the ids of the plugins built into the app (`~/.claude.json`'s
   `pluginUsage`, read for that key only);
 - the skills, agents, MCP servers and tools used in this repository's
   sessions, from Claude Code's transcripts for this checkout and each of
-  its worktrees, subagents' included;
+  its worktrees, subagents' included, and the skills and commands a user
+  started by typing their names;
 - `autoMemoryDirectory` in the main checkout's `.claude/settings.local.json`.
 
 Exit status: 0 when it has looked at all of the above and found no
@@ -40,11 +47,13 @@ changes on its own.
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
 import os
 import plistlib
 import re
+import stat
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -57,6 +66,15 @@ NONE_GIVEN = "none given"
 IGNORED_NAMES = {".DS_Store"}
 UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 EMAIL = re.compile(r"\s*<?[\w.+-]+@[\w.-]+>?")
+# Where Claude Code 2.1.337 keeps managed settings on macOS; its commands
+# are in `.claude/commands/` below it.
+MANAGED_FOLDER = Path("/Library/Application Support/ClaudeCode")
+# A typed name: what Claude Code records in the user's entry when a user
+# types `/name`. Its own commands begin with the `command-name` tag; a
+# skill or a plugin's command begins with `command-message`, then that tag.
+TYPED = re.compile(
+    r"^(?:<command-message>[^<]*</command-message>\s*)?<command-name>/([^<]+)</command-name>"
+)
 SOURCE_KINDS = {
     "anthropic_catalog": "Anthropic's catalog",
     "other_catalog": "the plugin directory",
@@ -77,6 +95,7 @@ class Context:
     app_bundle: Path = Path("/Applications/Claude.app")
     platform: str = sys.platform
     plugin_root: Path | None = None  # CLAUDE_CODE_PLUGIN_CACHE_DIR, if set
+    managed: Path = MANAGED_FOLDER
 
     @property
     def app_support(self) -> Path:
@@ -126,6 +145,20 @@ class Found:
     extra_plugins: list["Plugin"] = field(default_factory=list)
     # The tools called on each MCP server named by an id, by that id.
     id_servers: dict[str, set[str]] = field(default_factory=dict)
+    # The skills in the repository's own .claude/skills/ (SeniorGate's).
+    repo_skills: set[str] = field(default_factory=set)
+    # Each place Claude Code reads commands from, by label: there or not.
+    command_places: dict[str, bool] = field(default_factory=dict)
+    # Each command found: (name, place label, path below the place, SHA-256).
+    commands: list[tuple[str, str, str, str]] = field(default_factory=list)
+    # The names users typed (`/name`, without the `/`).
+    typed: set[str] = field(default_factory=set)
+    # Typed names that match nothing installed, for the record to decide.
+    typed_unmatched: set[str] = field(default_factory=set)
+    # Typed names that match more than one thing, as differences.
+    typed_problems: list[str] = field(default_factory=list)
+    # The latest transcript entry naming a version: (its time, versions named then).
+    latest_version: tuple[datetime.datetime, set[str]] | None = None
 
     def add_plugin(self, plugin: "Plugin") -> None:
         """Keep a plugin; one already found under its name in its place is reported."""
@@ -179,12 +212,45 @@ def blob_shas(paths: list[Path], context: Context) -> list[str]:
     return shas
 
 
+def kind_of(path: Path) -> str | None:
+    """What a path is, following links: "folder", "file" or "other"; None when it isn't there.
+
+    Decided by `os.lstat` and `os.stat` and the exception each raises, not
+    by `pathlib`'s checks, which from Python 3.14 read a path below a folder
+    that can't be entered as not there. Only `FileNotFoundError` and
+    `NotADirectoryError` mean the path isn't there; any other `OSError` is
+    raised for the caller to report as "couldn't look". A link that points
+    nowhere is "other".
+    """
+    try:
+        os.lstat(path)
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    try:
+        mode = os.stat(path).st_mode
+    except (FileNotFoundError, NotADirectoryError):
+        return "other"
+    if stat.S_ISDIR(mode):
+        return "folder"
+    return "file" if stat.S_ISREG(mode) else "other"
+
+
 def folder_hash(folder: Path) -> str:
     """SHA-256 over every file's path and contents, in a fixed order.
 
     A symbolic link counts by where it points, and is never followed, so a
-    link out of the folder can't pull other files in.
+    link out of the folder can't pull other files in. The folder itself may
+    be a link to a folder, as Claude Code loads a skill reached that way:
+    its target is hashed. A path that isn't a folder can't be hashed this
+    way: walking it would find nothing, and the hash of nothing would pass
+    whatever the path held.
     """
+    try:
+        kind = kind_of(folder)
+    except OSError as error:
+        raise CantLook(f"can't look at {folder.name} to hash it: {type(error).__name__}") from error
+    if kind != "folder":
+        raise CantLook(f"can't hash {folder.name} as a folder: it isn't one")
     digest = hashlib.sha256()
     entries = []
     for dirpath, dirnames, filenames in os.walk(folder, followlinks=False):
@@ -204,6 +270,19 @@ def folder_hash(folder: Path) -> str:
             raise CantLook(f"can't read a file in a folder it hashes ({relative})") from error
         digest.update(relative.encode() + b"\0" + content + b"\n")
     return digest.hexdigest()
+
+
+def file_hash(path: Path) -> str:
+    """The SHA-256 of one file's contents, as `shasum -a 256` gives it."""
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError as error:
+        raise CantLook(f"can't read a file it hashes ({path.name})") from error
+
+
+def item_hash(path: Path) -> str:
+    """A skill's folder hash, or, for a command (a single file), its file's SHA-256."""
+    return file_hash(path) if path.suffix == ".md" and not path.is_dir() else folder_hash(path)
 
 
 def load_json(path: Path, what: str, context: Context):
@@ -301,6 +380,20 @@ def read_plugin(folder: Path, where: str, source: str, context: Context) -> Plug
 # ---------------------------------------------------------------- what is installed
 
 
+def plugin_items(plugin: Plugin, folder: Path, where: str, stamp: str, found: Found,
+                 skills: bool = True) -> None:
+    """A plugin's skills (`skills/<name>/SKILL.md`) and commands (`commands/<name>.md`).
+
+    Both are keyed `<plugin>:<name>`: a session lists a plugin's commands
+    among its skills, and a user starts either by typing that name.
+    """
+    items = sorted(s.parent for s in (folder / "skills").glob("*/SKILL.md")) if skills else []
+    items += sorted(c for c in (folder / "commands").glob("*.md") if c.is_file())
+    for item in items:
+        name = item.name[:-3] if item.suffix == ".md" and item.is_file() else item.name
+        found.plugin_skills.setdefault(f"{plugin.name}:{name}", []).append((where, item, stamp))
+
+
 def one_account_folder(parent: Path, context: Context) -> Path:
     """The single `<id>/<id>/` folder under `parent`; more or fewer can't be read."""
     if not parent.is_dir():
@@ -335,6 +428,7 @@ def desktop_plugins(context: Context, found: Found) -> None:
         name = f"{anthropic.name}:{skill.parent.name}"
         stamp = str(updated.get(skill.parent.name) or NONE_GIVEN)[:10]
         found.plugin_skills.setdefault(name, []).append(("desktop app", skill.parent, stamp))
+    plugin_items(anthropic, skills_account, "desktop app", NONE_GIVEN, found, skills=False)
 
     sessions = context.sessions
     others = [p for p in sessions.iterdir() if p.is_dir() and UUID.fullmatch(p.name)] if sessions.is_dir() else []
@@ -364,10 +458,7 @@ def desktop_plugins(context: Context, found: Found) -> None:
         source = entry.get("upstreamRepoUrl") or SOURCE_KINDS.get(entry.get("marketplaceKind"), NONE_GIVEN)
         plugin = read_plugin(folder, "desktop app", source, context)
         found.add_plugin(plugin)
-        for skill in sorted((folder / "skills").glob("*/SKILL.md")):
-            found.plugin_skills.setdefault(f"{plugin.name}:{skill.parent.name}", []).append(
-                ("desktop app", skill.parent, str(entry.get("updatedAt") or NONE_GIVEN)[:10])
-            )
+        plugin_items(plugin, folder, "desktop app", str(entry.get("updatedAt") or NONE_GIVEN)[:10], found)
 
 
 def claude_code_plugins(context: Context, found: Found) -> None:
@@ -385,10 +476,7 @@ def claude_code_plugins(context: Context, found: Found) -> None:
                     raise CantLook(f"can't parse Claude Code's install record: {plugin_id} has no installPath")
                 plugin = read_plugin(Path(path), "Claude Code install record", plugin_id.split("@", 1)[-1], context)
                 found.add_plugin(plugin)
-                for skill in sorted((Path(path) / "skills").glob("*/SKILL.md")):
-                    found.plugin_skills.setdefault(f"{plugin.name}:{skill.parent.name}", []).append(
-                        ("Claude Code plugin", skill.parent, NONE_GIVEN)
-                    )
+                plugin_items(plugin, Path(path), "Claude Code plugin", NONE_GIVEN, found)
     # Claude Code's docs put synced plugins in ~/.claude/plugins/synced/
     # whatever CLAUDE_CODE_PLUGIN_CACHE_DIR says; spec 0002 puts them under
     # that folder when it is set. Both places are read, so either is seen.
@@ -399,10 +487,7 @@ def claude_code_plugins(context: Context, found: Found) -> None:
         for folder in sorted(p for p in synced.iterdir() if p.is_dir()):
             plugin = read_plugin(folder, "synced", "synced from the account", context)
             found.add_plugin(plugin)
-            for skill in sorted((folder / "skills").glob("*/SKILL.md")):
-                found.plugin_skills.setdefault(f"{plugin.name}:{skill.parent.name}", []).append(
-                    ("synced plugin", skill.parent, NONE_GIVEN)
-                )
+            plugin_items(plugin, folder, "synced plugin", NONE_GIVEN, found)
 
 
 def user_skills(context: Context, found: Found) -> None:
@@ -420,6 +505,180 @@ def user_skills(context: Context, found: Found) -> None:
         )
 
 
+def repo_skills(context: Context, found: Found) -> None:
+    """The skills in the repository's own `.claude/skills/`, which a user can type."""
+    folder = context.checkout / ".claude" / "skills"
+    found.repo_skills = {s.parent.name for s in folder.glob("*/SKILL.md")} if folder.is_dir() else set()
+
+
+def managed_drop_ins(context: Context) -> list[Path]:
+    """The managed settings drop-ins, in the order Claude Code 2.1.337 reads them.
+
+    Read in its binary: after `managed-settings.json`, each entry of the
+    managed folder's `managed-settings.d/` that is a file or a link, whose
+    name ends `.json` and doesn't start with `.`, sorted by name; a folder
+    that isn't there (or isn't a folder) holds none.
+    """
+    folder = context.managed / "managed-settings.d"
+    try:
+        entries = list(os.scandir(folder))
+    except (FileNotFoundError, NotADirectoryError):
+        return []
+    except OSError as error:
+        raise CantLook(f"can't list the managed settings drop-ins: {type(error).__name__}") from error
+    names = sorted(entry.name for entry in entries
+                   if (entry.is_file(follow_symlinks=False) or entry.is_symlink())
+                   and entry.name.endswith(".json") and not entry.name.startswith("."))
+    return [folder / name for name in names]
+
+
+def added_directories(context: Context, main: Path) -> list[Path]:
+    """The folders `permissions.additionalDirectories` adds, in the settings a session here reads."""
+    settings = [
+        context.claude_dir / "settings.json",
+        main / ".claude" / "settings.json",
+        main / ".claude" / "settings.local.json",
+        context.managed / "managed-settings.json",
+        *managed_drop_ins(context),
+    ]
+    added: list[Path] = []
+    for path in settings:
+        try:
+            kind = kind_of(path)
+        except OSError as error:
+            raise CantLook(f"can't look at a settings file ({shown(path, context)}): "
+                           f"{type(error).__name__}") from error
+        if kind != "file":
+            continue
+        data = load_json(path, "a settings file", context)
+        permissions = data.get("permissions") if isinstance(data, dict) else None
+        listed = permissions.get("additionalDirectories") if isinstance(permissions, dict) else None
+        if listed is None:
+            continue
+        if not isinstance(listed, list) or not all(isinstance(entry, str) for entry in listed):
+            raise CantLook(f"can't parse a settings file ({shown(path, context)}): additionalDirectories")
+        for entry in listed:
+            folder = Path(entry)
+            if entry == "~" or entry.startswith("~/"):
+                folder = context.home / entry[2:]
+            elif not folder.is_absolute():
+                folder = main / folder
+            if folder not in added:
+                added.append(folder)
+    return added
+
+
+def command_places(context: Context) -> list[tuple[str, Path]]:
+    """Each place Claude Code 2.1.337 reads commands from for a session in the main checkout.
+
+    Read in its binary (spec 0002, What it relies on): `~/.claude/commands/`;
+    the `.claude/commands/` of the session's folder and each folder above
+    it, stopping before the home folder and after the git top level, which
+    for the main checkout is the checkout itself; its managed settings
+    folder's; and each added directory's. Each is labelled, never named by
+    an absolute path.
+    """
+    main = main_checkout(context)
+    places = [
+        ("user", context.claude_dir / "commands"),
+        ("project", main / ".claude" / "commands"),
+        ("managed", context.managed / ".claude" / "commands"),
+    ]
+    places += [(f"added: {shown(folder, context)}", folder / ".claude" / "commands")
+               for folder in added_directories(context, main)]
+    return places
+
+
+def commands_in(label: str, folder: Path) -> list[tuple[str, str, Path]]:
+    """Each command in one place: (its name, its path below the place, the file).
+
+    Named as Claude Code 2.1.337 names them: every `.md` file below the
+    folder, folders joined with `:` (`sub/x.md` is `sub:x`), except that a
+    folder holding a `SKILL.md` (in any case) gives that file in place of
+    its other `.md` files, named after the folder. The rule is per folder:
+    its subfolders still load (`foo/deeper/x.md` beside `foo/SKILL.md` is
+    `foo:deeper:x`), and a `SKILL.md` at the top of the place is named
+    after the place's own folder, as Claude Code's loader groups files by
+    their own folder. Links are followed, as Claude Code follows them.
+    """
+    def fail(error: OSError) -> None:
+        raise CantLook(f"can't read the {label} commands folder") from error
+
+    found: list[tuple[str, str, Path]] = []
+    seen: set[str] = set()
+    for dirpath, dirnames, filenames in os.walk(folder, followlinks=True, onerror=fail):
+        here = Path(dirpath)
+        real = os.path.realpath(here)
+        if real in seen:
+            dirnames[:] = []
+            continue
+        seen.add(real)
+        dirnames.sort()
+        parts = here.relative_to(folder).parts
+        skill = sorted(name for name in filenames if name.lower() == "skill.md")
+        if skill:
+            found.append((":".join(parts) if parts else folder.name,
+                          (here / skill[0]).relative_to(folder).as_posix(), here / skill[0]))
+            continue
+        for name in sorted(filenames):
+            if name.endswith(".md"):
+                found.append((":".join([*parts, name[:-3]]), (here / name).relative_to(folder).as_posix(),
+                              here / name))
+    return found
+
+
+def commands(context: Context, found: Found) -> None:
+    for label, folder in command_places(context):
+        if label in found.command_places:
+            # Two folders shown alike (an added folder outside the home folder
+            # and the checkout is shown by its last name only): one would hide
+            # the other, and naming either in full would print a path.
+            raise CantLook(f"two command places are both shown as \"{label}\"")
+        try:
+            kind = kind_of(folder)
+        except OSError as error:
+            raise CantLook(f"can't look at the {label} commands folder: {type(error).__name__}") from error
+        present = kind is not None
+        if present and kind != "folder":
+            raise CantLook(f"the {label} commands folder isn't a folder")
+        found.command_places[label] = present
+        for name, relative, path in commands_in(label, folder) if present else []:
+            try:
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            except OSError as error:
+                raise CantLook(f"can't read a command in the {label} commands folder") from error
+            found.commands.append((name, label, relative, digest))
+
+
+def resolve_typed(found: Found, bundled: set[str]) -> None:
+    """Count each typed name as the skill, command or MCP server it starts (T98, T140)."""
+    # Each skill a typed name could start, with where it comes from: the same
+    # name in two places (the repository's and a user copy, or a bundled skill
+    # and a user copy) is two skills, since a transcript can't tell which ran.
+    pool = [(name, "installed") for name in found.plugin_skills]
+    pool += [(name, "repository") for name in found.repo_skills]
+    pool += [(name, "bundled") for name in bundled]
+    for typed in sorted(found.typed):
+        if typed.startswith("mcp__"):
+            continue  # counted with the tool calls, in usage()
+        matches = [(name, source) for name, source in pool if name == typed]
+        if not matches:
+            matches = [(name, source) for name, source in pool if name.rsplit(":", 1)[-1] == typed]
+        skills = [name for name, _ in matches]
+        named = sorted({label for name, label, _, _ in found.commands if name == typed})
+        if skills and named:
+            found.typed_problems.append(f"typed name matches a command and a skill: /{typed}")
+        elif len(skills) > 1:
+            shown_as = sorted(f"{name} ({source})" if skills.count(name) > 1 else name for name, source in matches)
+            found.typed_problems.append(f"typed name matches {len(skills)} skills: /{typed} ({', '.join(shown_as)})")
+        elif skills:
+            found.used.add(("skill", skills[0]))
+        elif named:
+            found.used.add(("command", typed))
+        else:
+            found.typed_unmatched.add(typed)
+
+
 def versions(context: Context, found: Found) -> None:
     plist = context.app_bundle / "Contents" / "Info.plist"
     try:
@@ -427,11 +686,22 @@ def versions(context: Context, found: Found) -> None:
             found.versions["Claude desktop app"] = str(plistlib.load(stream)["CFBundleShortVersionString"])
     except (OSError, KeyError, plistlib.InvalidFileException) as error:
         raise CantLook(f"can't read the desktop app's version: {type(error).__name__}") from error
-    code = context.app_support / "claude-code"
-    folders = sorted(p.name for p in code.iterdir() if p.is_dir()) if code.is_dir() else []
-    if len(folders) != 1:
-        raise CantLook(f"~/Library/Application Support/Claude/claude-code/ holds {len(folders)} version folders, not one")
-    found.versions["Claude Code"] = folders[0]
+
+
+def claude_code_version(found: Found) -> None:
+    """The version the newest transcript entry naming one names (spec 0002, R5, T99).
+
+    The app keeps more than one Claude Code folder (`claude-code/`,
+    `claude-code-vm/`, `claude-code-fixed/`), and `claude-code/` holds two
+    version folders for a while after an update, so no folder says which
+    Claude Code sessions ran; the transcripts do.
+    """
+    if found.latest_version is None:
+        raise CantLook("no transcript entry names both a version and a timestamp")
+    _, named = found.latest_version
+    if len(named) != 1:
+        raise CantLook("the newest transcript entries share one timestamp but name different Claude Code versions")
+    found.versions["Claude Code"] = next(iter(named))
 
 
 def builtin_ids(context: Context, found: Found) -> None:
@@ -483,10 +753,47 @@ def worktrees(context: Context) -> list[Path]:
 TOOL_KINDS = ("tool", "skill", "agent", "MCP server")
 
 
-def names_in(entry: object, used: set[tuple[str, str]], id_servers: dict[str, set[str]]) -> None:
+def typed_name(entry: dict) -> str | None:
+    """The name a user typed (`/name`), when this entry records one, without its `/`.
+
+    Claude Code 2.1.337 records it in an entry of type `user`, marked
+    neither `isMeta` nor `isCompactSummary`, whose content begins with the
+    `command-name` tag, or with the `command-message` tag and then that
+    one. Its own reader also takes a list whose first text block begins so.
+    Other `user` entries (task notifications, compaction summaries, a
+    subagent's prompt, pasted text) and other kinds of entry can quote the
+    tag; none of those is read.
+    """
+    if entry.get("type") != "user" or entry.get("isMeta") or entry.get("isCompactSummary"):
+        return None
+    message = entry.get("message")
+    content = message.get("content") if isinstance(message, dict) else None
+    if isinstance(content, list):
+        texts = [b for b in content if isinstance(b, dict) and b.get("type") == "text"]
+        content = texts[0].get("text") if texts else None
+    match = TYPED.match(content) if isinstance(content, str) else None
+    return match.group(1).strip() if match else None
+
+
+def entry_time(entry: dict, version: str) -> datetime.datetime | None:
+    stamp = entry.get("timestamp")
+    if not isinstance(stamp, str) or not stamp:
+        return None
+    try:
+        when = datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    except ValueError as error:
+        raise CantLook(f"a transcript entry naming version {version} has a timestamp that can't be read") from error
+    return when if when.tzinfo else when.replace(tzinfo=datetime.timezone.utc)
+
+
+def names_in(entry: object, found: Found) -> None:
+    used, id_servers = found.used, found.id_servers
     message = entry.get("message") if isinstance(entry, dict) else None
     content = message.get("content") if isinstance(message, dict) else None
     if isinstance(entry, dict):
+        typed = typed_name(entry)
+        if typed:
+            found.typed.add(typed)
         # Spec 0002, R8: the Claude Code version and effort level an entry
         # names, and the model an assistant entry names. `<synthetic>` is
         # what Claude Code writes for an entry no model made. An entry
@@ -494,6 +801,14 @@ def names_in(entry: object, used: set[tuple[str, str]], id_servers: dict[str, se
         version = entry.get("version")
         if isinstance(version, str) and version:
             used.add(("Claude Code version", version))
+            # Spec 0002, R5 (T99): the newest entry naming a version and a
+            # time names the Claude Code the newest session ran.
+            when = entry_time(entry, version)
+            latest = found.latest_version
+            if when is not None and (latest is None or when > latest[0]):
+                found.latest_version = (when, {version})
+            elif when is not None and when == latest[0]:
+                latest[1].add(version)
         effort = entry.get("effort")
         if isinstance(effort, str) and effort:
             used.add(("effort level", effort))
@@ -528,8 +843,7 @@ def names_in(entry: object, used: set[tuple[str, str]], id_servers: dict[str, se
             used.add(("agent", str(tool_input.get("subagent_type") or "general-purpose")))
 
 
-def read_transcript(path: Path, used: set[tuple[str, str]], id_servers: dict[str, set[str]],
-                    context: Context) -> None:
+def read_transcript(path: Path, found: Found, context: Context) -> None:
     try:
         data = path.read_bytes()
     except OSError as error:
@@ -549,7 +863,7 @@ def read_transcript(path: Path, used: set[tuple[str, str]], id_servers: dict[str
             entry = json.loads(line)
         except json.JSONDecodeError as error:
             raise CantLook(f"a transcript line isn't JSON ({transcript_shown(path, context)}, line {number})") from error
-        names_in(entry, used, id_servers)
+        names_in(entry, found)
 
 
 def usage(context: Context, found: Found) -> None:
@@ -569,7 +883,17 @@ def usage(context: Context, found: Found) -> None:
     if not files:
         raise CantLook("no transcripts found for this checkout or its worktrees")
     for path in files:
-        read_transcript(path, found.used, found.id_servers, context)
+        read_transcript(path, found, context)
+    for typed in found.typed:
+        if typed.startswith("mcp__"):
+            # A typed MCP prompt, `/mcp__<server>__<prompt>`: that server
+            # used, told apart by the prompt's name as by a tool's.
+            parts = typed.split("__")
+            server = parts[1] if len(parts) > 1 else ""
+            if UUID.search(server):
+                found.id_servers.setdefault(server, set()).add("__".join(parts[2:]) or "?")
+            else:
+                found.used.add(("MCP server", server))
     for tools in found.id_servers.values():
         found.used.add(("MCP server", f"<id> ({', '.join(sorted(tools))})"))
     if not any(kind in TOOL_KINDS for kind, _ in found.used):
@@ -701,7 +1025,9 @@ def compare(found: Found, recorded: dict[str, list[list[str]]], differences: lis
     # A row pasted under the one it should have replaced would otherwise
     # pass unseen: the later one wins below.
     for name, width in (("installed-plugins", 2), ("used-skills", 2), ("user-skills", 1),
-                        ("versions", 1), ("builtin-plugins", 1), ("used", 2)):
+                        ("versions", 1), ("builtin-plugins", 1), ("used", 2),
+                        ("own-commands", 1), ("bundled-skills", 1), ("command-places", 1),
+                        ("commands", 2)):
         keys = [tuple(row[:width]) for row in table(name) if row]
         for key in sorted({k for k in keys if keys.count(k) > 1}):
             differences.append(f"the record lists one row twice in {name}: {' | '.join(key)}")
@@ -736,7 +1062,7 @@ def compare(found: Found, recorded: dict[str, list[list[str]]], differences: lis
         places = found.plugin_skills.get(name, [])
         if len(places) != 1:
             continue
-        if folder_hash(places[0][1]) != digest or places[0][2] != stamp:
+        if item_hash(places[0][1]) != digest or places[0][2] != stamp:
             differences.append(f"used skill changed: {name}")
 
     listed_user = {row[0] for row in table("user-skills") if row}
@@ -757,24 +1083,76 @@ def compare(found: Found, recorded: dict[str, list[list[str]]], differences: lis
     for plugin_id in sorted(found.builtin - listed_builtin):
         differences.append(f"built-in plugin not recorded: {plugin_id}")
 
+    compare_commands(found, table("command-places"), table("commands"), differences)
+
+    # Typed names (T98): one that matches nothing installed is cleared by
+    # recording it as a bundled skill (counted when matched, in gather) or
+    # as one of Claude Code's own commands.
+    differences.extend(found.typed_problems)
+    own = {row[0].lstrip("/") for row in table("own-commands") if row}
+    table("bundled-skills")
+    for typed in sorted(found.typed_unmatched - own):
+        differences.append(
+            f"typed name matches nothing installed: /{typed} (record it as a bundled skill "
+            "or as one of Claude Code's own commands)"
+        )
+
     listed_used = {(row[0], row[1]) for row in table("used") if len(row) >= 2}
     for kind, name in sorted(found.used - listed_used):
         differences.append(f"used but not recorded: {kind} {name}")
 
 
+def compare_commands(found: Found, places: list[list[str]], rows: list[list[str]],
+                     differences: list[str]) -> None:
+    """The places commands are read from, and the commands in them (T140)."""
+    recorded = {row[0]: row[1] for row in places if len(row) >= 2}
+    for label, present in sorted(found.command_places.items()):
+        state = "present" if present else "absent"
+        if label not in recorded:
+            differences.append(f"command place not recorded: {label} ({state})")
+        elif recorded[label] != state:
+            differences.append(
+                f"command place recorded as {recorded[label]} is {state}: {label}"
+            )
+    for label in sorted(set(recorded) - set(found.command_places)):
+        differences.append(f"command place recorded but no longer read: {label}")
+
+    by_name: dict[str, list[str]] = {}
+    here: dict[tuple[str, str], tuple[str, str]] = {}
+    for name, label, relative, digest in found.commands:
+        by_name.setdefault(name, []).append(label)
+        here.setdefault((label, name), (relative, digest))
+    for name, labels in sorted(by_name.items()):
+        if len(labels) > 1:
+            differences.append(f"{len(labels)} commands named {name}: {', '.join(labels)}")
+    listed = {(row[1], row[0]): (row[2], row[3]) for row in rows if len(row) >= 4}
+    for (label, name), item in sorted(here.items()):
+        if (label, name) not in listed:
+            differences.append(f"command not recorded: {name} ({label})")
+        elif listed[(label, name)] != item:
+            differences.append(f"command changed: {name} ({label})")
+    for label, name in sorted(set(listed) - set(here)):
+        differences.append(f"command recorded but not there: {name} ({label})")
+
+
 # ---------------------------------------------------------------- running it
 
 
-def gather(context: Context) -> Found:
+def gather(context: Context, bundled: set[str] = frozenset()) -> Found:
+    """Everything installed and used; `bundled` names the bundled skills the record lists."""
     if context.platform != "darwin":
         raise CantLook("this check reads the Claude desktop app's folders, which it knows only on macOS")
     found = Found()
     desktop_plugins(context, found)
     claude_code_plugins(context, found)
     user_skills(context, found)
+    repo_skills(context, found)
+    commands(context, found)
     versions(context, found)
     builtin_ids(context, found)
     usage(context, found)
+    claude_code_version(found)
+    resolve_typed(found, bundled)
     for plugin in found.all_plugins():
         plugin.used = "yes" if any(
             (kind in ("skill", "agent") and name.startswith(f"{plugin.name}:"))
@@ -803,28 +1181,48 @@ def listing(found: Found) -> list[str]:
     for name, places in sorted(found.plugin_skills.items()):
         if any(kind == "skill" and used == name for kind, used in found.used):
             for where, folder, stamp in places:
-                out.append(table_row([name, where, stamp, folder_hash(folder)]))
+                out.append(table_row([name, where, stamp, item_hash(folder)]))
     out.append("user-skills:")
     out += [table_row([name, folder_hash(path)]) for name, path in sorted(found.user_skills.items())]
     out.append("versions:")
     out += [table_row([program, version]) for program, version in sorted(found.versions.items())]
     out.append("builtin-plugins:")
     out += [table_row([plugin_id]) for plugin_id in sorted(found.builtin)]
+    out.append("command-places:")
+    out += [table_row([label, "present" if present else "absent"])
+            for label, present in sorted(found.command_places.items())]
+    out.append("commands:")
+    out += [table_row([name, label, relative, digest])
+            for name, label, relative, digest in sorted(found.commands, key=lambda c: (c[1], c[0]))]
     out.append("used:")
     out += [table_row([kind, name]) for kind, name in sorted(found.used)]
+    out.append("typed names that match nothing installed (record each as a bundled skill or "
+               "as one of Claude Code's own commands):")
+    out += [table_row(["/" + typed]) for typed in sorted(found.typed_unmatched)]
     return out
 
 
 def run(context: Context, list_only: bool = False) -> tuple[int, list[str]]:
     """Run the check; return its exit status and the lines it prints."""
     try:
-        found = gather(context)
+        document = context.checkout / DOCUMENT
+        if list_only:
+            # The listing prints what is there even when the record can't be
+            # read; only the bundled skills it lists are taken from it.
+            try:
+                recorded = tables(document, context)
+            except CantLook:
+                recorded = {}
+        else:
+            recorded = tables(document, context)
+        bundled = {row[0] for row in recorded.get("bundled-skills", []) if row}
+        found = gather(context, bundled)
         if list_only:
             return 0, [safe(line, found) for line in listing(found)]
         differences: list[str] = []
         check_copies(context, differences)
         check_memory(context, differences)
-        compare(found, tables(context.checkout / DOCUMENT, context), differences)
+        compare(found, recorded, differences)
     except CantLook as error:
         # Every message names its paths safely; this is a second guard.
         return 2, [scrub(f"can't look: {error}", context)]

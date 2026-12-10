@@ -1,6 +1,6 @@
 # What Claude Code uses in our work
 
-As of **2026-12-08**, on the maintainer's computer (macOS, the Claude
+As of **2026-12-09**, on the maintainer's computer (macOS, the Claude
 desktop app 18.57950.1, Claude Code 2.1.337).
 
 A Claude Code session in this repository loads more than the repository
@@ -38,8 +38,10 @@ no difference. **Exit 1** lists each difference; handle each by its kind:
 
 - **A plugin installed, removed or changed; a used skill changed, no longer installed, or with no folder
   hash recorded; a skill in `~/.claude/skills/` added, changed or removed;
-  a version changed; a built-in plugin not listed; something used but not
-  recorded.**
+  a command added, changed or removed; a command place recorded as absent
+  that is there, recorded as present that is gone, not recorded at all, or
+  recorded but no longer read; a version changed; a built-in plugin not
+  listed; something used but not recorded.**
   Update this document in the pull request's first commit, as a carry-over
   (CLAUDE.md, "Nothing waits outside the repository"). `--list` prints what
   the script found in the tables' own format, to copy from. Something newly
@@ -55,6 +57,11 @@ no difference. **Exit 1** lists each difference; handle each by its kind:
   "Tracking work", under "Clear items together"): a restore is neither a
   new copy nor a new pin. Until 2026-12-08 the restore came in a pull
   request of its own (spec 0002, R6; spec 0005).
+- **A typed name that matches nothing installed** (`/name`, typed by a
+  user): add it to [Claude Code's own commands](#claude-codes-own-commands)
+  if it is one of those, or to [the bundled skills](#bundled-skills) if it
+  is a skill that comes with Claude Code, in the carry-over; `--list`
+  prints each such name.
 - **A used skill found in more than one place**, such as the desktop
   app's `anthropic-skills:pdf` and a copy a signed-in terminal session
   downloaded into `~/.claude/skills/synced/`, **or a plugin installed more
@@ -62,7 +69,9 @@ no difference. **Exit 1** lists each difference; handle each by its kind:
   one a session loaded can't be told, so updating this document doesn't
   clear it: the check reports it until only one is left. The session tells
   the maintainer, who decides which copy stays and removes the other from
-  their own computer.
+  their own computer. The same goes for **two commands with one name**, in
+  one place or in two, and **a typed name that matches more than one
+  skill, or a command and a skill**.
 - **A row the record lists twice** (a new `--list` row pasted under the
   old one, say): take out the stale row in the carry-over.
 - **The memory setting missing or wrong.** Run
@@ -71,7 +80,9 @@ no difference. **Exit 1** lists each difference; handle each by its kind:
 **Exit 2** means the script couldn't look, and says why (a plugin place
 empty or holding more than one account's folders, a file it can't read or
 parse, a record file missing or listing a file twice, a version it can't
-read, no transcripts or none in a format it recognises, not macOS, or the script itself failing, when it names only the kind of error).
+read, no transcript entry naming Claude Code's version and a time, or the
+newest naming two, a commands folder or settings file it can't look at or read, no transcripts or
+none in a format it recognises, not macOS, or the script itself failing, when it names only the kind of error).
 The session stops before the pull request's own work and tells the
 maintainer; the work goes on only once it is fixed, or the maintainer says
 so in the conversation. A layout that has changed gets a TODO.md item, to
@@ -105,15 +116,71 @@ What the script reads, and what it can't see:
   transcript, its subagents' with it, once it is older than
   `cleanupPeriodDays` (30 days by default), but keeps one started or last
   continued in the desktop app at any age (from Claude Code v2.1.248,
-  unless `desktopSessionCleanupPeriodDays` is set). A skill a user starts
-  by typing its name, rather than one a session calls, isn't counted. A
-  skill call that names no skill is counted by the names of its input's
+  unless `desktopSessionCleanupPeriodDays` is set).
+- A name a user types (`/name`) is read from the user's own entry that
+  records it, which begins with Claude Code's `command-name` tag, or with
+  its `command-message` tag and then that one; no other entry is read for
+  it, whatever text it quotes. The name counts as the skill it matches,
+  by its qualified name (`<plugin>:<skill>`) or, failing that, its own:
+  one in an installed plugin (a plugin's `commands/<name>.md` counts as one
+  of its skills), in the repository's `.claude/skills/`, in
+  `~/.claude/skills/`, or [bundled with Claude Code](#bundled-skills); or
+  as a command in one of the places below (`command` in the table); or, for
+  `/mcp__<server>__<prompt>`, as that MCP server used. The same name in
+  two of those places (the repository's skill and a copy in
+  `~/.claude/skills/`, say, or a bundled skill and a copy) is two skills,
+  since a transcript can't tell which ran. One of [Claude Code's
+  own commands](#claude-codes-own-commands) isn't counted. Since
+  2026-12-09 (spec 0002, T98); until then typed names weren't counted at
+  all, which left skills started that way unrecorded. A name Claude Code
+  doesn't know is kept as plain text, without the tag, and isn't counted.
+- A skill call that names no skill is counted by the names of its input's
   fields, so a call of a new shape shows as a difference. The transcripts
   also give the models, Claude Code versions and effort levels sessions
   used (spec 0002, R8): the model each assistant entry names, leaving out
   `<synthetic>`, which Claude Code writes for entries no model made, and
   the `version` and `effort` each entry names; an entry without one of
   these is left out of that count.
+- Claude Code's version, compared with [Versions](#versions), is the one
+  named by the newest transcript entry that names a version and a time:
+  the Claude Code the newest session here ran. If the newest entries share
+  one time but name different versions, the script can't look. Until
+  2026-12-09 (spec 0002, T99) it was read from the desktop app's
+  `claude-code/` folder, but the app keeps other Claude Code folders
+  beside it (`claude-code-vm/`, `claude-code-fixed/`), so that folder
+  needn't hold the Claude Code sessions ran, and after an update it holds
+  two versions for a while, when the script couldn't look.
+- Commands are read from every place Claude Code 2.1.337 reads them for a
+  session in this checkout (read in its program, 2026-12-09):
+  `~/.claude/commands/` (`user`); the checkout's own `.claude/commands/`
+  (`project`: Claude Code walks up from the session's folder, but stops at
+  the git top level, which is the checkout itself); `.claude/commands/`
+  under the managed settings folder, `/Library/Application
+  Support/ClaudeCode` on macOS (`managed`); and that of each folder that
+  `permissions.additionalDirectories` adds in the settings a session here
+  reads (`~/.claude/settings.json`, the checkout's `.claude/settings.json`
+  and `.claude/settings.local.json`, the managed `managed-settings.json`,
+  and after it each managed drop-in: a file or link in the managed
+  folder's `managed-settings.d/` whose name ends `.json` and doesn't start
+  with `.`, in order of name), labelled `added: <folder>`. Two added
+  folders shown alike (one outside the home folder and the checkout is
+  shown by its last name only) are "couldn't look", since one would hide
+  the other and naming either in full would print a path. A place, or a
+  settings file, below a folder the script can't enter is "couldn't
+  look", never "absent": the script decides whether a path is there by
+  the error the system gives, not by Python's `pathlib`, which from
+  Python 3.14 reads such a path as not there. A folder added
+  for one session only (`--add-dir`) can't be known ahead: a command typed
+  from one matches nothing recorded. A command is named as Claude Code
+  names it: every `.md` file below the place, folders joined with `:`
+  (`sub/x.md` is `sub:x`), except that a folder holding a `SKILL.md` gives
+  that file in place of its other `.md` files, named after the folder.
+  The rule is per folder: its subfolders still load (`foo/deeper/x.md`
+  beside `foo/SKILL.md` is `foo:deeper:x`), and a `SKILL.md` at the top
+  of a place is named after the place's own folder (`commands`). Each is
+  compared by the SHA-256
+  of its file. Until 2026-12-09 (spec 0002, T140) no command place was
+  read.
 - A plugin is *used here* when a skill or agent of its own was called, or
   one of its MCP servers. Its hooks and MCP servers are read from its
   manifest, its `hooks/hooks.json` and its `.mcp.json`.
@@ -136,6 +203,8 @@ What the script reads, and what it can't see:
 | `anthropic-skills:pdf` | Reading and making PDFs | Anthropic's `anthropic-skills` plugin in the desktop app; published at <https://github.com/anthropics/skills> (`skills/pdf/`) | Plugin 1.0.0, skill updated 2026-12-01 | Apache 2.0 | [`vendor/claude/anthropic-skills/pdf/`](../vendor/claude/anthropic-skills/pdf/), pinned in [ANTHROPIC-SKILLS.md](../vendor/claude/ANTHROPIC-SKILLS.md) |
 | `claude-api` | Facts about Claude's API and models | Bundled with Claude Code; published at <https://github.com/anthropics/skills> (`skills/claude-api/`) | Claude Code 2.1.335 | Apache 2.0 | Not yet: its copy comes in a pull request of its own (TODO.md, T95) |
 | `anthropic-skills:built-in-browser` | How to use the desktop app's built-in browser pane | Anthropic's `anthropic-skills` plugin in the desktop app | Plugin 1.0.0, skill updated 2026-12-02 | Proprietary | None: its licence doesn't allow a copy, and it isn't published |
+| `superpowers:brainstorming` | Typed once by the maintainer, on 2026-12-09, as a sample of how a typed skill is recorded (spec 0002, T98); not otherwise used | The `superpowers` plugin, by Jesse Vincent, in the desktop app; published at <https://github.com/obra/superpowers> (`skills/brainstorming/`) | Plugin 7.0.2, updated 2026-11-12 | MIT | Not yet: its copy comes in a pull request of its own (TODO.md, T143) |
+| `claude-md-management:revise-claude-md` | Typed once by the maintainer, on 2026-12-09, as a sample of how a typed plugin command is recorded (spec 0002, T98); not otherwise used. A command (`commands/revise-claude-md.md`), not a skill, though a session lists it with them | Anthropic's `claude-md-management` plugin in the desktop app; published at <https://github.com/anthropics/claude-plugins-official> | Plugin 1.0.0, updated 2026-09-24 | Apache 2.0 | Not yet: its copy comes in a pull request of its own (TODO.md, T144) |
 
 The copy a session loads can differ from the public one. On 2026-12-07 the
 desktop app's `pdf` differed from Anthropic's repository in four of its
@@ -217,7 +286,9 @@ now (Versions, below).
 | skill | anthropic-skills:built-in-browser |
 | skill | anthropic-skills:pdf |
 | skill | claude-api |
+| skill | claude-md-management:revise-claude-md |
 | skill | seniorgate-core |
+| skill | superpowers:brainstorming |
 | tool | Agent |
 | tool | AskUserQuestion |
 | tool | Bash |
@@ -277,7 +348,7 @@ below shows when either changes.
 | Plugin | Where | Version | Source | Author | Used here | Hooks | MCP servers | Folder hash |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | anthropic-skills | desktop app | 1.0.0 | built into the app | none given | yes | none | none | — |
-| claude-md-management | desktop app | 1.0.0 | https://github.com/anthropics/claude-plugins-official | Anthropic | no | none | none | — |
+| claude-md-management | desktop app | 1.0.0 | https://github.com/anthropics/claude-plugins-official | Anthropic | yes | none | none | — |
 | cowork-plugin-management | desktop app | 0.2.2 | https://github.com/anthropics/knowledge-work-plugins | Anthropic | no | none | none | — |
 | design | desktop app | 1.2.0 | https://github.com/anthropics/knowledge-work-plugins | Anthropic | no | none | asana: https://mcp.asana.com/v2/mcp; atlassian: https://mcp.atlassian.com/v1/mcp; figma: https://mcp.figma.com/mcp; gmail: http; google calendar: http; intercom: https://mcp.intercom.com/mcp; linear: https://mcp.linear.app/mcp; notion: https://mcp.notion.com/mcp; slack: https://mcp.slack.com/mcp | f86a9a2f7405598826bd50246056f5406df04bde2585b01787cb250dc24698e2 |
 | editorial-standards | desktop app | none given | uploaded to the account | none given | no | none | none | — |
@@ -287,11 +358,12 @@ below shows when either changes.
 | research-desk | desktop app | 0.4.1 | https://github.com/najikay/claude-research-skills | Naji Kayal | no | none | reference-lookup-hosted: https://research-desk-checker.fly.dev/mcp; reference-lookup: python3 ${CLAUDE_PLUGIN_ROOT}/servers/reference_lookup/server.py | c333dc9816508452f4534fb07396e99ce61ec51fe77e8d8cf0fce477daae7936 |
 | research-integrity | desktop app | 1.5.0 | https://github.com/ChaseHendrick/Research-Integrity | Chase Hendrick | no | none | none | — |
 | research-superpowers | desktop app | 0.41.1 | https://github.com/leiverkus/research-superpowers | Patrick Leiverkus | no | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" drift-check; SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | none | 9a145eb28cfb65b77bbc0d06ff6b033cf2daa894610957a6196b2578887bcf19 |
-| superpowers | desktop app | 7.0.2 | https://github.com/obra/superpowers | Jesse Vincent | no | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | none | 7b445035c5a3e9a6de519d52fd0a8de2036e094ddbba5233ee7f84c84149cc09 |
+| superpowers | desktop app | 7.0.2 | https://github.com/obra/superpowers | Jesse Vincent | yes | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | none | 7b445035c5a3e9a6de519d52fd0a8de2036e094ddbba5233ee7f84c84149cc09 |
 | writing-desk | desktop app | 0.1.0 | https://github.com/najikay/claude-writing-desk | Naji Kayal | no | none | none | — |
 
-Only `anthropic-skills` is used here (its `pdf` and `built-in-browser`
-skills). Two plugins bring MCP servers: design's connect to outside services
+Three are used here: `anthropic-skills` (its `pdf` and `built-in-browser`
+skills), and `superpowers` and `claude-md-management`, each only for one
+skill or command the maintainer typed as a sample on 2026-12-09. Two plugins bring MCP servers: design's connect to outside services
 (Asana, Atlassian and others), and research-desk's reference lookup runs a
 local Python server, or uses a hosted one. Neither is used in our work, and
 the hash below shows when either changes.
@@ -299,19 +371,67 @@ the hash below shows when either changes.
 ### Skills used here that load from an installed plugin
 
 A plugin's version needn't move when one of its skills changes, so each
-used skill's own folder is compared too.
+used skill's own folder is compared too; for a plugin's command, a single
+file, the SHA-256 of that file.
 
 <!-- check: used-skills -->
 | Skill | Loads from | Updated | Folder hash |
 | --- | --- | --- | --- |
 | anthropic-skills:built-in-browser | desktop app | 2026-12-02 | 27ab65f7bab87a9f4c4d2ec2ef2eb6db8d492b19370d69f7bf847505e8ad6fb1 |
 | anthropic-skills:pdf | desktop app | 2026-12-01 | 09f741b34c59a9659bcf81282d89ea7d7ce28f75e88205e65d81c71766813e9f |
+| claude-md-management:revise-claude-md | desktop app | 2026-09-24 | d59ffd7ef2b793bdfda0efbeed6bb948cb9a455d1fe6cccb54fe4585788c68e9 |
+| superpowers:brainstorming | desktop app | 2026-11-12 | b161f60e88c62fa46287408859e2279ea2de6aeed579ff70c28ff23f81a3f9df |
 
 ### Skills in `~/.claude/skills/`
 
 <!-- check: user-skills -->
 | Skill | Folder hash |
 | --- | --- |
+
+None today.
+
+### Bundled skills
+
+Skills that come with Claude Code, used here, by name, so that a typed
+`/name` matching one counts as that skill used (spec 0002, R1, T98).
+They are versioned with Claude Code ([Versions](#versions)).
+
+<!-- check: bundled-skills -->
+| Skill |
+| --- |
+| claude-api |
+
+### Claude Code's own commands
+
+The commands of Claude Code's own that users have typed here. They aren't
+skills, and the check doesn't count them as used; it lists them so that a
+typed name it doesn't find installed can be told from one of these (spec
+0002, R1, T98).
+
+<!-- check: own-commands -->
+| Command |
+| --- |
+| /autocompact |
+| /model |
+
+### Commands
+
+Each place Claude Code reads commands from for a session in this checkout
+(see [Keeping this record right](#keeping-this-record-right) for how each
+is found), and whether it is there; then each command in a place that is
+there, by the name Claude Code gives it, its path below the place, and the
+SHA-256 of its file (spec 0002, R1, T140).
+
+<!-- check: command-places -->
+| Place | State |
+| --- | --- |
+| managed | absent |
+| project | absent |
+| user | absent |
+
+<!-- check: commands -->
+| Command | Place | Path | SHA-256 |
+| --- | --- | --- | --- |
 
 None today.
 

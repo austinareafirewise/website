@@ -1188,6 +1188,18 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   in #38's round 1), where the shell's grep and `perl` matched. Check a
   search's exit status as well as its output: 1 is "no match", 2 is an
   error.
+- **A bounded repeat on a very long line is slow in `/usr/bin/grep`.**
+  `grep -o '.\{0,200\}word.\{0,200\}'` on one 6 MB line took 18
+  seconds, and `perl` with the same pattern 0.01 (BSD grep 2.6.0,
+  2026-12-09); over the strings of Claude Code's binary, whose minified
+  code sits on lines that long, it ran past two minutes (found in #40's
+  round 1). Search such text with `perl` or Python offsets.
+- **`unittest` runs `addCleanup` functions after `tearDown`.** A cleanup
+  that gives a locked folder its mode back ran after `tearDown` had
+  removed the temporary folder, and failed with `FileNotFoundError`
+  (found in #40's round 3 fixes; the order reproduced on Python 3.15.2,
+  2026-12-09). Undo what blocks removal in `tearDown` itself, before the
+  removal, or register the removal as a cleanup too.
 - **Build a file's new text before opening it for writing.** Python's
   `open(path, 'w')` empties the file as it opens it, so a script written
   `open(p, 'w').write(s[:m.start()] + …)` emptied CLAUDE.md when its
@@ -1195,6 +1207,14 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   then committed (#36, 2026-12-09; caught before the push and undone).
   Compute the whole new text, check it (that the search matched, that it
   isn't much shorter), and only then open the file.
+- **`pathlib` reads "can't look" as "not there" in newer Pythons.** With
+  a parent folder at mode 000, Python 3.15.2's `Path.exists()` and
+  `is_dir()` returned False for a path below it, where 3.9.6 raised
+  `PermissionError` (2026-12-09; found in #40's round 3). A check that
+  asks `exists()` then records a folder it couldn't enter as absent.
+  Decide presence with `os.stat` or `os.lstat` and the exception's type:
+  `FileNotFoundError` or `NotADirectoryError` is "not there", any other
+  `OSError` is "couldn't look".
 - Closing a Dependabot security update and regenerating with `uv pip
   compile -o <file>` doesn't apply its fix: uv keeps the old version as a
   preference unless the tool's own requirements move it. With
@@ -1516,6 +1536,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   you, check the test before the code.
 - **Independent review finds what the author misses** — and an independent
   reviewer is sometimes wrong. Reproduce before fixing.
+- **A negative sample must look like the real thing.** The merge
+  check's control, a squash message with a token line added, passed
+  (exit 0) when the token was `ghp_` and 36 copies of one letter:
+  gitleaks didn't flag it. Built from 36 random letters and digits, the
+  same control failed as it should (exit 1; 2026-12-09, merging #39).
+  Build a sample from random characters, and see the control fail
+  before trusting the check's pass.
 - **Test a check by both its exit code and its output — never one alone.** A
   command that prints "not clean" and exits 0 reports success to whatever runs
   it next; one that exits 0 and prints nothing may not have looked at all; and
@@ -1704,14 +1731,44 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   app's `claude-md-management` plugin holds
   `commands/revise-claude-md.md` and no skill of that name, yet a
   session lists it among its skills
-  (`claude-md-management:revise-claude-md`); `check-claude-setup.py`
-  finds skills only by `skills/*/SKILL.md`, so it never sees one.
+  (`claude-md-management:revise-claude-md`). Until spec 0002's build of
+  T98 (2026-12-09), `check-claude-setup.py` found skills only by
+  `skills/*/SKILL.md`, so it never saw one; it now reads a plugin's
+  `commands/*.md` too.
+- **Claude Code loads a file it reaches twice only once.** Its Markdown
+  loader skips a file whose inode it has already loaded from another
+  place, through a link or a hard link ("Skipping duplicate file … same
+  inode"), and its skill loader skips the managed folder's skills in
+  some cases, among them when the session takes its managed settings
+  from its organization and its own account could have written that
+  folder (2.1.337's
+  binary read as text, 2026-12-09; found in #40's round 5). So two paths
+  to one file aren't two commands to Claude Code, and the managed folder
+  isn't always read: a check that counts paths can report more than
+  Claude Code loads.
+- **Minified names repeat in Claude Code's program.** In 2.1.337's
+  strings, `SE`, `QD`, `MYe`, `Tu`, `UL`, `BS`, `NOe` and others each have
+  several unrelated definitions, so a search for `function X(` can land
+  on the wrong one. Take
+  a function's meaning from the text at its call site.
+- **A plugin's skill can share its plain name with one of Claude Code's
+  own commands.** On 2026-12-09 the installed `ghost-writer` plugin held
+  skills named `status`, `resume` and `review`, and `/status` and
+  `/resume` are Claude Code's own commands; a typed name matched by its
+  plain form alone could be either (found in #40's round 4). Decide
+  which a typed name is by more than its plain name.
 - **Claude Code names a command by its path below the commands folder.**
   In Claude Code 2.1.337, `sub/x.md` under a commands folder is the
   command `sub:x`, `a/b/x.md` is `a:b:x`, and a folder there that holds
-  a `SKILL.md` loads only that file, named after the folder (`foo/SKILL.md`
-  is `foo`); its binary read as text, and its loader's functions copied
-  out and run in node (2026-12-09; found in #39's builder check). A
+  a `SKILL.md` loads that file in place of the folder's other `.md`
+  files, named after the folder (`foo/SKILL.md` is `foo`); its binary
+  read as text, and its loader's functions copied out and run in node
+  (2026-12-09; found in #39's builder check). The rule is per folder,
+  not per tree: the loader groups files by their own folder, so
+  `foo/references/guide.md` beside `foo/SKILL.md` still loads, as
+  `foo:references:guide`, and a `SKILL.md` at the top of the commands
+  folder is named after the commands folder itself (found in #40's
+  round 2, by running the same functions). A
   subfolder's name is part of the command's, so a typed `/sub:x` looks
   like a plugin's `<plugin>:<name>`. To search a binary that large (412
   MB), extract its strings first (`strings -a`, under a second): a grep
