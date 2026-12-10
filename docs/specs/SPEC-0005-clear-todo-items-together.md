@@ -73,6 +73,19 @@
     it changes ("an item that needs a spec waits until a spec names
     it") is set, rather than in a spec of its own: Claude's call,
     2026-12-09, open to review, pending the maintainer's answer.
+  - Claude's calls, 2026-12-09, from the builder check (open to
+    review): a pull request that builds an approved spec names the
+    items it takes on beyond the spec in its description, since an
+    approved spec isn't edited, and their work there lands only as
+    TODO.md-only commits or local drafts; the pull request template's
+    "TODO.md items cleared" becomes "TODO.md items taken on", each
+    marked cleared or split back out; a new reference copy or pin of
+    third-party text still stays in a pull request with no other work,
+    and scanner pins aren't that kind; and R1's evidence after the
+    merge comes from the next pull request that takes on a related
+    item. That "related" keeps the existing definition (shares the
+    pull request's files or rules) was answered already by R1's own
+    text.
 
 ## Problem
 
@@ -138,12 +151,24 @@ ADRs are kept or how pull requests are written:
   rules, and that its spec or scope statement names each one it clears,
   by ID. An item shares them when its change falls within the pull
   request's spec or scope, or touches the same passage or rule (not
-  merely the same file). A pull request also takes on each related item it can, even
+  merely the same file). A pull request also takes on each related item it can
+  (related as defined here: the item's change would touch the same
+  files, passage or rule), even
   one that may have to be split back out (ADR 0021): one that needs a
   spec or ADR it doesn't carry, a decision not yet made, or a pull
-  request of another kind (a pin's, a spec's). Its spec or scope
+  request of another kind (a spec's, or a new reference copy or pin of
+  third-party text, which stays in a pull request with no other work).
+  Its spec or scope
   statement names each such item from the start, and says, before
-  approval, whether it was cleared or split back out. An item split
+  approval, whether it was cleared or split back out; a pull request
+  that builds an approved spec names the items it takes on beyond the
+  spec in its description, since an approved spec isn't edited, and
+  their work there lands only as TODO.md-only commits or as drafts in
+  the work's local state, so the reviewers' yardstick is the spec as
+  before. `.github/pull_request_template.md`'s section "TODO.md items
+  cleared" becomes "TODO.md items taken on": each by ID, marked cleared
+  or split back out, with where its findings went; and
+  `docs/08-making-changes.md` §2.2 says the same. An item split
   back out stays in TODO.md: its part in the pull request is finding
   out, recording what was found in its row (a TODO.md-only commit),
   drafting in the work's local state the spec, amendment or question it
@@ -159,10 +184,14 @@ ADRs are kept or how pull requests are written:
   - *Check:* "Tracking work", under "Clear items together", says each
     of these and points to ADR 0021 as well as ADR 0008; "To choose
     what to do next" says to gather related items even if some may be
-    split back out. Seen in the repository as the pull request that
-    builds it leaves it; that it is followed, only after it merges, in
-    the next pull request's spec or scope statement, which names the
-    related items it took on and what became of each.
+    split back out; the pull request template's section is "TODO.md
+    items taken on", as above, and §2.2 says the same. Seen in the
+    repository as the pull request that builds it leaves it; that it is
+    followed, only after it merges, in the next pull request that takes
+    on a related item (one that takes on none, such as a correction or
+    a Dependabot update, doesn't count), whose description names the
+    related items it took on and what became of each; the evidence is
+    recorded in that pull request's description.
 - **R2. The other rules that ask for a pull request of its own.** Each
   place below is brought into line with R1 by pointing to it, or kept,
   as listed. Kept places keep their own reason; changed places drop "of
@@ -344,7 +373,9 @@ didn't yet ask for them.
 
 - **F1.** An item taken on turns out not to be related after all: it
   comes out of the pull request, its TODO.md row unchanged but for what
-  was learned, and the spec or scope statement says so. Under R1.
+  was learned, and the spec or scope statement (or, for one beyond an
+  approved spec, the description's "TODO.md items taken on") says so.
+  Under R1.
   - *Check:* R1's check covers it.
 - **F2.** An item's shaping work grows round after round: CLAUDE.md's
   "When to stop" applies to it as to the rest of the pull request, and
@@ -357,8 +388,9 @@ didn't yet ask for them.
   (spec 0001, R8). Under R1.
   - *Check:* R1's check covers it.
 - **F4.** Approval is asked for while an item's fate is undecided: the
-  spec or scope statement says, for each item taken on, whether it was
-  cleared or split back out, and none is left open. Under R1.
+  description's "TODO.md items taken on" says, for each item taken on,
+  whether it was cleared or split back out, and none is left open.
+  Under R1.
   - *Check:* R1's check covers it.
 
 ## Threat model
@@ -428,7 +460,8 @@ and relies on no behaviour of anything outside this repository.
 - New: `.github/pull_request_template.md` (R5).
 - Changed by the build of R1 as amended on 2026-12-09: CLAUDE.md's
   "Tracking work", under "Clear items together" and "To choose what to
-  do next"; `docs/08-making-changes.md` §2.2, where it says a pull
+  do next"; `.github/pull_request_template.md` ("TODO.md items
+  cleared" becomes "TODO.md items taken on"); `docs/08-making-changes.md` §2.2, where it says a pull
   request takes on as many items as share its files or rules (lines
   197–201 today); the lesson "Clear as many TODO.md items in one pull
   request as it can carry", to add the 2026-12-09 widening; and, as R7
