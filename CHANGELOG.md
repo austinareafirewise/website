@@ -8,6 +8,27 @@ Work from before this file started is in the git history.
 
 ## 2026-12-10
 
+- **Amend spec 0002: identical copies of a used skill count as one, and
+  the synced folders' account layout**
+  ([#48](https://github.com/austinareafirewise/website/pull/48)).
+  A pull request of specs and ADRs, from the maintainer's decisions of
+  2026-12-10 and review round 1 of #47. A used skill, or a plugin
+  command counted as one, found in more than one place counts as one
+  when its copies are identical, and stays a difference when they
+  aren't; a plugin installed more than once, and two commands with one
+  name, stay differences. R5 describes the layout a Claude Code
+  installed apart from the desktop app uses for what it syncs from the
+  account: a folder per account under `synced/`, the entries in it that
+  are neither plugins nor skills, the cases in which the check can't
+  look, and a skill synced into more than one account folder as a
+  difference, even when its copies are identical. The hash the check
+  takes of a folder stops it with "can't look" on any folder it can't
+  list, wherever it is used. A synced copy's date comes from its
+  folder's manifest. Adds R5's tests and failure cases F17 to F29, and
+  ADR 0005 is one it adds to. It is the amendment T168 (#47) asks for.
+  Lessons: Python's `os.walk` skips a folder it can't list without a
+  word; Claude Code's synced manifests give each entry a date; a skill
+  the account uploaded is synced twice.
 - **Amend spec 0012: a row for every lesson, rows for headings, and R4
   in characters** ([#46](https://github.com/austinareafirewise/website/pull/46)).
   A pull request of specs and ADRs, from round 3 of spec 0012's build
