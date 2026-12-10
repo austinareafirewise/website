@@ -1112,9 +1112,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   `errors` as one it couldn't parse; tell them apart by `type`, and never
   excuse a time-out, which can come and go with the machine's load.
 - Semgrep's parser changes between minor releases: moving from the
-  pinned 1.182.1 to 1.188.0, two of our files that parsed became
-  failures and three entries in `semgrep-allowed.txt` stopped matching
-  (tried 2026-12-08).
+  pinned 1.182.1 to 1.188.0, two of our files it couldn't read at all
+  became files it reads in part, one it read in part it now reads in
+  full, and so the three entries in `semgrep-allowed.txt` for them
+  stopped matching (tried 2026-12-08; seen again in the move,
+  2026-12-09). The entries name how each file fails (`Syntax error`,
+  `PartialParsing`), so a file read better fails the scan as surely as
+  one read worse.
   Run `.github/scripts/scan-locally.sh semgrep` before planning a move of
   its pin, not after.
 - A package being imported and its code being run are different
