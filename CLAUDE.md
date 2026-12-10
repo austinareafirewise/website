@@ -1423,7 +1423,9 @@ trigger.
   that raises, and test an unreadable folder at the top and below it.
   `pathlib`'s `rglob` does the same: it yields a subfolder at mode 000
   as an entry and nothing inside it, with no error (3.15.2,
-  2026-12-10), so a listing built on it needs the same check.
+  2026-12-10), so a listing built on it needs the same check. So does
+  plain `glob`: `glob("*/SKILL.md")` on a folder that can be entered
+  but not listed (mode 0311) yields nothing and raises nothing.
 
 ### GitHub and GitHub Actions
 
