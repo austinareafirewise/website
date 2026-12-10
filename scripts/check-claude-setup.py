@@ -474,6 +474,24 @@ SYNCED_BOOKKEEPING = {
 }
 
 
+def synced_place(synced: Path, context: Context) -> bool:
+    """Whether a `synced/` folder is there to read.
+
+    Decided by `kind_of`, not `Path.is_dir()`, which reads a folder below
+    one that can't be searched as not there. Not there is False; there but
+    not a folder, or not to be looked at, can't be looked at.
+    """
+    try:
+        kind = kind_of(synced)
+    except OSError as error:
+        raise CantLook(f"can't look at {shown(synced, context)}: {type(error).__name__}") from error
+    if kind is None:
+        return False
+    if kind != "folder":
+        raise CantLook(f"{shown(synced, context)} isn't a folder")
+    return True
+
+
 def synced_folders(synced: Path, kind: str, context: Context, found: Found) -> list[Path]:
     """Each plugin or skill folder Claude Code synced from the account into `synced`.
 
@@ -548,7 +566,7 @@ def claude_code_plugins(context: Context, found: Found) -> None:
     places = [context.claude_dir / "plugins" / "synced"]
     if context.plugin_root and (context.plugin_root / "synced").resolve() != places[0].resolve():
         places.append(context.plugin_root / "synced")
-    for synced in (place for place in places if place.is_dir()):
+    for synced in (place for place in places if synced_place(place, context)):
         for folder in synced_folders(synced, "plugins", context, found):
             plugin = read_plugin(folder, "synced", "synced from the account", context)
             found.add_plugin(plugin)
@@ -561,7 +579,7 @@ def user_skills(context: Context, found: Found) -> None:
         return
     own = [(s.parent, False) for s in sorted(skills.glob("*/SKILL.md"))]
     synced = skills / "synced"
-    if synced.is_dir():
+    if synced_place(synced, context):
         own += [(folder, True) for folder in synced_folders(synced, "skills", context, found)]
     for folder, is_synced in own:
         name = folder.name

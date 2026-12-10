@@ -714,6 +714,36 @@ class CheckClaudeSetupTest(unittest.TestCase):
         self.assertIn("skill in ~/.claude/skills not recorded: synced/notes", output)
         self.assertNoSyncedIds(output)
 
+    def test_synced_folder_below_an_unsearchable_folder(self) -> None:
+        # pathlib's is_dir() read the synced/ folder below a folder that
+        # can't be searched as not there, and the check passed unread.
+        for kind in ("skills", "plugins"):
+            with self.subTest(kind=kind):
+                self.tearDown()
+                self.setUp()
+                account = self.synced_account(kind)
+                if kind == "skills":
+                    write(account / "notes" / "SKILL.md", "notes\n")
+                else:
+                    self.synced_plugin(account, SYNCED_PLUGIN_ID, "team")
+                folder = self.f.home / ".claude" / kind
+                folder.chmod(0o600)
+                self.locked.append(folder)
+                status, output = self.run_check()
+                self.assertEqual(status, 2, output)
+                self.assertIn(f"~/.claude/{kind}/synced", output)
+                self.assertNoSyncedIds(output)
+
+    def test_synced_is_a_file(self) -> None:
+        for kind in ("skills", "plugins"):
+            with self.subTest(kind=kind):
+                self.tearDown()
+                self.setUp()
+                write(self.f.home / ".claude" / kind / "synced", "not a folder\n")
+                status, output = self.run_check()
+                self.assertEqual(status, 2, output)
+                self.assertIn(f"~/.claude/{kind}/synced", output)
+
     def test_synced_account_skill_shares_a_used_skills_name(self) -> None:
         write(self.synced_account("skills") / "pdf" / "SKILL.md", "pdf skill\n")
         self.assertDifference("used skill found in 2 places: anthropic-skills:pdf")
