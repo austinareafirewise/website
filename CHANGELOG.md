@@ -27,11 +27,18 @@ Work from before this file started is in the git history.
   folder's manifest. Adds R5's tests and failure cases F17 to F30, and
   ADR 0005 is one it adds to. It is the amendment T168 asks for; T168's
   row is on #47's branch, not on `main`, so #47 removes it before it
-  merges. Adds T169, the build of the amendment. Lessons: Python's
-  `os.walk` skips a folder it can't list without a word; Claude Code's
-  synced manifests give each entry a date, and name a plugin's entry by
-  its folder; a skill the account uploaded is synced twice; a skill's
-  folder isn't all its use reads.
+  merges. Records as known limits that "identical" judges a skill's own
+  folder only, that a link is hashed by where it points and not
+  followed, and that a typed name matching both copies of an uploaded
+  skill is a difference no step is known to clear (F28). Adds T169, the
+  build of the amendment, and T170 and T171, two places where the setup
+  script reads a manifest or a folder it can't fully read as if it had
+  read it. Lessons: Python's `os.walk` and `pathlib`'s `rglob` skip a
+  folder they can't list without a word; Claude Code's synced manifests
+  give each entry a date, and name a plugin's entry by its folder; a
+  skill the account uploaded is synced twice; a skill's folder isn't all
+  its use reads. (This entry was completed in #47: as merged, it left
+  out the known limits, T170, T171 and the `rglob` lesson.)
 - **Teach the setup check the synced plugin and skill folders**
   ([#47](https://github.com/austinareafirewise/website/pull/47)).
   Builds spec 0002's R5 for the folders a Claude Code run apart from the
