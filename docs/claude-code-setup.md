@@ -65,8 +65,10 @@ no difference. **Exit 1** lists each difference; handle each by its kind:
   prints each such name.
 - **A used skill found in more than one place**, such as the desktop
   app's `anthropic-skills:pdf` and a copy a signed-in terminal session
-  downloaded into `~/.claude/skills/synced/`, **or a plugin installed more
-  than once in one place** (`--list` shows a row for each install). Which
+  downloaded into `~/.claude/skills/synced/`, **a skill synced into more
+  than one account folder** under `~/.claude/skills/synced/`, **or a
+  plugin installed more than once in one place** (`--list` shows a row for
+  each install). Which
   one a session loaded can't be told, so updating this document doesn't
   clear it: the check reports it until only one is left. The session tells
   the maintainer, who decides which copy stays and removes the other from
