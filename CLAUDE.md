@@ -1384,6 +1384,17 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   #42's builder check), so a count taken inside `$(…)` read nothing.
   Write `--` before the names (`ls -d -- *website` exited 0), or `./*`,
   and check the exit status.
+- **Requiring the GNU tools is always an option.** When macOS's own
+  (BSD) versions of utilities make a script harder or less reliable, as
+  several lessons here show for `grep`, `sed` and `cat`, requiring the
+  GNU versions from Homebrew on macOS is an option to weigh, with its
+  cost (one more dependency on a Mac; CI's Linux runners have them
+  already). The maintainer asked for it to be kept on the table on
+  2026-12-09.
+- macOS's `cat` has no `-A`: `cat -A` exits 1 with "illegal option",
+  and in a pipe the command before it then shows 141 (SIGPIPE) in
+  `PIPESTATUS`, not its own status (found in #43's round 3). To see
+  hidden characters, use `od -c` or `cat -v -e -t`.
 - `set -e` doesn't catch a failure inside `for x in $(cmd)`.
 - `set -e` is off inside `$(...)`, so a function that checks something
   carries on past a failed check when called as `x=$(check ...)`. Call it
@@ -1465,6 +1476,16 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   --allow-escape-sequences" and prints no log (gh 2.103.3, 2026-12-09,
   every job of a **Security scan** run; found in #41's round 2). A count
   taken from its output reads nothing: check its exit status.
+- `gh pr checks` exits 1 for two different outcomes: a check that
+  failed, after it has listed the checks, and its own failure before
+  listing any ("no checks reported on the '<branch>' branch", or an API
+  error), with nothing on standard output. Its help names only exit 8,
+  for a check still pending (gh 2.103.3's `pkg/cmd/pr/checks/checks.go`
+  and `internal/ghcmd/cmd.go`, read as source, not run; found in #43's
+  round 2). In its output to a pipe, a cancelled check reads `fail`,
+  and a skipped or neutral one `skipping`, a fourth result besides
+  pass, fail and pending (`aggregate.go`, found in round 3).
+  Tell the two apart by what it printed, not by the exit status alone.
 - `gh pr diff <n>` takes no path filter: `gh pr diff 42 -- docs` exits
   1 with "accepts at most 1 arg(s), received 2" and prints nothing to
   standard output, so piped into `wc -l` it reads as an empty diff (gh
@@ -1712,6 +1733,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   CLAUDE.md under it and moved the checkout's head past that commit. Hold
   a commit until the round ends, as [Dividing the work](#dividing-the-work)
   says.
+- **A fork carries the main session's habits, its brief's limits
+  notwithstanding.** A fork told "Don't commit" wrote "Next: commit, PR"
+  in its own plan, then committed and pushed the branch (2026-12-09, the
+  pull request after #42); it had the whole conversation, in which the
+  main session commits and pushes after each fork. Watch a fork's state
+  file for a step beyond its brief, and stop it there; say in the brief
+  that commits, pushes and pull requests are the main session's.
 - **Time running work from when it started, not from its state file.**
   A reviewer rewrote its state file about 2:35 into a round (#42's round
   3, 2026-12-09), and both watchers, which timed it from the file's

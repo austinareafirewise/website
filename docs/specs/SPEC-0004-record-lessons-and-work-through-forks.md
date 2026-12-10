@@ -59,6 +59,14 @@
     "Lessons" heading. Spec 0008 holds those rules. This spec's status
     goes back to *approved* when that change merges, and to
     *implemented* when the pull request that builds spec 0008 merges.
+  - 2026-12-09, in the pull request of spec 0012 (ADR 0022): R1 points to
+    spec 0012 for which file a lesson goes in; and R5, R6 and R7 point
+    to spec 0012, whose regular review of lessons is a fresh subagent
+    like a reviewer: it keeps a fresh subagent, the checkout isn't
+    changed while it reads, and it is watched as a reviewer is. Spec
+    0012 holds those rules, as spec 0008 does for its builder check. No
+    requirement here is added, removed or altered, so the status stays
+    *implemented*.
 
 ## Problem
 
@@ -110,7 +118,10 @@ working aids, not records.
   "When to stop" already give, which this spec doesn't change, except
   while a fork holds CLAUDE.md or a reviewer reads the checkout, when R5
   says where it waits. The
-  exception for a weakness that isn't fixed stays.
+  exception for a weakness that isn't fixed stays. Which file a lesson
+  goes in, CLAUDE.md or the repository's file it imports, is set by spec
+  0012 (ADR 0022); "CLAUDE.md" in R1 to R3 means whichever of the two
+  that spec places it in.
   - *Check:* the ground rule says the new parts and points to those
     routes, and to R5's part for a fork's hold and a reviewer's round,
     rather than restating
@@ -163,7 +174,8 @@ working aids, not records.
   checkout (a review round or a check of facts), no one changes it: no
   commit, no edit to a tracked file, and none of those git commands;
   files under `.claude/state/`, which git ignores, are outside this. The
-  same holds while spec 0008's builder check reads it (its R1). A
+  same holds while spec 0008's builder check reads it (its R1), and
+  while spec 0012's regular review of lessons reads it (its R6). A
   lesson or TODO.md item found
   meanwhile is noted in `.claude/state/session.md` and committed once
   the round ends, as under a fork's hold.
@@ -175,7 +187,7 @@ working aids, not records.
   large third-party copy in full stays with fresh subagents too, where a
   small, independent context is the point. Spec 0008's builder check,
   before a spec's first review round, stays with a fresh subagent too
-  (its R1).
+  (its R1), as does spec 0012's regular review of lessons (its R6).
   - *Check:* the part says both and points to step 1; step 1 is
     unchanged.
 - **R7. How often to watch, what to show, and when to report.** The
@@ -188,7 +200,8 @@ working aids, not records.
     wrote, how many scratch files it has made, whether the checkout has
     changed, and whether the pull request's head has moved; never what
     its state file says ("Keeping state on local disk"); spec 0008's
-    builder check is watched the same way (its R1);
+    builder check is watched the same way (its R1), and so is spec
+    0012's regular review of lessons (its R6);
   - a command: the last lines of its log;
   - CI: each check's result as it finishes.
 

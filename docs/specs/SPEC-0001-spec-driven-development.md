@@ -124,6 +124,10 @@
     out of step; and F1's check is met by the two documents saying such
     text is left out, since text never reported never counts toward the
     cap or the stop rules (ADR 0004, Consequences).
+  - 2026-12-09, in the pull request of spec 0012 (ADR 0022): R12, R13 and R18
+    point to spec 0012, which may place what they name in the repository's file
+    CLAUDE.md imports. No requirement here is added, removed or altered,
+    so the status stays *implemented*.
 
 ## Problem
 
@@ -455,6 +459,9 @@ check: how a reviewer tells it is met.
   "Keeping the documents right" and the standard's list of things to fix
   elsewhere, and a problem found in them goes to TODO.md, for the next pin
   or for SeniorGate's author, rather than into an edit.
+  Once spec 0012 is built, the CLAUDE.md text this names may be in
+  `docs/this-repository.md`, which CLAUDE.md imports; "CLAUDE.md" here
+  means either file (spec 0012, R4).
   - *Check:* `git hash-object` of each copied file matches
     `SENIORGATE.md`; in the pull request that builds this spec,
     `SENIORGATE.md` matches the table above; no `checks/` or `hooks/` file
@@ -463,7 +470,8 @@ check: how a reviewer tells it is met.
   everything under `.claude/` except `.claude/skills/` (`.claude/*`, then
   `!.claude/skills/`; a rule for `.claude/` itself can't be undone for a
   folder inside it). Its comment, and CLAUDE.md's note on `.claude/` under
-  "Lessons learned", say what the folder holds and what is tracked.
+  "Lessons learned", say what the folder holds and what is tracked; spec
+  0012 may move that note to the repository's file CLAUDE.md imports.
   - *Check:* `git check-ignore` reports a path under `.claude/state/`,
     `.claude/tools/`, `.claude/settings.local.json` and
     `.claude/launch.json` as ignored, and a file under `.claude/skills/` as
@@ -526,6 +534,9 @@ check: how a reviewer tells it is met.
   review, CLAUDE.md wins, except where an accepted ADR adopts SeniorGate's
   rule (ADR 0004: the review cap and leaving out of nits, R11), and that `seniorgate-core`'s optional gate step
   doesn't apply, since its script isn't copied.
+  Once spec 0012 is built, the CLAUDE.md text this names may be in
+  `docs/this-repository.md`, which CLAUDE.md imports; "CLAUDE.md" here
+  means either file (spec 0012, R4).
   - *Check:* CLAUDE.md and the code and spec briefs say so. Seen in the repository as the pull request that builds it leaves it.
 - **R19. Decisions made before this spec.** A TODO.md item lists the
   decisions made before this spec that need ADRs (among them: a static site

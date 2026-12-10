@@ -181,6 +181,10 @@
       own other `.md` files don't load, its subfolders' still do, and a
       `SKILL.md` at the top of a place is named after the place's own
       folder (found in #40's round 2).
+  - 2026-12-09, in the pull request of spec 0012 (ADR 0022): R3 points to
+    spec 0012, which may place what it names in the repository's file
+    CLAUDE.md imports. No requirement here is added, removed or altered,
+    so the status stays *approved*.
 
 
 ## Problem
@@ -373,7 +377,9 @@ used whenever one might apply and that they override default behaviour.
     from outside the repository that `docs/claude-code-setup.md` doesn't
     record says so, and it is recorded (R6);
   - that the auto-memory folder is a working aid, not a record: what
-    should last goes into CLAUDE.md, TODO.md or `.claude/state/`;
+    should last goes into CLAUDE.md, TODO.md or `.claude/state/` (or,
+    once spec 0012 is built, the repository's file CLAUDE.md imports,
+    where that spec places it);
 
   and it links `docs/claude-code-setup.md`. The skills copied into
   `.claude/skills/` stay governed by ADR 0004. CLAUDE.md's three
@@ -383,6 +389,9 @@ used whenever one might apply and that they override default behaviour.
   as published, outside the rules for our own documents and the
   standard's list of things to fix elsewhere, and a problem found in one
   goes to TODO.md for its next pin.
+  Once spec 0012 is built, the CLAUDE.md text this names may be in
+  `docs/this-repository.md`, which CLAUDE.md imports; "CLAUDE.md" here
+  means either file (spec 0012, R4).
   - *Check:* read CLAUDE.md for each point, the link, and each of the
     three exceptions naming `vendor/claude/`.
 

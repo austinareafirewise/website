@@ -78,6 +78,10 @@
     in a brought-in pull request, which starts with the fork's commits,
     anything waiting under CLAUDE.md's "Nothing waits outside the
     repository" goes in as the first commit of ours, after the fork's.
+  - 2026-12-09, in the pull request of spec 0012 (ADR 0022): R1, R4 and
+    F9 point to spec 0012, whose first sort may move the CLAUDE.md text
+    they name to the repository's file CLAUDE.md imports. No requirement
+    here is added, removed or altered, so the status stays *approved*.
 
 ## Problem
 
@@ -142,6 +146,9 @@ names.
   API's `author.login`), or says that a commit has none (F4). Any
   failure of `gh` or `git` exits 3 with its own message, never 0 or 2
   (F11).
+  Once spec 0012 is built, the CLAUDE.md text this names may be in
+  `docs/this-repository.md`, which CLAUDE.md imports; "CLAUDE.md" here
+  means either file (spec 0012, R4).
   - *Check:* read §2's new passage: each step is there, in that order,
     the wait for a spec and the first commit of ours included, and it
     points to ADR 0020 for why; run the script's tests (Python's standard library,
@@ -190,6 +197,9 @@ names.
   since the ruleset would otherwise hold that merge waiting for a check
   that no longer runs (F9). Other open branches then merge `main` in, so
   their own checks and §2.4 match the ruleset.
+  Once spec 0012 is built, the CLAUDE.md text this names may be in
+  `docs/this-repository.md`, which CLAUDE.md imports; "CLAUDE.md" here
+  means either file (spec 0012, R4).
   - *Check:* read both passages. Seen in the repository as the pull
     request that builds it leaves it.
 - **R5. A script compares the ruleset with §2.4.** §2.4 lists the
@@ -319,6 +329,9 @@ names.
   §2.4 and the ruleset apart. R4 changes the ruleset just before such a
   merge, and those branches merge `main` in, which clears R5's
   difference. Under R4 and R5.
+  Once spec 0012 is built, the CLAUDE.md text this names may be in
+  `docs/this-repository.md`, which CLAUDE.md imports; "CLAUDE.md" here
+  means either file (spec 0012, R4).
   - *Check:* §2.4's passage and CLAUDE.md's name this case and the
     order of its steps.
 - **F10.** R5's script is run with a token that isn't a repository
