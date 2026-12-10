@@ -12,7 +12,7 @@ belong to, and its lessons by topic. It imports nothing itself. Which file
 a new lesson or rule goes in, and how one is moved, is in CLAUDE.md's
 "Lessons learned" and its ground rule "Record every lesson learned".
 
-Last reviewed: 2026-12-09, in #44: 3 conflicts, 1 no longer true, 2 in the wrong file, 3 under the wrong heading, 6 said twice, 2 only in memory, 0 about the import, 1 unsettled.
+Last reviewed: 2026-12-10, in #44: 3 conflicts, 2 no longer true, 0 in the wrong file, 2 under the wrong heading, 5 said twice, 0 only in memory, 0 about the import, 0 evidence rows with no lesson, 3 lessons and 11 spec and ADR rules with no row, 0 about the evidence file, 3 unsettled.
 
 ## What this repository is
 

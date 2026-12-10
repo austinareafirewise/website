@@ -6,8 +6,9 @@ stop"). Used after the "Done" round, for the lessons, TODO.md updates and
 other commits pushed after it; for a pull request that needs only a check
 of facts (a correction, CLAUDE.md "Specifying a change"; one that changes
 only TODO.md and its changelog entry; a change to a spec that only corrects
-wording or facts; the spec an urgent fix owes, recording what was built; a
-spec merged as withdrawn; an ADR merged as rejected); and to re-check what
+wording or facts, or adds the details it held back; the spec an urgent fix
+owes, recording what was built; a spec merged as withdrawn; an ADR merged
+as rejected); and to re-check what
 an earlier check found wrong. Copy it to
 .claude/state/<work>/factcheck-brief<-N>.md, fill in every <placeholder>,
 delete these comments, and give it to a fresh subagent (not a fork). Unlike

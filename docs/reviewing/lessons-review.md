@@ -3,7 +3,7 @@
 <!--
 Template for the regular review of lessons and rules (spec 0012, R6;
 CLAUDE.md, where it says when the review runs). Copy it to
-.claude/state/<work>/lessons-review-brief.md, fill in every <placeholder>,
+.claude/state/<work>/lessons-review-brief<-N>.md, fill in every <placeholder>,
 delete these comments, and give the filled-in copy to a fresh subagent (not
 a fork). The review runs once a month, in the first pull request we open
 that month (a Dependabot update doesn't count; the month by the
@@ -24,9 +24,11 @@ what they say about that tool and on rules that depend on its version.
 
 ## Your state file
 
-Write your plan to `.claude/state/agent-<PR>-lessons-review.md` in the
-checkout before you start, and your progress there as you go, each line
-stamped with the time from `date`. If you were started to replace an
+Write your plan to `.claude/state/agent-<PR>-lessons-review<-N>.md` in
+the checkout before you start (`-2`, `-3` for a second or third review
+in the same pull request, so no run writes into an earlier one's
+file), and your progress there as you go, each line stamped with the
+time from `date`. If you were started to replace an
 earlier reader of this review, read that file first and carry on from
 it. It is the only file you may write in the checkout. The only files in
 `.claude/state/` you may read are your own state file and those in the
@@ -153,7 +155,7 @@ no match, 2 is an error).
 
 Read-only. No edits, commits or pushes in the checkout; no comments on
 any pull request; don't trigger workflows. Test in throwaway copies under
-`<scratch folder>/lessons-review-<PR>/`, never in the checkout. Keep
+`<scratch folder>/lessons-review-<PR><-N>/`, never in the checkout. Keep
 personal data and secrets out of your report.
 
 ## Report

@@ -140,9 +140,14 @@ stops. Neither lowers the other.
     records, moves, retitles, merges or removes a lesson or rule with a
     row, or with evidence that names this repository, adds, changes or
     removes the row in the same commit, so each row's key matches a lesson
-    or rule as they stand. It goes in the pull request the lesson came
-    from; with no pull request open, or after approval (a lesson pushed
-    then would need approving again), as [Nothing waits outside the
+    or rule as they stand; a pull request that adds to this file a rule a
+    spec or ADR sets adds that rule's row, naming the spec or ADR, and one
+    that renames, retitles or removes a rule or lesson with a row outside
+    a lesson commit (a spec's build, say) changes the row in the same pull
+    request, as "Change one, check them all" asks. It goes in the pull
+    request the lesson came from; with no pull request open, or after
+    approval (a lesson pushed then would need approving again), as
+    [Nothing waits outside the
     repository](#tracking-work-todomd-and-changelogmd) says; one the final
     check of facts teaches, as [When to stop](#when-to-stop) says. While a
     fork holds one of the three files, or a fresh reviewer reads the
@@ -934,12 +939,9 @@ trace why a rule was set. Each goes where this test places it:
   …") stays here, dated, its reason in words, without spec, ADR, pull
   request or TODO.md numbers; the numbered reference goes in the same
   table, keyed by the rule's section and its bold title or first words,
-  as does the spec or ADR that sets a general rule. A pull request that
-  adds to this file a rule a spec or ADR sets adds that rule's row,
-  naming the spec or ADR; and one that renames, retitles or removes a
-  rule or lesson with a row, whether or not in a lesson commit (a
-  spec's build, say), changes the row in the same pull request, as
-  "Change one, check them all" asks.
+  as does the spec or ADR that sets a general rule. When a row is added,
+  changed or removed is set by the ground rule [Record every lesson
+  learned](#ground-rules), under *How it goes in*.
 - An item that fits both kinds or neither, or that two careful readers
   would place differently, is split as above; where it can't be split,
   it goes here, the file every project would have, and the commit says
@@ -1416,13 +1418,6 @@ trigger.
   `os.stat` or `os.lstat` and the exception's type: `FileNotFoundError`
   or `NotADirectoryError` is "not there", any other `OSError` is
   "couldn't look".
-- **Two writers lose rows unless they take a lock.** A script that reads
-  the progress table, writes a temporary file and renames it over the
-  table kept 30 of 60 rows when two copies ran at once, 30 times
-  (2026-12-09): a rename protects against a crash part-way, not against
-  a second writer, and the copies shared one temporary name. Holding a
-  lock across the read, write and rename (a directory made with `mkdir`,
-  which is atomic) kept 60 of 60.
 
 ### GitHub and GitHub Actions
 
@@ -1440,8 +1435,8 @@ trigger.
   branch.** With `COMMIT_OR_PR_TITLE` and `COMMIT_MESSAGES`, the subject
   is the commit's own subject when the pull request has one commit, and
   the pull request title when it has more; the message is every commit's
-  message. So write the subject and message yourself, check them, and
-  pin the merge to the reviewed commit. What then gets recorded:
+  message. So they are written and checked as the ground rule
+  [Merging](#ground-rules) says. What then gets recorded:
   - `gh pr merge --subject … --body-file …` was recorded byte for byte
     on a pull request whose commits all had one author. With several
     authors, GitHub may add `Co-authored-by:` lines of its own, so
@@ -1693,12 +1688,13 @@ trigger.
   code spans too, so a TODO.md row whose text held `` `str | None` ``
   read as one column more than the table has, and a parser splitting
   rows on ` | ` broke on it the same way. Write `\|` inside a table cell.
-- **A whole-word search finds only the form it names.** `git grep -i -w
-  nit` exits 1 with no output on CLAUDE.md, as if the word were absent,
-  while `git grep -i -w -E 'nits?'` found the four places the review
-  rules used it: `-w` makes the plural a different word (Apple Git
-  2.54.0, 2026-12-09). List each form the search must catch, and try it
-  on a line known to match.
+- **A whole-word search finds only the form it names.** On 2026-12-09
+  `git grep -i -w nit` exited 1 with no output on CLAUDE.md, as if the
+  word were absent, while `git grep -i -w -E 'nits?'` found the four
+  places the review rules then used it: `-w` makes the plural a
+  different word (Apple Git 2.54.0). (Since this lesson was written,
+  `nit` itself matches its own line here.) List each form the search
+  must catch, and try it on a line known to match.
 - **A search for a phrase in Markdown misses it wherever a line wraps.**
   `git grep` and `grep` match one line at a time, so a phrase split over
   two lines isn't found: a search for "of its own" in CLAUDE.md missed
@@ -1719,13 +1715,6 @@ trigger.
   failed too, and the run seemed to show the wrong tests failing. Change
   the one behaviour under test, and keep everything else, messages
   included.
-- **A fork carries the main session's habits, its brief's limits
-  notwithstanding.** A fork told "Don't commit" wrote "Next: commit, PR"
-  in its own plan, then committed and pushed the branch (2026-12-09); it
-  had the whole conversation, in which the main session commits and
-  pushes after each fork. Watch a fork's state file for a step beyond
-  its brief, and stop it there; say in the brief that commits, pushes
-  and pull requests are the main session's.
 
 ### Running and watching work
 
@@ -1810,6 +1799,22 @@ trigger.
   the maintainer had to ask again. A watcher prints a line as soon as
   anything it watches changes, as well as its line each minute when
   nothing has.
+
+- **A fork carries the main session's habits, its brief's limits
+  notwithstanding.** A fork told "Don't commit" wrote "Next: commit, PR"
+  in its own plan, then committed and pushed the branch (2026-12-09); it
+  had the whole conversation, in which the main session commits and
+  pushes after each fork. Watch a fork's state file for a step beyond
+  its brief, and stop it there; say in the brief that commits, pushes
+  and pull requests are the main session's.
+
+- **Two writers lose rows unless they take a lock.** A script that reads
+  the progress table, writes a temporary file and renames it over the
+  table kept 30 of 60 rows when two copies ran at once, 30 times
+  (2026-12-09): a rename protects against a crash part-way, not against
+  a second writer, and the copies shared one temporary name. Holding a
+  lock across the read, write and rename (a directory made with `mkdir`,
+  which is atomic) kept 60 of 60.
 
 ### Claude Code
 
@@ -1935,8 +1940,10 @@ trigger.
   commands folder itself (found by running the same functions). A
   subfolder's name is part of the command's, so a typed `/sub:x` looks
   like a plugin's `<plugin>:<name>`. To search a binary that large (412
-  MB), extract its strings first (`strings -a`, under a second): a grep
-  of the file itself ran past two minutes.
+  MB for 2.1.337), extract its strings first: on 2.1.337 `strings -a`
+  did it in under a second, where a grep of the file itself ran past two
+  minutes. On 2.1.341 `strings -a` fails, as the lesson on it above
+  says, so read the binary as bytes instead.
 - **The desktop app keeps a plugin under a folder named by an id.**
   Its plugins sit in `rpm/plugin_<id>/` under
   `~/Library/Application Support/Claude/local-agent-mode-sessions/`, not
@@ -1971,6 +1978,7 @@ trigger.
   `claude` in a terminal is "command not found". Run there by its full
   path, it asked to sign in and installed a separate Claude Code,
   `~/.local/share/claude/versions/2.1.341` with a link at
-  `~/.local/bin/claude`, newer than the app's 2.1.337 (2026-12-09). So a
-  later `claude` in a terminal runs a different version from the app's,
-  and it is one more thing installed to record.
+  `~/.local/bin/claude`, newer than the app's 2.1.337 (2026-12-09). The
+  two update on their own, so a later `claude` in a terminal can run a
+  different version from the app's (on 2026-12-10 the app had caught up,
+  and both were 2.1.341), and it is one more thing installed to record.
