@@ -478,8 +478,8 @@ read it: the Claude Code version it compares is the one the transcripts
 name. The desktop app has since updated itself (to 18.57950.2) and
 brought its own copy of 2.1.341, under
 `~/Library/Application Support/Claude/claude-code/2.1.341/`, beside
-2.1.337; our sessions have run on that copy since 2026-12-10, as the
-transcripts record.
+2.1.337; our sessions have run on Claude Code 2.1.341 since
+2026-12-10, as the transcripts record.
 
 ## The maintainer's own settings
 
