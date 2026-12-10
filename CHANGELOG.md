@@ -58,7 +58,9 @@ Work from before this file started is in the git history.
   T168, the amendment of spec 0002 review round 1 found this needed,
   which #48 made. Review found the check passing without reading a
   `synced/` folder, or `~/.claude/skills/`, that it couldn't list; both
-  are now "can't look". Adds T172 (a test that passes only inside a
+  are now "can't look". The setup record also says, as spec 0002's R6
+  does, that whether Claude Code syncs a removed copy back hasn't been
+  tried, and what follows if one comes back. Adds T172 (a test that passes only inside a
   checkout); T169 to T171 corrected. Lessons: `pathlib`'s `glob`, too,
   skips a folder it can't list; a test can pass only because of where it
   runs.
