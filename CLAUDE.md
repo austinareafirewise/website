@@ -1414,7 +1414,11 @@ trigger.
   records a folder it couldn't enter as absent. Decide presence with
   `os.stat` or `os.lstat` and the exception's type: `FileNotFoundError`
   or `NotADirectoryError` is "not there", any other `OSError` is
-  "couldn't look".
+  "couldn't look". The same holds for a file in a folder that can be
+  listed but not entered (mode 0444): `is_file()` returns False for it,
+  with no error, so a walk whose `onerror` catches folders it can't list
+  still drops such files when it checks each name with `pathlib`
+  (3.15.2, 2026-12-10).
 - **`os.walk` skips a folder it can't list, and says nothing.** Without
   an `onerror`, Python 3.15.2's `os.walk` left a subfolder at mode 000
   out of what it listed, and for a top folder at mode 000 listed nothing
