@@ -11,7 +11,7 @@ belong to, and its lessons by topic. It imports nothing itself. Which file
 a new lesson or rule goes in, and how one is moved, is in CLAUDE.md's
 "Lessons learned" and its ground rule "Record every lesson learned".
 
-Last reviewed: not yet (spec 0012's first review runs in the pull request that builds it).
+Last reviewed: 2026-12-09, in #44: 3 conflicts, 1 no longer true, 2 in the wrong file, 3 under the wrong heading, 6 said twice, 2 only in memory, 0 about the import, 1 unsettled.
 
 ## What this repository is
 
