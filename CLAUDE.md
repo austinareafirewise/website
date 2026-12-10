@@ -1157,6 +1157,13 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   (uv 0.13.13, 2026-12-08), while a compile into an empty path at the
   first gave a different file. Record each move's cutoff when it is
   made; the file can't be made to tell it later.
+- `uv pip compile` writes the input file's path, as given, into the
+  `# via -r …` line: compiled from another folder as `semgrep.in`, the
+  output differed from the committed `semgrep.txt` in that one line
+  (`# via -r .github/scan/requirements/semgrep.in`; uv 0.13.13,
+  2026-12-09; found in #41's check of facts). A byte-for-byte check that
+  a file is reproducible runs from the repository root, with the path the
+  script uses.
 - `uv pip compile --upgrade-package <name>` exits 0, and changes
   nothing, when `<name>` isn't a package in the resolution (uv 0.13.13,
   tried 2026-12-09 on a copy of `bandit.txt`). A script that asks for a
