@@ -1884,6 +1884,14 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   segname)", where the same command read 2.1.337's (2026-12-10; found
   in #45's round 6). A search fed from it reads nothing: check its exit
   status, and read the binary as bytes (Python) instead.
+- **A setting can stop Claude Code loading CLAUDE.md at start-up.**
+  Claude Code 2.1.337's built-in AGENTS.md plugin has an
+  `instructionFiles` option that loads AGENTS.md beside CLAUDE.md,
+  leaves it out, or drops the project's instructions, and a
+  "managed-only" mode in which "only auto-memory and your
+  organization's files load at start" (its strings, read as text, not
+  run; found in #45's round 7). So "CLAUDE.md always loads" holds only
+  for the default settings: a rule that relies on it says so.
 - **Minified names repeat in Claude Code's program.** In 2.1.337's
   strings, `SE`, `QD`, `MYe`, `Tu`, `UL`, `BS`, `NOe` and others each have
   several unrelated definitions, so a search for `function X(` can land
