@@ -230,6 +230,13 @@
     round found the `git log -S` method unreliable, since it finds nothing for
     a phrase a line break splits, and requiring a pull request left a
     row written before its pull request exists with nothing to name.
+  - From review round 5 (Claude, 2026-12-10; open to review): a
+    lesson's row has a key naming that lesson alone; keys of titles
+    joined by ";" and keys of a heading are for rules only, and a
+    lesson's first-words key matches the start of one lesson only (R1,
+    R8). Why: "a row of its own" and a ";" key covering each title it
+    names could otherwise be read as both counting and not counting
+    for two lessons.
   - From the builder check (Claude, 2026-12-09; open to review): both
     files count as "this file" for every rule that puts CLAUDE.md first,
     and where they disagree CLAUDE.md wins until the review settles it
@@ -482,7 +489,9 @@ in every session though no session needs it to act.
   matched whole against a lesson's bold title or a rule's title, and is
   read as titles joined by ";", or as a section, subsection and title
   split at ",", only when it matches none whole, since titles can hold
-  either mark.
+  either mark. A lesson's row has a key naming that lesson alone: keys
+  of titles joined by ";" and keys of a heading are for rules only, and
+  a lesson's first-words key matches the start of one lesson only.
   - *Check:* CLAUDE.md, as the build leaves it, says this test where it
     says where lessons go (R3); a reader taking ten items at random
     from each file (an item is a bullet, or a paragraph outside a list;
@@ -696,13 +705,14 @@ in every session though no session needs it to act.
   goes inline beside that lesson and the row is removed, in one lesson
   commit touching both files; a row whose key matches nothing anywhere,
   or out of step with its lesson, and a rule a spec or ADR sets with
-  no row, and a lesson with no row of its own whose evidence isn't in
-  CLAUDE.md's text, are fixed by a
-  lesson-kind commit (R3) touching only the evidence file that adds or
-  changes the row, and a lesson or rule in CLAUDE.md whose evidence
-  names this repository in CLAUDE.md's text and has no row by one
-  lesson commit (R3) that moves that evidence into a row, touching
-  CLAUDE.md and the evidence file together; either in the pull request the review runs in, or as a
+  no row, are fixed by a lesson-kind commit (R3) touching only the
+  evidence file that adds or changes the row; every lesson with no row
+  of its own is fixed by a lesson commit (R3) adding its row to the
+  evidence file, touching CLAUDE.md too only when its text names this
+  repository (R1), which then moves to the row; and a rule in CLAUDE.md
+  whose evidence names this repository in CLAUDE.md's text and has no
+  row by one lesson commit (R3) that moves that evidence into a row,
+  touching CLAUDE.md and the evidence file together; either in the pull request the review runs in, or as a
   move is when that can't be; every other
   finding becomes a TODO.md item. The run's date and counts, among them
   the rows with no lesson, the lessons with no row and the rules specs
@@ -785,7 +795,8 @@ in every session though no session needs it to act.
   introduction)", several titles joined by ";", or "<section>,
   <subsection>, <title or first words>" or "<section>, <subsection>,
   step N", a key matched whole first and split at ";" or "," only when
-  it matches no title whole (R1; amendment, 2026-12-10).
+  it matches no title whole, a lesson's key naming that lesson alone
+  (R1; amendment, 2026-12-10).
   A commit that isn't a lesson commit but renames, rewrites the title of
   or removes a rule or lesson with a row (a spec's build, say) changes
   the row in the same pull request, as "Change one, check them all"
@@ -801,7 +812,11 @@ in every session though no session needs it to act.
   (CLAUDE.md's opening and its "Lessons learned" introduction,
   `docs/this-repository.md`'s opening and its pointer under its own
   lessons) names the evidence file, and `docs/this-repository.md`
-  holds no table of evidence of its own. It is read by R6's review, by a
+  holds no table of evidence of its own. The evidence file's opening
+  says every lesson under the `###` subsections of "Lessons learned"
+  has a row of its own, and points to R1 and R8 for the key forms,
+  rather than limiting rows to evidence that names this repository or
+  listing only the old forms. It is read by R6's review, by a
   reviewer or check of facts checking a lesson's evidence (R7), and by
   anyone tracing why a rule was set. It is a document under "Keeping the
   documents right".
@@ -811,8 +826,11 @@ in every session though no session needs it to act.
     key matches a lesson or rule in CLAUDE.md, in one of the forms
     above; every bullet under the `###` subsections of CLAUDE.md's
     "Lessons learned" (its sub-bullets with it) has a row of its own, a
-    heading's row not counting, by a script comparing the bullets
-    with the rows' keys, its output in the build's description;
+    heading's row and a ";" key not counting, and no first-words key
+    matching the start of two lessons, by a script comparing the
+    bullets with the rows' keys, its output in the build's
+    description; the evidence file's opening says what this
+    requirement asks of it;
     CLAUDE.md's rule on
     lesson commits names the file, and so does its rule on a pull
     request that adds a rule a spec or ADR sets; that rule on lesson
@@ -1200,8 +1218,9 @@ use one.
   introduction, where it says what evidence names this repository and
   that every lesson has a row (R1, R8); `docs/reviewing/lessons-review.md`,
   for what the review counts (R6); and the evidence file, for a row for
-  every lesson under the `###` subsections of "Lessons learned" (R1,
-  R8).
+  every lesson under the `###` subsections of "Lessons learned", and
+  for its opening, which says so and points to R1 and R8 for the key
+  forms (R1, R8).
 - TODO.md (T158 closed by the build; T162 reworded to what is left of
   it, shortening lessons) and CHANGELOG.md, as every build
   does.
