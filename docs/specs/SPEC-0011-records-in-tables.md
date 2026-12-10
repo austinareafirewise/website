@@ -23,6 +23,21 @@
   - No ADR of its own: the form of a record is easy to change, so this
     spec adds to ADR 0015 and ADR 0019 rather than recording a new
     decision (Claude, 2026-12-09; open to review).
+  - A check of facts counts its claims: claims checked, true, false and
+    unsettled, with what was fixed or taken out, as T147 asks, and the
+    fact-check brief asks the checker to count every claim it checks,
+    which also shows that it looked (the maintainer, 2026-12-09, asked
+    after the builder check; #40 and #41 had recorded what was read,
+    with no count of true claims).
+  - From the builder check (Claude, 2026-12-09; open to review): the
+    progress script takes each cell as a separate argument and escapes
+    a `|` itself; stamps the Clock cell from the system clock, so the
+    caller gives four cells; reads and writes one file at a fixed path
+    with a fixed layout; is told the previous file's name when a table
+    starts; and has a third operation, retitle, for the pull request's
+    number (R5, R6, F10). That it is written in Python, with `unittest`
+    tests, as `scripts/*.py` are, was answered already by the
+    repository.
 
 ## Problem
 
@@ -85,13 +100,18 @@ check: how a reviewer tells it is met, and when it can be seen.
   where it sets the check of facts, say each check of facts is recorded
   in the review log, below the rounds (or alone, for a pull request that
   gets only checks of facts), in one table, a row for each check, with
-  the columns `Check of facts`, `Claims checked`, `False`, `Unsettled`
-  and `Fixed or taken out`: the check's number; what it read (the
-  commits, and the changelog entry and TODO.md rows against the branch);
-  how many claims it found false and how many it couldn't settle; and
-  what was done with each. The template's comment gives this header row
-  too.
-  - *Check:* as R1's, for the five column names. Seen as R1's is.
+  the columns `Check of facts`, `Claims checked`, `True`, `False`,
+  `Unsettled` and `Fixed or taken out`: the check's number; how many
+  claims it checked; how many it found true, how many false and how many
+  it couldn't settle (the three adding up to the claims checked); and
+  what was done with each false or unsettled one. What it read (the
+  commits, and the changelog entry and TODO.md rows against the branch)
+  goes in a line below the table. The template's comment gives this
+  header row too, and the fact-check brief (`docs/reviewing/fact-check.md`)
+  asks the checker to count every claim it checks and report the
+  counts, as well as each false and unsettled claim.
+  - *Check:* as R1's, for the six column names; the fact-check brief
+    asks for the counts, read. Seen as R1's is.
 - **R3. The builder check's record.** CLAUDE.md's "Writing one", where it
   says the builder check goes in the review log above round 1, says it is
   a table above the rounds, a row for each builder check (one for each
@@ -125,7 +145,8 @@ check: how a reviewer tells it is met, and when it can be seen.
   "Dividing the work", where it says the main session reports to the
   maintainer, says each report is a row added to the table in
   `.claude/state/progress.md`, newest first, just under its header row,
-  with the columns `Clock` (from `date`), `Work`, `Time so far` (a clock
+  with the columns `Clock` (stamped by R6's script from the system
+  clock), `Work`, `Time so far` (a clock
   reading, 1:13), `State` (the work's real state, as that part lists it
   for each kind of work) and `Estimate`; that the file is shown to the
   maintainer in the app's file pane, opened without a line number; and
@@ -144,16 +165,32 @@ check: how a reviewer tells it is met, and when it can be seen.
     after the merge.
 - **R6. A tracked, tested script writes the table.** A script in
   `scripts/`, with tests in `scripts/tests/` run as the repository's
-  other script tests are, does the two steps R5 needs: start a piece of
-  work's table (keep the previous file under its name, then write the
-  title and the header), and add a row below the header. It refuses,
+  other script tests are (Python, with `unittest`, as `scripts/*.py`
+  are), does the three steps R5 needs: start a piece of work's table
+  (`start --previous <name> <title>`: keep the previous file as
+  `progress-<name>.md`, then write the title and the header), add a row
+  below the header, and retitle the table (rewriting line 1 only, F10).
+  The file is `.claude/state/progress.md` under the checkout's top level,
+  found with `git rev-parse --show-toplevel`; there is no other path, and
+  its tests run it in a throwaway repository. Its layout: line 1
+  `# Progress: <title>`, line 2 blank, line 3 the header row
+  `| Clock | Work | Time so far | State | Estimate |`, line 4
+  `| --- | --- | --- | --- | --- |`, rows from line 5, newest first.
+  Adding a row compares lines 3 and 4 byte for byte, and line 1 only by
+  its prefix `# Progress: `. The script takes each cell as a separate
+  argument, the caller giving `Work`, `Time so far`, `State` and
+  `Estimate`, and stamps `Clock` itself from the system clock (`HH:MM`;
+  CLAUDE.md's lesson "Take times from the clock, never from memory").
+  It refuses,
   with a message naming what is wrong and a non-zero exit, and changes
-  no file, when: the table file is missing or its header isn't where a
-  row must go (adding a row); the name the previous file would be kept
-  under is already taken (starting); or a row doesn't have the table's
-  five cells. A `|` inside a cell is written `\|`, as GitHub's tables
+  no file, when: the table file is missing or its lines 1, 3 or 4
+  aren't as above (adding a row, retitling); a `progress.md` is there
+  and no `--previous` name is given, or the name the previous file would
+  be kept under is already taken (starting); or a row isn't given
+  exactly four cells. A `|` inside a cell is written `\|`, as GitHub's tables
   need (CLAUDE.md's lesson "A pipe inside backticks still splits a
-  Markdown table's cell"); the script escapes it. It writes the new
+  Markdown table's cell"); the script escapes every `|` in a cell that
+  isn't already escaped. It writes the new
   text in full to a temporary file beside the table and then moves it
   into place, so a failure leaves the old file whole. It masks nothing,
   and writes only under `.claude/state/`. CLAUDE.md names it where R5's
@@ -164,8 +201,9 @@ check: how a reviewer tells it is met, and when it can be seen.
   - *Check:* the tests pass, exit 0, and include each refusal above (each
     seen to fail for its reason, with the file unchanged), a start that
     keeps the previous file, a start with no previous file, a row added
-    to a table that has rows and to one that has none, and a cell with a
-    `|`. Seen in the repository as the pull request that builds this spec
+    to a table that has rows and to one that has none, its Clock cell
+    the time of the run, a retitle that changes line 1 only, a cell with
+    a `|`, and a cell with a `\|` left as it was. Seen in the repository as the pull request that builds this spec
     leaves it.
 - **R7. Why, and what came before.** Each rule R1 to R5 changes says
   what was done before and why it changed ("Keeping the documents
@@ -208,9 +246,9 @@ check: how a reviewer tells it is met, and when it can be seen.
 - **F4.** A search of other specs and ADRs finds nothing: its row says
   so, with the line it was shown to match. Under R4.
   - *Check:* R4's check covers it.
-- **F5.** The progress file is missing, or its header isn't on the lines
-  where a row goes (it was edited by hand, or started by something
-  else): adding a row refuses and changes nothing. Under R6.
+- **F5.** The progress file is missing, or its lines 1, 3 or 4 aren't as
+  R6 sets (it was edited by hand, or started by something else): adding
+  a row or retitling refuses and changes nothing. Under R6.
   - *Check:* R6's check covers it.
 - **F6.** Starting a table when the name for the previous file is already
   taken (a pull request's table started twice): the script refuses and
@@ -219,7 +257,8 @@ check: how a reviewer tells it is met, and when it can be seen.
 - **F7.** Starting the first table, with no previous file: it writes the
   new file and keeps nothing. Under R6.
   - *Check:* R6's check covers it.
-- **F8.** A row with fewer or more than five cells: refused. Under R6.
+- **F8.** A row given fewer or more than four cells (the script stamps
+  the fifth, the Clock): refused. Under R6.
   - *Check:* R6's check covers it.
 - **F9.** The script fails partway (the disk is full, the session is
   stopped): the table file is the old one, whole, because the new text
@@ -228,8 +267,14 @@ check: how a reviewer tells it is met, and when it can be seen.
     file can't be written), with the old file unchanged.
 - **F10.** A piece of work has no pull request yet when its table starts:
   its title names the branch and items, and the pull request number is
-  added to the title when the pull request is opened. Under R5.
-  - *Check:* R5's check covers it: "Dividing the work" says so.
+  added to the title with the script's retitle when the pull request is
+  opened. Under R5 and R6.
+  - *Check:* R5's check covers it: "Dividing the work" says so; R6's
+    test of a retitle.
+- **F11.** A table is started while a `progress.md` is there and no name
+  is given for keeping it: the script refuses and changes nothing, so
+  no earlier table is lost. Under R6.
+  - *Check:* R6's check covers it.
 
 ## Threat model
 
@@ -296,7 +341,12 @@ By the pull request that builds this spec:
   R3) and the "Other specs and ADRs" comment (R4).
 - `docs/reviewing/spec-review.md` and `docs/reviewing/adr-review.md`: the
   placeholder for the search's list (R4).
-- `scripts/`: the new progress script; `scripts/tests/`: its tests (R6).
+- `scripts/`: the new progress script; `scripts/tests/`: its tests (R6);
+  `.github/scan/semgrep-allowed.txt`: an entry for each of its tests
+  that runs the script through `subprocess`, as the other script tests'
+  entries are kept (R6).
+- `docs/reviewing/fact-check.md`: it asks the checker to count every
+  claim it checks and report the counts (R2).
 - `docs/08-making-changes.md`, where it says a description ends with the
   log of its review rounds, and `docs/reviewing/README.md`, where it says
   how a builder check is recorded, if R8's search finds that they
@@ -312,9 +362,10 @@ By the pull request that builds this spec:
   pull request that builds this spec, and its evidence list names, for
   each, the file and lines that meet it.
 - R6: the script's tests, run with the repository's other script tests,
-  each refusal seen to fail for its reason with the file unchanged (F5,
-  F6, F8, F9), and the successful cases (F7, a row added to an empty
-  table and to one with rows, F2's `|`).
+  in a throwaway repository, each refusal seen to fail for its reason
+  with the file unchanged (F5, F6, F8, F9, F11), and the successful
+  cases (F7, a row added to an empty table and to one with rows, a
+  retitle, F2's `|`).
 - R8: each search run with lines joined, and shown to find a known
   passage that wraps.
 - That the forms are followed is seen only after the build merges: in
