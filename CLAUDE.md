@@ -1642,6 +1642,12 @@ trigger.
   introduction) |`, and counted 195 rows of 196 without saying so
   (Python, 2026-12-10). Match the whole header cell, and check the
   number of rows kept against a count taken another way.
+- **A test can pass only because of where it runs.** A test that
+  called a script's `main()` with its work mocked out passed in the
+  checkout and failed in a copy made with `git archive`: `main()` checks
+  for a git checkout before the mocked step, and found the real one
+  around it (Python 3.15.2, 2026-12-10). Run a test from outside the
+  checkout at least once, and have it set up what it relies on.
 - **Test harnesses lie too.** An empty commit message, an absolute path
   that a path-based rule doesn't match, or the wrong tool invocation each
   made a test report the opposite of the truth. When a result surprises

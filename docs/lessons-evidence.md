@@ -176,6 +176,7 @@ are owed only for CLAUDE.md's general lessons and rules: the lessons in
 | Read a tool's licence before running it on your code | 2026-12-08 | This repository has no licence (`docs/this-repository.md`, Writing and reviewing) |
 | Comments and docs drift from the code | This repository | Each of the four quoted claims was made, wrongly, in this repository's comments or documents |
 | A filter that skips lines by a text prefix can skip a row too | #44, lessons review 3 (2026-12-10) | Found by the third lessons review's own key-matching script, which counted 195 rows of 196 until compared with line numbers |
+| A test can pass only because of where it runs | #47 (2026-12-10) | Found by review round 4 of #47, and reproduced in a `git archive` copy before it was recorded |
 | Test harnesses lie too | #4 (2026-10-31) | Recorded in #4 with CLAUDE.md's first text (0944c6a), from the tests of this repository's checks written by then |
 | A negative sample must look like the real thing | Merging #39 (2026-12-09) | The control was the merge check's (`.claude/tools/merge-check.sh`, the maintainer's local tool) negative control |
 | Test a check by both its exit code and its output — never one alone | #5 (2026-10-31) | Added to CLAUDE.md in #5 (b09ecbd), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
