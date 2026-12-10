@@ -170,9 +170,9 @@ stops. Neither lowers the other.
 - **Review the lessons and rules regularly.** A fresh subagent, from the
   brief `docs/reviewing/lessons-review.md`, reads both files, the
   evidence file, the process rules in the specs and ADRs, the briefs in
-  `docs/reviewing/` and the local memory folder, and reports what spec
-  0012's R6 and that brief list (conflicts, items no longer true or
-  misplaced, rows and lessons out of step, among others). It runs in the first pull request we
+  `docs/reviewing/` and the local memory folder, and reports what that
+  brief lists (conflicts, items no longer true or misplaced, rows and
+  lessons out of step, among others). It runs in the first pull request we
   open each month, the month by the maintainer's own time zone (a
   Dependabot update doesn't count); a month with no pull request of ours
   isn't made up twice: the review runs once, in the first one opened
@@ -938,15 +938,15 @@ trace why a rule was set. Each goes where this test places it:
   rule. Evidence that names this repository (a pull request, a review
   round, a path other than the conventional ones, a TODO.md, spec or ADR
   number) goes in the table "Where each lesson was found" in
-  `docs/lessons-evidence.md`, keyed as spec 0012's R1 and R8 set (a
+  `docs/lessons-evidence.md`, keyed as that file's opening says (a
   lesson by its bold title, or its first words where it has none). Rows are owed only for this file's
   general lessons and rules; the lessons in `docs/this-repository.md`
   keep their evidence inline. A
   general rule's note of a practice it retired ("Until <date> …, because
   …") stays here, dated, its reason in words, without spec, ADR, pull
   request or TODO.md numbers; the numbered reference goes in the same
-  table, keyed by the rule's section and title, or a heading, as R1 and
-  R8 set, as does the spec or ADR that sets a general rule. When a row is added,
+  table, keyed by the rule's section and title, or a heading, as that
+  file's opening says, as does the spec or ADR that sets a general rule. When a row is added,
   changed or removed is set by the ground rule [Record every lesson
   learned](#ground-rules), under *How it goes in*.
 - An item that fits both kinds or neither, or that two careful readers
