@@ -377,7 +377,7 @@ file, the SHA-256 of that file.
 <!-- check: used-skills -->
 | Skill | Loads from | Updated | Folder hash |
 | --- | --- | --- | --- |
-| anthropic-skills:built-in-browser | desktop app | 2026-12-10 | 96bbcefe50c4cd01e9a5f68b06b654bc310411ca7a729273cc725abbeeeed9b5 |
+| anthropic-skills:built-in-browser | desktop app | 2026-12-10 | 27ab65f7bab87a9f4c4d2ec2ef2eb6db8d492b19370d69f7bf847505e8ad6fb1 |
 | anthropic-skills:pdf | desktop app | 2026-12-01 | 09f741b34c59a9659bcf81282d89ea7d7ce28f75e88205e65d81c71766813e9f |
 | claude-md-management:revise-claude-md | desktop app | 2026-09-24 | d59ffd7ef2b793bdfda0efbeed6bb948cb9a455d1fe6cccb54fe4585788c68e9 |
 | superpowers:brainstorming | desktop app | 2026-11-12 | b161f60e88c62fa46287408859e2279ea2de6aeed579ff70c28ff23f81a3f9df |
