@@ -666,11 +666,13 @@ in every session though no session needs it to act.
     `docs/this-repository.md`, read line by line, finds every place that
     says where lesson evidence is naming `docs/lessons-evidence.md`,
     the four above included; and in a session the maintainer starts
-    in the checkout on the build's branch, after its push, with Claude
-    Code's default settings, one `/memory` listing shows CLAUDE.md and
-    `docs/this-repository.md` loaded and the evidence file not, the
-    build's description recording this and the session's Claude Code
-    version. Seen in the repository, and in a session on the branch.
+    in the checkout on the build's branch, after its push, with no
+    setting that changes which instruction files load (the AGENTS.md
+    plugin's `instructionFiles` option or its `managed-only` mode, or
+    `claudeMdExcludes`), as the settings files show, one `/memory`
+    listing shows CLAUDE.md and `docs/this-repository.md` loaded and
+    the evidence file not, the build's description recording this, that
+    no such setting was set, and the session's Claude Code version. Seen in the repository, and in a session on the branch.
 
 ## Failure cases
 
@@ -893,12 +895,17 @@ use one.
   that plugin's `instructionFiles` option, "loaded beside CLAUDE.md,
   left out, or with the project instructions dropped"; and in its
   `managed-only` mode "only auto-memory and your organization's files
-  load at start". A file under `docs/` with another name,
-  named in text or backticks only, is none of these. G2 and R8 rely on
-  this with Claude Code's default settings, under which CLAUDE.md and
-  its imports load; R8's session check is run with them. Evidence: the
-  binary's strings, read 2026-12-09, and the plugin's option and modes
-  read 2026-12-10; that a session lists the two files and not the
+  load at start". The `claudeMdExcludes` setting takes "Glob patterns
+  or absolute paths of CLAUDE.md files to exclude from loading … Only
+  applies to User, Project, and Local memory types". A file under
+  `docs/` with another name, named in text or backticks only, is none
+  of these. G2 and R8 rely on this with no setting that changes which
+  instruction files load (the plugin's option or its `managed-only`
+  mode, or `claudeMdExcludes`), under which CLAUDE.md and its imports
+  load; R8's session check is run so, as the settings files show, the
+  build's description recording that. Evidence: the binary's strings,
+  read 2026-12-09, and the plugin's option and modes and
+  `claudeMdExcludes` read 2026-12-10; that a session lists the two files and not the
   evidence file is seen only after the build (R8's check).
 - **Claude Code advises a total for instruction files, version
   2.1.337.** At start-up it warns when the instruction files it loads
@@ -1006,8 +1013,10 @@ use one.
   F2's search; a script comparing each row's key with the lessons' bold
   titles and the rules' sections in CLAUDE.md, and the rows with
   the old table's; the search for every place that says where lesson
-  evidence is; the maintainer's session after the push, with default
-  settings, for one `/memory` listing showing CLAUDE.md and
+  evidence is; the maintainer's session after the push, with no
+  setting that changes which instruction files load (as R8's check
+  names them, the build's description recording that), for one
+  `/memory` listing showing CLAUDE.md and
   `docs/this-repository.md` loaded and the evidence file not, and its
   Claude Code version; the review's new checks, run by a
   fresh subagent from the amended brief, their counts in the "last
