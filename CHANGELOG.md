@@ -43,9 +43,15 @@ Work from before this file started is in the git history.
   project, and imports `docs/this-repository.md`, which holds what is
   particular to this repository: how the website is run and its status
   table, the maintainers, the branch and merge settings, the scanning
-  rule, the third-party copies, this repository's own lessons, and a
-  table of where each general lesson was found. Each new lesson is
-  placed in one file or the other when it is recorded. A new brief,
+  rule, the third-party copies, and this repository's own lessons, each
+  with its evidence beside it. Where each general lesson and rule was
+  found is in a table in `docs/lessons-evidence.md`, which nothing
+  imports, so no session loads it until a task needs it (spec 0012's
+  amendment, #45): 86 rows, the 78 of the first sort and rows for four
+  lessons and four rules set by spec 0001 and ADR 0001; each lesson
+  commit keeps it in step, and the review compares its rows with the
+  lessons both ways. Each new lesson is placed in one file or the other
+  when it is recorded. A new brief,
   `docs/reviewing/lessons-review.md`, reviews both files and local
   memory once a month and whenever a tool's pin moves; the first review
   ran here, and its findings were fixed or added to TODO.md. The first
@@ -59,7 +65,8 @@ Work from before this file started is in the git history.
   Code's recommended total for instruction files), and brings T55, T82,
   T147, T155 and T159 up to date. Lessons: `git ls-files` exits 0 for a
   path git doesn't track; Claude Code warns when its instruction files,
-  imports included, pass a recommended total; and the desktop app's copy
+  imports included, pass limits that follow the session's context
+  window; and the desktop app's copy
   of Claude Code isn't on the shell's path, and running it there installs
   another. The desktop app's `built-in-browser` skill
   changed in place, recorded in `docs/claude-code-setup.md`.
