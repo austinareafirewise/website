@@ -202,7 +202,7 @@ What the script reads, and what it can't see:
 | SeniorGate's four skills (`seniorgate-core`, `-backend`, `-devops`, `-data-engineer`) | The working procedure for every change and review (ADR 0004) | <https://github.com/moelsaka01/seniorgate>, by Mohamed Elsaka | `acdba32`, skills version 0.4.0 | MIT | Loaded copies in `.claude/skills/`, recorded in [SENIORGATE.md](../.claude/skills/SENIORGATE.md) |
 | `anthropic-skills:pdf` | Reading and making PDFs | Anthropic's `anthropic-skills` plugin in the desktop app; published at <https://github.com/anthropics/skills> (`skills/pdf/`) | Plugin 1.0.0, skill updated 2026-12-01 | Apache 2.0 | [`vendor/claude/anthropic-skills/pdf/`](../vendor/claude/anthropic-skills/pdf/), pinned in [ANTHROPIC-SKILLS.md](../vendor/claude/ANTHROPIC-SKILLS.md) |
 | `claude-api` | Facts about Claude's API and models | Bundled with Claude Code; published at <https://github.com/anthropics/skills> (`skills/claude-api/`) | Claude Code 2.1.335 | Apache 2.0 | Not yet: its copy comes in a pull request of its own (TODO.md, T95) |
-| `anthropic-skills:built-in-browser` | How to use the desktop app's built-in browser pane | Anthropic's `anthropic-skills` plugin in the desktop app | Plugin 1.0.0, skill updated 2026-12-02 | Proprietary | None: its licence doesn't allow a copy, and it isn't published |
+| `anthropic-skills:built-in-browser` | How to use the desktop app's built-in browser pane | Anthropic's `anthropic-skills` plugin in the desktop app | Plugin 1.0.0, skill updated 2026-12-10 | Proprietary | None: its licence doesn't allow a copy, and it isn't published |
 | `superpowers:brainstorming` | Typed once by the maintainer, on 2026-12-09, as a sample of how a typed skill is recorded (spec 0002, T98); not otherwise used | The `superpowers` plugin, by Jesse Vincent, in the desktop app; published at <https://github.com/obra/superpowers> (`skills/brainstorming/`) | Plugin 7.0.2, updated 2026-11-12 | MIT | Not yet: its copy comes in a pull request of its own (TODO.md, T143) |
 | `claude-md-management:revise-claude-md` | Typed once by the maintainer, on 2026-12-09, as a sample of how a typed plugin command is recorded (spec 0002, T98); not otherwise used. A command (`commands/revise-claude-md.md`), not a skill, though a session lists it with them | Anthropic's `claude-md-management` plugin in the desktop app; published at <https://github.com/anthropics/claude-plugins-official> | Plugin 1.0.0, updated 2026-09-24 | Apache 2.0 | Not yet: its copy comes in a pull request of its own (TODO.md, T144) |
 
@@ -377,7 +377,7 @@ file, the SHA-256 of that file.
 <!-- check: used-skills -->
 | Skill | Loads from | Updated | Folder hash |
 | --- | --- | --- | --- |
-| anthropic-skills:built-in-browser | desktop app | 2026-12-02 | 27ab65f7bab87a9f4c4d2ec2ef2eb6db8d492b19370d69f7bf847505e8ad6fb1 |
+| anthropic-skills:built-in-browser | desktop app | 2026-12-10 | 96bbcefe50c4cd01e9a5f68b06b654bc310411ca7a729273cc725abbeeeed9b5 |
 | anthropic-skills:pdf | desktop app | 2026-12-01 | 09f741b34c59a9659bcf81282d89ea7d7ce28f75e88205e65d81c71766813e9f |
 | claude-md-management:revise-claude-md | desktop app | 2026-09-24 | d59ffd7ef2b793bdfda0efbeed6bb948cb9a455d1fe6cccb54fe4585788c68e9 |
 | superpowers:brainstorming | desktop app | 2026-11-12 | b161f60e88c62fa46287408859e2279ea2de6aeed579ff70c28ff23f81a3f9df |
