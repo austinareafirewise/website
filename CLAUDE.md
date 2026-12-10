@@ -1892,6 +1892,16 @@ topic files there, un-ignore their folder as `.claude/skills/` is, and keep
   organization's files load at start" (its strings, read as text, not
   run; found in #45's round 7). So "CLAUDE.md always loads" holds only
   for the default settings: a rule that relies on it says so.
+- **No settings file shows everything that stops CLAUDE.md loading.**
+  Besides the settings the lesson above names, Claude Code 2.1.337
+  drops CLAUDE.md when `CLAUDE_CODE_DISABLE_CLAUDE_MDS` is set (in the
+  environment, or a settings file's `env`), still reads a legacy
+  `projectInstructions` setting as `instructionFiles`, skips it under
+  `--bare`, and takes `claudeMdExcludes` from policy settings that can
+  come from its server or a managed preferences file (its strings,
+  read as text, not run; found in #45's round 10). To show CLAUDE.md
+  loaded, look at what the session lists (`/memory`), not at the
+  settings.
 - **Minified names repeat in Claude Code's program.** In 2.1.337's
   strings, `SE`, `QD`, `MYe`, `Tu`, `UL`, `BS`, `NOe` and others each have
   several unrelated definitions, so a search for `function X(` can land
