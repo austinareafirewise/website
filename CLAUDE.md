@@ -1415,6 +1415,12 @@ trigger.
   `os.stat` or `os.lstat` and the exception's type: `FileNotFoundError`
   or `NotADirectoryError` is "not there", any other `OSError` is
   "couldn't look".
+- **`os.walk` skips a folder it can't list, and says nothing.** Without
+  an `onerror`, Python 3.15.2's `os.walk` left a subfolder at mode 000
+  out of what it listed, and for a top folder at mode 000 listed nothing
+  at all, with no error either way (2026-12-10); a hash of a folder's
+  files then came out as the hash of an empty folder. Pass an `onerror`
+  that raises, and test an unreadable folder at the top and below it.
 
 ### GitHub and GitHub Actions
 
@@ -1992,6 +1998,20 @@ trigger.
   passed. Read the layout that is on disk before a check relies on
   one, and expect these folders to appear the first time such a Claude
   Code runs.
+- **Claude Code's synced manifests give each entry a date.** In the
+  account folders a Claude Code installed apart from the desktop app
+  syncs into (2.1.341, 2026-12-10), the skills folder's `manifest.json`
+  gives each skill an `updatedAt` (with `skillId`, `name`, `source`,
+  and `isOwn` for the account's own), and the plugins folder's gives
+  each plugin an `updatedAt` and a `version`. The dates matched those
+  the desktop app's manifests give the same skills. Read the manifest
+  before saying a synced copy has no date.
+- **A skill the account uploaded is synced twice.** The same Claude Code
+  synced each of the three skills the account had uploaded both as a
+  plugin of its own (`<name>:<name>`) and as a skill in the skills
+  folder, marked `isOwn` with `source` `plugin`, with identical files
+  (2026-12-10). A check that names synced skills by one rule sees one
+  skill under two names.
 - **Claude Code warns when its instruction files are too long, and
   counts imports.** At start-up, Claude Code 2.1.337 measures CLAUDE.md
   and every file it loads with it, imports included, in characters (the

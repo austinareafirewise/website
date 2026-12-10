@@ -139,6 +139,7 @@ are owed only for CLAUDE.md's general lessons and rules: the lessons in
 | `unittest` runs `addCleanup` functions after `tearDown` | #40, review round 3's fixes | Found in #40's round 3 fixes |
 | Build a file's new text before opening it for writing | #36 (2026-12-09) | The emptied CLAUDE.md was committed in #36, caught before the push and undone |
 | `pathlib` reads "can't look" as "not there" in newer Pythons | #40, review round 3 | Found in #40's round 3 |
+| `os.walk` skips a folder it can't list, and says nothing | #48 (2026-12-10) | Found by the builder check of spec 0002's amendment in #48, and reproduced before it was recorded |
 | Pin actions by commit SHA | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | Never put `${{ }}` inside | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | `persist-credentials: false` on checkout unless | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
@@ -219,5 +220,7 @@ are owed only for CLAUDE.md's general lessons and rules: the lessons in
 | Claude Code names a command by its path below the commands folder | #39's builder check; #40, review round 2 | The naming found in #39's builder check; the per-folder rule in #40's round 2 |
 | The desktop app keeps a plugin under a folder named by an id | #36 (2026-12-09) | Added to CLAUDE.md in #36 (8713ce6), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | Claude Code syncs the account's plugins and skills into folders of its own when it runs, one level deeper than a folder of plugins or skills | #46 (2026-12-10) | Added to CLAUDE.md in #46 (e948dab), as `git log -S` on a phrase of its first line shows, first-parent on `main`; found when a Claude Code started in a terminal for #44's `/memory` check made the folders |
+| Claude Code's synced manifests give each entry a date | #48 (2026-12-10) | Found by the builder check of spec 0002's amendment in #48, against the draft's claim that a synced copy has no date; reproduced before it was recorded |
+| A skill the account uploaded is synced twice | #48 (2026-12-10) | Found by the builder check of spec 0002's amendment in #48; reproduced (three skills marked `isOwn`) before it was recorded |
 | Claude Code warns when its instruction files are too long, and counts imports | #44, R2's session check (2026-12-09) | The maintainer's session showed CLAUDE.md (116.6k) and `docs/this-repository.md` (33.8k) over the 150.0k limit; on `main` (abd1d99) CLAUDE.md was 124,959 characters (125,110 bytes); TODO.md, T162 |
 | The desktop app's Claude Code isn't on the shell's path, and running it installs another | #44, R2's session check (2026-12-09) | The maintainer ran the app's copy in a Terminal tab to check R2; `~/.local/bin/claude` was absent before and linked to 2.1.341 at 23:09 |
