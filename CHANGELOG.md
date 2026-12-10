@@ -54,7 +54,9 @@ Work from before this file started is in the git history.
   now fails on that. `docs/claude-code-setup.md` records the twelve
   synced plugins (Where: synced), the 18 synced skills, and the
   `ccd_session_mgmt` MCP server a session here used. Closes T165; adds
-  T167 (weighing the accessibility-review skill).
+  T167 (weighing the accessibility-review skill), and adds and closes
+  T168, the amendment of spec 0002 review round 1 found this needed,
+  which #48 made.
 - **Amend spec 0012: a row for every lesson, rows for headings, and R4
   in characters** ([#46](https://github.com/austinareafirewise/website/pull/46)).
   A pull request of specs and ADRs, from round 3 of spec 0012's build
