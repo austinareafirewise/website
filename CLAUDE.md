@@ -2359,7 +2359,10 @@ trigger.
   its shell printed `child setpgid (...): Operation not permitted`, a
   harmless notice that it couldn't give the command a process group of
   its own (the command still ran). Close each tab when its run ends, so
-  the next one can run where it can be watched.
+  the next one can run where it can be watched. The notice doesn't show
+  that a command ran in the background: Claude Code's own Bash tool
+  printed it for a foreground command, and so did a subagent's, with
+  no Terminal tab involved (Claude Code 2.1.345, 2026-12-11).
 - **A watcher never ends by itself: stop it when the work it watches
   ends.** "Close the tab when its run ends" never fires for a watcher (a
   loop, a `tail -F`, a background monitor), which runs until it is
