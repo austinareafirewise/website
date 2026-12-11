@@ -1276,9 +1276,11 @@ trigger.
 - **After a squash merge, `git branch -d` depends on a ref it doesn't
   own** (Apple Git 2.54.0, 2026-12-10, in throwaway repositories). A
   squash-merged branch is never part of `main`, so `-d` deletes it only
-  while its remote-tracking ref still points at its head: then it exits
-  0, warning "merged to 'refs/remotes/origin/<branch>', but not yet
-  merged to HEAD". Once that ref is gone (`git fetch --prune`, or `git
+  while its upstream, the remote-tracking ref it is set to follow, still
+  points at its head: then it exits 0, warning "merged to
+  'refs/remotes/origin/<branch>', but not yet merged to HEAD". A ref of
+  the same name that isn't its upstream (a branch pushed without `-u`)
+  doesn't count: `-d` exits 1. Once that ref is gone (`git fetch --prune`, or `git
   push --delete`, which removes it as it deletes the remote branch),
   `-d` exits 1, "not fully merged", and only `-D` removes the branch.
   Check the branch's head against the commit that was merged, then use
@@ -1408,6 +1410,12 @@ trigger.
   (BSD grep 2.6.0, 2026-12-09), where the shell's grep and `perl`
   matched. Check a search's exit status as well as its output: 1 is "no
   match", 2 is an error.
+- **The shell's grep refuses some patterns a script's grep reads.** In
+  Claude Code's shell, `grep -n '^\+- \*\*\|zz' <file>` stopped with
+  ugrep's "error at position 5 ... invalid syntax" and exit 2, while the
+  same command run by `bash -c` matched the line and exited 0 (ugrep
+  7.8.4 and BSD grep 2.6.0, 2026-12-10). Try a basic-regex alternation
+  as the script will run it, or write it with `-E`.
 - **A bounded repeat on a very long line is slow in `/usr/bin/grep`.**
   `grep -o '.\{0,200\}word.\{0,200\}'` on one 6 MB line took 18
   seconds, and `perl` with the same pattern 0.01 (BSD grep 2.6.0,
