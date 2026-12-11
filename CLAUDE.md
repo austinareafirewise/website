@@ -1532,6 +1532,11 @@ trigger.
   ("scanned ~N bytes", "no leaks found" or "leaks found: N") to standard
   error (8.30.1, 2026-12-11). A check that reads both captures the two
   streams apart.
+- gitleaks colours its log lines (the time, "INF", "scanned ~N bytes",
+  "no leaks found") with terminal escape codes even when standard error
+  is a pipe; `--no-color` removes them, though its help describes it as
+  for verbose output (8.30.1, 2026-12-11, read with `od -c`). A script
+  that reads those lines passes `--no-color`.
 - **`gitleaks stdin` without `-c` uses the current folder's
   `.gitleaks.toml`.** Its help gives the order: `-c`, then
   `GITLEAKS_CONFIG`, then `GITLEAKS_CONFIG_TOML`, then "(target
