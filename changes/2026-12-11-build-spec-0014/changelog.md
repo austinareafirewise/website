@@ -1,7 +1,7 @@
 ## 2026-12-11
 
 - **Build of spec 0014: track every script the work runs, keep only data
-  local** ([#PRNUMBER](https://github.com/austinareafirewise/website/pull/PRNUMBER)).
+  local** ([#59](https://github.com/austinareafirewise/website/pull/59)).
   Builds every requirement of spec 0014 (now *implemented*) and ADR
   0024. New tracked scripts, each with tests in `scripts/tests/`:
   `scripts/merge.py` (the merge steps: the head's required checks
