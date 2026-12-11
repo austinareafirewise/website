@@ -93,14 +93,25 @@ def run_logged():
 class Out:
     def __init__(self):
         self.log = None
+        self.terminal = True
 
     def say(self, text: str = "") -> None:
         line = shown(text) + "\n"
-        try:
-            sys.stdout.write(line)
-            sys.stdout.flush()
-        except (OSError, ValueError):
-            pass
+        if self.terminal:
+            try:
+                sys.stdout.write(line)
+                sys.stdout.flush()
+            except (OSError, ValueError):   # the reader has gone: the log goes on
+                self.terminal = False
+                # Point standard output at nothing, so the interpreter's own
+                # flush of what is left at exit can't fail: it would exit 120
+                # in place of the runner's status (CLAUDE.md's lesson).
+                try:
+                    devnull = os.open(os.devnull, os.O_WRONLY)
+                    os.dup2(devnull, sys.stdout.fileno())
+                    os.close(devnull)
+                except (OSError, ValueError):
+                    pass
         if self.log is not None:
             self.log.write(line.encode())
             self.log.flush()

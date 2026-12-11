@@ -213,6 +213,23 @@ class RunTestsTest(unittest.TestCase):
         self.assertEqual(log.read_text(), p.stdout)
         self.assertMarkerLast(log.read_text(), 0)
 
+    def test_its_own_status_when_its_output_is_closed_early(self):
+        # A reader that takes one byte and goes (`| head -c1`): the runner
+        # must still exit with its own status, and the log still end with
+        # the marker, not exit 120 from the interpreter's flush at exit.
+        for modules, status in (({"test_a": PASSING}, 0), ({"test_a": PASSING, "test_b": FAILING}, 1)):
+            with self.subTest(status=status):
+                c = Checkout(Path(tempfile.mkdtemp(dir=self.tmp)), modules)
+                log = c.state / "tests.log"
+                runner = subprocess.Popen(
+                    [sys.executable, str(c.top / "scripts" / "run-tests.py"), "--log", str(log)],
+                    cwd=c.top, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                    env={**os.environ, **GIT_ENV})
+                self.assertEqual(len(runner.stdout.read(1)), 1)
+                runner.stdout.close()
+                self.assertEqual(runner.wait(timeout=120), status)
+                self.assertMarkerLast(log.read_text(), status)
+
     def test_a_log_not_allowed_gives_2_and_writes_nothing(self):
         c = self.checkout({"test_a": PASSING})
         old = c.logs / "old.log"
