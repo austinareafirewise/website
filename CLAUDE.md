@@ -1690,16 +1690,6 @@ trigger.
   output of commands that scripts parse. Force it off with
   `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_n` / `GIT_CONFIG_VALUE_n`.
 - `--numstat` shows `-` and `-` (separated by a tab) for a binary file.
-- **macOS's rsync fails a copy when a file vanishes during it.**
-  `/usr/bin/rsync` on macOS is openrsync (protocol 29); when another
-  process replaced a file by writing a temporary file and renaming it
-  while rsync read the folder, rsync printed "open (2) ... No such file
-  or directory" for the temporary file and exited 23, not 24 as
-  GNU rsync does for a vanished file (2026-12-11; 4 runs of 6 in one
-  trial, 1 of 4 in another). A script that checks rsync's status, as
-  it should, fails now and then while other work writes the folder:
-  say so in its message, and retry, rather than read 23 as always a
-  real error.
 - **Keep a checkout out of folders a sync service manages**, such as
   Desktop and Documents when iCloud Drive's "Desktop & Documents Folders"
   is on. A checkout kept there (2026-11-02) gained copies of git objects
@@ -1869,6 +1859,17 @@ trigger.
 
 ### Shell tools and Python
 
+- **macOS's rsync fails a copy when a file vanishes during it.**
+  `/usr/bin/rsync` on macOS is openrsync (protocol 29); when another
+  process replaced a file by writing a temporary file and renaming it
+  while rsync read the folder, rsync printed "open (2) ... No such file
+  or directory" for the temporary file and exited 23, not 24 as the
+  rsync from rsync.samba.org (Homebrew's `rsync`) does for a vanished
+  file (2026-12-11; 4 runs of 6 in one trial, 1 of 4 and 3 of 6 in
+  others). A script that checks rsync's status, as
+  it should, fails now and then while other work writes the folder:
+  say so in its message, and retry, rather than read 23 as always a
+  real error.
 - **A command Claude runs and a script it runs can use different
   greps.** In Claude Code's shell, `grep` is a shell function the app
   defines, which runs ugrep 7.8.4 from its own folder
