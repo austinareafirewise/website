@@ -121,7 +121,8 @@
     watch list and the tick are when several pull requests are worked
     at once, each in a worktree and session of its own: a table, watch
     list and `progress.last` per pull request, in its state folder in
-    the main checkout; one tick for the computer, started by the
+    the main checkout (in the state root beside it since 2026-12-11,
+    spec 0013's R4); one tick for the computer, started by the
     coordinating session, over every open pull request; every
     operation's files found in the main checkout from a worktree too;
     and paths in a watch line read in that pull request's worktree. The
@@ -287,15 +288,17 @@ check: how a reviewer tells it is met, and when it can be seen.
 
   When pull requests are worked in worktrees (spec 0013, which makes
   it always; added 2026-12-10): each pull request has its own `progress.md` and
-  `watching.txt` in its own state folder, `.claude/state/<work>/` in the
-  main checkout (spec 0013's R4), written by that pull request's
+  `watching.txt` in its own state folder, `<work>/` in the state root
+  beside the main checkout (spec 0013's R4; `.claude/state/<work>/` in
+  the main checkout until 2026-12-11), written by that pull request's
   session and by the one tick, under the folder's lock: only that
   session adds rows and watch lines there, for its own work. One tick
   runs on
   the computer, started by the coordinating session in the main
   checkout and stopped by it when no pull request has work running
   (spec 0013's R11); it ticks the table of every pull request open in
-  `.claude/state/pull-requests.tsv`, and the coordinating session's own
+  `pull-requests.tsv` in the state root, and the coordinating
+  session's own
   table in `.claude/state/`. A pull request's session doesn't start a
   tick of its own.
   - *Check:* both parts say so, with the five column names, the
@@ -440,13 +443,15 @@ check: how a reviewer tells it is met, and when it can be seen.
   checkout, and its notes in `.claude/state/` name the new script.
 
   With several pull requests (spec 0013; added 2026-12-10):
-  - **Which files.** The files are found under the main checkout, the
+  - **Which files.** The files are found from the main checkout, the
     parent folder of `git rev-parse --path-format=absolute
     --git-common-dir`, not `--show-toplevel`, which in a worktree gives
     the worktree, whose own `.claude/state/` is a stale copy (spec
     0013's R4). Every operation takes `--dir <work>`, naming a pull
-    request's state folder below the main checkout's `.claude/state/`
-    (letters, digits, `.`, `_` and `-`, not starting with `.`); without
+    request's state folder in the state root beside the main checkout,
+    as spec 0013's R4 finds it (below the main checkout's
+    `.claude/state/` until 2026-12-11) (letters, digits, `.`, `_` and
+    `-`, not starting with `.`); without
     it, the files are those in `.claude/state/` itself, as above. In
     that folder are its `progress.md`, `watching.txt`, `progress.last`
     and `progress.lock`, and its kept `progress-<name>.md` files: the
@@ -462,7 +467,8 @@ check: how a reviewer tells it is met, and when it can be seen.
     against the worktree `pull-requests.tsv` names then; `watch --dir
     <work>` refuses a folder that file doesn't list.
   - **The tick.** The tick takes no `--dir`. It goes over each folder
-    `.claude/state/pull-requests.tsv` lists, in the form spec 0013's R5
+    `pull-requests.tsv` in the state root lists, in the form spec
+    0013's R5
     sets, each against its own `progress.last`, and adds rows to each
     table as above, a pull request with nothing listed getting its "no
     work running" row each minute; and over `.claude/state/` itself
@@ -726,7 +732,8 @@ check: how a reviewer tells it is met, and when it can be seen.
   worktree finds the worktree's own `.claude/state/`, a stale copy the
   app made, and writes there, so the rows are lost with the worktree.
   The files are found through `--git-common-dir`, never
-  `--show-toplevel`. Under R6.
+  `--show-toplevel`, and a pull request's in the state root beside the
+  main checkout (spec 0013's R4). Under R6.
   - *Check:* R6's tests, run from a worktree.
 - **F28.** (Added 2026-12-10.) A pull request listed in
   `pull-requests.tsv` has no state folder, or its table can't be added
@@ -893,7 +900,8 @@ By the pull request that builds this spec:
   `.claude/state/watching.txt`, `.claude/state/progress.last`,
   `.claude/state/progress.lock` and `.claude/state/progress.tick`, the
   tick's and the lock's local files, and, since 2026-12-10, the same
-  per pull request folder (`.claude/state/<work>/`),
+  per pull request folder (`<work>/` in the state root, spec 0013's
+  R4; `.claude/state/<work>/` until 2026-12-11),
   `.claude/state/dashboard.md` and `.claude/state/dashboard.lock` (R5,
   R6).
 

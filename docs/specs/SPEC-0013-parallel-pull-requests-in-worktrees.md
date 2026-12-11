@@ -69,7 +69,9 @@
     `main` to `origin/main`, so that the scripts and tools it runs from
     there are current (Claude, 2026-12-10; open to review).
   - The open pull requests are listed in a file of their own,
-    `.claude/state/pull-requests.tsv`, written only through R5's script
+    `pull-requests.tsv` in the state root (R4; under the main checkout's
+    `.claude/state/` until 2026-12-11, T184), written only through R5's
+    script
     (one line each: branch, worktree, state folder, pull request number,
     session, stage); `session.md` stays prose. A pull request's session
     writes its own number and stage through the script (Claude,
@@ -294,6 +296,28 @@
     *approved* when that pull request merges, and to *implemented* when
     the pull request that brings CLAUDE.md's ground rule "Merging" and
     `docs/08-making-changes.md` into line with R15 merges.
+  - 2026-12-11, in the same pull request (TODO.md, T184), with review
+    rounds, as a change that alters a requirement: the state the pull
+    requests share and each pull request's state folder move out of the
+    main checkout's `.claude/state/` into one folder beside the main
+    checkout, outside any git checkout, the state root (R4, R2, R5, R7,
+    R15, F9, F23, F33, F34). The maintainer decided this on 2026-12-11,
+    choosing "one folder outside" over keeping each pull request's state
+    in its worktree's own `.claude/` and copying it back before removal,
+    and over giving up worktree sessions, after the first two pull
+    requests worked in worktrees were stopped: the desktop app refuses a
+    worktree session's Edit and Write on the main checkout's `.claude/`,
+    and writing there another way would work around it. Claude's calls
+    (2026-12-11; open to review): the state root is the main checkout's
+    folder name with `-state` added, in the same parent folder, found
+    through `--git-common-dir` as the main checkout is (Q8); a missing
+    state root stops every script that needs it, and only a command of
+    R5's script makes it (Q9); the main checkout's `.claude/state/`
+    keeps what the coordinating session alone writes, the dashboard
+    among it (Q10). It adds to ADR 0023, whose state lived in the main
+    checkout, and edits it not. This spec's status, already going back
+    to *approved* with T180's change, goes to *implemented* only when
+    the build of this change has merged too.
 
 ## Problem
 
@@ -383,9 +407,9 @@ Three things stop two pull requests from simply running side by side:
   checkout, coordinates: it starts each pull request's session (in the
   desktop app, a session of its own with a worktree, and a brief naming
   the branch name to take, the state folder and any carry-over), adds
-  that pull request's line to `.claude/state/pull-requests.tsv` through
-  R5's script as it starts the session, keeps that file (R5) and
-  `.claude/state/session.md`,
+  that pull request's line to `pull-requests.tsv` in the state root
+  (R4) through R5's script as it starts the session, keeps that file
+  (R5) and the main checkout's `.claude/state/session.md`,
   holds the list of what waits outside the repository (R8), hands out
   TODO.md IDs (R7), runs the one watcher (R11), runs the backup, and
   removes each worktree when its pull request is done (R10). It changes
@@ -419,15 +443,39 @@ Three things stop two pull requests from simply running side by side:
   - *Check:* CLAUDE.md says so where it names "the main session" and
     "the checkout", and the briefs in `docs/reviewing/` ask for commits.
     Seen as R1's.
-- **R4. State lives in the main checkout.** A pull request's state folder,
-  its work file, its agents' state files, its progress table, watch
-  list, its logs and its drafts are under the main
-  checkout's `.claude/state/<work>/`, found from a worktree as the
+- **R4. State lives in one folder outside every checkout.** The state
+  the pull requests share (`pull-requests.tsv`, R5; the ID counter, R7;
+  the merge lock, R15) and each pull request's state folder, `<work>/`
+  (its work file, its agents' state files, its progress table and watch
+  list, its logs and its drafts), are kept in one folder beside the
+  main checkout and outside any git checkout, the *state root*:
+  `<parent>/<name>-state/`, `<parent>` and `<name>` being the main
+  checkout's parent folder and its folder's name (on the maintainer's
+  computer, `~/src/austinareafirewise/website-state/`). A session or
+  tracked script finds the main checkout from wherever it runs as the
   parent folder of `git rev-parse --path-format=absolute
   --git-common-dir` (without the option, the main checkout gets a
-  relative path), so they survive the worktree's removal and are in the
-  backup. The local tools are run from the main checkout's
-  `.claude/tools/` by that path. Nothing needed is kept in a worktree's
+  relative path), and the state root beside it. So the state survives a
+  worktree's removal, every session can write it with any of its tools
+  (the desktop app refuses a worktree session's Edit and Write on the
+  main checkout's `.claude/`, F34), and the local backup copies it with
+  the checkout. The main checkout's `.claude/state/` keeps only what the
+  coordinating session alone writes: `session.md`, its own progress
+  table and watch list, the dashboard (R11), its logs, and the
+  auto-memory folder. Where another spec, a brief or CLAUDE.md names a
+  place under `.claude/state/` for one pull request's files (its plan,
+  its samples, its filled-in briefs, a spec's details file), a pull
+  request worked in a worktree keeps them at the same place under its
+  own folder in the state root. No script makes the state root as a
+  side effect:
+  it is made once, by a command of R5's script that the coordinating
+  session runs, and a script that finds it missing or unreadable stops
+  with its "couldn't look" status (F33). The local tools are run from
+  the main checkout's `.claude/tools/` by the main checkout's path.
+  Until 2026-12-11 the state lived under the main checkout's
+  `.claude/state/`, which a worktree session's Edit and Write can't
+  reach, so the first two pull requests worked in worktrees were
+  stopped (T184). Nothing needed is kept in a worktree's
   own `.claude/`, which git ignores and `git worktree remove` deletes
   without a word (F2). The app copies the main checkout's `.claude/state/`
   and `.claude/tools/` into a new worktree when it makes it (about 615 MB
@@ -439,9 +487,14 @@ Three things stop two pull requests from simply running side by side:
   are under `git rev-parse --show-toplevel`, which isn't the main
   checkout's top (F28).
   - *Check:* CLAUDE.md's "Keeping state on local disk" says so; the
-    tracked scripts that find the state folder find the main checkout's
-    from a worktree and from a folder below the main checkout's top,
-    tested in a throwaway clone; the deletion script's tests: it deletes
+    tracked scripts that find the state root find the same one from a
+    worktree, from the main checkout and from a folder below its top,
+    tested in a throwaway clone; a missing state root gives each
+    script's "couldn't look" status and creates nothing, and the
+    command that makes it makes it and refuses one already there; the
+    local backup's copy of the state root is seen after the merge,
+    recorded in the build's changelog entry; the deletion script's
+    tests: it deletes
     a linked worktree's copies, and refuses, deleting nothing, in the
     main checkout and from a folder below its top; the brief a pull
     request's session is started with names the deletion of the copies.
@@ -449,8 +502,9 @@ Three things stop two pull requests from simply running side by side:
     deleted is seen after the merge, in the first worktree, recorded in
     the build's changelog entry.
 - **R5. Shared state files are written through a lock.** Files more than
-  one session writes (`.claude/state/pull-requests.tsv` and the ID
-  counter) are changed only through a tracked, tested script that holds
+  one session writes (`pull-requests.tsv` and the ID counter, in the
+  state root, R4) are changed only through a tracked, tested script
+  that holds
   a lock across its read, write and move into place, as the progress
   script does (CLAUDE.md, "Two writers lose rows unless they take a
   lock"); `.claude/state/dashboard.md` is written only by spec 0011's
@@ -627,8 +681,8 @@ Three things stop two pull requests from simply running side by side:
     `verify` fails on a head with a tracked file under `changes/` and
     passes without. Seen as R4's.
 - **R7. TODO.md IDs from one counter.** A new TODO.md item takes its ID
-  from a counter the coordinating session keeps under the main
-  checkout's `.claude/state/`, through R5's script, which starts from
+  from a counter the coordinating session keeps in the state root
+  (R4), through R5's script, which starts from
   one more than the highest `T` followed by digits anywhere in TODO.md
   and CHANGELOG.md on `origin/main`, fetched first, and never hands out
   an ID twice. The assembly (R6) refuses an added row whose ID `main`
@@ -807,8 +861,8 @@ Three things stop two pull requests from simply running side by side:
   themselves, as GitHub's ruleset allows (ADR 0014), but that is out of
   the norm: an exception the workflow doesn't plan for, not a second way
   to merge (the maintainer, 2026-12-10; F32). Before every attempt to
-  merge a pull request, it takes the merge lock: a folder under
-  `.claude/state/` made with `mkdir`, which succeeds for one taker only,
+  merge a pull request, it takes the merge lock: a folder in the
+  state root (R4) made with `mkdir`, which succeeds for one taker only,
   holding the pull request's number and the time it was taken, from
   `date`. Under the lock it fetches `origin/main` and, only when the
   branch is behind it, has the pull request's session take out the
@@ -903,7 +957,8 @@ Three things stop two pull requests from simply running side by side:
   while the first runs, as spec 0011's R6 tick is).
   - *Check:* R11's tests refuse a second watcher.
 - **F9.** A pull request's session stops or crashes. Under R4: its state
-  folder is in the main checkout; a new session is started in the same
+  folder is in the state root, outside its worktree; a new session is
+  started in the same
   worktree and told to read its work file first.
   - *Check:* CLAUDE.md's "After a compaction or crash" says so. Seen as
     R1's.
@@ -971,9 +1026,9 @@ Three things stop two pull requests from simply running side by side:
   folder from the worktree's top rather than through
   `--git-common-dir`), so work would be lost with the worktree. Under
   R4: the copy is deleted at the session's start, and scripts find the
-  main checkout's folder; under R10: any copy still there stops the
-  removal, and the coordinating session reports it so that what it holds
-  can be moved to the main checkout's state folder first.
+  state root; under R10: any copy still there stops the removal, and
+  the coordinating session reports it so that what it holds can be
+  moved to the pull request's state folder in the state root first.
   - *Check:* R10's check covers it.
 - **F24.** Archiving a session in the app leaves its worktree (its HEAD
   detached) and its branch in place, although the archive is described
@@ -1050,6 +1105,27 @@ Three things stop two pull requests from simply running side by side:
   released, as R15 says. The pull request merged on GitHub is then
   merged like any other for R10, whose checks don't ask who merged it.
   - *Check:* R15's check covers it.
+- **F33.** The state root is missing (never made, moved or renamed with
+  the checkout, or a different clone's), or can't be read. Under R4:
+  every script that needs it stops with its "couldn't look" status,
+  naming the path it looked for, and makes nothing, so a session never
+  starts afresh on an empty state that hides the real one; the session
+  tells the coordinating session, which tells the maintainer. Only the
+  command that makes the state root makes it, and it refuses when the
+  folder is already there (amendment, 2026-12-11; T184).
+  - *Check:* R4's check covers it.
+- **F34.** A pull request's session, in its worktree, goes to change a
+  file in the main checkout's `.claude/` (its state where it used to
+  be, or the coordinating session's files) with its Edit or Write tool,
+  and the desktop app's hook refuses it. Under R4: nothing a pull
+  request's session writes is there. A refused write is never made
+  another way (a shell command reaching the same file works around the
+  hook, which CLAUDE.md forbids); the session stops and tells the
+  coordinating session (amendment, 2026-12-11; T184).
+  - *Check:* CLAUDE.md's "Claude Code sessions" says a hook is never
+    worked around; the session brief says where its state goes. Seen
+    after the merge, when a pull request is worked in a worktree,
+    recorded in the build's changelog entry.
 
 ## Threat model
 
@@ -1088,8 +1164,8 @@ here) records the choices and the options weighed.
   and a brief naming the branch name to take, the state folder and any
   carry-over. The new session renames its branch and resets it onto
   `origin/main` (R1), then works as CLAUDE.md describes a main session
-  today, inside its worktree, with its state folder in the main
-  checkout.
+  today, inside its worktree, with its state folder in the state root
+  beside the main checkout (R4).
 - Fragments: `changes/<branch description>/changelog.md` (the date and
   the entry, as it will stand in CHANGELOG.md) and
   `changes/<branch description>/todo.md` (rows to add, in full; rows to
@@ -1107,7 +1183,8 @@ here) records the choices and the options weighed.
 - Each pull request's session deletes its worktree's copies of
   `.claude/state/` and `.claude/tools/` first (R4).
 - The local backup (`.claude/tools/backup-to-icloud.sh`, which git
-  ignores) leaves out `.claude/worktrees/`; the merge check
+  ignores) leaves out `.claude/worktrees/` and copies the state root
+  (R4) as well as the main checkout; the merge check
   (`.claude/tools/merge-check.sh`) runs the fragment script's `verify`.
 
 ADRs it relies on: 0007 (forks do the work; each pull request session
@@ -1162,6 +1239,21 @@ does the same after its reset, and its force-push comes from the reset.
   checkout's byte for byte at that moment), and which, once archived,
   left its worktree and branch for `git worktree remove` and `git branch
   -d` to remove (each exit 0; that branch had no commits of its own).
+- **The desktop app's hook on a worktree session's writes.** In a
+  session the app runs in a worktree it made, a `PreToolUse` hook of
+  the app's refuses the Edit and Write tools on a file in the main
+  checkout's `.claude/` ("is in the base repo's shared .claude/
+  directory. Edit the worktree's own .claude/ instead, or run that
+  change from a non-worktree session"), while Write in the worktree's
+  own `.claude/` and in a folder outside any checkout works; the hook
+  acts on those tools, not on shell commands. Relied on by R4, F34.
+  Evidence, 2026-12-11, Claude Code 2.1.341: the session started for
+  T176 was refused on its work file; a probe session the coordinating
+  session started repeated the refusal and wrote to its worktree's
+  `.claude/` and to `~/src/austinareafirewise/website-state/`, each
+  with the tool's own text recorded (CLAUDE.md's lesson on it); the
+  session started for T180 wrote to the main checkout's `.claude/`
+  through shell commands without being refused.
 - **The app's archive tool asks and can refuse.** It asks the user to
   approve each call, except in auto mode and bypass permissions mode;
   it doesn't archive a session that is still working or pinned, nor,
@@ -1290,13 +1382,28 @@ does the same after its reset, and its force-push comes from the reset.
   pull request yourself, so that a maintainer's merge on GitHub reads
   as the exception R15 makes it, and `docs/lessons-evidence.md`'s row
   for that rule, which names R15.
+- Amendment, 2026-12-11 (T184): this spec (R2, R4, R5, R7, R15, F9,
+  F23, F33, F34, the Design and "What it relies on"), and pointers to
+  R4's state root in spec 0004 (R5's hold, and "What it relies on") and
+  spec 0011 (a decision, R5, R6, F27 and its files); its build changes
+  `scripts/pr-state.py`, `scripts/fragments.py` (if it reads shared
+  state) and `scripts/progress.py` and their tests, to find the state
+  root and make it by command; CLAUDE.md's "Keeping state on local
+  disk" and the rules that name `.claude/state/pull-requests.tsv`, the
+  state folder or the merge lock's place; `docs/this-repository.md`'s
+  "Keeping state on local disk", Merging and the local backup;
+  `docs/sessions/pull-request-session.md`; the local backup and merge
+  check in `.claude/tools/`, which git ignores; and moves the state
+  folders already under the main checkout's `.claude/state/`.
 
 ## Test plan
 
 Each script requirement has unittest tests run as the repository's other
 script tests are (`python3 -m unittest discover -s scripts/tests`), each
-seen to fail on the code before it: R4's main checkout found from a
-worktree and from a folder below the top, and its deletion of the stale
+seen to fail on the code before it: R4's main checkout and state root
+found from a worktree, from the main checkout and from a folder below
+the top, a missing state root refused with nothing made, and the command
+that makes it, and its deletion of the stale
 copies refused in the main checkout and below its top; R5's two writers
 at once and a line of the wrong shape; R6's two branches merged one
 after the other, a changed row whose base differs, an added row sorted
@@ -1348,9 +1455,34 @@ assembled on an open branch would then be assembled by hand.
 
 ## Open questions
 
-None. The maintainer answered the seven the draft left open on
-2026-12-10 (the decisions above); the check of shared memory they asked
-for was made the same day and is recorded under "What it relies on".
+The maintainer answered the seven the draft left open on 2026-12-10
+(the decisions above); the check of shared memory they asked for was
+made the same day and is recorded under "What it relies on". The
+amendment of 2026-12-11 (T184) leaves these for the maintainer:
+
+- **Q8.** Is the state root's place derived from the main checkout's
+  (`<parent>/<name>-state/`, as R4 drafts it), or set by the maintainer
+  (a variable in the environment or a setting, with the derived place
+  as its default)? Derived needs no setup and follows the checkout if
+  it moves with its state root beside it; set allows another place, at
+  the cost of one more thing every session must read the same way.
+- **Q9.** When the state root is missing, does every script stop (F33,
+  as drafted), or may the coordinating session's scripts make it on
+  first use? Stopping means one command to run once on a new computer;
+  making it on first use can start an empty state beside a moved one
+  without a word.
+- **Q10.** Each pull request's progress table now lives in the state
+  root, outside the checkout, so the app's file pane, which opens only
+  files inside a session's folders, opens it only if the maintainer
+  adds the state root to the coordinating session (the dashboard stays
+  in the main checkout's `.claude/state/` and opens as before). Is the
+  dashboard enough, or should the state root be added?
+- **Q11.** Spec 0002's R4 points every session's auto-memory, a
+  worktree session's included, at the main checkout's
+  `.claude/state/memory/`, which R4 here leaves where it is. Whether
+  the app's hook also refuses a worktree session's memory writes there
+  hasn't been tried. Should it be tried before this amendment's review,
+  and the memory folder moved to the state root too if it is refused?
 
 ## Follow-ups
 

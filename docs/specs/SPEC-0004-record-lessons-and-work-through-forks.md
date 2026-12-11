@@ -215,7 +215,9 @@ working aids, not records.
   only, branch refs and the stash being shared by every worktree (spec
   0013's R3 says what follows from that), and a lesson or item noted
   while it holds is noted in that pull request's work file, in its
-  state folder in the main checkout (spec 0013's R4), rather than in
+  state folder in the state root beside the main checkout (spec 0013's
+  R4; in the main checkout's `.claude/state/` until 2026-12-11), rather
+  than in
   `session.md`; one it can't commit reaches the coordinating session as
   spec 0013's R8 says. The ground rule "Record every lesson learned",
   where it names `session.md` for a lesson waiting under a hold, points
@@ -377,8 +379,10 @@ R7.
   main...HEAD` in the worktree at once, and a stash made in the worktree
   was listed in the main checkout.
 - **The watcher can find each pull request's worktree and state
-  folder.** It reads them from `.claude/state/pull-requests.tsv` in the
-  main checkout (spec 0013's R5 and R11). Evidence: spec 0013's design;
+  folder.** It reads them from `pull-requests.tsv` in the state root
+  beside the main checkout (spec 0013's R4, R5 and R11; in the main
+  checkout's `.claude/state/` until 2026-12-11). Evidence: spec 0013's
+  design;
   seen once that spec is built.
 
 ## Files and documents affected
