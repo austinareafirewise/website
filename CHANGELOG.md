@@ -9,7 +9,7 @@ Work from before this file started is in the git history.
 ## 2026-12-11
 
 - **Build of spec 0013's state root and T180**
-  ([#NN](https://github.com/austinareafirewise/website/pull/NN)). Builds
+  ([#54](https://github.com/austinareafirewise/website/pull/54)). Builds
   spec 0013's amendment of 2026-12-11. `scripts/pr-state.py` keeps the
   shared state (`pull-requests.tsv`, the TODO.md ID counter, the locks)
   in the state root beside the main checkout, which no script makes as
