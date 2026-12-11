@@ -30,15 +30,17 @@ Work from before this file started is in the git history.
   isn't `no` (T181), R6 gives a fragment's row as `main` has it (T182),
   and R15 has the pull request's session merge `main` under the lock
   (T183). Specs 0001, 0002, 0004, 0005, 0011 and 0012 and the spec
-  template point to the state root. Closes T181, T182 and T183. T184 added; it and T180
-  stay open for the build, which changes CLAUDE.md,
+  template point to the state root. Closes T181, T182 and T183. T184
+  and T185 added; T184 and T180 stay open for the build, which changes
+  CLAUDE.md,
   `docs/this-repository.md`, `docs/08-making-changes.md`, the briefs,
   the scripts and their tests, the backup, and moves the state.
   Lessons: the desktop app refuses a worktree session's Edit and Write
   on the main checkout's `.claude/` folder, its memory folder included;
   `git check-ignore` can't judge a path outside the repository; and
   `gh pr merge --delete-branch` run in the main checkout fast-forwards
-  `main` itself.
+  `main` itself; and a search of a checkout's transcripts finds the
+  searching session's own.
 
 ## 2026-12-10
 
