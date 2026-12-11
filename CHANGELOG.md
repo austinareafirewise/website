@@ -43,7 +43,9 @@ Work from before this file started is in the git history.
   before the change (SHA-256 `7596e72e…`) to run until the merge. Spec
   0013 is implemented. T186, T187 and T188 added. Lessons:
   watch a command of several steps by what its last step writes; and a
-  script that fills a brief is made fresh from the template too.
+  script that fills a brief is made fresh from the template too;
+  macOS's rsync exits 23 when a file vanishes during a copy; and a
+  process can't start in a folder it can't enter.
 
 - **Spec 0013: state outside the checkout, merges outside Claude Code,
   wording** ([#53](https://github.com/austinareafirewise/website/pull/53)).
