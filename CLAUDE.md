@@ -1522,7 +1522,8 @@ trigger.
   is shown, the author and email appear unredacted in verbose output, and
   JSON reports also carry the commit message.
 - `gitleaks stdin` without `-v` prints only how many leaks it found
-  (`leaks found: 1`, exit 3), not their rule or line; a JSON report
+  (`leaks found: 1`, exit 3 with `--exit-code 3`, 1 without it), not
+  their rule or line; a JSON report
   (`-r - -f json`) gives each one's `RuleID` and `StartLine`, and with
   `--redact` its `Match` and `Secret` read `REDACTED` (8.30.1,
   2026-12-11). A check that must say which rule and line, without the
@@ -1544,7 +1545,8 @@ trigger.
   the target is the folder it runs in. Run at the top of a checkout
   whose `.gitleaks.toml` holds only its own rules, it read a GitHub
   token made of random characters and printed "no leaks found", exit 0,
-  where run from another folder it found the token, exit 3 (8.30.1,
+  where run from another folder it found the token, exit 3 (with
+  `--exit-code 3`; 8.30.1,
   2026-12-11). Name the rules with `-c` every time.
 - `gitleaks dir` scans only one path: given several (a file list through
   `xargs`, say), it scans the current directory instead.
