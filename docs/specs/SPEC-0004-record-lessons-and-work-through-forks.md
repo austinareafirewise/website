@@ -313,26 +313,6 @@ working aids, not records.
 No requirement's check needs the merge to be seen: each is read in the
 repository as the pull request leaves it.
 
-## What it relies on
-
-Added 2026-12-10, for what the change of that date alters in R5 and
-R7.
-
-- **Each worktree has its own files, index and `HEAD`, and shares the
-  rest.** `git status`, `git diff` and `git rev-parse HEAD` run in a
-  linked worktree report that worktree's files and branch, not the main
-  checkout's, so a fork's diff and a reviewer's checks are taken in the
-  pull request's own worktree; branch refs and the stash are shared
-  with every other worktree. Evidence, 2026-12-10: run in a throwaway
-  worktree (Apple Git 2.54.0); and the builder check of this amendment:
-  a commit to `main` in the main checkout changed `git diff
-  main...HEAD` in the worktree at once, and a stash made in the worktree
-  was listed in the main checkout.
-- **The watcher can find each pull request's worktree and state
-  folder.** It reads them from `.claude/state/pull-requests.tsv` in the
-  main checkout (spec 0013's R5 and R11). Evidence: spec 0013's design;
-  seen once that spec is built.
-
 ## Failure cases
 
 Added 2026-12-10, for what the change of that date alters in R5 and
@@ -380,6 +360,26 @@ R1 and R2 sharpen a rule already in CLAUDE.md, with no option weighed
 against another, so they need no ADR. R4–R8 and R11 are a rule for how we
 work, chosen from real alternatives, and rest on ADR 0007, which this spec
 creates.
+
+## What it relies on
+
+Added 2026-12-10, for what the change of that date alters in R5 and
+R7.
+
+- **Each worktree has its own files, index and `HEAD`, and shares the
+  rest.** `git status`, `git diff` and `git rev-parse HEAD` run in a
+  linked worktree report that worktree's files and branch, not the main
+  checkout's, so a fork's diff and a reviewer's checks are taken in the
+  pull request's own worktree; branch refs and the stash are shared
+  with every other worktree. Evidence, 2026-12-10: run in a throwaway
+  worktree (Apple Git 2.54.0); and the builder check of this amendment:
+  a commit to `main` in the main checkout changed `git diff
+  main...HEAD` in the worktree at once, and a stash made in the worktree
+  was listed in the main checkout.
+- **The watcher can find each pull request's worktree and state
+  folder.** It reads them from `.claude/state/pull-requests.tsv` in the
+  main checkout (spec 0013's R5 and R11). Evidence: spec 0013's design;
+  seen once that spec is built.
 
 ## Files and documents affected
 

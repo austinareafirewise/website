@@ -38,7 +38,10 @@
   - Once R10's checks pass, the coordinating session removes the
     worktree, deletes the local branch and archives the session without
     asking each time, never with `--force`, and says it did (the
-    maintainer, 2026-12-10; Q5).
+    maintainer, 2026-12-10; Q5). "Without asking" means without asking
+    in the conversation: the app's own prompt to approve each archive
+    still applies outside auto and bypass permissions modes (Claude,
+    2026-12-10, after review round 4; open to review; F29).
   - After a squash merge the local branch is deleted with `git branch
     -D`, but only once R10's script has shown that its head is the pull
     request's merged `headRefOid`; anything else stops the removal and
@@ -157,6 +160,15 @@
   - So the maintainer approves a pull request in the coordinating
     session's conversation, since a message from another session isn't
     the maintainer's approval (Claude, 2026-12-10; open to review; R15).
+  - From review round 4 (Claude, 2026-12-10; open to review): the
+    assembly adds a date's `## <date>` heading when CHANGELOG.md has
+    none and the take-out removes it, and R14 leaves headings and blank
+    lines out of its lists; a take-out committed alone has a fixed
+    subject the script finds it by, and each assembly holds its own
+    run's take-out (R6, R14); the stale copies are deleted by a script
+    that refuses outside a linked worktree (R4, F28); and an archive the
+    app refuses or the maintainer doesn't approve stops the removal
+    (R10, F29).
 
 ## Problem
 
@@ -293,15 +305,21 @@ Three things stop two pull requests from simply running side by side:
   and `.claude/tools/` into a new worktree when it makes it (about 615 MB
   and 13,480 files on 2026-12-10); that copy is a stale snapshot, which
   no session reads or writes, and the pull request's session deletes it
-  at its start, before any other work (F23).
+  at its start, before any other work (F23), through a tracked script
+  that refuses unless it runs in a linked worktree (`git rev-parse
+  --git-dir` differs from `--git-common-dir`) and the folders it deletes
+  are under `git rev-parse --show-toplevel`, which isn't the main
+  checkout's top (F28).
   - *Check:* CLAUDE.md's "Keeping state on local disk" says so; the
     tracked scripts that find the state folder find the main checkout's
     from a worktree and from a folder below the main checkout's top,
-    tested in a throwaway clone; the brief a pull request's session is
-    started with names the deletion of the copies. Seen in the repository
-    as the build leaves it; that the copies are deleted is seen after the
-    merge, in the first worktree, recorded in the build's changelog
-    entry.
+    tested in a throwaway clone; the deletion script's tests: it deletes
+    a linked worktree's copies, and refuses, deleting nothing, in the
+    main checkout and from a folder below its top; the brief a pull
+    request's session is started with names the deletion of the copies.
+    Seen in the repository as the build leaves it; that the copies are
+    deleted is seen after the merge, in the first worktree, recorded in
+    the build's changelog entry.
 - **R5. Shared state files are written through a lock.** Files more than
   one session writes (`.claude/state/pull-requests.tsv` and the ID
   counter) are changed only through a tracked, tested script that holds
@@ -337,13 +355,21 @@ Three things stop two pull requests from simply running side by side:
   first; on one behind it, it refuses, saying to merge `main` first.
   Each run first takes out what the branch's earlier assemblies since
   its last take-out put in (the *take-out*): it removes each entry and
-  row they added, and puts back each row they changed or removed as the
-  branch found it, refusing, with what it found, when one isn't as that
-  assembly left it. It then applies all the branch's fragments to
+  row they added, and each `## <date>` heading they added, and puts
+  back each row they changed or removed as the branch found it,
+  refusing, with what it found, when one isn't as that assembly left
+  it. The last take-out is the latest commit, on the branch's
+  first-parent history since it left `main`, that is either an assembly
+  commit (each holds its own run's take-out) or a take-out committed
+  alone, which the script makes with the fixed subject "Take-out of
+  assembled fragments" and finds by that subject; with neither, there
+  is nothing to take out. It then applies all the branch's fragments to
   CHANGELOG.md and TODO.md as the branch has them, the entry at the top
-  of its own date's list (CLAUDE.md, "When an item is done"), and
-  TODO.md's table sorted again by its stated order, and removes the
-  folder, in a commit that touches only those files and `changes/`. The
+  of its own date's list (CLAUDE.md, "When an item is done"), adding
+  that date's `## <date>` heading, in date order, when CHANGELOG.md has
+  none, and TODO.md's table sorted again by its stated order, and
+  removes the folder, in a commit that touches only those files and
+  `changes/`. The
   branch's fragments are those in `changes/` and those of every assembly
   commit on the branch, in branch order: the assembly commits are the
   commits in `git rev-list --first-parent --reverse origin/main..HEAD`
@@ -356,7 +382,8 @@ Three things stop two pull requests from simply running side by side:
   fragment in `changes/` again and assembled again, never as an edit to
   CHANGELOG.md or TODO.md. Before merging `main` into a branch it has
   assembled, the pull request's session runs the take-out alone, in a
-  commit that touches only CHANGELOG.md and TODO.md, so that those files
+  commit that touches only CHANGELOG.md and TODO.md, with the subject
+  above, so that those files
   differ from `main`'s only by the branch's own direct edits; it then
   merges `main` with git, and assembles again. A conflict in those two
   files in that merge is a direct edit that `main` also changed, and
@@ -385,9 +412,13 @@ Three things stop two pull requests from simply running side by side:
     and a direct edit made after the first assembly, and a direct edit
     that `main` also changed stops the merge (F26); the assembly
     refuses on a branch behind `origin/main`, and the take-out refuses
-    an assembled entry edited by hand; `verify` fails on a head with a
-    tracked file under `changes/` and passes without. Seen as
-    R4's.
+    an assembled entry edited by hand; the first entry of a date adds
+    its heading, and the take-out removes it again, so that a merge of
+    `main` that brings the same date's heading doesn't conflict; a
+    take-out alone, a merge of `main`, an assembly, then a second
+    assembly, gives the same entry and rows as the first assembly and
+    no take-out refusal; `verify` fails on a head with a tracked file
+    under `changes/` and passes without. Seen as R4's.
 - **R7. TODO.md IDs from one counter.** A new TODO.md item takes its ID
   from a counter the coordinating session keeps under the main
   checkout's `.claude/state/`, through R5's script, which starts from
@@ -445,7 +476,9 @@ Three things stop two pull requests from simply running side by side:
   then checks, as CLAUDE.md's procedure says, with the app's session and
   Terminal tools, that nothing still runs there (the session idle, no
   agent, Terminal tab or background command working in it). Then it
-  archives the session, and only then runs `git worktree remove` without
+  archives the session (an archive the app refuses or the maintainer
+  doesn't approve stops the removal, F29), and only then runs `git
+  worktree remove` without
   `--force` and deletes the local branch itself: archiving isn't relied
   on to remove either (F24). It deletes a branch that is part of `main`
   with `git branch -d`; a squash-merged one, which `-d` refuses once its
@@ -531,8 +564,9 @@ Three things stop two pull requests from simply running side by side:
   they were at the approved commit: for every file the pull request
   changes, CHANGELOG.md and TODO.md included, the lines it adds and the
   lines it removes against `main` (`git diff <merge base> <head>`), each
-  taken as a sorted list without line numbers or context, are the same
-  at the new head as at the approved head. The entry, rows and direct
+  taken as a sorted list without line numbers or context, and without
+  `## <date>` heading lines or blank lines, are the same at the new head
+  as at the approved head. The entry, rows and direct
   edits are read from the two files, not from the fragments; other pull
   requests' entries and rows are `main`'s on both sides, so they don't
   show. The coordinating session tells the maintainer, before merging,
@@ -542,9 +576,10 @@ Three things stop two pull requests from simply running side by side:
   - *Check:* CLAUDE.md's Merging says so; the script's tests: a merge of
     `main` that changes nothing of the pull request's own passes, as
     does one that changes another part of a file the pull request also
-    changes; one that changes a line of it, an entry or row as
-    assembled, or loses a direct edit to CHANGELOG.md or TODO.md,
-    fails.
+    changes, as does one in which another pull request's entry brought
+    the date's heading, which the pull request had added itself; one
+    that changes a line of it, an entry or row as assembled, or loses a
+    direct edit to CHANGELOG.md or TODO.md, fails.
     Seen as R4's.
 - **R15. Merges happen one at a time.** Only the coordinating session
   merges a pull request, once the maintainer has approved it in that
@@ -716,6 +751,20 @@ Three things stop two pull requests from simply running side by side:
   (R14); a lock left behind stops the next merge, and the maintainer
   is told its holder and time.
   - *Check:* R15's check covers it.
+- **F28.** The deletion of a worktree's stale copies of `.claude/state/`
+  and `.claude/tools/` runs in the main checkout, or resolves its target
+  through `--git-common-dir` as R4 teaches for the real state, and so
+  would delete the main checkout's state and tools, which git doesn't
+  hold. Under R4: the script refuses, deleting nothing, unless it runs
+  in a linked worktree and its target is under that worktree's top.
+  - *Check:* R4's check covers it.
+- **F29.** The app refuses to archive the pull request's session (it is
+  still working, pinned, or open on screen or running a command in its
+  Terminal), or the maintainer doesn't approve the archive in the app's
+  own prompt. Under R10: the removal stops there and is reported, or
+  waits until the session is closed; the refusal is never worked
+  around, and nothing after the archive runs.
+  - *Check:* CLAUDE.md's procedure says so (R13).
 
 ## Threat model
 
@@ -812,6 +861,13 @@ rounds), 0021 (related items together). It creates ADR 0023.
   checkout's byte for byte at that moment), and which, once archived,
   left its worktree and branch for `git worktree remove` and `git branch
   -d` to remove (each exit 0; that branch had no commits of its own).
+- **The app's archive tool asks and can refuse.** It asks the user to
+  approve each call, except in auto mode and bypass permissions mode;
+  it doesn't archive a session that is still working or pinned, nor,
+  unless the user allowed the call on the app's own card (or in bypass
+  permissions mode), one that is open on screen or running a command in
+  its Terminal. Relied on by R10, F29. Evidence: the tool's own
+  description, read 2026-12-10.
 - **`git branch -d` after a squash merge.** A squash-merged branch is
   never part of `main`: `-d` deletes it, exit 0 with a warning, only
   while `refs/remotes/origin/<branch>` still points at its head, and
@@ -887,30 +943,32 @@ rounds), 0021 (related items together). It creates ADR 0023.
 
 ## Test plan
 
-Each script requirement has unittest tests run as the repository's
-other script tests are (`python3 -m unittest discover -s scripts/tests`),
-each seen to fail on the code before it: R4's main checkout found from a
-worktree and from a folder below the top; R5's two writers at once and
-a line of the wrong shape; R6's two branches merged one after the other,
-a changed row whose base differs, an added row sorted into place, a
-take-out, a merge of `main` and a re-run keeping `main`'s new entry and
-row, a fix assembled after the first assembly, a direct prose edit and a
-direct edit made after the first assembly, a conflicting direct edit
-stopped, the refusals on a branch behind `origin/main` and of a
-hand-edited assembled entry, and `verify`; R7's two
-requests at once and the counter behind `main`; R5's line added and
-removed; R10's refusals and its pass, and its squash-merged branch;
-R11's two pull requests, the one with nothing running, the missing
-folder, and the second watcher refused; R14's unchanged and changed
-cases, a change on `main` elsewhere in a file the pull request changes,
+Each script requirement has unittest tests run as the repository's other
+script tests are (`python3 -m unittest discover -s scripts/tests`), each
+seen to fail on the code before it: R4's main checkout found from a
+worktree and from a folder below the top, and its deletion of the stale
+copies refused in the main checkout and below its top; R5's two writers
+at once and a line of the wrong shape; R6's two branches merged one
+after the other, a changed row whose base differs, an added row sorted
+into place, a take-out, a merge of `main` and a re-run keeping `main`'s
+new entry and row, a fix assembled after the first assembly, a direct
+prose edit and a direct edit made after the first assembly, a
+conflicting direct edit stopped, the refusals on a branch behind
+`origin/main` and of a hand-edited assembled entry, a date's heading
+added and taken out again, a take-out alone followed by a merge of
+`main` and two assemblies, and `verify`; R7's two requests at once and
+the counter behind `main`; R5's line added and removed; R10's refusals
+and its pass, and its squash-merged branch; R11's two pull requests, the
+one with nothing running, the missing folder, and the second watcher
+refused; R14's unchanged and changed cases, a change on `main` elsewhere
+in a file the pull request changes, a date's heading brought by `main`,
 and a lost direct edit; R15's second take, release by the holder and by
-another, the lock left behind, and a second merge held back. A test
-that needs worktrees makes them in a throwaway clone, run
-once from outside the checkout (CLAUDE.md, "A test can pass only because
-of where it runs"). The rules (R1 to R3, R8, R9, R12, R13) are checked by
-reading CLAUDE.md, `docs/this-repository.md`, the pull request template
-and the specs against them, and by the build's search, recorded in a
-table.
+another, the lock left behind, and a second merge held back. A test that
+needs worktrees makes them in a throwaway clone, run once from outside
+the checkout (CLAUDE.md, "A test can pass only because of where it
+runs"). The rules (R1 to R3, R8, R9, R12, R13) are checked by reading
+CLAUDE.md, `docs/this-repository.md`, the pull request template and the
+specs against them, and by the build's search, recorded in a table.
 
 ## Rollout and rollback
 
