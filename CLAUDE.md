@@ -1718,6 +1718,17 @@ trigger.
 - With the default `core.quotePath`, a name with accents is printed quoted
   and escaped, so its real ending can't be matched. List names with
   `-c core.quotePath=false`; refuse any still quoted.
+- **A user's config can replace `git diff`'s patch, and still exit 0.**
+  With `diff.external` set, `git diff --no-color --unified=0` printed
+  only the external tool's output, exit 0, so a script reading `+`
+  lines finds none; with `diff.noprefix=true` its headers lose `a/` and
+  `b/` (`+++ x.md`). `--no-ext-diff --no-textconv --src-prefix=a/
+  --dst-prefix=b/` gave the normal patch with both set (Apple Git
+  2.54.0, 2026-12-11). A script that parses `git diff` passes them.
+- **A pathspec's case doesn't follow `core.ignorecase`.** `git diff ...
+  -- '*.md'` left out an added `Y.MD` even with `core.ignorecase=true`
+  on macOS; `':(glob,icase)**/*.md'` matched it (Apple Git 2.54.0,
+  2026-12-11). Ask for `icase` where case mustn't matter.
 - `color.ui=always` (or `color.diff=always`) in a user's config changes the
   output of commands that scripts parse. Force it off with
   `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_n` / `GIT_CONFIG_VALUE_n`.
