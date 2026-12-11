@@ -717,11 +717,16 @@ class CiTests(TickBase):
         self.tick(1)
         return self.state_cells()[0][3]
 
-    def test_exits_zero_eight_and_one_with_checks_give_the_row(self) -> None:  # F23
+    def test_exits_zero_eight_and_one_with_checks_give_the_row(self) -> None:  # F23; spec 0014, R13
         self.assertEqual(self.gh("a\\tpass\\t1s\\tu\\nb\\tpending\\t0\\tu\\n", 8), "a: pass; b: pending")
-        self.assertEqual(self.gh("a\\tpass\\t1s\\tu\\nb\\tfail\\t2s\\tu\\n", 1), "a: pass; b: fail")
-        self.assertEqual(self.gh("a\\tpass\\t1s\\tu\\nb\\tpass\\t2s\\tu\\n", 0), "a: pass; b: pass")
-        self.assertEqual(self.gh("a\\tpass\\t1s\\tu\\nc\\tskipping\\t0\\tu\\n", 0), "a: pass; c: skipping")
+        self.assertEqual(self.gh("a\\tfail\\t1s\\tu\\nb\\tpending\\t0\\tu\\n", 1), "a: fail; b: pending")
+        # Every check finished: exit 0, or 1 having listed checks with none pending.
+        self.assertEqual(self.gh("a\\tpass\\t1s\\tu\\nb\\tfail\\t2s\\tu\\n", 1),
+                         "all checks finished: 1 pass, 1 fail")
+        self.assertEqual(self.gh("a\\tpass\\t1s\\tu\\nb\\tpass\\t2s\\tu\\n", 0), "all checks finished: 2 pass")
+        self.assertEqual(self.gh("a\\tpass\\t1s\\tu\\nc\\tskipping\\t0\\tu\\n", 0),
+                         "all checks finished: 1 pass, 1 skipping")
+        self.assertEqual((self.repo.state / "watching.txt").read_text().split()[0], "ci")  # never taken off
         self.assertEqual(self.gh("a\\tpass\\t1s\\tu\\n", 4), "couldn't tell")
         self.assertEqual(self.gh("garbage\\n", 0), "couldn't tell")
 
@@ -747,7 +752,9 @@ class WorktreeTickTests(TickBase):
         self.tick(1)
         self.assertEqual(len(self.repo.rows(self.one)), 1)
         self.assertEqual(len(self.repo.rows(self.two)), 1)
-        self.assertEqual(len(self.repo.rows()), 1)
+        # Its own row, and each pull request's copied (spec 0014, R15).
+        works = [cells[1] for cells in self.state_cells()]
+        self.assertEqual(sorted(works), ["#1: —", "CI #9", "two: —"])
         self.assertTrue((self.one / "progress.last").exists())
 
     def test_a_fork_path_is_read_in_its_own_worktree(self) -> None:
@@ -821,7 +828,7 @@ class WorktreeTickTests(TickBase):
         self.assertTrue(any("pull-requests.tsv" in line and "skipped" in line for line in self.out))
         self.assertEqual(len(self.repo.rows(self.one)), 1)
         dashboard = (self.repo.state / "dashboard.md").read_text()  # 0011 R6: in the dashboard too
-        self.assertIn("| pull-requests.tsv | - | couldn't look: line ", dashboard)
+        self.assertIn("| pull-requests.tsv | - | - | couldn't look: line ", dashboard)
 
     def test_a_removed_worktree_says_couldnt_look_for_forks_and_reviewers_only(self) -> None:  # 0011 F30; 0004 F1
         (self.one / "agent-f.md").write_text("- x\n")
@@ -852,10 +859,10 @@ class WorktreeTickTests(TickBase):
         self.watchline(f"ci {int(self.clock[0])} 1", self.one)
         self.tick(1)
         lines = (self.repo.state / "dashboard.md").read_text().split("\n")
-        self.assertEqual(lines[:4], ["# Dashboard", "", "| Pull request | Stage | Work running | Last row |",
-                                     "| --- | --- | --- | --- |"])
-        self.assertTrue(lines[4].startswith("| #1 | round-2 | ci CI #1 0:00 |"))
-        self.assertTrue(lines[5].startswith("| two | building | — |"))
+        self.assertEqual(lines[:4], ["# Dashboard", "", "| Branch | PR | Stage | Work running | Last row |",
+                                     "| --- | --- | --- | --- | --- |"])
+        self.assertTrue(lines[4].startswith("| one | 1 | round-2 | ci CI #1 0:00 |"))
+        self.assertTrue(lines[5].startswith("| two | - | building | — |"))
         (self.repo.state / "dashboard.md").write_text("# Dashboard\n\n| changed |\n")
         self.tick(1)
         self.assertEqual((self.repo.state / "dashboard.md").read_text(), "# Dashboard\n\n| changed |\n")
@@ -900,6 +907,460 @@ class SlowLookTests(TickBase):
             cells = self.state_cells(self.repo.root_state / name)
             self.assertIn("branch on GitHub: couldn't tell", cells[0][3])
             self.assertEqual(cells[1][3], "couldn't tell")
+
+
+class EndMarkerTests(TickBase):
+    """The end marker read as a last line only, and in its exact form (spec 0014, R13, F9)."""
+
+    def command_row(self, log: str) -> str:
+        (self.repo.main / "job.log").write_text(log)
+        (self.repo.state / "watching.txt").write_text(f"command {int(self.clock[0])} job.log\n")
+        self.clock[0] += 60
+        self.tick(1)
+        return self.state_cells()[0][3]
+
+    def test_a_command_whose_log_ends_with_the_marker_has_ended(self) -> None:
+        self.start()
+        self.assertEqual(self.command_row("step one\n== all exit 0\nWORK COMPLETE: run-tests exit 0\n\n"),
+                         "ended (exit 0): check it has stopped")
+        self.assertEqual(self.command_row("x\nWORK COMPLETE: scan-locally exit 2\n"),
+                         "ended (exit 2): check it has stopped")
+        self.assertEqual((self.repo.state / "watching.txt").read_text().split()[0], "command")  # not taken off
+
+    def test_a_marker_not_last_or_not_exact_is_not_the_end(self) -> None:  # F9
+        self.start()
+        cases = {"WORK COMPLETE: t exit 0\nmore output\n": "WORK COMPLETE: t exit 0; more output",
+                 "a\nb\nexit 0\n": "a; b; exit 0",
+                 "a\nb\ndone\n": "a; b; done",
+                 "a\nWORK COMPLETE: t exit\n": "a; WORK COMPLETE: t exit",
+                 "a\nWORK COMPLETE: t exit 0 now\n": "a; WORK COMPLETE: t exit 0 now",
+                 "a\nWORK COMPLETE: a b exit 0\n": "a; WORK COMPLETE: a b exit 0"}
+        for log, state in cases.items():
+            with self.subTest(log=log):
+                self.assertEqual(self.command_row(log), state)
+
+    def test_a_fork_whose_state_file_ends_with_the_marker_has_ended(self) -> None:
+        self.start()
+        state = self.repo.state / "agent-f.md"
+        state.write_text("plan\n- did it\nWORK COMPLETE: agent-f.md exit 0\n")
+        self.watchline(f"fork {int(self.clock[0])} .claude/state/agent-f.md tracked.txt")
+        self.tick(1)
+        self.assertEqual(self.state_cells()[0][3], "ended: check its report is in")
+        state.write_text("plan\nWORK COMPLETE: agent-f.md exit 0\n- went on\n")  # mid-file: not the end
+        self.clock[0] += 60
+        self.tick(1)
+        self.assertEqual(self.state_cells()[0][3], "no changes; last: - went on")
+
+    def test_a_reviewer_that_has_ended_shows_nothing_of_its_state_file(self) -> None:
+        self.start()
+        (self.repo.state / "agent-r.md").write_text("SECRET FINDING\nWORK COMPLETE: agent-r.md exit 0\n")
+        head = git("rev-parse", "HEAD", cwd=self.repo.main).strip()
+        self.watchline(f"reviewer {int(self.clock[0])} .claude/state/agent-r.md s {head}")
+        self.tick(1)
+        state = self.state_cells()[0][3]
+        self.assertEqual(state, "ended: check its report is in")
+        self.assertNotIn("SECRET", (self.repo.state / "progress.md").read_text())
+        self.assertNotIn("SECRET", "\n".join(self.out))
+        self.assertNotIn("SECRET", (self.repo.state / "progress.stall").read_text())
+
+
+class StallTests(TickBase):
+    """A line unchanged in three rows is flagged (spec 0014, R13, F15)."""
+
+    FLAG = "; no change in 3 rows: check it is still running"
+
+    def rows_of(self, count: int, change=None) -> list[str]:
+        states = []
+        for number in range(count):
+            if change:
+                change(number)
+            self.tick(1)
+            states.append(self.state_cells()[0][3])
+            self.clock[0] += 60
+        return states
+
+    def test_flagged_at_the_third_unchanged_row_and_not_the_second(self) -> None:
+        self.start()
+        (self.repo.main / "job.log").write_text("working\n")
+        self.watchline(f"command {int(self.clock[0])} job.log")
+        states = self.rows_of(4)
+        self.assertEqual(states[:2], ["working", "working"])
+        self.assertEqual(states[2:], ["working" + self.FLAG] * 2)
+        (self.repo.main / "job.log").write_text("working\nmore\n")
+        self.assertEqual(self.rows_of(1), ["working; more"])  # a change clears the flag
+        self.assertEqual((self.repo.state / "watching.txt").read_text().count("command"), 1)
+
+    def test_a_reviewer_whose_only_change_is_its_age_is_flagged(self) -> None:  # F15
+        self.start()
+        (self.repo.state / "agent-r.md").write_text("x\n")
+        os.utime(self.repo.state / "agent-r.md", (self.clock[0], self.clock[0]))
+        head = git("rev-parse", "HEAD", cwd=self.repo.main).strip()
+        self.watchline(f"reviewer {int(self.clock[0])} .claude/state/agent-r.md s {head}")
+        states = self.rows_of(3)
+        self.assertIn("last written 0:00 ago", states[0])
+        self.assertIn("last written 1:00 ago", states[1])
+        self.assertNotIn(self.FLAG, states[1])
+        self.assertTrue(states[2].endswith(self.FLAG), states[2])
+        self.assertLessEqual(len(states[2]), 140)
+
+    def test_a_fork_left_unchanged_is_flagged(self) -> None:  # F15
+        self.start()
+        (self.repo.state / "agent-f.md").write_text("- still here\n")
+        self.watchline(f"fork {int(self.clock[0])} .claude/state/agent-f.md tracked.txt")
+        self.assertEqual(self.rows_of(3)[2], "no changes; last: - still here" + self.FLAG)
+
+    def test_the_count_is_carried_across_a_restarted_tick(self) -> None:
+        self.start()
+        (self.repo.main / "job.log").write_text("working\n")
+        self.watchline(f"command {int(self.clock[0])} job.log")
+        self.rows_of(2)
+        self.ctx = self.repo.ctx(self.clock, self.out)  # a new tick: nothing kept in memory
+        self.assertEqual(self.rows_of(1), ["working" + self.FLAG])
+
+    def test_rows_a_session_adds_itself_dont_count(self) -> None:
+        self.start()
+        (self.repo.main / "job.log").write_text("working\n")
+        self.watchline(f"command {int(self.clock[0])} job.log")
+        self.tick(1)
+        self.clock[0] += 60
+        self.ok(self.repo.cli("add", "me", "0:01", "working", ""))  # holds the tick off 50 s
+        self.clock[0] = time.time() + 10
+        self.tick(1)
+        self.assertEqual(self.state_cells()[0][3], "working")  # the tick's second row: no flag yet
+
+    def test_a_long_state_keeps_the_flag_within_the_cell(self) -> None:
+        self.start()
+        (self.repo.main / "job.log").write_text("x" * 300 + "\n")
+        self.watchline(f"command {int(self.clock[0])} job.log")
+        state = self.rows_of(3)[2]
+        self.assertEqual(len(state), 140)
+        self.assertTrue(state.endswith(self.FLAG))
+
+
+class StepTests(TickBase):
+    """A session's own steps (spec 0014, R16)."""
+
+    def test_step_adds_its_row_and_records_the_step(self) -> None:
+        self.start()
+        result = self.repo.cli("step", "reading", "the", "brief")
+        self.ok(result)
+        self.assertIn("added the step", result.stdout)
+        self.assertIn("| own step | 0:00 | reading the brief |  |", self.repo.rows()[0])
+        began, text = (self.repo.state / "progress.step").read_text().rstrip("\n").split("\t")
+        self.assertEqual(text, "reading the brief")
+        self.assertLess(abs(float(began) - time.time()), 30)
+        self.refused(self.repo.cli("step", "two\nlines"), "line break")
+        self.refused(self.repo.cli("step", " "), "needs its text")
+
+    def test_the_tick_gives_the_step_and_its_time_when_nothing_is_listed(self) -> None:
+        self.start()
+        (self.repo.state / "progress.step").write_text(f"{self.clock[0] - 75}\tcommitting\n")
+        self.tick(1)
+        self.assertEqual(self.state_cells()[0][1:4], ["own step", "1:15", "own step: committing, 1:15 so far"])
+        self.watchline(f"ci {int(self.clock[0])} 5")  # listed work: its row, not the step's
+        self.clock[0] += 60
+        self.tick(1)
+        self.assertEqual(self.state_cells()[0][1], "CI #5")
+        self.assertEqual(len([c for c in self.state_cells() if c[1] == "own step"]), 1)
+
+    def test_waiting_and_done_are_shown_bare_and_never_flagged(self) -> None:
+        self.start()
+        for text in ("waiting for approval", "done"):
+            with self.subTest(text=text):
+                (self.repo.state / "progress.step").write_text(f"{self.clock[0]}\t{text}\n")
+                states = []
+                for _ in range(4):
+                    self.tick(1)
+                    states.append(self.state_cells()[0][3])
+                    self.clock[0] += 60
+                self.assertTrue(all(state.startswith(f"{text}, ") for state in states), states)
+                self.assertFalse(any("no change" in state for state in states), states)
+
+    def test_another_step_is_flagged_after_three_unchanged_rows(self) -> None:
+        self.start()
+        (self.repo.state / "progress.step").write_text(f"{self.clock[0]}\tdrafting\n")
+        states = []
+        for _ in range(3):
+            self.tick(1)
+            states.append(self.state_cells()[0][3])
+            self.clock[0] += 60
+        self.assertEqual(states[1], "own step: drafting, 1:00 so far")
+        self.assertEqual(states[2], "own step: drafting, 2:00 so far; no change in 3 rows: check it is still running")
+
+    def test_a_missing_or_unreadable_step_is_no_work_running(self) -> None:
+        self.start()
+        for record in (None, "garbage\n", "123\t\n"):
+            with self.subTest(record=record):
+                if record is None:
+                    (self.repo.state / "progress.step").unlink(missing_ok=True)
+                else:
+                    (self.repo.state / "progress.step").write_text(record)
+                self.tick(1)
+                self.assertEqual(self.state_cells()[0][3], "no work running")
+                self.clock[0] += 60
+
+
+class CopyTests(TickBase):
+    """One table to watch: each pull request's rows copied to the coordinating table (spec 0014, R15)."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.wt1, self.wt2 = self.repo.worktree("one"), self.repo.worktree("two")
+        self.repo.list_prs(("o/feat/one", self.wt1, "one", "55", "round-1"),
+                           ("o/feat/two", self.wt2, "two", "-", "building"))
+        self.one, self.two = self.repo.root_state / "one", self.repo.root_state / "two"
+        self.start("all sessions")
+        self.start("#55", "one")
+
+    def coordinating(self) -> list[list[str]]:
+        return self.state_cells()
+
+    def test_rows_are_copied_with_their_prefix_once(self) -> None:
+        self.ok(self.repo.cli("--dir", "one", "add", "fork-a", "0:10", "busy", ""))
+        self.ok(self.repo.cli("--dir", "two", "start", "two"))
+        self.ok(self.repo.cli("--dir", "two", "step", "launched"))  # spec 0014, R15: the launch's first step
+        self.tick(1)
+        works = [cells[1] for cells in self.coordinating()]
+        self.assertIn("#55: fork-a", works)
+        self.assertIn("two: own step", works)
+        self.assertIn("two: own step | 0:00 | launched", "\n".join(self.repo.rows()))
+        count = len(self.repo.rows())
+        self.ctx = self.repo.ctx(self.clock, self.out)  # a restarted tick copies nothing again
+        self.clock[0] += 10
+        self.tick(1)
+        self.assertEqual(len(self.repo.rows()), count)
+        self.ok(self.repo.cli("--dir", "one", "retitle", "#55: renamed"))  # a retitle copies nothing
+        self.clock[0] += 10
+        self.tick(1)
+        self.assertEqual(len(self.repo.rows()), count)
+        self.ok(self.repo.cli("--dir", "one", "add", "fork-b", "0:20", "more", ""))
+        self.clock[0] += 10
+        self.tick(1)
+        self.assertEqual([c[1] for c in self.coordinating()].count("#55: fork-b"), 1)
+        self.assertEqual([c[1] for c in self.coordinating()].count("#55: fork-a"), 1)
+
+    def test_a_table_started_afresh_is_copied_once(self) -> None:  # F22
+        self.ok(self.repo.cli("--dir", "one", "add", "old", "0:10", "s", ""))
+        self.tick(1)
+        self.ok(self.repo.cli("--dir", "one", "start", "--previous", "kept", "#55 again"))
+        self.ok(self.repo.cli("--dir", "one", "add", "new", "0:10", "s", ""))
+        for _ in range(2):
+            self.clock[0] += 10
+            self.tick(1)
+        works = [c[1] for c in self.coordinating()]
+        self.assertEqual(works.count("#55: new"), 1)
+        self.assertEqual(works.count("#55: old"), 1)
+
+    def test_a_later_row_of_the_same_text_is_copied_too(self) -> None:
+        self.ok(self.repo.cli("--dir", "one", "add", "same", "0:10", "s", ""))
+        self.tick(1)
+        self.ok(self.repo.cli("--dir", "one", "add", "same", "0:10", "s", ""))
+        self.clock[0] += 10
+        self.tick(1)
+        self.assertEqual([c[1] for c in self.coordinating()].count("#55: same"), 2)
+
+    def test_a_copy_changes_nothing_of_the_coordinating_record(self) -> None:
+        (self.repo.state / "progress.last").write_text(f"{self.clock[0] - 10}\n")
+        self.ok(self.repo.cli("--dir", "one", "add", "fork-a", "0:10", "busy", ""))
+        self.tick(1)
+        self.assertEqual((self.repo.state / "progress.last").read_text(), f"{self.clock[0] - 10}\n")
+        self.assertIn("#55: fork-a", [c[1] for c in self.coordinating()])
+        self.clock[0] += 50  # the coordinating session's own row is still due at 50 seconds
+        self.tick(1)
+        self.assertIn("—", [c[1] for c in self.coordinating()])
+
+    def test_add_and_step_in_a_pull_requests_folder_write_nothing_in_the_main_checkout(self) -> None:
+        before = sorted((p.name, p.stat().st_mtime_ns) for p in self.repo.state.iterdir())
+        self.ok(self.repo.cli("--dir", "one", "add", "w", "0:01", "s", "", cwd=self.wt1))
+        self.ok(self.repo.cli("--dir", "one", "step", "editing", cwd=self.wt1))
+        after = sorted((p.name, p.stat().st_mtime_ns) for p in self.repo.state.iterdir())
+        self.assertEqual(before, after)
+        self.assertEqual(len(self.repo.rows(self.one)), 2)
+
+    def test_a_refused_copy_keeps_the_rows_and_is_tried_again(self) -> None:  # F18
+        self.ok(self.repo.cli("--dir", "one", "add", "fork-a", "0:10", "busy", ""))
+        good = (self.repo.state / "progress.md").read_text()
+        (self.repo.state / "progress.md").write_text("# Progress: all sessions\n\n| broken |\n")
+        self.tick(1)
+        self.assertTrue(any("#55: couldn't copy its rows to the coordinating table" in line for line in self.out),
+                        self.out)
+        self.assertIn("fork-a", (self.one / "progress.md").read_text())
+        self.assertFalse((self.one / "progress.copied").exists())
+        (self.repo.state / "progress.md").write_text(good)
+        self.clock[0] += 10
+        self.tick(1)
+        self.assertIn("#55: fork-a", [c[1] for c in self.coordinating()])
+
+    def test_a_missing_coordinating_table_is_a_refused_copy(self) -> None:  # F18
+        (self.repo.state / "progress.md").unlink()
+        self.ok(self.repo.cli("--dir", "one", "add", "fork-a", "0:10", "busy", ""))
+        self.tick(1)
+        self.assertTrue(any("couldn't copy" in line and "start one" in line for line in self.out), self.out)
+        self.start("all sessions")  # allowed: there is no table (nothing is lost)
+        self.clock[0] += 10
+        self.tick(1)
+        self.assertIn("#55: fork-a", [c[1] for c in self.coordinating()])
+
+    def test_start_in_the_coordinating_folder_while_a_pull_request_is_open(self) -> None:
+        before = (self.repo.state / "progress.md").read_text()
+        self.refused(self.repo.cli("start", "--previous", "2026-12-11", "all sessions"),
+                     "started afresh only when none is open")
+        self.assertEqual((self.repo.state / "progress.md").read_text(), before)
+        self.assertFalse((self.repo.state / "progress-2026-12-11.md").exists())
+        (self.repo.root_state / "pull-requests.tsv").write_text("branch\tworktree\tstate\tpr\tsession\tstage\n")
+        self.ok(self.repo.cli("start", "--previous", "2026-12-11", "all sessions"))
+        self.assertTrue((self.repo.state / "progress-2026-12-11.md").exists())
+
+
+class DashboardTests(TickBase):
+    """The dashboard as the one view of the open pull requests, and the usage (spec 0014, R15, F19, F23)."""
+
+    TSV_HEADER = "branch\tworktree\tstate\tpr\tsession\tstage"
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.wt = self.repo.worktree("alpha")
+        self.repo.list_prs(("o/feat/2026-12-11-alpha", self.wt, "2026-12-11-alpha", "57", "round-2"),
+                           ("o/docs/beta", self.wt, "beta", "-", "building"))
+        self.alpha = self.repo.root_state / "2026-12-11-alpha"
+        self.start("#57", "2026-12-11-alpha")
+        (self.alpha / "agent-2026-12-11-alpha-review-1.md").write_text("x\n")
+        head = git("rev-parse", "HEAD", cwd=self.repo.main).strip()
+        self.watchline(f"reviewer {int(self.clock[0])} {self.alpha / 'agent-2026-12-11-alpha-review-1.md'} s "
+                       f"{head}", self.alpha)
+
+    def dashboard(self) -> list[str]:
+        return (self.repo.state / "dashboard.md").read_text().split("\n")
+
+    def test_five_columns_cut_names_and_the_tsv_unchanged(self) -> None:
+        tsv = (self.repo.root_state / "pull-requests.tsv").read_bytes()
+        self.tick(1)
+        lines = self.dashboard()
+        self.assertEqual(lines[:4], ["# Dashboard", "", "| Branch | PR | Stage | Work running | Last row |",
+                                     "| --- | --- | --- | --- | --- |"])
+        self.assertTrue(lines[4].startswith("| alpha | 57 | round-2 | reviewer review-1 0:00 | "), lines[4])
+        self.assertTrue(lines[5].startswith("| beta | - | building | not started | "), lines[5])
+        self.assertEqual((self.repo.root_state / "pull-requests.tsv").read_bytes(), tsv)
+        # The names themselves are unchanged: in the watch line and in the pull request's own row.
+        self.assertIn("2026-12-11-alpha-review-1", (self.alpha / "watching.txt").read_text())
+        self.assertIn("| 2026-12-11-alpha-review-1 |", self.repo.rows(self.alpha)[0])
+
+    def test_no_pull_request_open(self) -> None:
+        (self.repo.root_state / "pull-requests.tsv").write_text(self.TSV_HEADER + "\n")
+        self.tick(1)
+        self.assertEqual(self.dashboard()[4], "| no pull request is open | - | - | — | — |")
+
+    def test_couldnt_look_and_an_unreadable_line(self) -> None:
+        tsv = self.repo.root_state / "pull-requests.tsv"
+        with tsv.open("a") as stream:
+            stream.write("only\tthree\tfields\n")
+        self.tick(1)
+        text = "\n".join(self.dashboard())
+        self.assertIn("| pull-requests.tsv | - | - | couldn't look: line 4: not six fields |", text)
+        self.assertIn("| alpha | 57 |", text)
+        tsv.chmod(0)
+        try:
+            self.clock[0] += 60
+            self.tick(1)
+        finally:
+            tsv.chmod(0o644)
+        lines = self.dashboard()
+        self.assertTrue(lines[4].startswith("| pull-requests.tsv | - | - | couldn't look: pr-state.py"), lines[4])
+        self.assertFalse(any(line.startswith("| alpha") for line in lines))
+
+    def test_an_old_form_dashboard_is_rewritten_once_and_another_refused(self) -> None:  # F19
+        old = ("# Dashboard\n\n| Pull request | Stage | Work running | Last row |\n| --- | --- | --- | --- |\n"
+               "| #57 | round-2 | — | 10:00 |\n")
+        (self.repo.state / "dashboard.md").write_text(old)
+        self.tick(1)
+        self.assertEqual(self.dashboard()[2], "| Branch | PR | Stage | Work running | Last row |")
+        other = "# Dashboard\n\n| Something | else |\n| --- | --- |\n"
+        (self.repo.state / "dashboard.md").write_text(other)
+        self.clock[0] += 60
+        self.tick(1)
+        self.assertEqual((self.repo.state / "dashboard.md").read_text(), other)
+        self.assertTrue(any("dashboard" in line and "not rewritten" in line for line in self.out))
+
+    def usage(self, text: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "-I", str(self.repo.main / "scripts" / "progress.py"), "usage"],
+                              cwd=self.repo.main, input=text, capture_output=True, text=True, timeout=60)
+
+    def test_usage_is_written_from_its_lines_and_refused_in_another_form(self) -> None:
+        result = self.usage("5-hour\t34%\t18:00\nWeekly (all models)\t12%\tMon 09:00\nCredits\t0%\t-\n")
+        self.ok(result)
+        self.assertIn("3 limit(s)", result.stdout)
+        text = (self.repo.state / "usage.md").read_text()
+        self.assertIn("| 5-hour | 34% | 18:00 |", text)
+        self.assertIn("| Weekly (all models) | 12% | Mon 09:00 |", text)
+        self.assertRegex(text, r"Read at \d\d:\d\d \(\d+(\.\d+)?\)\.")
+        for bad in ("5-hour 34% 18:00\n", "a\tb\n", "a\tb\tc\td\n", "a\t\tc\n", "", "a\tb\tc\n\n"):
+            with self.subTest(bad=bad):
+                refused = self.usage(bad)
+                self.assertEqual(refused.returncode, 1, refused.stderr)
+                self.assertIn("refused", refused.stderr)
+                self.assertEqual((self.repo.state / "usage.md").read_text(), text)
+        refused = self.repo.cli("--dir", "2026-12-11-alpha", "usage")
+        self.refused(refused, "takes no --dir")
+
+    def test_the_dashboard_shows_the_usage_with_its_age_and_stale_past_five_minutes(self) -> None:  # F23
+        self.tick(1)
+        self.assertEqual(self.dashboard()[-2], "Usage: hasn't been read yet.")
+        stamp = self.clock[0] - 120
+        (self.repo.state / "usage.md").write_text(
+            f"# Usage\n\nRead at 10:00 ({stamp}).\n\n| Limit | Used | Resets |\n| --- | --- | --- |\n"
+            "| 5-hour | 34% | 18:00 |\n")
+        self.clock[0] += 1
+        self.tick(1)
+        lines = self.dashboard()
+        self.assertIn("Usage: read 10:00, 2 min ago.", lines)
+        self.assertIn("| 5-hour | 34% | 18:00 |", lines)
+        self.clock[0] = stamp + 6 * 60
+        self.tick(1)
+        self.assertIn("Usage: read 10:00, 6 min ago, stale.", self.dashboard())
+
+
+class ForkWatchTests(TickBase):
+    """A fork's watch line names its state file and paths inside its checkout (spec 0014, R17; T193)."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.wt = self.repo.worktree("feat")
+        self.repo.list_prs(("o/feat/feat", self.wt, "feat", "9", "building"))
+        self.folder = self.repo.root_state / "feat"
+        self.start("#9", "feat")
+        self.state_file = str(self.folder / "agent-f.md")
+
+    def watch(self, *paths: str, state: str | None = None, cwd: Path | None = None) -> subprocess.CompletedProcess:
+        return self.repo.cli("--dir", "feat", "watch", "fork", state or self.state_file, *paths, cwd=cwd)
+
+    def test_refuses_a_path_outside_the_checkout_and_a_state_file_elsewhere(self) -> None:
+        for path in (str(self.repo.main / "tracked.txt"), str(self.folder / "agent-f.md"), "../main/tracked.txt",
+                     str(self.tmp)):
+            with self.subTest(path=path):
+                self.refused(self.watch(path), f"the path {path} isn't inside the checkout")
+        self.refused(self.watch("tracked.txt", state=str(self.repo.state / "agent-f.md")), "isn't in main-state/feat")
+        self.refused(self.watch("tracked.txt", state="agent-f.md"), "isn't in main-state/feat")
+        self.assertFalse((self.folder / "watching.txt").exists())
+
+    def test_accepts_relative_linked_and_not_yet_made_paths(self) -> None:
+        (self.tmp / "link").symlink_to(self.wt)
+        self.ok(self.watch("tracked.txt", str(self.tmp / "link" / "other.txt"), "new/later.txt",
+                           str(self.wt / "scripts"), cwd=self.repo.main))
+        fields = (self.folder / "watching.txt").read_text().split()
+        self.assertEqual(fields[2:], [self.state_file, "tracked.txt", "other.txt", "new/later.txt", "scripts"])
+
+    def test_the_coordinating_folder_reads_the_main_checkout(self) -> None:
+        self.refused(self.repo.cli("watch", "fork", ".claude/state/agent-c.md", str(self.wt / "tracked.txt")),
+                     "isn't inside the checkout")
+        self.ok(self.repo.cli("watch", "fork", ".claude/state/agent-c.md", "tracked.txt"))
+
+    def test_the_tick_gives_the_diff_for_a_path_inside_it(self) -> None:
+        (self.folder / "agent-f.md").write_text("- editing\n")
+        self.ok(self.watch(str(self.wt / "tracked.txt"), "brand-new.txt"))
+        (self.wt / "tracked.txt").write_text("changed\nagain\n")
+        (self.wt / "brand-new.txt").write_text("a\n")
+        self.tick(1)
+        self.assertEqual(self.state_cells(self.folder)[0][3], "2 file(s), +3 -1; last: - editing")
 
 
 class FormatTests(unittest.TestCase):
