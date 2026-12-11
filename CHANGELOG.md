@@ -38,8 +38,10 @@ Work from before this file started is in the git history.
   T180, T181, T182 and T183 added. Lessons: `python3 -I` leaves a
   script's own folder off the import path, `Path.read_text()` turns a
   lone carriage return into a line end, a process can't start in a
-  folder that has gone, and `status.showUntrackedFiles = no` hides
-  untracked files from `git status` and from `git worktree remove`.
+  folder that has gone, `status.showUntrackedFiles = no` hides
+  untracked files from `git status` and from `git worktree remove`, and
+  a subagent is given the session's copy of CLAUDE.md, not the file on
+  disk.
 
 - **Spec 0013: assembly commits found by their subject**
   ([#51](https://github.com/austinareafirewise/website/pull/51)). A pull
