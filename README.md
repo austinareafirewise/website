@@ -31,7 +31,7 @@ the code is reviewed against something already settled.
 3. `.github/workflows/deploy.yml` checks `src/`, zips it and pushes it to AWS
    Amplify.
 
-That is the whole loop: merge on GitHub, the site updates. No local AWS
+That is the whole loop: once a change is merged, the site updates. No local AWS
 credentials are needed to publish — the workflow gets short-lived credentials
 from GitHub OIDC. To republish without a content change, run the **Deploy to
 Amplify** workflow from the Actions tab.

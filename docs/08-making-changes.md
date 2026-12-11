@@ -259,7 +259,8 @@ commit log is read later by whoever inherits this site.
 On the pull request, wait for **Check for secrets**, **Security scan** and
 **Accessibility check** to
 pass (§4) and read the **Files changed** tab. GitHub doesn't let you approve
-your own pull request; merging after reading it is the approval. Before
+your own pull request; the approval is the maintainer saying so in the
+coordinating session's conversation (CLAUDE.md, "Merging"). Before
 that, it goes through rounds of independent review, or, for the few kinds
 CLAUDE.md's "Reviewing a pull request" lists (a correction and a
 TODO.md-only update among them), a check of its factual claims. If Claude Code is to merge it,
@@ -293,9 +294,10 @@ Code has installed and used with
 do with each kind of difference, and that the session stops and asks
 when the check can't look.
 
-Merge with **Squash and merge**: the branch's commits become one commit on
-`main`, so `main` reads as one line per change. Check the subject and
-message GitHub proposes before confirming. With this repository's settings
+The coordinating session squash-merges it: the branch's commits become
+one commit on `main`, so `main` reads as one line per change. In the
+exceptional merge by hand (below), check the subject and message GitHub
+proposes before confirming. With this repository's settings
 the subject is the commit's own subject when the pull request has one
 commit, and the pull request's title when it has more; the message is every
 commit's message. Neither the title nor anything typed into the merge box is
@@ -324,8 +326,8 @@ lists the commits oldest first, the opposite of `git log`, so the head is
 the last one listed. Note its SHA when you read the pull request (the copy
 button gives the full SHA; `gh pr view <number> --json headRefOid` prints it
 too), and use that one: if something was pushed since, the merge then
-refuses rather than taking a commit you haven't read. Then merge from the
-command line, or ask the session to do it:
+refuses rather than taking a commit you haven't read. The session does
+the merge; if you merge by hand, from the command line:
 
 ```bash
 gh pr merge <number> --squash --delete-branch --match-head-commit <sha>
