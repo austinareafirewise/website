@@ -546,8 +546,9 @@ Three things stop two pull requests from simply running side by side:
     line for it; a squash-merged branch whose head is the merged
     `headRefOid` is deleted, and one whose head differs is refused; a
     closed pull request's branch is deleted with `-d` while its
-    remote-tracking ref points at its head, and left and reported once
-    `-d` refuses; a
+    upstream, the remote-tracking ref it follows, points at its head,
+    and left and reported once `-d` refuses, as it does for a branch
+    with no upstream; a
     worktree with no pull request whose branch has no commit off
     `origin` passes, and one with a commit on no remote is refused. Seen
     as R4's; a real removal is seen after the merge,
