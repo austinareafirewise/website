@@ -1,18 +1,9 @@
-# Brief: builder check of spec <NNNN> (pull request #<PR>)
-
 <!--
 Template for a builder check (CLAUDE.md, "Specifying a change", under
 "Writing one"). Spec 0008, R1, says when one runs and when it doesn't,
 and what it reads; where a pull request has several specs or amendments
-that need one, each gets its own copy of this brief. Copy it to the pull
-request's state folder, <state folder>/builder-check-brief-<NNNN>.md,
-named by the spec it checks, fill in every <placeholder>, delete these
-comments, and give the filled-in copy to a fresh subagent (not a fork).
-`<base-sha>` is the commit of `origin/main` the pull request is compared
-with, fetched when the brief is filled in, and `<state folder>` is the
-pull request's state folder in the state root beside the main
-checkout, `<state root>/<work>/` (`python3 scripts/pr-state.py
-state-root` prints the state root's path; spec 0013, R3 and R4).
+that need one, each gets its own copy of this brief, named by the spec it
+checks.
 
 Nothing of the author's goes in it: not the work's other state files, not
 the conversation, not notes on why the draft says what it says, not the
@@ -22,18 +13,64 @@ given as fact.
 The check isn't a review round: it has no cap, doesn't count toward the
 rounds or their stop rules, and runs once. How its questions are sorted and
 recorded is CLAUDE.md's "Specifying a change", under "Writing one".
+
+Fill it with `python3 scripts/fill-brief.py docs/reviewing/builder-check.md
+<state folder>/builder-check-brief-<NNNN>.md`, giving each value below
+with `--value <name>=<text>`, or, for this pull request's own text (the
+facts given), written fresh in the state folder for this check and given
+with `--value-file <name>=<path>`; keep a block with `--keep <name>`
+(spec 0014, R8). The script drops this comment. Give the filled-in copy
+to a fresh subagent (not a fork). Before spec 0014 each copy was filled by
+hand, or by a session's own script (README.md says why that changed).
+
+Values:
+- `spec-number`: the spec's number, NNNN.
+- `pr`: the pull request's number, without `#`.
+- `checkout-path`: the checkout the builder reads (the pull request's
+  worktree).
+- `branch`: the pull request's branch.
+- `sha`: the pull request's head, as a commit.
+- `spec-file`: the draft's file name after `docs/specs/`, as
+  `SPEC-NNNN-<slug>.md`.
+- `base-sha`: (in the `amendment` block) the commit of `origin/main` the
+  pull request is compared with, fetched when the brief is filled in.
+- `requirement-ids`: (in the `amendment` block) the IDs of the
+  requirements the amendment adds or alters.
+- `state-folder`: the pull request's state folder in the state root
+  beside the main checkout, `<state root>/<work>/` (`python3
+  scripts/pr-state.py state-root` prints the state root's path; spec
+  0013, R3 and R4).
+- `work`: the work's name, the last part of the state folder.
+- `details-file`: (in the `details` block) the details file,
+  `<state root>/specs/SPEC-NNNN-details.md`, which holds what the spec
+  keeps out of public text (spec 0001, R5).
+- `adrs-proposed`: the ADRs proposed in the same pull request, or "none".
+- `other-docs`: any other document the draft relies on, or "Nothing
+  more."
+- `also-given`: what the maintainer saw for themself that the builder
+  can't repeat; or "Nothing more."
+- `scratch-folder`: the scratch folder the builder may write throwaway
+  files in.
+
+Blocks:
+- `amendment`: keep when the draft amends an approved spec, so only the
+  requirements it adds or alters are asked about.
+- `details`: keep when the spec holds back details of a weakness that
+  isn't fixed, so the builder may read them.
 -->
+# Brief: builder check of spec {{spec-number}} (pull request #{{pr}})
 
 You are a talented developer who has been handed a **draft specification**
-and asked to build what it describes, in the checkout at `<checkout path>`
-(GitHub: `austinareafirewise/website`), branch `<branch>`, head `<sha>`.
+and asked to build what it describes, in the checkout at `{{checkout-path}}`
+(GitHub: `austinareafirewise/website`), branch `{{branch}}`, head `{{sha}}`.
 Read the branch as it is at that commit, never by the branch's name,
 which can move while you read. The draft is
-`docs/specs/SPEC-<NNNN-slug>.md`<, which amends the spec as it is at
-`<base-sha>` (`git show <base-sha>:docs/specs/SPEC-<NNNN-slug>.md`);
-the requirements it adds or alters are <IDs>. Read the whole spec,
-but ask only about those requirements and what they depend on: text the
-amendment doesn't touch is already approved, and isn't reopened>. You
+`docs/specs/{{spec-file}}`{{#amendment}}, which amends the spec as it is at
+`{{base-sha}}` (`git show {{base-sha}}:docs/specs/{{spec-file}}`);
+the requirements it adds or alters are {{requirement-ids}}. Read the whole
+spec, but ask only about those requirements and what they depend on: text
+the amendment doesn't touch is already approved, and isn't
+reopened{{/amendment}}. You
 can't talk to the person who wrote it. Before you could plan the build
 well, what would you still need answered?
 
@@ -44,15 +81,24 @@ built.
 
 ## Your state file
 
-Write your plan to `<state folder>/agent-<work>-builder-check-<NNNN>.md`,
-in the state root, not in the checkout you read, before you start,
+Write your plan to
+`{{state-folder}}/agent-{{work}}-builder-check-{{spec-number}}.md`, in the
+state root, not in the checkout you read, before you start,
 and your progress there as you go. If you were started to replace an
 earlier builder check, read that file first and carry on from it. It is
 the only file you may write, and the only file in the state root or
 `.claude/state/` you may read, apart from the samples the draft names in
-its "What it relies on" section (under `<state folder>/samples/`)<, and
-the details file `<state root>/specs/SPEC-NNNN-details.md`, which holds
-what the spec keeps out of public text (spec 0001, R5)>.
+its "What it relies on" section (under
+`{{state-folder}}/samples/`){{#details}}, and the details file
+`{{details-file}}`, which holds what the spec keeps out of public text (spec 0001, R5){{/details}}.
+
+When you have finished, the last thing you do is write this line, as
+the last line of your state file (spec 0014, R13):
+
+    WORK COMPLETE: agent-{{work}}-builder-check-{{spec-number}}.md exit 0
+
+The watcher reads only whether that line is there, never the rest of
+your file.
 
 ## Read first
 
@@ -60,10 +106,10 @@ what the spec keeps out of public text (spec 0001, R5)>.
 - CLAUDE.md in full, with `docs/this-repository.md`, which it imports,
   and TODO.md.
 - The accepted ADRs in `docs/decisions/` that the draft names, and the
-  ADRs proposed in the same pull request: <list them, or "none">.
+  ADRs proposed in the same pull request: {{adrs-proposed}}.
 - Every file the draft says it will change, as it stands now, and what
   those files rely on: you are about to change them.
-- <Any other document the draft relies on, or "Nothing more.">
+- {{other-docs}}
 
 Don't read the pull request's description or comments.
 
@@ -73,8 +119,8 @@ The decisions in the draft's header that it says the maintainer made;
 don't ask them again. A decision it marks as the author's (Claude's)
 isn't given as fact: ask about it only where its text still leaves a
 builder guessing. Whether the call was right is for the review rounds,
-not for you. <Also: what the maintainer saw for themself that you
-can't repeat. Or "Nothing more.">
+not for you. Also given:
+{{also-given}}
 
 ## What to report
 
@@ -122,6 +168,6 @@ its exit code and output, rather than asking.
 
 Read-only. No edits, commits or pushes in the checkout; no comments,
 reviews or approvals on the pull request; don't trigger workflows. Try
-things in throwaway copies under `<scratch folder>/builder-check-<work>/`,
+things in throwaway copies under `{{scratch-folder}}/builder-check-{{work}}/`,
 never in the checkout. Keep personal data and secrets out of your report.
 Write every time you record with `date '+%H:%M:%S'`.

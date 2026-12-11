@@ -6,6 +6,34 @@ filled-in copy stays in the pull request's state folder, outside the
 checkout (or in `.claude/state/`, which git ignores), so it is never
 pushed to GitHub. How review works is CLAUDE.md's "Reviewing a pull request".
 
+Each brief is filled by `python3 scripts/fill-brief.py <template>
+<output> --value <name>=<text> ... --value-file <name>=<path> ...
+--keep <block> ...` (spec 0014, R8), which refuses, writing nothing, a
+name the template doesn't hold, one it holds that is given no value, a
+name given twice, and an output that exists already, so each round gets a
+fresh brief. A template's placeholders are named markers in double
+braces, a block it may keep or drop is marked by name, and one template
+may take in a section of another by a line naming the file and the
+heading (`spec-review.md` takes in `adr-review.md`'s "What to check in an
+ADR" so); each template's leading comment lists its names and blocks,
+with what each is to hold, and the script drops that comment. A pull
+request's own text (a yardstick, the facts given) is written fresh in its
+state folder for each use and given with `--value-file`. The template for
+a pull request's session, in `docs/sessions/`, is filled the same way.
+Until spec 0014 was built (2026-12-11), each session copied a template
+and filled in its angle-bracketed placeholders by hand, or with a filling
+script of its own kept in a work's state folder; about 50 such scripts
+had gathered there, unread by any review and covered by no test, and one
+carried from one pull request to the next took that work's fill-in text
+with it (CLAUDE.md's lesson "Fill each round's brief from its template").
+
+Every brief in this folder asks its agent to write, as the last line of
+its state file and the last thing it does, `WORK COMPLETE: <its state
+file's name> exit 0`, so the watcher can tell an agent that has finished
+from one that has stopped (spec 0014, R13). For a reviewer, the watcher
+reads only whether that last line is the marker, never the rest of its
+state file.
+
 | Template | For |
 | --- | --- |
 | [builder-check.md](builder-check.md) | A builder check of a draft spec, before review round 1, where spec 0008's R1 says one runs |
