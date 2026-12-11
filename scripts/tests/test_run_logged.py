@@ -122,8 +122,9 @@ class RunLoggedTest(unittest.TestCase):
     def wait_for(self, log: Path, text: str) -> None:
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
+            # The wrapper sets its signal handlers before it starts the
+            # command, so once the command's output is in the log they are set.
             if log.exists() and text in log.read_text():
-                time.sleep(0.2)   # the wrapper has its handlers by now
                 return
             time.sleep(0.05)
         self.fail(f"{text!r} never reached the log")

@@ -238,8 +238,9 @@ def do_merge(number: str, sha: str, worktree: Path, subject: str,
         raise CantLook(f"gh pr merge exit {result.returncode} ({said}), and couldn't tell "
                        f"whether #{number} merged: look on GitHub") from None
     if state == "MERGED":
-        return [f"NOTE step 3: gh pr merge exit {result.returncode} ({said}), "
-                f"but #{number} merged: the merge command failed after merging"]
+        note = (f"NOTE step 3: gh pr merge exit {result.returncode} ({said}), "
+                f"but #{number} merged: the merge command failed after merging")
+        return [note]
     raise Refused(f"refused: gh pr merge exit {result.returncode}, #{number} is {state} "
                   f"and nothing merged: {said}")
 

@@ -230,8 +230,9 @@ def backup(cwd: Path, dry: bool) -> list[str]:
             log.write(f"{stamp}  {head}  -> {destination} and {state_destination}\n")
     except OSError as error:
         raise CantLook(f"backed up, but couldn't write the log line ({type(error).__name__})") from None
-    return out + [f"backed up {head} to {shown(destination)}, "
-                  f"and the state root to {shown(state_destination)}"]
+    done = (f"backed up {head} to {shown(destination)}, "
+            f"and the state root to {shown(state_destination)}")
+    return out + [done]
 
 
 def main() -> int:
