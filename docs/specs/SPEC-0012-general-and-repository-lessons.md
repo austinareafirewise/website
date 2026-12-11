@@ -657,7 +657,9 @@ in every session though no session needs it to act.
   `docs/reviewing/lessons-review.md`, reads CLAUDE.md,
   `docs/this-repository.md`, the evidence file (R8), the accepted ADRs and approved or
   implemented specs that set process rules, `docs/reviewing/`, and the
-  maintainer's local memory folder (`.claude/state/memory/`, read only),
+  maintainer's local memory folder (`.claude/state/memory/`, or, since
+  spec 0013's amendment of 2026-12-11, `memory/` in the state root its
+  R4 sets; read only),
   and reports, each
   with file, line and evidence: items that conflict with each other or
   with the code; items no longer true (a version or file that has moved

@@ -95,14 +95,18 @@ service, Claude Code, GitHub, AWS) that a requirement relies on (spec
 
 - **<The thing, and its version.>** <What the requirement relies on it
   doing.> Relied on by R<n>. Evidence, <YYYY-MM-DD>: <a sample (its file
-  under `.claude/state/<work>/samples/`); its source read at a named
+  under the work's state folder, `<work>/samples/`); its source read at
+  a named
   version (file and version or commit); or a run (the command, the
   version, and its result)>.
 
 <Or "None.", with the reason nothing is relied on. A sample is masked of
 all personal data (names, email addresses, account ids, home paths and the
-like) before it is kept, and is kept under `.claude/state/<work>/samples/`,
-which git ignores, so it is never pushed. A reliance without evidence, or
+like) before it is kept, and is kept under the work's state folder,
+`<work>/samples/`: in the main checkout's `.claude/state/`, which git
+ignores, or, for a pull request worked in a worktree, in the state root
+beside the main checkout (spec 0013, R4), outside any checkout, so it is
+never pushed. A reliance without evidence, or
 whose sample can't be masked without losing what it shows, is an open
 question for the maintainer before the first review round, not a
 requirement.>
