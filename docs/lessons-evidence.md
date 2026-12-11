@@ -142,6 +142,7 @@ are owed only for CLAUDE.md's general lessons and rules: the lessons in
 | A bounded repeat on a very long line is slow in `/usr/bin/grep` | #40, review round 1 and check of facts | The slow grep over the binary's strings found in #40's round 1; the slow `perl` lookahead in #40's check of facts |
 | On macOS, a temporary folder has two names | #24 (2026-12-08) | Added to CLAUDE.md in #24 (3578046), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | `unittest` runs `addCleanup` functions after `tearDown` | #40, review round 3's fixes | Found in #40's round 3 fixes |
+| `python3 -I` leaves a script's own folder off the import path | The plan for spec 0013's build (2026-12-10) | Reported by the planning fork from Python's documentation, and reproduced by the main session: exit 0 without `-I`, exit 1 with `ModuleNotFoundError` with it |
 | Build a file's new text before opening it for writing | #36 (2026-12-09) | The emptied CLAUDE.md was committed in #36, caught before the push and undone |
 | `pathlib` reads "can't look" as "not there" in newer Pythons | #40, review round 3 | Found in #40's round 3; the file case found by review round 1 of #49 and reproduced |
 | `os.walk` skips a folder it can't list, and says nothing | #48 (2026-12-10) | Found by the builder check of spec 0002's amendment in #48, and reproduced before it was recorded; `rglob`'s skip found by review round 4 of #48 and reproduced; `glob`'s found by review round 3 of #47 and reproduced |

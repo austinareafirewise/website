@@ -1439,6 +1439,12 @@ trigger.
   order reproduced on Python 3.15.2, 2026-12-09). Undo what blocks
   removal in `tearDown` itself, before the removal, or register the
   removal as a cleanup too.
+- **`python3 -I` leaves a script's own folder off the import path.**
+  `-I` implies `-P` (Python 3.11 and later), so a script run that way
+  can't import a module beside it: `import helper` worked under plain
+  `python3 main.py` and failed under `python3 -I main.py` with
+  `ModuleNotFoundError` (Python 3.15.2, 2026-12-10). Scripts run with
+  `-I` stand alone, or are imported by path.
 - **Build a file's new text before opening it for writing.** Python's
   `open(path, 'w')` empties the file as it opens it, so a script written
   `open(p, 'w').write(s[:m.start()] + …)` emptied CLAUDE.md when its
