@@ -8,6 +8,28 @@ Work from before this file started is in the git history.
 
 ## 2026-12-10
 
+- **Setup check: identical copies count as one, and dates from synced
+  manifests** ([#49](https://github.com/austinareafirewise/website/pull/49)).
+  Builds spec 0002's amendment of 2026-12-10 (#48).
+  `scripts/check-claude-setup.py` now counts a used skill, or a plugin
+  command counted as one, found in several places as one when its
+  copies are identical and each place has a row in the setup record;
+  copies that differ, two installs in one place, and two commands with
+  one name stay differences. The hash it takes of a folder stops it with
+  "can't look" on any folder it can't list, and a synced copy's
+  "Updated" date comes from its account folder's `manifest.json`, read
+  by folder name; a manifest of the wrong shape, in the synced folders
+  or the desktop app's, is "can't look". The copies check and a plugin's
+  skills and commands no longer skip a folder they can't list. On the
+  maintainer's computer the check now finds no differences, where it
+  found four skills in two places. `docs/claude-code-setup.md` says so.
+  Closes T169, T170, T171 and T172. Adds T173 (several pull requests at
+  once, in worktrees, as the maintainer asked) and T174 (the script's
+  other globs). Review found the copies check passing without reading a
+  file in a folder it could list but not enter, and a folder hash's
+  "can't look" not saying which plugin or skill; both fixed. Lessons:
+  stop a watcher when the work it watches ends, not when one piece of it
+  does; `pathlib`'s `is_file()` reads a file it can't look at as absent.
 - **Amend spec 0002: identical copies of a used skill count as one, and
   the synced folders' account layout**
   ([#48](https://github.com/austinareafirewise/website/pull/48)).

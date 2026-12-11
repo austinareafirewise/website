@@ -16,8 +16,11 @@ Run it at the start of every pull request, on the maintainer's computer
   SHA-256 hash of its whole folder as well, since a hook can run or read any
   file in it;
 - each skill in `~/.claude/skills/` (`synced/` included), and each skill
-  used here, by a hash of its own folder; a used skill found in more than
-  one place is a difference, since a transcript can't say which one loaded;
+  used here, by a hash of its own folder, with a row for each place it is
+  found; a used skill found in more than one place counts as one when every
+  copy is identical, and is a difference when they differ, since a
+  transcript can't say which one loaded (until 2026-12-10 it was a
+  difference either way);
 - each place Claude Code reads commands from for a session in the main
   checkout (`~/.claude/commands/`, the checkout's `.claude/commands/`, the
   managed settings folder's, and each added directory's), whether it is
@@ -243,7 +246,9 @@ def folder_hash(folder: Path) -> str:
     be a link to a folder, as Claude Code loads a skill reached that way:
     its target is hashed. A path that isn't a folder can't be hashed this
     way: walking it would find nothing, and the hash of nothing would pass
-    whatever the path held.
+    whatever the path held. Nor can a folder in it that can't be listed, the
+    top one or one below: `os.walk` without an error handler skips it and
+    says nothing, so the hash would leave it out (spec 0002, R5).
     """
     try:
         kind = kind_of(folder)
@@ -251,9 +256,14 @@ def folder_hash(folder: Path) -> str:
         raise CantLook(f"can't look at {folder.name} to hash it: {type(error).__name__}") from error
     if kind != "folder":
         raise CantLook(f"can't hash {folder.name} as a folder: it isn't one")
+    def fail(error: OSError) -> None:
+        below = Path(error.filename).relative_to(folder).as_posix() if error.filename else "?"
+        raise CantLook(f"can't list a folder in {folder.name} to hash it ({below}): "
+                       f"{type(error).__name__}") from error
+
     digest = hashlib.sha256()
     entries = []
-    for dirpath, dirnames, filenames in os.walk(folder, followlinks=False):
+    for dirpath, dirnames, filenames in os.walk(folder, followlinks=False, onerror=fail):
         dirnames.sort()
         for name in filenames + [d for d in dirnames if (Path(dirpath) / d).is_symlink()]:
             if name in IGNORED_NAMES:
@@ -290,6 +300,35 @@ def load_json(path: Path, what: str, context: Context):
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         raise CantLook(f"can't parse {what} ({shown(path, context)}): {type(error).__name__}") from error
+
+
+def manifest_entries(path: Path, list_key: str, key: str, what: str, context: Context) -> dict[str, dict]:
+    """A manifest's entries, by `key`: the shape the check reads, or it can't look.
+
+    The manifest must be an object whose entries are a list under
+    `list_key`, each an object, no two with one `key`. Read any other way, a
+    manifest whose shape Claude changed would give no entries, and every
+    date taken from it would read "none given" unseen (spec 0002, R1, F30;
+    T170). An entry without the key matches nothing and is passed over.
+    """
+    manifest = load_json(path, what, context)
+    entries = manifest.get(list_key) if isinstance(manifest, dict) else None
+    if not isinstance(entries, list) or not all(isinstance(entry, dict) for entry in entries):
+        raise CantLook(f"{what} isn't the shape the check reads ({shown(path, context)})")
+    by_key: dict[str, dict] = {}
+    for entry in entries:
+        value = entry.get(key)
+        if not isinstance(value, str):
+            continue
+        if value in by_key:
+            raise CantLook(f"{what} lists one {key} twice ({shown(path, context)})")
+        by_key[value] = entry
+    return by_key
+
+
+def updated(entry: dict | None) -> str:
+    """The date an entry of a manifest gives (`updatedAt`), or "none given"."""
+    return str((entry or {}).get("updatedAt") or NONE_GIVEN)[:10]
 
 
 def author_name(manifest: dict) -> str:
@@ -373,22 +412,65 @@ def read_plugin(folder: Path, where: str, source: str, context: Context) -> Plug
     )
     # Hooks and MCP servers run code from anywhere in the folder.
     if plugin.hooks != "none" or plugin.mcp_servers != "none":
-        plugin.folder_hash = folder_hash(folder)
+        try:
+            plugin.folder_hash = folder_hash(folder)
+        except CantLook as error:
+            raise CantLook(f"can't hash plugin {plugin.name} ({where}): {error}") from error
     return plugin
 
 
 # ---------------------------------------------------------------- what is installed
 
 
+def user_skill_hash(key: str, found: Found) -> str:
+    """The folder hash of a skill in ~/.claude/skills, named by its key in "can't look"."""
+    try:
+        return folder_hash(found.user_skills[key])
+    except CantLook as error:
+        raise CantLook(f"can't hash ~/.claude/skills/{key}: {error}") from error
+
+
+def kind_here(path: Path, context: Context) -> str | None:
+    """`kind_of`, with anything that stops it looking reported as "can't look"."""
+    try:
+        return kind_of(path)
+    except OSError as error:
+        raise CantLook(f"can't look at {shown(path, context)}: {type(error).__name__}") from error
+
+
+def listed(folder: Path, context: Context) -> list[Path]:
+    """Every entry in a folder, sorted; none when the folder isn't there.
+
+    Listed with `os.scandir`, never `glob()`, which finds nothing in a
+    folder it can't list and says nothing (T171).
+    """
+    kind = kind_here(folder, context)
+    if kind is None:
+        return []
+    if kind != "folder":
+        raise CantLook(f"{shown(folder, context)} isn't a folder")
+    try:
+        with os.scandir(folder) as entries:
+            return sorted(folder / entry.name for entry in entries)
+    except OSError as error:
+        raise CantLook(f"can't list {shown(folder, context)}/: {type(error).__name__}") from error
+
+
+def skill_folders(folder: Path, context: Context) -> list[Path]:
+    """The folders in `folder` that hold a `SKILL.md`, as `*/SKILL.md` matches them."""
+    return [entry for entry in listed(folder, context) if kind_here(entry / "SKILL.md", context) is not None]
+
+
 def plugin_items(plugin: Plugin, folder: Path, where: str, stamp: str, found: Found,
-                 skills: bool = True) -> None:
+                 context: Context, skills: bool = True) -> None:
     """A plugin's skills (`skills/<name>/SKILL.md`) and commands (`commands/<name>.md`).
 
     Both are keyed `<plugin>:<name>`: a session lists a plugin's commands
     among its skills, and a user starts either by typing that name.
     """
-    items = sorted(s.parent for s in (folder / "skills").glob("*/SKILL.md")) if skills else []
-    items += sorted(c for c in (folder / "commands").glob("*.md") if c.is_file())
+    items = skill_folders(folder / "skills", context) if skills else []
+    items += [entry for entry in listed(folder / "commands", context)
+              if entry.name.endswith(".md") and kind_here(entry, context) == "file"]
     for item in items:
         name = item.name[:-3] if item.suffix == ".md" and item.is_file() else item.name
         found.plugin_skills.setdefault(f"{plugin.name}:{name}", []).append((where, item, stamp))
@@ -418,17 +500,12 @@ def desktop_plugins(context: Context, found: Found) -> None:
     found.identifiers.update({skills_account.name, skills_account.parent.name})
     anthropic = read_plugin(skills_account, "desktop app", "built into the app", context)
     found.plugins[(anthropic.where, anthropic.name)] = anthropic
-    skills_manifest = load_json(skills_account / "manifest.json", "the app's skills manifest", context)
-    updated = {
-        entry.get("name"): entry.get("updatedAt", "")
-        for entry in (skills_manifest.get("skills", []) if isinstance(skills_manifest, dict) else [])
-        if isinstance(entry, dict)
-    }
-    for skill in sorted((skills_account / "skills").glob("*/SKILL.md")):
-        name = f"{anthropic.name}:{skill.parent.name}"
-        stamp = str(updated.get(skill.parent.name) or NONE_GIVEN)[:10]
-        found.plugin_skills.setdefault(name, []).append(("desktop app", skill.parent, stamp))
-    plugin_items(anthropic, skills_account, "desktop app", NONE_GIVEN, found, skills=False)
+    dates = manifest_entries(skills_account / "manifest.json", "skills", "name",
+                             "the app's skills manifest", context)
+    for skill in skill_folders(skills_account / "skills", context):
+        name = f"{anthropic.name}:{skill.name}"
+        found.plugin_skills.setdefault(name, []).append(("desktop app", skill, updated(dates.get(skill.name))))
+    plugin_items(anthropic, skills_account, "desktop app", NONE_GIVEN, found, context, skills=False)
 
     sessions = context.sessions
     others = [p for p in sessions.iterdir() if p.is_dir() and UUID.fullmatch(p.name)] if sessions.is_dir() else []
@@ -441,12 +518,7 @@ def desktop_plugins(context: Context, found: Found) -> None:
         )
     rpm = candidates[0] / "rpm"
     found.identifiers.update({candidates[0].name, candidates[0].parent.name})
-    manifest = load_json(rpm / "manifest.json", "the app's plugin manifest", context)
-    entries = {
-        entry.get("id"): entry
-        for entry in (manifest.get("plugins", []) if isinstance(manifest, dict) else [])
-        if isinstance(entry, dict)
-    }
+    entries = manifest_entries(rpm / "manifest.json", "plugins", "id", "the app's plugin manifest", context)
     folders = sorted(p for p in rpm.glob("plugin_*") if (p / ".claude-plugin" / "plugin.json").is_file())
     if not folders:
         raise CantLook(f"no plugins in the desktop app's plugin place {shown(rpm, context)}")
@@ -458,7 +530,7 @@ def desktop_plugins(context: Context, found: Found) -> None:
         source = entry.get("upstreamRepoUrl") or SOURCE_KINDS.get(entry.get("marketplaceKind"), NONE_GIVEN)
         plugin = read_plugin(folder, "desktop app", source, context)
         found.add_plugin(plugin)
-        plugin_items(plugin, folder, "desktop app", str(entry.get("updatedAt") or NONE_GIVEN)[:10], found)
+        plugin_items(plugin, folder, "desktop app", updated(entry), found, context)
 
 
 # The folder a Claude Code run apart from the desktop app syncs the account
@@ -492,8 +564,9 @@ def folder_there(folder: Path, context: Context) -> bool:
     return True
 
 
-def synced_folders(synced: Path, kind: str, context: Context, found: Found) -> list[Path]:
-    """Each plugin or skill folder Claude Code synced from the account into `synced`.
+def synced_folders(synced: Path, kind: str, context: Context, found: Found) -> list[tuple[Path, Path | None]]:
+    """Each plugin or skill folder Claude Code synced from the account into `synced`,
+    with the account folder it is in (None in the documented layout).
 
     Two layouts are read. Claude Code's docs put each plugin or skill
     straight under `synced/`; Claude Code 2.1.341 puts them one level down,
@@ -510,7 +583,7 @@ def synced_folders(synced: Path, kind: str, context: Context, found: Found) -> l
         except OSError as error:
             raise CantLook(f"can't list {shown(folder, context)}/: {type(error).__name__}") from error
 
-    folders: list[Path] = []
+    folders: list[tuple[Path, Path | None]] = []
     for entry in entries(synced):
         if entry.name == ".DS_Store" and entry.is_file():
             continue
@@ -531,17 +604,33 @@ def synced_folders(synced: Path, kind: str, context: Context, found: Found) -> l
                                    "nor one Claude Code is known to keep there")
                 if kind == "skills" and not (inner / marker).is_file():
                     raise CantLook(f"a folder in {shown(entry, context)}/ holds no SKILL.md")
-                folders.append(inner)
+                folders.append((inner, entry))
             continue
         if entry.is_dir() and (entry / marker).is_file():
-            folders.append(entry)
+            folders.append((entry, None))
             continue
         if kind == "plugins" and entry.is_dir():
-            folders.append(entry)  # read_plugin says it can't look, naming the manifest
+            folders.append((entry, None))  # read_plugin says it can't look, naming the manifest
             continue
         raise CantLook(f"an entry in {shown(synced, context)}/ is neither a {kind[:-1]}, an account "
                        "folder nor one Claude Code is known to keep there")
     return folders
+
+
+def synced_dates(account: Path | None, kind: str, context: Context) -> dict[str, dict]:
+    """The entries of an account folder's `manifest.json`, by the folder each names.
+
+    None to read in the documented layout, which has no manifest, or when
+    the manifest isn't there: every date there is "none given". A manifest
+    that is there is read only in the shape the check knows (spec 0002, R1,
+    F30).
+    """
+    if account is None:
+        return {}
+    path = account / "manifest.json"
+    if kind_here(path, context) is None:
+        return {}
+    return manifest_entries(path, kind, "name", f"a synced {kind[:-1]}s manifest", context)
 
 
 def claude_code_plugins(context: Context, found: Found) -> None:
@@ -559,7 +648,7 @@ def claude_code_plugins(context: Context, found: Found) -> None:
                     raise CantLook(f"can't parse Claude Code's install record: {plugin_id} has no installPath")
                 plugin = read_plugin(Path(path), "Claude Code install record", plugin_id.split("@", 1)[-1], context)
                 found.add_plugin(plugin)
-                plugin_items(plugin, Path(path), "Claude Code plugin", NONE_GIVEN, found)
+                plugin_items(plugin, Path(path), "Claude Code plugin", NONE_GIVEN, found, context)
     # Claude Code's docs put synced plugins in ~/.claude/plugins/synced/
     # whatever CLAUDE_CODE_PLUGIN_CACHE_DIR says; spec 0002 puts them under
     # that folder when it is set. Both places are read, so either is seen.
@@ -567,10 +656,13 @@ def claude_code_plugins(context: Context, found: Found) -> None:
     if context.plugin_root and (context.plugin_root / "synced").resolve() != places[0].resolve():
         places.append(context.plugin_root / "synced")
     for synced in (place for place in places if folder_there(place, context)):
-        for folder in synced_folders(synced, "plugins", context, found):
+        dates: dict[Path | None, dict[str, dict]] = {}
+        for folder, account in synced_folders(synced, "plugins", context, found):
+            if account not in dates:
+                dates[account] = synced_dates(account, "plugins", context)
             plugin = read_plugin(folder, "synced", "synced from the account", context)
             found.add_plugin(plugin)
-            plugin_items(plugin, folder, "synced plugin", NONE_GIVEN, found)
+            plugin_items(plugin, folder, "synced plugin", updated(dates[account].get(folder.name)), found, context)
 
 
 def user_skills(context: Context, found: Found) -> None:
@@ -584,17 +676,22 @@ def user_skills(context: Context, found: Found) -> None:
             names = sorted(entry.name for entry in listing)
     except OSError as error:
         raise CantLook(f"can't list {shown(skills, context)}/: {type(error).__name__}") from error
-    own: list[tuple[Path, bool]] = []
+    # Each skill: its folder, whether it is synced, and its date.
+    own: list[tuple[Path, bool, str]] = []
     for name in names:
         try:
             if kind_of(skills / name / "SKILL.md") is not None:
-                own.append((skills / name, False))
+                own.append((skills / name, False, NONE_GIVEN))
         except OSError as error:
             raise CantLook(f"can't look in {shown(skills / name, context)}/: {type(error).__name__}") from error
     synced = skills / "synced"
     if folder_there(synced, context):
-        own += [(folder, True) for folder in synced_folders(synced, "skills", context, found)]
-    for folder, is_synced in own:
+        dates: dict[Path | None, dict[str, dict]] = {}
+        for folder, account in synced_folders(synced, "skills", context, found):
+            if account not in dates:
+                dates[account] = synced_dates(account, "skills", context)
+            own.append((folder, True, updated(dates[account].get(folder.name))))
+    for folder, is_synced, stamp in own:
         name = folder.name
         key = f"synced/{name}" if is_synced else name
         if key in found.user_skills:
@@ -608,9 +705,7 @@ def user_skills(context: Context, found: Found) -> None:
             continue
         found.user_skills[key] = folder
         qualified = f"anthropic-skills:{name}" if is_synced else name
-        found.plugin_skills.setdefault(qualified, []).append(
-            ("~/.claude/skills/" + key, folder, NONE_GIVEN)
-        )
+        found.plugin_skills.setdefault(qualified, []).append(("~/.claude/skills/" + key, folder, stamp))
 
 
 def repo_skills(context: Context, found: Found) -> None:
@@ -1076,6 +1171,29 @@ def vendor_records(context: Context) -> list[Path]:
     return records
 
 
+def files_below(folder: Path, context: Context) -> list[Path]:
+    """Every file in a folder and the folders below it; none when it isn't there.
+
+    Walked with an error handler, never `rglob()`, which skips a folder it
+    can't list and says nothing, so its recorded files would read as
+    missing and its others go unseen (T171). Links to folders aren't
+    followed, as `rglob()` didn't follow them.
+    """
+    def fail(error: OSError) -> None:
+        where = shown(Path(error.filename), context) if error.filename else shown(folder, context)
+        raise CantLook(f"can't list {where}/: {type(error).__name__}") from error
+
+    if not folder_there(folder, context):
+        return []
+    files = []
+    for dirpath, _, filenames in os.walk(folder, followlinks=False, onerror=fail):
+        # kind_here, not Path.is_file(), which reads a file in a folder that
+        # can be listed but not entered as no file, and says nothing.
+        files += [Path(dirpath) / name for name in filenames
+                  if kind_here(Path(dirpath) / name, context) == "file"]
+    return files
+
+
 def check_copies(context: Context, differences: list[str]) -> None:
     groups: list[tuple[Path, list[Path]]] = [
         (context.checkout / ".claude" / "skills", [context.checkout / SENIORGATE_RECORD]),
@@ -1087,8 +1205,8 @@ def check_copies(context: Context, differences: list[str]) -> None:
             recorded.update(record_rows(record, context))
         present = {
             p.relative_to(folder).as_posix()
-            for p in (folder.rglob("*") if folder.is_dir() else [])
-            if p.is_file() and p.name not in IGNORED_NAMES and p not in records
+            for p in files_below(folder, context)
+            if p.name not in IGNORED_NAMES and p not in records
         }
         place = shown(folder, context)
         for name in sorted(set(recorded) - present):
@@ -1159,25 +1277,44 @@ def compare(found: Found, recorded: dict[str, list[list[str]]], differences: lis
     for kind, name in sorted(found.used):
         if kind == "skill" and name in found.plugin_skills and name not in hashed:
             differences.append(f"used skill has no folder hash recorded: {name}")
+    rows_by_place: dict[str, dict[str, list[str]]] = {}
+    for row in used_skill_rows:
+        rows_by_place.setdefault(row[0], {})[row[1]] = row
+
+    def copy_hash(name: str, where: str, path: Path) -> str:
+        try:
+            return item_hash(path)
+        except CantLook as error:
+            raise CantLook(f"can't hash the copy of {name} ({where}): {error}") from error
+
+    # A used skill found in more than one place counts as one when every
+    # copy is identical and each place can be told apart; each copy is then
+    # compared with the row for its own place (spec 0002, R5).
     for name in sorted(hashed):
         places = found.plugin_skills.get(name, [])
         if not places:
             differences.append(f"used skill not found installed: {name}")
-        elif len(places) > 1:
-            differences.append(f"used skill found in {len(places)} places: {name}")
-    for row in used_skill_rows:
-        name, _where, stamp, digest = row[:4]
-        places = found.plugin_skills.get(name, [])
-        if len(places) != 1:
             continue
-        if item_hash(places[0][1]) != digest or places[0][2] != stamp:
-            differences.append(f"used skill changed: {name}")
+        digests = [copy_hash(name, where, path) for where, path, _ in places]
+        labels = [where for where, _, _ in places]
+        if len(set(digests)) > 1 or len(set(labels)) < len(labels):
+            differences.append(f"used skill found in {len(places)} places: {name}")
+            continue
+        rows = rows_by_place.get(name, {})
+        for (where, _, stamp), digest in zip(places, digests):
+            row = rows.get(where)
+            if row is None:
+                differences.append(f"used skill found where the record has no row: {name} ({where})")
+            elif row[3] != digest or row[2] != stamp:
+                differences.append(f"used skill changed: {name} ({where})")
+        for where in sorted(set(rows) - set(labels)):
+            differences.append(f"used skill recorded where it isn't found: {name} ({where})")
 
     listed_user = {row[0] for row in table("user-skills") if row}
     for name in sorted(set(found.user_skills) - listed_user):
         differences.append(f"skill in ~/.claude/skills not recorded: {name}")
     for row in table("user-skills"):
-        if row and row[0] in found.user_skills and folder_hash(found.user_skills[row[0]]) != row[-1]:
+        if row and row[0] in found.user_skills and user_skill_hash(row[0], found) != row[-1]:
             differences.append(f"skill in ~/.claude/skills changed: {row[0]}")
     for name in sorted(listed_user - set(found.user_skills)):
         differences.append(f"skill in ~/.claude/skills recorded but not there: {name}")
@@ -1291,7 +1428,7 @@ def listing(found: Found) -> list[str]:
             for where, folder, stamp in places:
                 out.append(table_row([name, where, stamp, item_hash(folder)]))
     out.append("user-skills:")
-    out += [table_row([name, folder_hash(path)]) for name, path in sorted(found.user_skills.items())]
+    out += [table_row([name, user_skill_hash(name, found)]) for name in sorted(found.user_skills)]
     out.append("versions:")
     out += [table_row([program, version]) for program, version in sorted(found.versions.items())]
     out.append("builtin-plugins:")

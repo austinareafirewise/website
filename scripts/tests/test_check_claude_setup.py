@@ -572,7 +572,7 @@ class CheckClaudeSetupTest(unittest.TestCase):
         synced = self.f.home / ".claude" / kind / "synced"
         write(synced / f".bucket-{account}", "")
         folder = synced / account
-        write(folder / "manifest.json", "{}")
+        write(folder / "manifest.json", json.dumps({kind: []}))
         write(folder / ".last-complete-round", "{}")
         (folder / ".staging").mkdir(parents=True)
         if kind == "plugins":
@@ -696,11 +696,11 @@ class CheckClaudeSetupTest(unittest.TestCase):
         self.assertDifference("skill in ~/.claude/skills not recorded: synced/notes")
 
     def test_used_skill_in_two_places(self) -> None:
-        write(self.f.home / ".claude" / "skills" / "synced" / "pdf" / "SKILL.md", "pdf skill\n")
+        write(self.f.home / ".claude" / "skills" / "synced" / "pdf" / "SKILL.md", "another pdf skill\n")
         self.assertDifference("used skill found in 2 places: anthropic-skills:pdf")
 
     def test_skill_in_two_places_reported_once_after_recording(self) -> None:
-        write(self.f.home / ".claude" / "skills" / "synced" / "pdf" / "SKILL.md", "pdf skill\n")
+        write(self.f.home / ".claude" / "skills" / "synced" / "pdf" / "SKILL.md", "another pdf skill\n")
         self.f.write_document()
         status, output = self.run_check()
         self.assertEqual(status, 1, output)
@@ -760,8 +760,303 @@ class CheckClaudeSetupTest(unittest.TestCase):
                 self.assertIn(f"~/.claude/{kind}/synced", output)
 
     def test_synced_account_skill_shares_a_used_skills_name(self) -> None:
-        write(self.synced_account("skills") / "pdf" / "SKILL.md", "pdf skill\n")
+        write(self.synced_account("skills") / "pdf" / "SKILL.md", "another pdf skill\n")
         self.assertDifference("used skill found in 2 places: anthropic-skills:pdf")
+
+    # -- identical copies of a used skill (spec 0002, R5, amended 2026-12-10)
+
+    def synced_pdf(self, text: str = "pdf skill\n") -> Path:
+        """A synced copy of the used skill anthropic-skills:pdf, by default identical to the app's."""
+        return write(self.f.home / ".claude" / "skills" / "synced" / "pdf" / "SKILL.md", text).parent
+
+    def drop_row(self, start: str) -> None:
+        document = self.f.checkout / "docs" / "claude-code-setup.md"
+        lines = document.read_text().splitlines(keepends=True)
+        kept = [line for line in lines if not line.startswith(start)]
+        self.assertEqual(len(kept), len(lines) - 1)
+        document.write_text("".join(kept))
+
+    def test_used_skill_identical_copies_each_place_recorded(self) -> None:  # F17
+        self.synced_pdf()
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        self.assertIn("no differences", output)
+        _, lines = check.run(self.f.context, list_only=True)
+        listed = "\n".join(lines)
+        self.assertIn("| anthropic-skills:pdf | desktop app | 2026-12-01 |", listed)
+        self.assertIn("| anthropic-skills:pdf | ~/.claude/skills/synced/pdf | none given |", listed)
+
+    def test_used_skill_identical_copy_without_a_row(self) -> None:  # F18
+        self.synced_pdf()
+        self.f.write_document()
+        self.drop_row("| anthropic-skills:pdf | ~/.claude/skills/synced/pdf |")
+        status, output = self.run_check()
+        self.assertEqual(status, 1, output)
+        self.assertIn("used skill found where the record has no row: anthropic-skills:pdf "
+                      "(~/.claude/skills/synced/pdf)", output)
+        self.assertNotIn("found in 2 places", output)
+
+    def test_used_skill_row_for_a_place_where_it_isnt(self) -> None:  # F18
+        import shutil
+        shutil.rmtree(self.synced_pdf())
+        self.synced_pdf()
+        self.f.write_document()
+        shutil.rmtree(self.f.home / ".claude" / "skills" / "synced" / "pdf")
+        status, output = self.run_check()
+        self.assertEqual(status, 1, output)
+        self.assertIn("used skill recorded where it isn't found: anthropic-skills:pdf "
+                      "(~/.claude/skills/synced/pdf)", output)
+        self.assertNotIn("used skill changed", output)
+
+    def test_used_skill_copies_differ(self) -> None:  # F19
+        self.synced_pdf("pdf skill, synced before the app updated\n")
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 1, output)
+        self.assertIn("used skill found in 2 places: anthropic-skills:pdf", output)
+
+    def test_used_skill_copy_cant_be_read(self) -> None:  # F20
+        skill = self.synced_pdf() / "SKILL.md"
+        self.f.write_document()
+        skill.chmod(0)
+        self.locked.append(skill)
+        status, output = self.run_check()
+        self.assertEqual(status, 2, output)
+        self.assertIn("anthropic-skills:pdf (~/.claude/skills/synced/pdf)", output)
+        self.assertNotIn(str(self.f.root), output)
+
+    def test_used_skill_twice_in_one_place_stays_a_difference(self) -> None:
+        # A plugin installed more than once in one place: its two copies
+        # can't be told apart by place, identical or not.
+        for account in (SYNCED, OTHER_SYNCED):
+            folder = self.synced_account("plugins", account)
+            self.synced_plugin(folder, "design", "design")
+            write(folder / "design" / "skills" / "draw" / "SKILL.md", "draw\n")
+        self.f.transcript(self.f.projects(self.f.checkout), "two.jsonl", [
+            {"name": "Skill", "input": {"skill": "design:draw"}}])
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 1, output)
+        self.assertIn("used skill found in 2 places: design:draw", output)
+
+    def test_used_plugin_command_in_two_places(self) -> None:  # F27
+        write(self.f.rpm / PLUGIN_ID / "commands" / "tidy.md", "tidy up\n")
+        account = self.synced_account("plugins")
+        self.synced_plugin(account, SYNCED_PLUGIN_ID, "plain")
+        write(account / SYNCED_PLUGIN_ID / "commands" / "tidy.md", "tidy up\n")
+        self.f.transcript(self.f.projects(self.f.checkout), "two.jsonl", [
+            {"name": "Skill", "input": {"skill": "plain:tidy"}}])
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        write(account / SYNCED_PLUGIN_ID / "commands" / "tidy.md", "tidy up, synced earlier\n")
+        self.assertDifference("used skill found in 2 places: plain:tidy")
+
+    def test_uploaded_skill_synced_twice(self) -> None:  # F28
+        account = self.synced_account("plugins")
+        self.synced_plugin(account, "notes", "notes")
+        write(account / "notes" / "skills" / "notes" / "SKILL.md", "notes\n")
+        write(self.synced_account("skills") / "notes" / "SKILL.md", "notes\n")
+        self.f.write_document()
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        self.type_names(typed_entry("notes"))
+        self.assertDifference("typed name matches 2 skills: /notes (anthropic-skills:notes, notes:notes)")
+
+    def test_typed_name_matching_a_repository_skill_and_an_identical_user_copy(self) -> None:
+        write(self.f.home / ".claude" / "skills" / "core" / "SKILL.md", "copied skill\n")
+        self.f.write_document()
+        self.type_names(typed_entry("core"))
+        self.assertDifference("typed name matches 2 skills: /core (core (installed), core (repository))")
+
+    # -- the folder hash and folders that can't be listed (F26, T171)
+
+    def test_folder_hash_folder_that_cant_be_listed(self) -> None:
+        # os.walk skipped such a folder without a word: the hash came out as
+        # the folder's without it, and the check reported a change, or passed.
+        for label in ("used skill", "plugin with hooks", "skill in ~/.claude/skills"):
+            for where in ("top", "below"):
+                with self.subTest(label=label, where=where):
+                    self.tearDown()
+                    self.setUp()
+                    folder = {
+                        "used skill": self.f.skills_plugin / "skills" / "pdf",
+                        "plugin with hooks": self.f.rpm / HOOKED_ID,
+                        "skill in ~/.claude/skills": self.f.home / ".claude" / "skills" / "mine",
+                    }[label]
+                    write(folder / "SKILL.md" if label != "plugin with hooks" else folder / "x.txt", "x\n")
+                    write(folder / "data" / "inner.txt", "inner\n")
+                    self.f.write_document()
+                    locked = folder if where == "top" else folder / "data"
+                    locked.chmod(0o311 if where == "top" else 0)
+                    self.locked.append(locked)
+                    status, output = self.run_check()
+                    self.assertEqual(status, 2, output)
+                    self.assertNotIn(str(self.f.root), output)
+                    # Named by what it is and where, never only by its
+                    # folder's name (plugin_<id>, or a name two places share).
+                    self.assertIn({
+                        "used skill": "anthropic-skills:pdf (desktop app)",
+                        "plugin with hooks": "plugin hooked (desktop app)",
+                        "skill in ~/.claude/skills": "~/.claude/skills/mine",
+                    }[label], output)
+
+    def test_copies_file_in_a_folder_that_cant_be_entered(self) -> None:
+        # Path.is_file() reads a file in a folder that can be listed but not
+        # entered as no file: an unrecorded copy went unseen and passed.
+        folder = self.f.checkout / ".claude" / "skills" / "newskill"
+        write(folder / "SKILL.md", "new\n")
+        folder.chmod(0o444)
+        self.locked.append(folder)
+        status, output = self.run_check()
+        self.assertEqual(status, 2, output)
+        self.assertIn(".claude/skills/newskill", output)
+        self.assertNotIn(str(self.f.root), output)
+
+    def test_copies_folder_that_cant_be_listed(self) -> None:
+        # rglob() skipped it without a word: its files read as missing.
+        folder = self.f.checkout / "vendor" / "claude" / "anthropic-skills" / "pdf"
+        folder.chmod(0o311)
+        self.locked.append(folder)
+        status, output = self.run_check()
+        self.assertEqual(status, 2, output)
+        self.assertIn("vendor/claude/anthropic-skills/pdf", output)
+        self.assertNotIn("copy missing", output)
+
+    def test_plugin_skills_or_commands_folder_that_cant_be_listed(self) -> None:
+        # glob() found nothing in it and said nothing: an unused skill or
+        # command went unseen and the check passed.
+        for label in ("skills", "commands", "app skills"):
+            with self.subTest(label=label):
+                self.tearDown()
+                self.setUp()
+                path = {
+                    "skills": self.f.rpm / PLUGIN_ID / "skills" / "tidy" / "SKILL.md",
+                    "commands": self.f.rpm / PLUGIN_ID / "commands" / "tidy.md",
+                    "app skills": self.f.skills_plugin / "skills" / "pdf" / "SKILL.md",
+                }[label]
+                write(path, path.read_text() if path.exists() else "tidy\n")
+                self.f.write_document()
+                folder = path.parent.parent if label != "commands" else path.parent
+                folder.chmod(0o311)
+                self.locked.append(folder)
+                status, output = self.run_check()
+                self.assertEqual(status, 2, output)
+                self.assertIn("can't list", output)
+                self.assertNotIn(str(self.f.root), output)
+
+    # -- a synced copy's date, from its account folder's manifest (F30)
+
+    def synced_dates(self) -> tuple[Path, Path]:
+        """A used synced plugin skill (its folder named by an id) and a used synced skill."""
+        plugins = self.synced_account("plugins")
+        self.synced_plugin(plugins, SYNCED_PLUGIN_ID, "team")
+        write(plugins / SYNCED_PLUGIN_ID / "skills" / "helper" / "SKILL.md", "helper\n")
+        write(plugins / "manifest.json", json.dumps({"plugins": [
+            {"name": SYNCED_PLUGIN_ID, "updatedAt": "2026-12-07T10:00:00Z"}]}))
+        skills = self.synced_account("skills")
+        write(skills / "notes" / "SKILL.md", "notes\n")
+        write(skills / "manifest.json", json.dumps({"skills": [
+            {"name": "notes", "updatedAt": "2026-12-08T11:00:00Z"}]}))
+        self.f.transcript(self.f.projects(self.f.checkout), "two.jsonl", [
+            {"name": "Skill", "input": {"skill": "team:helper"}},
+            {"name": "Skill", "input": {"skill": "anthropic-skills:notes"}}])
+        return plugins, skills
+
+    def listed(self) -> str:
+        status, lines = check.run(self.f.context, list_only=True)
+        self.assertEqual(status, 0, lines)
+        return "\n".join(lines)
+
+    def test_synced_dates_from_the_account_manifest(self) -> None:
+        plugins, _ = self.synced_dates()
+        self.f.write_document()
+        listed = self.listed()
+        self.assertIn("| team:helper | synced plugin | 2026-12-07 |", listed)
+        self.assertIn("| anthropic-skills:notes | ~/.claude/skills/synced/notes | 2026-12-08 |", listed)
+        self.assertNoSyncedIds(listed)
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        write(plugins / "manifest.json", json.dumps({"plugins": [
+            {"name": SYNCED_PLUGIN_ID, "updatedAt": "2026-12-09T10:00:00Z"}]}))
+        self.assertDifference("used skill changed: team:helper (synced plugin)")
+
+    def test_synced_dates_none_given(self) -> None:
+        cases = {
+            "no manifest": lambda p, s: ((p / "manifest.json").unlink(), (s / "manifest.json").unlink()),
+            "no entry": lambda p, s: (write(p / "manifest.json", '{"plugins": []}'),
+                                      write(s / "manifest.json", '{"skills": []}')),
+            "no updatedAt": lambda p, s: (
+                write(p / "manifest.json", json.dumps({"plugins": [{"name": SYNCED_PLUGIN_ID}]})),
+                write(s / "manifest.json", json.dumps({"skills": [{"name": "notes"}]}))),
+        }
+        for label, change in cases.items():
+            with self.subTest(label=label):
+                self.tearDown()
+                self.setUp()
+                plugins, skills = self.synced_dates()
+                change(plugins, skills)
+                listed = self.listed()
+                self.assertIn("| team:helper | synced plugin | none given |", listed)
+                self.assertIn("| anthropic-skills:notes | ~/.claude/skills/synced/notes | none given |", listed)
+
+    def test_synced_dates_in_the_documented_layout(self) -> None:
+        self.f.plugin(self.f.home / ".claude" / "plugins" / "synced" / "team", {"name": "team"})
+        write(self.f.home / ".claude" / "plugins" / "synced" / "team" / "skills" / "helper" / "SKILL.md", "h\n")
+        self.f.transcript(self.f.projects(self.f.checkout), "two.jsonl", [
+            {"name": "Skill", "input": {"skill": "team:helper"}}])
+        self.assertIn("| team:helper | synced plugin | none given |", self.listed())
+
+    def test_synced_manifest_wrong_shape(self) -> None:
+        shapes = {
+            "not parseable": "{",
+            "top level not an object": "[]",
+            "list missing": "{}",
+            "list not a list": json.dumps({"plugins": {}, "skills": {}}),
+            "entry not an object": json.dumps({"plugins": [1], "skills": [1]}),
+            "two entries with one name": json.dumps({
+                "plugins": [{"name": SYNCED_PLUGIN_ID}, {"name": SYNCED_PLUGIN_ID}],
+                "skills": [{"name": "notes"}, {"name": "notes"}]}),
+        }
+        for kind in ("plugins", "skills"):
+            for label, text in shapes.items():
+                with self.subTest(kind=kind, shape=label):
+                    self.tearDown()
+                    self.setUp()
+                    plugins, skills = self.synced_dates()
+                    self.f.write_document()
+                    write((plugins if kind == "plugins" else skills) / "manifest.json", text)
+                    status, output = self.run_check()
+                    self.assertEqual(status, 2, output)
+                    self.assertIn(f"~/.claude/{kind}/synced/<id>_<id>/manifest.json", output)
+                    self.assertNoSyncedIds(output)
+
+    def test_desktop_manifest_wrong_shape(self) -> None:  # T170
+        cases = {
+            ("skills", "top level not an object"): "[]",
+            ("skills", "list not a list"): json.dumps({"skills": {"pdf": {}}}),
+            ("skills", "entry not an object"): json.dumps({"skills": ["pdf"]}),
+            ("skills", "two entries with one name"): json.dumps({"skills": [
+                {"name": "pdf", "updatedAt": "2026-12-01T00:00:00Z"},
+                {"name": "pdf", "updatedAt": "2026-12-02T00:00:00Z"}]}),
+            ("plugins", "top level not an object"): "[]",
+            ("plugins", "entry not an object"): json.dumps({"plugins": ["x"]}),
+            ("plugins", "two entries with one id"): json.dumps({"plugins": [
+                {"id": PLUGIN_ID, "name": "plain", "marketplaceKind": "anthropic_catalog"},
+                {"id": PLUGIN_ID, "name": "plain", "marketplaceKind": "other_catalog"},
+                {"id": HOOKED_ID, "name": "hooked"}]}),
+        }
+        for (kind, label), text in cases.items():
+            with self.subTest(kind=kind, shape=label):
+                self.tearDown()
+                self.setUp()
+                path = self.f.skills_plugin / "manifest.json" if kind == "skills" else self.f.rpm / "manifest.json"
+                write(path, text)
+                status, output = self.run_check()
+                self.assertEqual(status, 2, output)
+                self.assertIn("manifest", output)
+                self.assertNotIn(str(self.f.root), output)
 
     def test_mcp_server_named_by_an_id_is_masked(self) -> None:
         server = "1a59c906-04da-521d-bda7-7f71b9f9e01c"
@@ -993,7 +1288,10 @@ class CheckClaudeSetupTest(unittest.TestCase):
         import io
         from unittest import mock
         stderr = io.StringIO()
-        with mock.patch.object(check, "run", side_effect=RuntimeError("/Users/someone/x")), \
+        # main() finds the checkout before it runs the check: run it in the
+        # fixture's, so the test passes wherever it is run from.
+        with contextlib.chdir(self.f.checkout), \
+                mock.patch.object(check, "run", side_effect=RuntimeError("/Users/someone/x")), \
                 mock.patch.object(sys, "argv", ["check-claude-setup.py"]), \
                 contextlib.redirect_stderr(stderr):
             status = check.main()

@@ -138,7 +138,7 @@ are owed only for CLAUDE.md's general lessons and rules: the lessons in
 | On macOS, a temporary folder has two names | #24 (2026-12-08) | Added to CLAUDE.md in #24 (3578046), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | `unittest` runs `addCleanup` functions after `tearDown` | #40, review round 3's fixes | Found in #40's round 3 fixes |
 | Build a file's new text before opening it for writing | #36 (2026-12-09) | The emptied CLAUDE.md was committed in #36, caught before the push and undone |
-| `pathlib` reads "can't look" as "not there" in newer Pythons | #40, review round 3 | Found in #40's round 3 |
+| `pathlib` reads "can't look" as "not there" in newer Pythons | #40, review round 3 | Found in #40's round 3; the file case found by review round 1 of #49 and reproduced |
 | `os.walk` skips a folder it can't list, and says nothing | #48 (2026-12-10) | Found by the builder check of spec 0002's amendment in #48, and reproduced before it was recorded; `rglob`'s skip found by review round 4 of #48 and reproduced; `glob`'s found by review round 3 of #47 and reproduced |
 | Pin actions by commit SHA | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | Never put `${{ }}` inside | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
@@ -194,7 +194,7 @@ are owed only for CLAUDE.md's general lessons and rules: the lessons in
 | Search for the files a rule touches, and record the searches | #36, review rounds 3 and 6 | The sweep for spec 0008's rules (#36, round 3) brought spec 0001's R10 into line and missed spec 0005's R5, which says what `.github/pull_request_template.md` gives; round 6 found it |
 | A mutation must break only what its test is about | #24 (2026-12-08) | In spec 0003's build, the negative tests were checked by mutation (`.claude/state/build-0003/mutate-kinds.sh`, kept locally); a "never skips" mutation that also replaced the decision's reason made the tests that check the reason fail too, and was narrowed to the one behaviour under test |
 | Close a Terminal tab once its run is done | #24 (2026-12-08) | A forked agent in spec 0003's build found no Terminal tab free on 2026-12-08; recorded in #24 (3578046) |
-| A watcher never ends by itself: stop it when the work it watches ends | #45 (2026-12-09) | The two watcher tabs of spec 0012's build and of a merged pull request, found by the maintainer on 2026-12-09; recorded in #45 (6e192de) |
+| A watcher never ends by itself: stop it when the work it watches ends | #45 (2026-12-09) | The two watcher tabs of spec 0012's build and of a merged pull request, found by the maintainer on 2026-12-09; recorded in #45 (6e192de); a ticker closed at #47's merge while T169's build ran (2026-12-10) |
 | A watcher that dies leaves no trace where it is watched | #45 (2026-12-09) | The progress table's ticker, which stopped on 2026-12-09 at 22:25, found when the maintainer asked about the gaps; recorded in #45 (6e192de) |
 | Key a watcher's heartbeat on the last one it printed, not on the clock | #27 (2026-12-08) | A watcher during spec 0004's build; recorded in #27 (8b5bf2c), whose changelog entry lists it among the lessons |
 | Wait on what a command actually writes | #24 (2026-12-08) | A background wait during spec 0003's build; recorded in #24 (3578046) |
