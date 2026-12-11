@@ -11,8 +11,8 @@ Work from before this file started is in the git history.
 - **Spec 0013 and ADR 0023: several pull requests at once, in
   worktrees** ([#50](https://github.com/austinareafirewise/website/pull/50)).
   A pull request of specs and ADRs, for T173 and T119, from the
-  maintainer's request and seven decisions of 2026-12-10. Spec 0013
-  (*draft* until its final check) sets one git worktree and one Claude
+  maintainer's request, seven answered questions and three later
+  decisions of 2026-12-10. Spec 0013 (*draft* until its final check) sets one git worktree and one Claude
   Code session per pull request, with a coordinating session in the main
   checkout and every pull request's state kept there; CHANGELOG.md and
   TODO.md changes written as fragments, assembled on the branch before
@@ -26,8 +26,8 @@ Work from before this file started is in the git history.
   0004 goes back to *approved*. A throwaway session in a worktree showed
   it uses the main checkout's memory folder. T173 becomes spec 0013's
   build and T119 points to where it is now set; both depend on T147,
-  whose row takes spec 0011's amended requirements. Three TODO.md rows
-  put back in the stated order. Lessons: `git worktree remove` deletes
+  whose row takes spec 0011's amended requirements. Two TODO.md rows (T1,
+  T162) put back in the stated order. Lessons: `git worktree remove` deletes
   ignored files, and doesn't look for unpushed commits; `gh pr merge
   --delete-branch` in the branch's own worktree keeps the local branch;
   `git rev-parse --git-common-dir` is relative in the main checkout; the
@@ -36,7 +36,7 @@ Work from before this file started is in the git history.
   the worktree when the session is archived; after a squash merge, `git
   branch -d` depends on a remote-tracking ref it doesn't own; and `git
   branch -m` onto a name that exists fails the same way whatever holds
-  it.
+  it; and the shell's grep refuses some patterns a script's grep reads.
 - **Setup check: identical copies count as one, and dates from synced
   manifests** ([#49](https://github.com/austinareafirewise/website/pull/49)).
   Builds spec 0002's amendment of 2026-12-10 (#48).
