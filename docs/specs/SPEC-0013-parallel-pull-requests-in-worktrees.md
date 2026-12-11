@@ -101,10 +101,11 @@
     2026-12-10; open to review).
   - The ignored paths a worktree may still hold when it is removed are
     `__pycache__/` folders, `.DS_Store` files,
-    `.github/a11y/node_modules/` and `.claude/settings.local.json`, and
-    the copies of `.claude/state/` and `.claude/tools/` only if nothing
-    in them is newer than the worktree; any other ignored path stops the
-    removal (Claude, 2026-12-10; open to review).
+    `.github/a11y/node_modules/` and `.claude/settings.local.json`; any
+    other ignored path, a copy of `.claude/state/` or `.claude/tools/`
+    among them, stops the removal (Claude, 2026-12-10; open to review;
+    after review round 5, R10 no longer lets an untouched copy pass by
+    its files' times).
   - R10's checks of git (merged, clean, pushed, ignored paths, and that
     the worktree and branch are gone afterwards) are a
     tracked script with tests; its check that nothing runs is a
@@ -169,6 +170,17 @@
     that refuses outside a linked worktree (R4, F28); and an archive the
     app refuses or the maintainer doesn't approve stops the removal
     (R10, F29).
+  - From review round 5 (Claude, 2026-12-10; open to review; five rounds
+    had run, and the maintainer chose to fix these and run a sixth): the
+    coordinating session releases the merge lock itself when its own
+    attempt stops for a reason it knows, and only a lock with no attempt
+    behind it goes to the maintainer (R15, F27); the take-out sorts
+    TODO.md's table again (R6); open pull requests are counted below
+    `pull-requests.tsv`'s header (R9); R10 refuses a worktree still
+    holding a copy of `.claude/state/` or `.claude/tools/` rather than
+    judging the copy by its files' times (R10, F23); and the check of
+    facts on a lesson-conflict resolution runs under the merge lock and
+    is one of R14's conditions (R14, R15).
 
 ## Problem
 
@@ -356,8 +368,10 @@ Three things stop two pull requests from simply running side by side:
   Each run first takes out what the branch's earlier assemblies since
   its last take-out put in (the *take-out*): it removes each entry and
   row they added, and each `## <date>` heading they added, and puts
-  back each row they changed or removed as the branch found it,
-  refusing, with what it found, when one isn't as that assembly left
+  back each row they changed or removed as the branch found it, and
+  sorts TODO.md's table again by its stated order, since a row an
+  assembly added or changed can move rows no fragment names; it
+  refuses, with what it found, when one isn't as that assembly left
   it. The last take-out is the latest commit, on the branch's
   first-parent history since it left `main`, that is either an assembly
   commit (each holds its own run's take-out) or a take-out committed
@@ -417,8 +431,11 @@ Three things stop two pull requests from simply running side by side:
     `main` that brings the same date's heading doesn't conflict; a
     take-out alone, a merge of `main`, an assembly, then a second
     assembly, gives the same entry and rows as the first assembly and
-    no take-out refusal; `verify` fails on a head with a tracked file
-    under `changes/` and passes without. Seen as R4's.
+    no take-out refusal; an added row that moves another row by the
+    sort, then a take-out, leaves TODO.md byte for byte as `main` has
+    it when the branch made no direct edit; `verify` fails on a head
+    with a tracked file under `changes/` and passes without. Seen as
+    R4's.
 - **R7. TODO.md IDs from one counter.** A new TODO.md item takes its ID
   from a counter the coordinating session keeps under the main
   checkout's `.claude/state/`, through R5's script, which starts from
@@ -447,8 +464,9 @@ Three things stop two pull requests from simply running side by side:
   pull request beside others, the coordinating session compares the
   files each will change (from its spec's "Files and documents
   affected", or its scope statement) and starts it only while fewer than
-  three pull requests are open, counted as the lines of
-  `pull-requests.tsv` (R5), and only if none but the fragments and
+  three pull requests are open, counted as the lines below the header
+  of `pull-requests.tsv` (R5), a merged or closed pull request counting
+  until R10 removes its line, and only if none but the fragments and
   the lesson files is shared; otherwise it waits. A merge of `main` that
   conflicts only in CLAUDE.md, `docs/this-repository.md` or
   `docs/lessons-evidence.md` is resolved by the pull request's session
@@ -467,9 +485,9 @@ Three things stop two pull requests from simply running side by side:
   --porcelain` in the worktree lists nothing; and `git status
   --porcelain --ignored` lists no ignored path but `__pycache__/`
   folders, `.DS_Store` files, `.github/a11y/node_modules/` and
-  `.claude/settings.local.json`, and the app's copies of `.claude/state/`
-  and `.claude/tools/` only when no file in them is newer than the
-  worktree's `.git` file, written when the worktree was made (F2, F23);
+  `.claude/settings.local.json`, and no `.claude/state/` or
+  `.claude/tools/` at all, since R4's script deletes the app's copies
+  at the session's start, so one still there is reported (F2, F23);
   and the pull request's work file holds no note under `## Carry-over`
   not marked `sent` (R8).
   It
@@ -499,10 +517,10 @@ Three things stop two pull requests from simply running side by side:
   the branch is left and reported.
   - *Check:* CLAUDE.md says so; the script's tests refuse a worktree
     with an untracked file, one with an ignored path not on the list,
-    one with a file in its `.claude/state/` newer than the worktree, one
+    one still holding a `.claude/state/` or `.claude/tools/` folder, one
     whose work file has a note not sent, and
-    one whose branch has a commit not pushed, and pass one that is clean
-    and one holding only an untouched copy; after a removal, neither the
+    one whose branch has a commit not pushed, and pass one that is
+    clean; after a removal, neither the
     worktree nor its branch is listed, and `pull-requests.tsv` has no
     line for it; a squash-merged branch whose head is the merged
     `headRefOid` is deleted, and one whose head differs is refused; a
@@ -559,7 +577,9 @@ Three things stop two pull requests from simply running side by side:
   the take-out, merges `main` and runs the assembly again (R6), under
   R15's lock when it is the merge before the pull request's own. The
   approval still stands when that merge conflicted nowhere but the
-  lesson files, CI passes again on the new head, and a tracked script
+  lesson files, the check of facts on the commit that resolved any such
+  conflict (R9) has found nothing false or unsettled, CI passes again on
+  the new head, and a tracked script
   confirms that the pull request's own changes against `main` are what
   they were at the approved commit: for every file the pull request
   changes, CHANGELOG.md and TODO.md included, the lines it adds and the
@@ -579,8 +599,9 @@ Three things stop two pull requests from simply running side by side:
     changes, as does one in which another pull request's entry brought
     the date's heading, which the pull request had added itself; one
     that changes a line of it, an entry or row as assembled, or loses a
-    direct edit to CHANGELOG.md or TODO.md, fails.
-    Seen as R4's.
+    direct edit to CHANGELOG.md or TODO.md, fails; CLAUDE.md's Merging
+    makes a lesson-conflict resolution's check of facts a condition of
+    the approval standing. Seen as R4's.
 - **R15. Merges happen one at a time.** Only the coordinating session
   merges a pull request, once the maintainer has approved it in that
   session's conversation (CLAUDE.md, Merging); an approval reported by
@@ -588,23 +609,31 @@ Three things stop two pull requests from simply running side by side:
   `main` into the pull request (R14, F6), it takes the merge lock: a
   folder under `.claude/state/` made with `mkdir`, which succeeds for one
   taker only, holding the pull request's number and the time it was
-  taken, from `date`. It holds the lock through that merge of `main` and
-  the assembly, CI on the new head, the merge check, `gh pr merge
-  --match-head-commit`, run in the pull request's worktree, and the
-  check of what GitHub recorded, and releases it only then. Another pull
-  request that finds the lock held waits for its release. A lock found
-  held when no merge of this session's is under way (one left by a run
-  that stopped) is never removed by a script or a session on its own:
-  the session stops and tells the maintainer its holder and time, and
-  the maintainer decides. A tracked, tested script takes, reports and
-  releases the lock.
+  taken, from `date`. It holds the lock, in this order, through that
+  merge of `main` and the assembly, the check of facts on a commit that
+  resolved a conflict in the lesson files (R9, R14), run by a fresh
+  reviewer who then holds the worktree, CI on the new head, the merge
+  check, `gh pr merge --match-head-commit`, run in the pull request's
+  worktree, and the check of what GitHub recorded, and releases it then.
+  When its own attempt stops for a reason it knows (CI fails, R14's
+  script fails, the check of facts finds a claim false or unsettled, or
+  the merge of `main` conflicts as F5 says), the coordinating session
+  releases the lock itself, says why, and the pull request goes back to
+  the step that reason calls for. Another pull request that finds the
+  lock held waits for its release. A lock found held when no merge
+  attempt of this session's is under way (one left by a run that
+  stopped part-way) is never removed by a script or a session on its
+  own: the session stops and tells the maintainer its holder and time,
+  and the maintainer decides. A tracked, tested script takes, reports
+  and releases the lock.
   - *Check:* CLAUDE.md's Merging and `docs/this-repository.md`'s Merging
     say so; the script's tests: a second take while the lock is held
     fails, naming its holder; release by the holder succeeds and by
-    another pull request is refused; a lock left behind stops with a
-    message naming its holder and time, and is still there afterwards;
-    while the lock is held, the merge step of a second pull request
-    doesn't start. Seen as R4's.
+    another pull request is refused; an attempt that stops for a known
+    reason (a failed CI run, say) releases the lock; a lock left behind
+    stops with a message naming its holder and time, and is still there
+    afterwards; while the lock is held, the merge step of a second pull
+    request doesn't start. Seen as R4's.
 
 ## Failure cases
 
@@ -720,9 +749,9 @@ Three things stop two pull requests from simply running side by side:
   folder from the worktree's top rather than through
   `--git-common-dir`), so work would be lost with the worktree. Under
   R4: the copy is deleted at the session's start, and scripts find the
-  main checkout's folder; under R10: a file there newer than the
-  worktree stops the removal, and the coordinating session reports it so
-  the file can be moved to the main checkout's state folder first.
+  main checkout's folder; under R10: any copy still there stops the
+  removal, and the coordinating session reports it so that what it holds
+  can be moved to the main checkout's state folder first.
   - *Check:* R10's check covers it.
 - **F24.** Archiving a session in the app leaves its worktree (its HEAD
   detached) and its branch in place, although the archive is described
@@ -745,11 +774,13 @@ Three things stop two pull requests from simply running side by side:
   and stops as F5 says; under R14: a lost edit changes the lines the
   pull request adds and removes, so the script fails.
   - *Check:* R6's and R14's checks cover it.
-- **F27.** Two pull requests are approved at about the same time, or a
-  merge stops part-way and leaves the merge lock behind. Under R15: the
-  second waits for the lock, then merges `main` and is checked again
-  (R14); a lock left behind stops the next merge, and the maintainer
-  is told its holder and time.
+- **F27.** Two pull requests are approved at about the same time; a
+  merge attempt stops for a reason the session knows (CI fails on the
+  merged head, say); or a run stops part-way and leaves the merge lock
+  behind. Under R15: the second waits for the lock, then merges `main`
+  and is checked again (R14); an attempt that stops for a known reason
+  releases the lock itself; a lock left with no attempt behind it stops
+  the next merge, and the maintainer is told its holder and time.
   - *Check:* R15's check covers it.
 - **F28.** The deletion of a worktree's stale copies of `.claude/state/`
   and `.claude/tools/` runs in the main checkout, or resolves its target
@@ -837,9 +868,12 @@ rounds), 0021 (related items together). It creates ADR 0023.
   diff main...HEAD` in a worktree at once, and a stash made in a
   worktree was listed in the main checkout: the builder check of spec
   0004's amendment, 2026-12-10). Relied on by R1, R3, R4, R10, F1 to F3.
-  Evidence, 2026-12-10: runs in a throwaway clone under the scratch
-  folder, each command and its exit status recorded in
-  `.claude/state/agent-173-draft.md`.
+  Evidence, 2026-12-10: runs in a throwaway repository under the
+  scratch folder, each command with its output and exit status
+  recorded in the sample
+  `.claude/state/t173/samples/git-worktree-runs.md` (spec 0008, R2).
+  The app's copied files' modification times aren't relied on: R10
+  refuses any copy still there (R4 deletes it).
 - **The desktop app's session worktrees.** It makes a new session's
   worktree at `<repo>/.claude/worktrees/<name>` by default (its
   "Worktree location" setting), on a branch `claude/<name>` (the
@@ -956,14 +990,17 @@ prose edit and a direct edit made after the first assembly, a
 conflicting direct edit stopped, the refusals on a branch behind
 `origin/main` and of a hand-edited assembled entry, a date's heading
 added and taken out again, a take-out alone followed by a merge of
-`main` and two assemblies, and `verify`; R7's two requests at once and
-the counter behind `main`; R5's line added and removed; R10's refusals
-and its pass, and its squash-merged branch; R11's two pull requests, the
+`main` and two assemblies, a row moved by the sort and put back by the
+take-out, and `verify`; R7's two requests at once and
+the counter behind `main`; R5's line added and removed; R10's refusals,
+a leftover `.claude/state/` copy among them, and its pass, and its
+squash-merged branch; R11's two pull requests, the
 one with nothing running, the missing folder, and the second watcher
 refused; R14's unchanged and changed cases, a change on `main` elsewhere
 in a file the pull request changes, a date's heading brought by `main`,
 and a lost direct edit; R15's second take, release by the holder and by
-another, the lock left behind, and a second merge held back. A test that
+another, release after an attempt that stopped for a known reason, the
+lock left behind, and a second merge held back. A test that
 needs worktrees makes them in a throwaway clone, run once from outside
 the checkout (CLAUDE.md, "A test can pass only because of where it
 runs"). The rules (R1 to R3, R8, R9, R12, R13) are checked by reading
