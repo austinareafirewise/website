@@ -335,12 +335,225 @@ class FragmentsTest(unittest.TestCase):
         self.assertIn("nothing to take out", self.ok(self.work, "take-out"))
         self.assertEqual(self.repo.head(self.work), before)
 
+    def test_a_fragment_deleted_by_hand_is_not_applied_again(self) -> None:
+        self.repo.fragments(self.work, todo=f"add: {row(8, 'Kept', 'Low')}\n"
+                                            f"add: {row(9, 'Dropped', 'Low')}\n")
+        self.repo.fragments(self.work, todo=f"add: {row(8, 'Kept', 'Low')}\n")
+        self.repo.git(self.work, "rm", "-q", "changes/feature/todo.md")
+        self.repo.git(self.work, "commit", "-q", "-m", "Delete the fragment by hand")
+        self.repo.fragments(self.work, self.changelog_fragment())
+        self.ok(self.work, "assemble")
+        self.assertEqual(self.table(self.work), ["T1", "T5", "T6", "T7"])
+
+    def test_a_later_fragment_of_another_kind_replaces_the_earlier_one(self) -> None:
+        self.repo.fragments(self.work, todo=f"found: {row(5, 'Medium a')}\nto: {row(5, 'Medium a, changed')}\n")
+        self.ok(self.work, "assemble")
+        self.repo.fragments(self.work, todo=f"remove: {row(5, 'Medium a')}\n")
+        self.ok(self.work, "assemble")
+        self.assertEqual(self.table(self.work), ["T1", "T6", "T7"])
+
+    def test_a_withdrawn_row_cancels_earlier_addition_change_and_removal(self) -> None:
+        self.repo.fragments(self.work, self.changelog_fragment(),
+                            f"add: {row(8, 'Ours', 'Low')}\n"
+                            f"found: {row(5, 'Medium a')}\nto: {row(5, 'Medium a, changed')}\n"
+                            f"remove: {row(6, 'Medium b')}\n")
+        self.ok(self.work, "assemble")
+        self.repo.fragments(self.work, todo="withdraw: T8\nwithdraw: T5\nwithdraw: T6\n")
+        self.ok(self.work, "assemble")
+        self.assertEqual(self.table(self.work), ["T1", "T5", "T6", "T7"])
+        self.ok(self.work, "take-out")
+        self.assertEqual(self.repo.read(self.work, "TODO.md"), self.repo.main_file(self.work, "TODO.md"))
+
+    def test_a_withdrawn_row_with_nothing_to_cancel_is_refused_and_cleared_by_deleting_it(self) -> None:  # F31
+        self.repo.fragments(self.work, self.changelog_fragment(), "withdraw: T42\n")
+        message = self.refused(self.work, "assemble")
+        self.assertIn("T42", message)
+        self.assertIn("no earlier fragment", message)
+        self.repo.git(self.work, "rm", "-q", "changes/feature/todo.md")
+        self.repo.git(self.work, "commit", "-q", "-m", "Delete the stray withdrawal")
+        self.ok(self.work, "assemble")
+
+    # F30 and the drop ------------------------------------------------
+
+    def drop(self, commit: str) -> str:
+        out = self.ok(self.work, "drop", commit)
+        self.assertEqual(self.repo.git(self.work, "status", "--porcelain").stdout, "")
+        return out
+
+    def files(self, cwd: Path) -> tuple[str, str]:
+        return self.repo.read(cwd, "CHANGELOG.md"), self.repo.read(cwd, "TODO.md")
+
+    def test_a_commit_given_the_assembly_subject_by_hand_is_refused_and_dropped(self) -> None:  # F30
+        self.repo.fragments(self.work, self.changelog_fragment(), f"add: {row(8, 'Ours', 'Low')}\n")
+        self.repo.commit(self.work, "Assembly of fragments", **{"other.txt": "two\n"})
+        bad = self.repo.head(self.work)
+        message = self.refused(self.work, "assemble")
+        self.assertIn(bad[:12], message)
+        self.assertIn(f"fragments.py drop {bad[:12]}", message)
+        self.assertIn(bad[:12], self.drop(bad))
+        self.assertEqual(self.repo.read(self.work, "other.txt"), "one\n")
+        self.repo.commit(self.work, "Other work", **{"other.txt": "two\n"})  # made again
+        self.ok(self.work, "assemble")
+        self.assertIn(ENTRY, self.repo.read(self.work, "CHANGELOG.md"))
+        self.assertEqual(self.repo.read(self.work, "other.txt"), "two\n")
+
+    def test_a_commit_given_the_take_out_subject_by_hand_is_refused(self) -> None:  # F30
+        self.repo.commit(self.work, "Take-out of assembled fragments", **{"other.txt": "two\n"})
+        bad = self.repo.head(self.work)
+        self.assertIn(f"fragments.py drop {bad[:12]}", self.refused(self.work, "take-out"))
+        self.drop(bad)
+        self.repo.fragments(self.work, self.changelog_fragment())
+        self.ok(self.work, "assemble")
+
+    def test_a_merge_given_either_subject_is_refused_and_dropped(self) -> None:  # F30
+        for subject in ("Assembly of fragments", "Take-out of assembled fragments"):
+            with self.subTest(subject=subject):
+                self.repo.fragments(self.work, self.changelog_fragment(entry=f"- **{subject[:4]}** (#9)."))
+                # main changes only CHANGELOG.md, a file an assembly may touch, so
+                # only the rule on parents can tell this merge from an assembly
+                main_changelog = self.repo.main_file(self.work, "CHANGELOG.md").replace(
+                    "Intro", f"Intro {subject[:4]}", 1)
+                self.repo.on_main(f"Main moves for {subject[:4]}", **{"CHANGELOG.md": main_changelog})
+                self.repo.git(self.work, "fetch", "-q", "origin")
+                self.repo.git(self.work, "merge", "-q", "--no-ff", "-m", subject, "origin/main")
+                bad = self.repo.head(self.work)
+                self.assertIn(f"fragments.py drop {bad[:12]}", self.refused(self.work, "assemble"))
+                self.drop(bad)
+                self.repo.merge_main(self.work)
+                self.ok(self.work, "assemble")
+                self.ok(self.work, "take-out")
+
+    def test_an_amended_assembly_is_refused_and_the_drop_gives_what_it_gave(self) -> None:  # F30
+        self.assemble_basic()
+        before = self.files(self.work)
+        self.repo.write(self.work, "other.txt", "two\n")
+        self.repo.git(self.work, "commit", "-q", "-a", "--amend", "--no-edit")
+        bad = self.repo.head(self.work)
+        self.assertIn(f"fragments.py drop {bad[:12]}", self.refused(self.work, "take-out"))
+        self.drop(bad)
+        self.repo.commit(self.work, "Other work", **{"other.txt": "two\n"})
+        self.ok(self.work, "assemble")
+        self.assertEqual(self.files(self.work), before)
+
+    def test_an_amended_take_out_with_a_merge_of_main_after_it_is_cleared_by_the_drop(self) -> None:  # F30
+        self.assemble_basic()
+        self.repo.git(self.work, "push", "-q", "origin", "feature")
+        clean = self.repo.root / "clean"
+        self.repo.git(self.repo.root, "clone", "-q", "-b", "feature", str(self.repo.origin), str(clean))
+        self.ok(self.work, "take-out")
+        self.repo.write(self.work, "other.txt", "ours\n")
+        self.repo.git(self.work, "commit", "-q", "-a", "--amend", "--no-edit")
+        bad = self.repo.head(self.work)
+        main_changelog = CHANGELOG.replace("## 2026-12-09", "## 2026-12-10\n\n- **Theirs** (#13).\n\n## 2026-12-09")
+        main_todo = TODO.replace(row(7, "Low one", "Low", "Medium"),
+                                 row(7, "Low one", "Low", "Medium") + "\n" + row(10, "Main's row", "Low", "Hard"))
+        self.repo.on_main("Another merges", **{"CHANGELOG.md": main_changelog, "TODO.md": main_todo,
+                                               "other.txt": "one\n"})
+        self.repo.merge_main(self.work)
+        self.assertIn(f"fragments.py drop {bad[:12]}", self.refused(self.work, "assemble"))
+        out = self.drop(bad)
+        self.assertIn(bad[:12], out)
+        self.assertNotIn("Merge", out)
+        self.repo.commit(self.work, "Other work", **{"other.txt": "ours\n"})
+        self.ok(self.work, "take-out")
+        self.repo.merge_main(self.work)
+        self.ok(self.work, "assemble")
+        self.ok(clean, "take-out")
+        self.repo.merge_main(clean)
+        self.ok(clean, "assemble")
+        self.assertEqual(self.files(self.work), self.files(clean))
+        self.assertEqual(self.repo.read(self.work, "other.txt"), "ours\n")
+
+    def test_a_take_out_reverted_by_hand_is_refused_and_cleared_by_the_drop(self) -> None:
+        for name, fragments in (("entry", (self.changelog_fragment(), None)),
+                                ("row", (None, f"add: {row(8, 'Ours', 'Low')}\n"))):
+            with self.subTest(name=name):
+                self.repo.git(self.work, "reset", "-q", "--hard", "origin/main")
+                self.repo.fragments(self.work, *fragments)
+                self.ok(self.work, "assemble")
+                assembled = self.files(self.work)
+                self.ok(self.work, "take-out")
+                self.repo.git(self.work, "revert", "--no-edit", "HEAD")
+                revert = self.repo.head(self.work)
+                message = self.refused(self.work, "assemble")
+                self.assertIn("already in", message)
+                self.assertIn("fragments.py drop", message)
+                self.drop(revert)
+                self.ok(self.work, "assemble")
+                self.assertEqual(self.files(self.work), assembled)
+
+    def test_an_assembled_entry_edited_by_hand_is_cleared_by_the_drop(self) -> None:
+        self.assemble_basic()
+        assembled = self.files(self.work)
+        changelog = self.repo.read(self.work, "CHANGELOG.md").replace("Our change", "Our edited change")
+        self.repo.commit(self.work, "Hand edit", **{"CHANGELOG.md": changelog})
+        edit = self.repo.head(self.work)
+        self.assertIn("fragments.py drop", self.refused(self.work, "take-out"))
+        self.drop(edit)
+        self.assertEqual(self.files(self.work), assembled)
+        self.ok(self.work, "take-out")
+        self.assertEqual(self.repo.read(self.work, "TODO.md"), self.repo.main_file(self.work, "TODO.md"))
+
+    def test_drop_refuses_a_commit_off_the_branch_and_uncommitted_changes(self) -> None:
+        self.repo.fragments(self.work, self.changelog_fragment())
+        head = self.repo.head(self.work)
+        on_main = self.repo.git(self.work, "rev-parse", "origin/main").stdout.strip()
+        self.assertIn("first-parent history", self.refused(self.work, "drop", on_main))
+        self.repo.write(self.work, "other.txt", "dirty\n")
+        result = self.repo.run(self.work, "drop", head)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("uncommitted changes", result.stderr)
+        self.assertEqual(self.repo.head(self.work), head)
+
+    def test_drop_prints_the_commits_to_make_again_and_both_come_back(self) -> None:
+        self.repo.fragments(self.work, self.changelog_fragment())
+        self.repo.commit(self.work, "Assembly of fragments", **{"other.txt": "two\n"})
+        bad = self.repo.head(self.work)
+        self.repo.commit(self.work, "Later hand work", **{"later.txt": "later\n"})
+        later = self.repo.head(self.work)
+        out = self.drop(bad)
+        self.assertIn(f"{bad[:12]} Assembly of fragments", out)
+        self.assertIn(f"{later[:12]} Later hand work", out)
+        self.assertFalse((self.work / "later.txt").exists())
+        self.repo.commit(self.work, "Other work", **{"other.txt": "two\n"})
+        self.repo.commit(self.work, "Later hand work", **{"later.txt": "later\n"})
+        self.ok(self.work, "assemble")
+        self.assertEqual(self.repo.read(self.work, "other.txt"), "two\n")
+        self.assertEqual(self.repo.read(self.work, "later.txt"), "later\n")
+
     # R7's refusal ----------------------------------------------------
 
     def test_an_added_row_whose_id_main_has_is_refused(self) -> None:
         self.repo.fragments(self.work, todo=f"add: {row(3, 'Reuses an ID main has', 'Low')}\n")
         message = self.refused(self.work, "assemble")
         self.assertIn("T3 is already used on main", message)
+        self.assertIn("rewrite", message)
+        self.repo.fragments(self.work, todo=f"add: {row(8, 'Takes a new ID', 'Low')}\n")
+        self.ok(self.work, "assemble")
+
+    def test_an_assembled_row_whose_id_main_gained_is_withdrawn_and_added_anew(self) -> None:
+        self.assemble_basic()
+        main_todo = TODO.replace(row(7, "Low one", "Low", "Medium"),
+                                 row(7, "Low one", "Low", "Medium") + "\n" + row(8, "Main's T8", "Low", "Hard"))
+        self.repo.on_main("Another takes T8", **{"TODO.md": main_todo})
+        self.ok(self.work, "take-out")
+        self.repo.merge_main(self.work)
+        message = self.refused(self.work, "assemble")
+        self.assertIn("T8 is already used on main", message)
+        self.assertIn("withdraw", message)
+        self.repo.fragments(self.work, todo=f"withdraw: T8\nadd: {row(11, 'Ours', 'Low')}\n")
+        self.ok(self.work, "assemble")
+        todo = self.repo.read(self.work, "TODO.md")
+        self.assertIn(row(8, "Main's T8", "Low", "Hard"), todo)
+        self.assertIn(row(11, "Ours", "Low"), todo)
+
+    def test_an_added_row_already_in_the_table_names_the_drop(self) -> None:
+        self.repo.commit(self.work, "Hand row", **{"TODO.md": TODO.replace(
+            row(7, "Low one", "Low", "Medium"), row(7, "Low one", "Low", "Medium") + "\n" + row(8, "Ours", "Low"))})
+        self.repo.fragments(self.work, todo=f"add: {row(8, 'Ours', 'Low')}\n")
+        message = self.refused(self.work, "assemble")
+        self.assertIn("T8 is already in TODO.md", message)
+        self.assertIn("fragments.py drop", message)
 
     # verify (F18) ----------------------------------------------------
 

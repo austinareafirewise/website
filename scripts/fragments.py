@@ -3,10 +3,11 @@
 
     python3 scripts/fragments.py assemble          # take out, then apply every fragment, and commit
     python3 scripts/fragments.py take-out          # take out the last assembly alone, and commit
+    python3 scripts/fragments.py drop <commit>     # reset to before a commit, listing what to make again
     python3 scripts/fragments.py verify [<rev>]    # fail if git tracks a file under changes/ at <rev>
     python3 scripts/fragments.py approval-check <approved-sha> <new-sha>
 
-Spec 0013, R6, R7 and R14. A pull request writes its changelog entry and
+Spec 0013, R6, R7, R14, F30 and F31. A pull request writes its changelog entry and
 its TODO.md rows as fragments in `changes/<branch description>/`:
 
 - `changelog.md`: a `## <YYYY-MM-DD>` line, the date the entry was
@@ -16,21 +17,35 @@ its TODO.md rows as fragments in `changes/<branch description>/`:
   a word saying what to do with it: `add: | T<n> | ... |` for a new row;
   `found: | T<n> | ... |` followed by `to: | T<n> | ... |` for a changed
   row, as the branch found it and as it is to be; and
-  `remove: | T<n> | ... |` for a removed row, as the branch found it.
-  Blank lines are allowed; nothing else is.
+  `remove: | T<n> | ... |` for a removed row, as the branch found it;
+  and `withdraw: T<n>` to cancel every earlier fragment on the branch
+  for that ID. Blank lines are allowed; nothing else is.
 
 `assemble` runs only on a branch up to date with `origin/main`, fetched
 first. It takes out what the branch's last assembly put in, unless a
 take-out committed alone came after it, then applies all the branch's
 fragments (those in `changes/` and those of every earlier assembly, a
 later fragment for the same entry or row taking the place of an earlier
-one), sorts TODO.md's table by its stated order, removes `changes/`, and
-commits CHANGELOG.md, TODO.md and `changes/` alone, with the subject
-"Assembly of fragments", by which later runs find it. `take-out` does
-the take-out alone, with the subject "Take-out of assembled fragments",
-before `main` is merged into the branch. Both need a clean working tree,
-refuse on `main` or a detached head, and refuse, naming the entry or row,
-a fragment they can't apply or an assembly that isn't as it was left.
+one, and a withdrawn row cancelling every earlier one for its ID), sorts
+TODO.md's table by its stated order, removes `changes/`, and commits
+CHANGELOG.md, TODO.md and `changes/` alone, with the subject "Assembly of
+fragments", by which later runs find it. `take-out` does the take-out
+alone, with the subject "Take-out of assembled fragments", before `main`
+is merged into the branch. Both need a clean working tree, refuse on
+`main` or a detached head, and refuse, naming the entry or row, a
+fragment they can't apply or an assembly that isn't as it was left. Both
+refuse a commit with either subject that isn't as the script made it (a
+merge, or one that touches other files: F30).
+
+Every refusal that a hand change causes is cleared by `drop <commit>`:
+given the commit the refusal names, or the commit that changed by hand
+what the script wrote, it checks that the commit is on the branch's
+first-parent history since it left `main` and that nothing is
+uncommitted, prints that commit and every later one that is neither the
+script's own nor a merge of `main`, and resets the branch to the
+commit's first parent. The session then makes again what is still
+wanted, takes out if the branch holds an assembly, merges `main`,
+assembles, and force-pushes with the maintainer's OK if it was pushed.
 
 `verify` fails when git tracks any file under `changes/` at the commit
 named (the merge check runs it). `approval-check` compares, for every file
@@ -240,7 +255,7 @@ def remove_entry(text: str, date: str, entry: list[str]) -> str:
                         del lines[index - 1]
                 return "\n".join(lines)
     raise Refused(f"refused: the assembled changelog entry dated {date} isn't in CHANGELOG.md as the "
-                  "assembly left it (edited by hand?); put it back, or write the change as a fragment")
+                  "assembly left it (edited by hand?); " + drop_hint())
 
 
 # ---------------------------------------------------------------- fragments
@@ -250,11 +265,26 @@ def remove_entry(text: str, date: str, entry: list[str]) -> str:
 class Fragments:
     entry: tuple[str, list[str]] | None = None
     rows: dict[int, tuple[str, str, str]] = field(default_factory=dict)  # number -> (kind, found, to)
+    where: dict[int, str] = field(default_factory=dict)  # number -> the fragment file it came from
+    named: set[int] = field(default_factory=set)  # every ID a fragment so far has named
 
-    def update(self, later: Fragments) -> None:
+    def update(self, later: Fragments, assembled: bool) -> None:
+        """A later fragment takes an earlier one's place; a withdrawn row
+        cancels every earlier fragment for its ID (F31: refuse one that
+        cancels nothing)."""
         if later.entry is not None:
             self.entry = later.entry
-        self.rows.update(later.rows)
+        for number, (kind, found, to) in later.rows.items():
+            if kind == "withdraw":
+                if number not in self.named:
+                    raise Refused(f"refused: {later.where[number]} withdraws T{number}, which no earlier fragment "
+                                  "on the branch names; fix or delete that fragment")
+                self.rows.pop(number, None)
+                self.where.pop(number, None)
+            else:
+                self.rows[number] = (kind, found, to)
+                self.where[number] = ("assembled" if assembled else "changes") + ":" + later.where[number]
+            self.named.add(number)
 
     def empty(self) -> bool:
         return self.entry is None and not self.rows
@@ -279,6 +309,9 @@ def parse_changelog_fragment(text: str, where: str) -> tuple[str, list[str]]:
     return match.group(1), entry
 
 
+WITHDRAW = re.compile(r"^withdraw: T(\d+)$")
+
+
 def parse_todo_fragment(text: str, where: str) -> dict[int, tuple[str, str, str]]:
     rows: dict[int, tuple[str, str, str]] = {}
     lines = [line for line in text.split("\n") if line.strip() != ""]
@@ -286,6 +319,14 @@ def parse_todo_fragment(text: str, where: str) -> dict[int, tuple[str, str, str]
     while position < len(lines):
         line = lines[position]
         word, _, row = line.partition(": ")
+        withdrawn = WITHDRAW.match(line.strip())
+        if withdrawn:
+            number = int(withdrawn.group(1))
+            if number in rows:
+                raise Refused(f"refused: {where} names T{number} more than once")
+            rows[number] = ("withdraw", "", "")
+            position += 1
+            continue
         if word in ("add", "remove"):
             kind, found, to = word, (row if word == "remove" else ""), (row if word == "add" else "")
             position += 1
@@ -296,7 +337,7 @@ def parse_todo_fragment(text: str, where: str) -> dict[int, tuple[str, str, str]
             position += 2
         else:
             raise Refused(f"refused: {where}: can't read this line (lines start 'add: ', 'found: ' "
-                          f"then 'to: ', or 'remove: '): {line[:40]!r}")
+                          f"then 'to: ', 'remove: ', or 'withdraw: T<n>'): {line[:40]!r}")
         number = row_id(found or to)
         if number in rows:
             raise Refused(f"refused: {where} names T{number} more than once")
@@ -321,6 +362,7 @@ def fragments_at(top: Path, rev: str) -> Fragments:
             result.entry = parse_changelog_fragment(text, path)
         elif name == "todo.md":
             result.rows = parse_todo_fragment(text, path)
+            result.where = {number: path for number in result.rows}
         else:
             raise Refused(f"refused: {path}: a fragment is changelog.md or todo.md")
     return result
@@ -333,19 +375,69 @@ class History:
     last_is_assembly: bool
 
 
+@dataclass
+class Commit:
+    sha: str
+    parents: list[str]
+    subject: str
+    kind: str | None  # "assembly", "take-out", "not-as-made" (F30), or None
+
+
+def drop_hint(sha: str | None = None) -> str:
+    if sha:
+        return f"clear it with: python3 scripts/fragments.py drop {sha[:12]}"
+    return ("clear it with: python3 scripts/fragments.py drop <commit>, naming the commit that changed "
+            "by hand what the script wrote (a take-out reverted, an assembled entry or row edited)")
+
+
+def kind_of(top: Path, sha: str, parents: list[str], subject: str) -> str | None:
+    """F30: a commit is the script's only when its whole subject is one of the
+    fixed ones, it has one parent, and it touches only the files that kind may."""
+    if subject not in (ASSEMBLY_SUBJECT, TAKE_OUT_SUBJECT):
+        return None
+    if len(parents) != 1:
+        return "not-as-made"
+    names = [n for n in git(top, "diff", "--name-only", "-z", "--no-renames", parents[0], sha).stdout.split("\0")
+             if n]
+    for name in names:
+        if name in ("CHANGELOG.md", "TODO.md"):
+            continue
+        if subject == ASSEMBLY_SUBJECT and name.startswith(f"{CHANGES}/"):
+            continue
+        return "not-as-made"
+    return "assembly" if subject == ASSEMBLY_SUBJECT else "take-out"
+
+
+def walk(top: Path) -> list[Commit]:
+    """The branch's first-parent history since it left main, oldest first."""
+    listing = git(top, "log", "--first-parent", "--reverse", "--format=%H%x00%P%x00%s%x1e",
+                  f"{MAIN}..HEAD").stdout
+    commits = []
+    for record in listing.split("\x1e"):
+        record = record.strip("\n")
+        if not record:
+            continue
+        sha, parents, subject = record.split("\0")
+        parent_list = parents.split()
+        commits.append(Commit(sha, parent_list, subject, kind_of(top, sha, parent_list, subject)))
+    return commits
+
+
 def history(top: Path) -> History:
     """The branch's assembly commits and its last take-out, on its first-parent
-    history since it left main."""
-    commits = git(top, "rev-list", "--first-parent", "--reverse", f"{MAIN}..HEAD").stdout.split()
+    history since it left main; refuses a commit with either fixed subject
+    that isn't as the script made it (F30)."""
     sources: list[str] = []
     last, last_is_assembly = None, False
-    for commit in commits:
-        subject = git(top, "log", "-1", "--format=%s", commit).stdout.rstrip("\n")
-        if subject == ASSEMBLY_SUBJECT:
-            sources.append(commit)
-            last, last_is_assembly = commit, True
-        elif subject == TAKE_OUT_SUBJECT:
-            last, last_is_assembly = commit, False
+    for commit in walk(top):
+        if commit.kind == "not-as-made":
+            raise Refused(f"refused: {commit.sha[:12]} has the subject {commit.subject!r} but isn't as the "
+                          "script made it (a merge, or it touches other files); " + drop_hint(commit.sha))
+        if commit.kind == "assembly":
+            sources.append(commit.sha)
+            last, last_is_assembly = commit.sha, True
+        elif commit.kind == "take-out":
+            last, last_is_assembly = commit.sha, False
     return History(sources, last, last_is_assembly)
 
 
@@ -354,9 +446,9 @@ def gather(top: Path, sources: list[str], current: str | None) -> Fragments:
     those in `changes/` now: a later fragment takes an earlier one's place."""
     result = Fragments()
     for commit in sources:
-        result.update(fragments_at(top, f"{commit}^1"))
+        result.update(fragments_at(top, f"{commit}^1"), assembled=True)
     if current:
-        result.update(fragments_at(top, current))
+        result.update(fragments_at(top, current), assembled=False)
     return result
 
 
@@ -372,28 +464,39 @@ def take_out(changelog: str, todo: str, made: Fragments) -> tuple[str, str]:
         if kind in ("add", "change"):
             if index is None or table.rows[index] != to:
                 raise Refused(f"refused: T{number}'s row isn't as the assembly left it (edited by hand?); "
-                              "put it back, or write the change as a fragment")
+                              + drop_hint())
             if kind == "add":
                 del table.rows[index]
             else:
                 table.rows[index] = found
         else:
             if index is not None:
-                raise Refused(f"refused: T{number}, which the assembly removed, is in TODO.md again")
+                raise Refused(f"refused: T{number}, which the assembly removed, is in TODO.md again; "
+                              + drop_hint())
             table.rows.append(found)
     table.rows = sort_rows(table.rows)
     return changelog, table.text()
 
 
 def apply(changelog: str, todo: str, wanted: Fragments, main_ids: set[int]) -> tuple[str, str]:
+    if wanted.entry is not None and entry_in_place(changelog, *wanted.entry):
+        raise Refused(f"refused: the changelog entry dated {wanted.entry[0]} is already in CHANGELOG.md "
+                      "(a hand change, such as a take-out reverted); " + drop_hint())
     table = parse_todo(todo)
     for number, (kind, found, to) in sorted(wanted.rows.items()):
         index = table.find(number)
         if kind == "add":
             if number in main_ids:
-                raise Refused(f"refused: T{number} is already used on main; take a new ID from the counter")
+                source, _, path = wanted.where[number].partition(":")
+                if source == "changes":
+                    raise Refused(f"refused: T{number} is already used on main; take a new ID from the counter "
+                                  f"and rewrite {path} under it")
+                raise Refused(f"refused: T{number} is already used on main, and was added by an earlier assembly; "
+                              f"take a new ID from the counter and write, in changes/, 'withdraw: T{number}' "
+                              "and the row added under the new ID")
             if index is not None:
-                raise Refused(f"refused: T{number} is already in TODO.md; a new row needs a new ID")
+                raise Refused(f"refused: T{number} is already in TODO.md, though main doesn't use it "
+                              "(a hand change, such as a take-out reverted); " + drop_hint())
             table.rows.append(to)
         elif index is None or table.rows[index] != found:
             raise Refused(f"refused: T{number}'s row in TODO.md isn't the one the fragment found (another pull "
@@ -406,6 +509,18 @@ def apply(changelog: str, todo: str, wanted: Fragments, main_ids: set[int]) -> t
     if wanted.entry is not None:
         changelog = insert_entry(changelog, *wanted.entry)
     return changelog, table.text()
+
+
+def entry_in_place(changelog: str, date: str, entry: list[str]) -> bool:
+    """Whether the entry is already in its date's list, word for word."""
+    lines = changelog.split("\n")
+    marks = headings(lines)
+    for position, (index, day) in enumerate(marks):
+        if day == date:
+            end = marks[position + 1][0] if position + 1 < len(marks) else len(lines)
+            return any(lines[start:start + len(entry)] == entry and lines[start - 1] == ""
+                       for start in range(index + 1, end - len(entry) + 1))
+    return False
 
 
 def ids_on_main(top: Path) -> set[int]:
@@ -469,6 +584,37 @@ def take_out_alone(top: Path) -> tuple[int, list[str]]:
     if not write_and_commit(top, changelog, todo, TAKE_OUT_SUBJECT, remove_changes=False):
         return 0, ["nothing to take out: the assembly left no change"]
     return 0, ["took out the last assembly, and committed it; now merge main, then assemble again"]
+
+
+def drop(top: Path, rev: str) -> tuple[int, list[str]]:
+    """Reset the branch to before a commit, listing the commits after it that
+    the session may need to make again (R6's drop)."""
+    ready_to_commit(top)
+    resolve(top, MAIN)
+    sha = resolve(top, rev)
+    commits = walk(top)
+    shas = [commit.sha for commit in commits]
+    if sha not in shas:
+        raise Refused(f"refused: {sha[:12]} isn't on the branch's first-parent history since it left main; "
+                      "name a commit from git log --first-parent origin/main..HEAD")
+    position = shas.index(sha)
+    dropped = commits[position]
+    listed = [dropped]
+    for commit in commits[position + 1:]:
+        if commit.kind in ("assembly", "take-out"):
+            continue
+        if len(commit.parents) > 1 and git(top, "merge-base", "--is-ancestor", commit.parents[1], MAIN,
+                                           ok=(0, 1)).returncode == 0:
+            continue
+        listed.append(commit)
+    git(top, "reset", "-q", "--hard", dropped.parents[0])
+    out = [f"reset the branch to {dropped.parents[0][:12]}, before {sha[:12]}; these commits are gone:"]
+    out += [f"  {commit.sha[:12]} {commit.subject}" for commit in listed]
+    out += ["make again, each under a subject of its own, what they held that is still wanted (the",
+            "dropped commit's own change among it); then take-out if the branch holds an assembly,",
+            "merge main, and assemble; if the branch was pushed, force-push it with the maintainer's",
+            "OK (--force-with-lease=<branch>:<sha>)"]
+    return 0, out
 
 
 # ---------------------------------------------------------------- checks
@@ -536,6 +682,8 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("assemble")
     commands.add_parser("take-out")
+    drop_parser = commands.add_parser("drop")
+    drop_parser.add_argument("commit")
     verify_parser = commands.add_parser("verify")
     verify_parser.add_argument("rev", nargs="?", default="HEAD")
     check_parser = commands.add_parser("approval-check")
@@ -548,6 +696,8 @@ def main() -> int:
             status, lines = assemble(top)
         elif arguments.command == "take-out":
             status, lines = take_out_alone(top)
+        elif arguments.command == "drop":
+            status, lines = drop(top, arguments.commit)
         elif arguments.command == "verify":
             status, lines = verify(top, arguments.rev)
         else:
