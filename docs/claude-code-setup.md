@@ -325,6 +325,7 @@ now (Versions, below).
 | Claude Code version | 2.1.335 |
 | Claude Code version | 2.1.337 |
 | Claude Code version | 2.1.341 |
+| Claude Code version | 2.1.345 |
 | MCP server | Claude_Browser |
 | MCP server | ccd_connectors |
 | MCP server | ccd_directory |
@@ -561,7 +562,7 @@ desktop app below. A built-in plugin that is removed may not show.
 <!-- check: versions -->
 | Program | Version |
 | --- | --- |
-| Claude Code | 2.1.341 |
+| Claude Code | 2.1.345 |
 | Claude desktop app | 19.9903.1 |
 
 A second Claude Code, 2.1.341, has been installed on its own since
@@ -581,8 +582,11 @@ only 2.1.341. On 2026-12-11 it updated itself again, to 19.9903.1, and
 that folder now holds 2.1.341 and 2.1.345 (added at 03:32 Central).
 The coordinating session is on 2.1.341, and the worktree sessions
 started that afternoon on 2.1.345, as their transcripts record; the
-check compares the version the newest transcript entry names, and read
-2.1.341 at 14:42, before the first of those sessions had written one.
+check compares the version the newest transcript entry names: it read
+2.1.341 at 14:42, before the first of those sessions had written one,
+and 2.1.345 at 15:08, once they had. While sessions run on both
+versions, the one it reads is whichever session wrote last, so the row
+above records 2.1.345, the newer, which the worktree sessions run.
 
 ## The maintainer's own settings
 
