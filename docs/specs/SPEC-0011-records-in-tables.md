@@ -288,8 +288,10 @@ check: how a reviewer tells it is met, and when it can be seen.
   When pull requests are worked in worktrees (spec 0013, which makes
   it always; added 2026-12-10): each pull request has its own `progress.md` and
   `watching.txt` in its own state folder, `.claude/state/<work>/` in the
-  main checkout (spec 0013's R4), and only that pull request's session
-  adds rows and watch lines there, for its own work. One tick runs on
+  main checkout (spec 0013's R4), written by that pull request's
+  session and by the one tick, under the folder's lock: only that
+  session adds rows and watch lines there, for its own work. One tick
+  runs on
   the computer, started by the coordinating session in the main
   checkout and stopped by it when no pull request has work running
   (spec 0013's R11); it ticks the table of every pull request open in
