@@ -1690,6 +1690,13 @@ trigger.
   untracked-files arguments", exit 128. A check that must see untracked
   files passes `--untracked-files=all`, and doesn't count on `git
   worktree remove` to refuse them.
+- **`git check-ignore` can't judge a path outside the repository.**
+  Given one, relative or absolute, with or without `--no-index`, it
+  stops with "fatal: ... is outside repository at ..." and exits 128,
+  rather than answering "not ignored" (Apple Git 2.54.0, 2026-12-11, in
+  a throwaway repository). A check that a folder is safe because git
+  ignores it can't be pointed at a folder outside the checkout; such a
+  folder needs a check of its own (that it is outside every checkout).
 - **`git rev-parse --git-common-dir` gives a relative path in the main
   checkout and an absolute one in a linked worktree** (Apple Git
   2.54.0, 2026-12-10): `.git` at the top of the main checkout, `../.git`
