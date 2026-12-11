@@ -71,7 +71,10 @@ wherever CLAUDE.md says so, and "the checkout" is your worktree (spec
   `changes/<branch description>/`, assembled with `scripts/fragments.py`
   before you ask for approval (CLAUDE.md, "Tracking work"; spec 0013,
   R6). Ask the coordinating session for each new TODO.md ID (spec 0013,
-  R7).
+  R7). Never revert, amend or rename the script's own commits by hand;
+  when it refuses because of a hand change, clear the refusal with
+  `python3 scripts/fragments.py drop <commit>` as CLAUDE.md, "Tracking
+  work", says, and force-push only with the maintainer's OK.
 - Something for the list of what waits outside the repository goes to
   the coordinating session, and under `## Carry-over` in your work file,
   marked `sent` once sent (spec 0013, R8).

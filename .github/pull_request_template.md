@@ -108,7 +108,11 @@ rows (the rows it clears, adds or changes) are written as fragments in
 `changes/<branch description>/` and assembled into CHANGELOG.md and
 TODO.md by `scripts/fragments.py`, so the check of facts and the
 approval read them as they will merge; `changes/` itself never reaches
-`main` (CLAUDE.md, "Tracking work"; spec 0013, R6). Until spec 0013 was
+`main` (CLAUDE.md, "Tracking work"; spec 0013, R6). A change after the
+assembly goes in as a new fragment (a row taken back as
+`withdraw: T<n>`), and a refusal caused by a hand change to the
+script's commits is cleared with `python3 scripts/fragments.py drop
+<commit>`, as CLAUDE.md says. Until spec 0013 was
 built (2026-12-10), the entry and rows were edited into the two files
 directly, which, with several pull requests open at once, made each
 later one conflict with the first to merge.

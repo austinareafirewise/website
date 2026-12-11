@@ -253,9 +253,13 @@ couldn't look:
   `lock take`, `release`, `status`).
 - `scripts/fragments.py`: assembles a pull request's CHANGELOG.md and
   TODO.md fragments (`assemble`), takes out an earlier assembly
-  (`take-out`), fails when a file under `changes/` is tracked
-  (`verify`), and checks that an approval still stands across a merge
-  of `main` (`approval-check`).
+  (`take-out`), starts the drop that clears a refusal a hand change
+  caused (`drop <commit>`), fails when a file under `changes/` is
+  tracked (`verify`), and checks that an approval still stands across
+  a merge of `main` (`approval-check`). A fragment line is `add:`,
+  `found:` then `to:`, or `remove:`, each followed by a whole row, or
+  `withdraw: T<n>`, which cancels the branch's earlier fragments for
+  that ID (spec 0013, R6).
 - `scripts/progress.py`: keeps each piece of work's progress table and
   watch list (`start`, `add`, `retitle`, `watch`, `unwatch`) and runs
   the one watcher, which also rewrites `.claude/state/dashboard.md`

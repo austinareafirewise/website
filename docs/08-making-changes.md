@@ -270,13 +270,16 @@ finishes an item or turns up a new one. It writes both as small files of
 its own under `changes/`, which `scripts/fragments.py` assembles into the
 two files before you are asked to approve, so several pull requests open
 at once don't each edit the same lines (spec 0013, R6); `changes/` itself
-never reaches `main`. Until spec 0013 was built (2026-12-10), each pull
-request edited the two files directly. Its first commit brings in
-anything noted as waiting (the coordinating session keeps that list in
-`.claude/state/session.md`, on the maintainer's computer, and gives it to
-the next pull request's session), such as a TODO.md item finished by
-changing a setting, or a lesson learned after an approval. `CLAUDE.md`
-says how both files are kept. On the maintainer's computer the
+never reaches `main`. If the script refuses because one of its own
+commits was changed by hand, its `drop <commit>` command starts the
+step that clears it (`CLAUDE.md`, "Tracking work"). Until spec 0013 was
+built (2026-12-10), each pull request edited the two files directly.
+Its first commit brings in anything noted as waiting (the coordinating
+session keeps that list in `.claude/state/session.md`, on the
+maintainer's computer, and gives it to the next pull request's session),
+such as a TODO.md item finished by changing a setting, or a lesson
+learned after an approval. `CLAUDE.md` says how both files are kept. On
+the maintainer's computer the
 coordinating session also runs `python3 scripts/check-claude-setup.py`
 before starting each pull request's session, which compares what Claude
 Code has installed and used with

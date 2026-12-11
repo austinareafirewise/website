@@ -361,9 +361,11 @@ Claude Code session's. CHANGELOG.md records what was done.
   `changes/<branch description>/`, not in the two files: its entry with
   the date it was written; a changed row both as the branch found it
   and as it is to be; a removed row by its ID and as the branch found
-  it. TODO.md's prose, and corrections to earlier changelog entries,
-  are still edited in the files themselves. The fragments script
-  (`docs/this-repository.md` names it) assembles them into the two
+  it; and a withdrawn row, which cancels the branch's earlier fragments
+  for that ID, by its ID alone. TODO.md's prose, and corrections to
+  earlier changelog entries, are still edited in the files themselves.
+  The fragments script (`docs/this-repository.md` names it, and the
+  form of each line) assembles them into the two
   files, only on a branch up to date with `origin/main`, first taking
   out what its earlier assemblies put in, and removes the folder, in a
   commit that touches only those files and `changes/`.
@@ -379,6 +381,17 @@ Claude Code session's. CHANGELOG.md records what was done.
     files in that merge is a direct edit `main` also changed, and stops
     the session, which tells the maintainer ([Several pull requests at
     once](#several-pull-requests-at-once)).
+  - The script's own commits (its assemblies and take-outs) are never
+    reverted, amended or renamed by hand, nor their subjects given to
+    other commits. Every refusal a hand change causes is cleared by the
+    *drop*, which the script's `drop` command starts: it resets the
+    branch to the parent of the commit the refusal names and lists the
+    commits after it; the session makes again what they held that is
+    still wanted, brings the branch up to date as above, and, if the
+    branch was pushed, force-pushes as the ground rule
+    [Force-pushing](#ground-rules) says. An added row whose ID `main`
+    already holds is cleared instead by a withdrawn row for the old ID
+    and the row added under a new one.
   - No `changes/` folder reaches `main`: the merge check runs the
     script's check that git tracks no file under it, and fails closed.
   - Wherever a rule names a commit or pull request that changes only
