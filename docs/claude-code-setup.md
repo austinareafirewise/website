@@ -1,7 +1,8 @@
 # What Claude Code uses in our work
 
 As of **2026-12-11**, on the maintainer's computer (macOS, the Claude
-desktop app 19.9903.1, Claude Code 2.1.341).
+desktop app 19.9903.1, Claude Code 2.1.341 in the coordinating
+session and 2.1.345 in the worktree sessions started that afternoon).
 
 A Claude Code session in this repository loads more than the repository
 provides: plugins installed through the Claude account, plugins and tools
@@ -578,6 +579,10 @@ brought its own copy of 2.1.341, under
 again, to 19.9903.0, and its folder of Claude Code copies then held
 only 2.1.341. On 2026-12-11 it updated itself again, to 19.9903.1, and
 that folder now holds 2.1.341 and 2.1.345 (added at 03:32 Central).
+The coordinating session is on 2.1.341, and the worktree sessions
+started that afternoon on 2.1.345, as their transcripts record; the
+check compares the version the newest transcript entry names, and read
+2.1.341 at 14:42, before the first of those sessions had written one.
 
 ## The maintainer's own settings
 
