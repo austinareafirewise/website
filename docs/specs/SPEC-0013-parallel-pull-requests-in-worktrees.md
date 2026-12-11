@@ -191,6 +191,14 @@
     is merged first only when the branch is behind `origin/main` (R15);
     a closed pull request's branch is deleted with `git branch -d`, and
     left and reported when `-d` refuses (R10).
+  - Amended after approval (the maintainer, 2026-12-10, choosing to
+    amend R6 before the build goes on): the build of R6 found that an
+    assembly run after a take-out and a merge of `main` deletes no file
+    under `changes/`, so a rule that found assembly commits by the
+    files they delete would miss it, and the next run would apply its
+    fragments twice. Assembly commits are now found by their fixed
+    subject, as a take-out is (R6, F30). The same amendment corrects
+    the note on `git branch -d` in "What it relies on" (TODO.md, T175).
 
 ## Problem
 
@@ -393,18 +401,22 @@ Three things stop two pull requests from simply running side by side:
   that date's `## <date>` heading, in date order, when CHANGELOG.md has
   none, and TODO.md's table sorted again by its stated order, and
   removes the folder, in a commit that touches only those files and
-  `changes/`. The
+  `changes/`, with the fixed subject "Assembly of fragments". The
   branch's fragments are those in `changes/` and those of every assembly
   commit on the branch, in branch order: the assembly commits are the
   commits in `git rev-list --first-parent --reverse origin/main..HEAD`
-  that delete files under `changes/`, each one's fragments read from its
-  parent commit, a later fragment for the same entry or row taking the
-  place of an earlier one. The assembly is made before approval is
-  asked, so the check of facts reads the assembled entry and rows, and
-  the maintainer approves them. Any change to the entry or rows after an
-  assembly (a claim the check of facts finds false, say) is written as a
-  fragment in `changes/` again and assembled again, never as an edit to
-  CHANGELOG.md or TODO.md. Before merging `main` into a branch it has
+  with that subject, found by it as a take-out is by its own, each one's
+  fragments read from its parent commit, a later fragment for the same
+  entry or row taking the place of an earlier one. An assembly run after
+  a take-out and a merge of `main` has no fragment left to delete and is
+  still found; a commit that deletes a fragment by hand isn't an
+  assembly commit, so that fragment isn't read again (F30). The assembly
+  is made before approval is asked, so the check of facts reads the
+  assembled entry and rows, and the maintainer approves them. Any change
+  to the entry or rows after an assembly (a claim the check of facts
+  finds false, say) is written as a fragment in `changes/` again and
+  assembled again, never as an edit to CHANGELOG.md or TODO.md. Before
+  merging `main` into a branch it has
   assembled, the pull request's session runs the take-out alone, in a
   commit that touches only CHANGELOG.md and TODO.md, with the subject
   above, so that those files
@@ -448,10 +460,16 @@ Three things stop two pull requests from simply running side by side:
     its heading, and the take-out removes it again, so that a merge of
     `main` that brings the same date's heading doesn't conflict; a
     take-out alone, a merge of `main`, an assembly, then a second
-    assembly, gives the same entry and rows as the first assembly and
-    no take-out refusal; an added row that moves another row by the
-    sort, then a take-out, leaves TODO.md byte for byte as `main` has
-    it when the branch made no direct edit; `verify` fails on a head
+    assembly, gives the same entry and rows as the first assembly and no
+    take-out refusal, the second assembly having no fragment left to
+    delete; a fragment deleted by hand in a commit of its own isn't
+    applied by the next assembly; a commit with the assembly's subject
+    that touches a file other than CHANGELOG.md, TODO.md and `changes/`
+    is refused, naming it, and so is one with the take-out's subject
+    that touches a file other than CHANGELOG.md and TODO.md (F30); an
+    added row that moves another row by
+    the sort, then a take-out, leaves TODO.md byte for byte as `main`
+    has it when the branch made no direct edit; `verify` fails on a head
     with a tracked file under `changes/` and passes without. Seen as
     R4's.
 - **R7. TODO.md IDs from one counter.** A new TODO.md item takes its ID
@@ -827,6 +845,16 @@ Three things stop two pull requests from simply running side by side:
   waits until the session is closed; the refusal is never worked
   around, and nothing after the archive runs.
   - *Check:* CLAUDE.md's procedure says so (R13).
+- **F30.** A commit on the branch is given the assembly's subject,
+  "Assembly of fragments", by hand, or an assembly commit is amended to
+  touch more files. Under R6: the script reads a commit with that
+  subject as an assembly only when it touches CHANGELOG.md, TODO.md and
+  `changes/` alone, and otherwise refuses, naming the commit and saying
+  to give it another subject, so no fragment is read from a commit that
+  isn't one. A commit with the take-out's subject, "Take-out of
+  assembled fragments", that touches any file but CHANGELOG.md and
+  TODO.md is refused the same way.
+  - *Check:* R6's check covers it.
 
 ## Threat model
 
@@ -935,11 +963,24 @@ rounds), 0021 (related items together). It creates ADR 0023.
   description, read 2026-12-10.
 - **`git branch -d` after a squash merge.** A squash-merged branch is
   never part of `main`: `-d` deletes it, exit 0 with a warning, only
-  while `refs/remotes/origin/<branch>` still points at its head, and
-  exits 1, "not fully merged", once that ref is gone (`git push
-  --delete` and `git fetch --prune` remove it); `-D` deletes it either
-  way. Relied on by R10. Evidence, 2026-12-10: reproduced in throwaway
-  repositories, Apple Git 2.54.0 (review round 1, and the main session).
+  while its upstream, the remote-tracking ref it is set to follow,
+  still contains its head (points at it, or at a later commit); a ref
+  of the same name that isn't its upstream (a branch pushed without
+  `-u`) doesn't count, and `-d` exits 1, "not fully merged", as it does
+  once that ref is gone (`git push --delete` and `git fetch --prune`
+  remove it); `-D` deletes it either way. Relied on by R10. Evidence,
+  2026-12-10: reproduced in throwaway repositories, Apple Git 2.54.0
+  (review round 1, #50's checks of facts, and the main session);
+  CLAUDE.md's git lesson on it.
+- **Git keeps a commit's subject as written.** `git log -1
+  --format=%s <commit>` prints the subject the script gave the commit,
+  and `git rev-list --first-parent` lists a merge of `main` by the
+  merge commit alone, whose subject git writes ("Merge …"), so a merge
+  is never read as an assembly or a take-out. Relied on by R6, F30.
+  Evidence, 2026-12-10: the build of this spec's fragment script finds
+  both kinds of commit by subject, and its tests of a take-out, a merge
+  of `main` and two assemblies pass (31 tests, exit 0, on the build's
+  branch).
 - **gh 2.103.3's `pr merge --delete-branch` in a worktree.** Run in the
   linked worktree holding the head branch, it skips deleting the local
   branch, with a warning, and goes on. Relied on by R10, F13. Evidence,
@@ -1022,7 +1063,10 @@ conflicting direct edit stopped, the refusals on a branch behind
 `origin/main` and of a hand-edited assembled entry, a date's heading
 added and taken out again, a take-out alone followed by a merge of
 `main` and two assemblies, a row moved by the sort and put back by the
-take-out, and `verify`; R7's two requests at once and the counter behind
+take-out, a fragment deleted by hand not applied again, a commit given
+the assembly's or the take-out's subject that touches another file
+refused (F30), and
+`verify`; R7's two requests at once and the counter behind
 `main`; R5's line added and removed; R10's refusals, a leftover
 `.claude/state/` copy among them, and its pass, its squash-merged branch
 and a closed pull request's branch; R11's two pull requests, the one
