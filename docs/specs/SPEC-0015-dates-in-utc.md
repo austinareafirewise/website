@@ -49,6 +49,12 @@
     check can't tell a local date from a UTC one when both are written
     `YYYY-MM-DD`; and the script passes `--no-relative`, which a user's
     `diff.relative` otherwise defeats (F8).
+  - From review round 5 (Claude's, 2026-12-11, open to review): docs/08's
+    branch-name pattern joins R2, the lessons review's "last reviewed"
+    placeholders join R3, and R2's search adds `YYYY-MM-DD`; and F9's
+    comparison names the commit that first added the entry's fragment,
+    by its UTC author date, an assembly on a later day being no
+    mismatch.
   - Claude's calls, 2026-12-11, open to review (the maintainer raised no
     objection to the first two, nor to the boundaries for third-party
     copies, quotations and git's own dates):
@@ -281,8 +287,9 @@ one, and changes its offset twice a year.
     and `docs/reviewing/lessons-review.md`: the month is the UTC month;
   - CHANGELOG.md's opening, which says entries are ordered "by the date
     each entry was written", says it is the UTC date;
-  - `docs/this-repository.md`'s **Branch names**: the date in a branch
-    name is the UTC date the branch is started on;
+  - `docs/this-repository.md`'s **Branch names**, and the same pattern
+    in `docs/08-making-changes.md`'s passage on naming a branch: the
+    date in a branch name is the UTC date the branch is started on;
   - any other rule the build's search finds (Test plan) that names the
     maintainer's own time zone, a local time, or a zone name for a
     committed record.
@@ -300,9 +307,10 @@ one, and changes its offset twice a year.
     Seen in the repository as the pull request that builds it leaves
     it.
 - **R3. The templates.** `docs/specs/TEMPLATE.md`'s "Asked for by"
-  placeholder and `docs/decisions/TEMPLATE.md`'s `date:` field say the
-  date is the UTC date.
-  - *Check:* read both templates. Seen in the repository as the pull
+  placeholder, `docs/decisions/TEMPLATE.md`'s `date:` field, and the
+  "Last reviewed" and "Tool lessons last reviewed" placeholders in
+  `docs/reviewing/lessons-review.md` say the date is the UTC date.
+  - *Check:* read the three files. Seen in the repository as the pull
     request that builds it leaves it.
 - **R4. A check of the dates a pull request adds.** A tracked script
   with tests, `scripts/check-dates.py`, given a base commit (the session
@@ -425,8 +433,11 @@ one, and changes its offset twice a year.
   where the UTC date is `2026-12-12`. Its form follows R1, so R4's
   script can't catch it, and says so (R4). R1 has the date taken from
   the UTC clock, which is what prevents it; where a date can be checked
-  against a record, the check of facts compares them (a CHANGELOG.md
-  entry's date with the UTC date of the commit that added it). Under R1
+  against a record, the check of facts compares them: a CHANGELOG.md
+  entry's date with the UTC author date of the commit that first added
+  its fragment under `changes/` (or last changed the fragment's date). An
+  assembly commit on a later UTC day isn't a mismatch, since the entry
+  keeps the date it was written (F6). Under R1
   and R4.
   - *Check:* read R1's rule as built: it says to take the date from the
     UTC clock; and R4's description of the script says what it can't
@@ -502,7 +513,9 @@ choice is a convention within one rule, which nothing else depends on
 - `docs/this-repository.md`: "Keeping the documents right", naming the
   check (R4), counting four rules and leaving the training pages out of
   the date rule (R1), and **Branch names** (R2).
-- `docs/reviewing/lessons-review.md` (R2), and
+- `docs/08-making-changes.md`: its passage on naming a branch (R2).
+- `docs/reviewing/lessons-review.md` (R2, and its two "last reviewed"
+  placeholders, R3), and
   `docs/reviewing/fact-check.md`, a placeholder for the script's output
   and the reasons given (R4).
 - `.github/pull_request_template.md`: a section for the script's result
@@ -527,8 +540,9 @@ choice is a convention within one rule, which nothing else depends on
   of facts confirms each. For R2, the build first searches every
   tracked text file outside the third-party copies, `src/` and
   `lambda/`, lines joined, for `time zone`, `own time`, `local time`,
-  a zone named as a zone, and a time with a zone's bare name (the forms
-  R4 names), reads each place, and records the
+  a zone named as a zone, a time with a zone's bare name (the forms R4
+  names), and `YYYY-MM-DD`, which finds date fields and patterns that
+  name no zone, reads each place, and records the
   searches and what each found in its description, as a table with the
   columns "Writing one" sets for a spec's search; it runs them again
   after the build (R2's check).
@@ -536,7 +550,7 @@ choice is a convention within one rule, which nothing else depends on
   fail first for the reason it tests. Then the script run on the
   build's own branch against its base.
 - F2, F4: confirmed by the check of facts on the first pull request
-  that meets them; F6, by reading R2's rule; F9, by reading R1's and R4's text, and by the check of facts on each pull request comparing a CHANGELOG.md entry's date with the UTC date of its commit.
+  that meets them; F6, by reading R2's rule; F9, by reading R1's and R4's text, and by the check of facts on each pull request comparing a CHANGELOG.md entry's date with the UTC author date of the commit that first added its fragment, as F9 says.
 
 ## Rollout and rollback
 
