@@ -607,7 +607,7 @@ class TickTests(TickBase):
     def test_a_reviewer_row_says_whether_the_branch_on_github_moved(self) -> None:
         self.start()
         origin = self.tmp / "origin.git"
-        git("init", "-q", "--bare", str(origin), cwd=self.tmp)
+        git("init", "-q", "--bare", "-b", "main", str(origin), cwd=self.tmp)
         git("remote", "add", "origin", str(origin), cwd=self.repo.main)
         git("push", "-q", "origin", "main", cwd=self.repo.main)
         head = git("rev-parse", "HEAD", cwd=self.repo.main).strip()
