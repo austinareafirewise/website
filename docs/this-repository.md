@@ -105,13 +105,15 @@ either way. *Falls short*: a gap, described in its row.
   session works (CLAUDE.md, "Dividing the work"). Until spec 0013 was
   built (2026-12-10), each pull request was worked on its branch in the
   one checkout, one at a time, so a second pull request waited for the
-  first to merge. The one exception (spec 0013, R1; the maintainer,
-  2026-12-11): until the state has moved to the state root (below;
-  TODO.md, T184), every pull request, the build that moves it included,
-  is worked in the main checkout, one at a time, as before spec 0013:
-  no line in `pull-requests.tsv`, no merge lock, CHANGELOG.md and
-  TODO.md edited directly, and merged with the merge check and a pinned
-  squash merge, as #52 was.
+  first to merge. Until the state moved to the state root (below), on
+  2026-12-11 at 03:27 Central, there was one exception (spec 0013, R1;
+  the maintainer, 2026-12-11): every pull request, the build that moved
+  it included (#54, T184's build), was worked in the main checkout, one
+  at a time, as before spec 0013: no line in `pull-requests.tsv`, no
+  merge lock, CHANGELOG.md and TODO.md edited directly, and merged with
+  the merge check and a pinned squash merge, as #52 was, so that
+  nothing had to read the state from two places at once (spec 0013,
+  Rollout). The exception ended when the state moved.
 - **Merging** here (CLAUDE.md's ground rule "Merging" sets the rule):
   - Squash merges only. Only the coordinating session does them, and
     only once the maintainer has approved in that session's
@@ -244,8 +246,8 @@ either way. *Falls short*: a gap, described in its row.
   `…/Austin Area Firewise Alliance/website-state/` (spec 0013, R4), so
   neither copy's deletions reach the other. Until spec 0013 was built
   (2026-12-10), the backup ran after each push of the one checkout;
-  until T184's build (2026-12-11), the state was in the main checkout's
-  `.claude/state/` and copied with it. The backup copy is never read
+  until the state moved after T184's build (2026-12-11), it was in the
+  main checkout's `.claude/state/` and copied with it. The backup copy is never read
   from or worked in.
 - **At the start of every pull request** (CLAUDE.md, "Nothing waits
   outside the repository"), on the maintainer's computer, the
@@ -292,14 +294,15 @@ the first set-up below, since an empty one would hide the real state.
 The maintainer adds it to the coordinating session's folders so the
 file pane can open its tables.
 
-The state is moved there once, after T184's build merges and `main` is
-fast-forwarded, in this order, with nothing open and no lock held (spec
-0013, Rollout; TODO.md, T184): `python3 scripts/pr-state.py
-make-state-root` (which also writes the list's header) and the backup's
-new destination folder; `python3 scripts/pr-state.py move-state`, which
-moves the list, the counter, `memory/` and `specs/` and refuses, moving
-nothing, while anything is open or held or a target is in the way;
-`python3 scripts/setup-claude-memory.py`; and every running session
+The state was moved there once, on 2026-12-11 at 03:27 Central, after
+T184's build (#54) merged and `main` was fast-forwarded, in this order,
+with nothing open and no lock held (spec 0013, Rollout): `python3
+scripts/pr-state.py make-state-root` (which also writes the list's
+header) and the backup's new destination folder; `python3
+scripts/pr-state.py move-state`, which moves the list, the counter,
+`memory/` and `specs/` and refuses, moving nothing, while anything is
+open or held or a target is in the way; `python3
+scripts/setup-claude-memory.py`; and every running session
 restarted. Folders of finished work stay in `.claude/state/`.
 
 The scripts that keep the shared state are tracked, with tests in

@@ -48,8 +48,10 @@ keep their state (the list of what is open, each pull request's notes)
 in one folder beside this one, `<name>-state/`, outside every checkout,
 because the desktop app refuses a worktree session's writes inside this
 folder's `.claude/` (spec 0013, R4, since 2026-12-11). Until the state
-has moved there (TODO.md, T184), pull requests are again worked one at
-a time in this folder (spec 0013, R1's exception).
+moved there, on 2026-12-11 at 03:27 Central, pull requests were again
+worked one at a time in this folder (spec 0013, R1's exception), so
+that nothing had to read the state from two places at once; the
+exception ended when the state moved.
 
 A session loads more than this repository provides: plugins installed
 through your Claude account, and what the desktop app and Claude Code bring
@@ -349,11 +351,21 @@ git pull
 git branch -D bknowles/fix/2026-11-02-burn-ban-wording
 ```
 
-`-D`, not `-d`: after a squash merge the branch's own commits aren't in
-`main` — the squashed one is — so git can't tell it was merged and `-d`
-refuses. After `gh pr merge --delete-branch` there is nothing to delete:
-it removes the local branch as well, and `git branch -D` reports that the
-branch isn't found.
+Before the last line, check that the branch's head is the commit that
+was merged, the SHA you pinned the merge to (`git rev-parse <branch>`
+prints the head); then use `-D`. After a squash merge the branch's own
+commits aren't in `main` — the squashed one is — so `-d` deletes the
+branch only while its upstream, the remote-tracking branch `git push
+-u` set it to follow, still contains its head, and then warns that it
+is merged there but not yet to `HEAD`. Once that ref is gone (after
+`git fetch --prune`, or when `git push --delete` removes the remote
+branch), `-d` refuses, saying the branch is not fully merged, and only
+`-D` removes it. After `gh pr merge --delete-branch` there is usually
+nothing to delete: it removes the local branch as well, and `git branch
+-D` reports that the branch isn't found. Run in the linked worktree
+that holds the branch, though, it deletes only the remote branch and
+leaves the local one, which the worktree's removal deletes
+(`docs/this-repository.md`, "Merging").
 
 ### 2.4 Make GitHub hold the line
 
