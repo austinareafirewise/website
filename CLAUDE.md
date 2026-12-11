@@ -1259,6 +1259,15 @@ trigger.
   known to git". A check that a file is tracked uses `--error-unmatch`,
   or treats empty output as "not tracked", never the plain command's
   exit status.
+- **`git worktree remove` deletes ignored files without a word, and
+  doesn't look for unpushed commits** (Apple Git 2.54.0, 2026-12-10, in
+  a throwaway repository). It refuses a worktree with modified or
+  untracked files (exit 128, "contains modified or untracked files, use
+  --force to delete it"), but one holding only files `.gitignore`
+  covers, such as a state folder, is removed with them, exit 0; so is
+  one whose branch has commits no other branch or remote has. Before
+  removing a worktree, check its ignored files and its unpushed commits
+  yourself.
 
 ### Git hooks
 
@@ -1474,7 +1483,10 @@ trigger.
   marks the folder safe only for its own step. Add it with `git config
   --global --add safe.directory "$GITHUB_WORKSPACE"` before anything runs
   git.
-- `gh pr merge --delete-branch` deletes the local branch too.
+- `gh pr merge --delete-branch` deletes the local branch too, except
+  when it is run in the linked worktree that holds the branch: there it
+  warns, skips the local delete, and still merges (gh 2.103.3's
+  `pkg/cmd/pr/merge/merge.go`, read as source, not run, 2026-12-10).
 - A GitHub release's files don't share its date: each has its own
   `created_at` and `updated_at`. shellcheck v0.11.0 was published
   2025-08-04, and its `.tar.gz` files were added on 2026-01-05; even in an

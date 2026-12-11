@@ -110,6 +110,7 @@ are owed only for CLAUDE.md's general lessons and rules: the lessons in
 | `:(attr:!binary)` and `git grep -I` | #8 (2026-11-01) | Added to CLAUDE.md in #8 (fa774dd), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | `git grep -E` reads neither `\b` nor `\s` | 2026-12-09; #39, review round 2 | The word searched for with `\b` was a TODO.md ID, `T108` (`git grep -E '\bT108\b'`); the `\s` case was found in #39's round 2 |
 | `git ls-files -- <path>` exits 0 for a path git doesn't track | #44, the first lessons review (2026-12-09) | Found running F1's case of spec 0012, with `docs/this-repository.md` renamed in a throwaway clone; the brief's import check names `--error-unmatch` since |
+| `git worktree remove` deletes ignored files without a word | T173's spec draft (2026-12-10) | Found by the drafting agent testing worktree removal in a throwaway clone for spec 0013, and reproduced by the main session in another: ignored-only worktree removed with exit 0, untracked file refused with exit 128, unpushed commit removed with exit 0 |
 | `core.hooksPath` replaces `.git/hooks/` entirely | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | Which hooks run depends on | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | `git commit -v` puts the | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
@@ -149,7 +150,7 @@ are owed only for CLAUDE.md's general lessons and rules: the lessons in
 | A squash merge's subject and message are set by the repository's settings | #11, #12 | GitHub's squash merge stored the messages of #11 and #12 with no trailing newline; this repository's settings are those named in the lesson (`docs/this-repository.md`, GitHub and GitHub Actions) |
 | A push runs the workflows | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | In a `container:` job, git | #11 (2026-11-02) | Added to CLAUDE.md in #11 (05b45ad), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
-| `gh pr merge --delete-branch` deletes | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
+| `gh pr merge --delete-branch` deletes | #4 (2026-10-31); the linked-worktree case, T173's spec draft (2026-12-10) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main`; the linked-worktree case read in gh v2.103.3's `merge.go` by the drafting agent for spec 0013, and read again by the main session |
 | A GitHub release's files don't | #33 (2026-12-08) | Added to CLAUDE.md in #33 (e78ba1b), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | `gh pr create` starts a | #28 (2026-12-08) | Added to CLAUDE.md in #28 (64d06a7), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | `gh api` without a scope | #28 (2026-12-08) | Added to CLAUDE.md in #28 (64d06a7), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
