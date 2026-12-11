@@ -9,7 +9,7 @@ Work from before this file started is in the git history.
 ## 2026-12-11
 
 - **Spec 0013: state outside the checkout, merges outside Claude Code,
-  wording** ([#NN](https://github.com/austinareafirewise/website/pull/NN)).
+  wording** ([#53](https://github.com/austinareafirewise/website/pull/53)).
   A pull request of specs and ADRs amending spec 0013. The desktop app's
   hook refuses a worktree session's Edit and Write on the main
   checkout's `.claude/` folder, memory included, so the shared state
