@@ -39,7 +39,12 @@ wherever CLAUDE.md says so, and "the checkout" is your worktree (spec
    -m`, and reset it onto `origin/main`, before anything is committed or
    pushed (spec 0013, R1; `docs/this-repository.md`, Branch names).
    Your first push sets the branch's upstream: `git push -u origin
-   HEAD` (spec 0013, R1).
+   HEAD` (spec 0013, R1). If the rename fails (the name is taken, F3),
+   stop before any other work and tell the coordinating session the
+   branch your worktree still has (`git branch --show-current`); it
+   replaces your line in `pull-requests.tsv` with that branch (`prs
+   remove`, then `prs add`) and removes the worktree as one with no
+   pull request.
 3. Read your work file, `<state folder>/work.md`, and anything it
    points to. If you were started to replace an earlier session for
    this pull request, it says where that one stopped (CLAUDE.md, "After
@@ -71,7 +76,9 @@ wherever CLAUDE.md says so, and "the checkout" is your worktree (spec
 
 - Your stage goes in `pull-requests.tsv` through `python3
   scripts/pr-state.py prs set`, and nowhere else, at each change (spec
-  0013, R12).
+  0013, R12). So does your pull request's number, as soon as you open
+  it: `python3 scripts/pr-state.py prs set --branch <branch> --pr <n>`
+  (spec 0013, R5); the merge finds your line by it.
 - CHANGELOG.md and TODO.md rows go in as fragments under
   `changes/<branch description>/`, assembled with `scripts/fragments.py`
   before you ask for approval (CLAUDE.md, "Tracking work"; spec 0013,

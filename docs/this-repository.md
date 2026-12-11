@@ -185,7 +185,11 @@ either way. *Falls short*: a gap, described in its row.
   `.github/a11y/node_modules/` and `.claude/settings.local.json`; it
   refuses any other ignored path, `.claude/state/` and `.claude/tools/`
   among them (`scripts/pr-state.py`, `ignored_allowed`; spec 0013,
-  R10).
+  R10). When a session's branch rename failed (spec 0013, F3), its line
+  names the branch it was to take, not the one its worktree has: the
+  coordinating session replaces the line first, with `python3
+  scripts/pr-state.py prs remove --branch <branch>` and then `prs add`
+  with the branch the session reports, before the removal check.
 - **No check scans when there is nothing new for it to scan**, as spec
   0003 and ADR 0006 set it, with the detail of what "new" means for each
   check:

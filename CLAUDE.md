@@ -1038,7 +1038,9 @@ done as possible, still approving each (2026-12-10).
   pull-request state script only, at each change: `building`,
   `round-<N>`, `fact-check` and `approval` by the pull request's
   session, `merging` and `done` by the coordinating session. The watcher
-  shows it.
+  shows it. The pull request's session records its pull request's
+  number there too, as soon as it opens it, since the merge finds its
+  line by that number.
 - **Only work that doesn't overlap runs at once.** Before starting a
   pull request beside others, the coordinating session compares the
   files each will change (from its spec's "Files and documents
@@ -1097,7 +1099,10 @@ done as possible, still approving each (2026-12-10).
   place of step 2's first two checks the script checks that every commit
   on its branch is on a remote-tracking branch of `origin`, and the
   branch is deleted with `git branch -d`, or left and reported when
-  `-d` refuses.
+  `-d` refuses. When the session's branch rename failed, its line in
+  `pull-requests.tsv` names a branch the worktree doesn't have: the
+  coordinating session first replaces the line with the branch the
+  worktree has, as the session reports it.
 
 ## Reviewing a pull request
 

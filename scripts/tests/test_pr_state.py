@@ -576,6 +576,25 @@ class RemovalTest(Fixture):
         self.assertEqual(result.returncode, 1)
         self.assertIn("lost2 has commits on no remote-tracking branch of origin", result.stderr)
 
+    def test_a_worktree_whose_rename_failed_is_removed_once_its_line_is_replaced(self) -> None:  # F3
+        self.git("branch", "taken", "origin/main")
+        app = self.worktree("claude/app-name", "wt4")
+        rename = subprocess.run(["git", "branch", "-m", "taken"], cwd=app, capture_output=True,
+                                text=True, check=False, env=self.env)
+        self.assertEqual(rename.returncode, 128)
+        self.add_line("taken", app, pr="-", state="w4")
+        refused = self.script("removal-check", "--branch", "taken")
+        self.assertEqual(refused.returncode, 1)
+        self.assertIn("doesn't have taken checked out", refused.stderr)
+        # As the session brief says: the line is replaced with the branch the worktree has.
+        self.assertEqual(self.script("prs", "remove", "--branch", "taken").returncode, 0)
+        self.add_line("claude/app-name", app, pr="-", state="w4")
+        result = self.script("remove", "--branch", "claude/app-name")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("claude/app-name has no pull request and every commit is on origin", result.stdout)
+        self.assertNotIn("claude/app-name", self.git("branch", "--list"))
+        self.assertIn("taken", self.git("branch", "--list"))
+
     def test_remove_never_forces(self) -> None:
         source = SCRIPT.read_text(encoding="utf-8")
         self.assertIn('git("worktree", "remove", str(worktree), cwd=main)', source)
