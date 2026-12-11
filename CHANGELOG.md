@@ -37,7 +37,11 @@ Work from before this file started is in the git history.
   CLAUDE.md's "Merging" and docs/08, and a merge refused because the
   branch is behind `main` is a known reason to release the merge lock.
   Closes T180. T184 now holds only the move itself, made after this
-  merges. Spec 0013 is implemented. T186, T187 and T188 added. Lessons:
+  merges. While the state root didn't exist yet (F35), the build ran the
+  setup check at its start from `main` at dfbf359 (exit 0, no
+  differences), ran no backup, and kept the backup tool as it stood
+  before the change (SHA-256 `7596e72e…`) to run until the merge. Spec
+  0013 is implemented. T186, T187 and T188 added. Lessons:
   watch a command of several steps by what its last step writes; and a
   script that fills a brief is made fresh from the template too.
 
