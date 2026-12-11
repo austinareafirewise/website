@@ -23,6 +23,26 @@
     state in three report lines in a row is flagged for a check that it
     is still running, three being the maintainer's threshold for now
     (the maintainer, 2026-12-11, T188).
+  - The progress tables cover a session's whole life: the coordinating
+    session's own `progress.md` in the main checkout carries every
+    session's rows, each marked with its pull request, or its branch
+    before it has one (T191); a session's own steps show, not only the
+    work it watches (T192); rows start when the coordinating session
+    launches a session, before any pull request exists, and cover every
+    step from there to the merge, keyed by the session and its branch,
+    since a session may end in no pull request; and the coordinating
+    session's own work gets rows too: the start-of-pull-request checks,
+    filling a brief, starting a session, recording its line, handing out
+    IDs, merges and removals (the maintainer, 2026-12-11, 14:50 and
+    14:55, relayed by the coordinating session). A narrow view of
+    `pull-requests.tsv` as a Markdown table, rewritten by the tick at
+    least once a minute: no worktree column, the branch cut to what
+    follows its last `/`, the session id to what follows its last `-`,
+    the pull request number and the stage kept, and only one of the
+    branch and the state folder shown; the file itself unchanged, since
+    the scripts read its full values (the maintainer, 2026-12-11, about
+    15:00). A fork's diff is shown again (T193; the maintainer,
+    2026-12-11, 14:50).
   - The items this spec takes on, under ADR 0021, as sharing its files
     or rules: T14 and T19 (one script checks every text Claude publishes
     against the secrets rules: the squash message, and a pull request's
@@ -31,10 +51,12 @@
     the rest of T55 staying in its row; T157, T93 and T150 (one tracked
     way to run the scripts' tests, run in CI too, on the lowest Python
     version the scripts need); T137 (the header of the scans script that
-    the scans helper folds into); and T188 (the end marker the tracked
-    runners write, and what the watcher does with it), set here, with a
-    pointer from spec 0011, whose watcher it changes (Claude,
-    2026-12-11; open to review).
+    the scans helper folds into); and T188, T191, T192 and T193 (the end
+    marker the tracked runners write and what the watcher does with it;
+    one table to watch, with a session's own steps; a view of the pull
+    request list; a fork's diff), set here, with pointers from specs
+    0011 and 0013, whose watcher and pull request list they change
+    (Claude, 2026-12-11; open to review).
   - Not taken on: T186 (a flaky test of `scripts/progress.py`, with a
     cause of its own), though R10's check can't be made required while
     it fails now and then (Rollout); T163, T174, T145 and T149 (other
@@ -54,7 +76,38 @@
     each described once in the template's leading comment, so one
     script can fill them all and refuse one left unfilled (Claude,
     2026-12-11; open to review).
+  - Each pull request's state folder is named for its branch's
+    description, the part after the branch's last `/`, so the view
+    shows the branch alone; after a failed rename (spec 0013, F3) the
+    coordinating session renames the folder with the line (Claude,
+    2026-12-11; open to review).
   - This spec creates ADR 0024 (Claude, 2026-12-11; open to review).
+  - From the builder check (Claude, 2026-12-11; open to review), each a
+    call a builder could make without changing what gets built:
+    R9 fails a module whose `Ran <n> tests` line gives 0 whatever its
+    exit status, since only newer Pythons exit 5 (CLAUDE.md's lesson);
+    R9 and R11 take a log path and write the marker themselves, and are
+    never run through R7's wrapper, so a log holds one marker;
+    R13 compares states with their times of day and durations taken
+    out, keeps the real state in each row with the flag added after it,
+    and counts only the tick's rows for a line; **Script tests** joins
+    R4's list only once it is required; R10's check reads everything
+    (it never skips), since its tests read files across the repository;
+    R4 checks its list of required checks against each merge's rollup
+    from both sides rather than by parsing the workflows' YAML; R8
+    keeps an optional part's text in the template, as a block kept or
+    dropped by name, and reads templates from the checkout the session
+    works in; R7 outlives the command's signals to write the marker;
+    after `gh pr merge` fails, R4 asks GitHub whether the pull request
+    merged before it says so; R5's `pr` check reads one text (the title,
+    a blank line, the description) against the rules at `origin/main`
+    and reports rule and line from gitleaks' JSON report; R4's
+    arguments and its check that the main checkout is on an up-to-date
+    `main` are set; R11's check is a test with the scan scripts
+    stubbed; R6 keeps today's exclusions; a value in R3's file written
+    `~/…` is refused; the end-marker line is asked of agents by the
+    templates in `docs/reviewing/` and of forks by CLAUDE.md's
+    "Dividing the work".
 
 ## Problem
 
@@ -75,8 +128,9 @@ The work runs scripts no review has read and no test covers. On
   scripts' tests in the checkout or from a copy (`tests.sh`,
   `tests-copy.sh`, `c-tests.sh`), running two scans one after the other
   (`scans.sh`), and searching documents for a rule (`search.py`);
-- and a cache of installed scanners, `.claude/state/tools/`, which is
-  rebuilt by `.github/scripts/install-scanner.sh` and isn't ours.
+- and an old cache of installed scanners, `.claude/state/tools/`, last
+  changed on 2026-11-16 and no longer used: `scan-locally.sh` keeps its
+  cache outside the repository (`~/.cache/aafa-scan` by default).
 
 Each of the per-work scripts was written, or copied and changed, by the
 session that ran it. A filling script carried from one pull request to
@@ -89,6 +143,16 @@ what its last step writes"). Nothing runs the scripts' tests in CI
 (T93), no document says how to run them (T157), and nothing states the
 lowest Python version they need (T150), while one test module fails to
 import under macOS's own Python 3.9.6.
+
+The progress tables don't show what the maintainer needs to see. With
+two pull requests running on 2026-12-11, the coordinating session's
+`progress.md`, the table the maintainer watches, showed neither: each
+pull request's rows go only to its own state folder, and the dashboard
+sums each up in one line (T191). A session busy with its own steps
+(reading, editing, committing) shows as "no work running" (T192). A
+fork's rows read "couldn't look at its diff" (T193). A finished command
+or agent is reported as running until the session takes it off the
+watch list (T188).
 
 The merge check gates every merge and has no tests of the ways it must
 fail (TODO.md's note on T14). A pull request's description is public as
@@ -111,6 +175,9 @@ themselves are commands written in `docs/this-repository.md` (T55).
   flagged.
 - **G5.** The scripts' tests run the same way everywhere: by one
   command, locally and in CI, on the lowest Python version they need.
+- **G6.** One table shows every session's work, its own steps included,
+  from its launch to its merge, and a narrow view shows the open pull
+  requests.
 
 ## Non-goals
 
@@ -148,7 +215,8 @@ themselves are commands written in `docs/this-repository.md` (T55).
   that needs a script no tracked one provides gets it through a pull
   request whose spec or scope names it, recorded in TODO.md when found;
   until then the commands are run one by one, each long one through
-  R7's wrapper. The rule "Let the maintainer watch anything long" says a
+  R7's wrapper (R9's and R11's scripts write their own log and marker,
+  and are never wrapped). The rule "Let the maintainer watch anything long" says a
   long job runs through a tracked script (R7, R9, R11) rather than "a
   script first", and CLAUDE.md's lesson "Fill each round's brief from
   its template" says a brief is filled by R8's script, with values
@@ -163,8 +231,9 @@ themselves are commands written in `docs/this-repository.md` (T55).
 
 - **R2. What is there now is moved, replaced or deleted.** The build
   lists, in its plan, every script under the main checkout's
-  `.claude/tools/` and `.claude/state/` and in the state root, apart
-  from the scanner cache (R12), each with what becomes of it: moved
+  `.claude/tools/` and `.claude/state/` and in the state root, each
+  with what becomes of it (the old scanner cache `.claude/state/tools/`
+  is deleted whole, being rebuilt elsewhere now): moved
   into the repository (the merge check, R4; the backup, R6), replaced
   by a tracked script that does its job (brief filling, R8; test runs,
   R9; scan runs, R11; a long command watched, R7), or deleted, with the
@@ -190,7 +259,8 @@ themselves are commands written in `docs/this-repository.md` (T55).
   only the keys it needs, never makes or changes the file, and stops
   with its "couldn't look" status (2) when the file is missing,
   unreadable, not a JSON object, or lacks a key it needs, or a value
-  isn't a string naming an absolute path, saying which key, with the
+  isn't a string naming an absolute path (one written `~/…` is refused,
+  not expanded), saying which key, with the
   home folder written as `~` in every message.
   - *Check:* R6's tests run the backup against a settings file in a
     temporary folder: each of these cases gives exit 2 and a message
@@ -200,48 +270,63 @@ themselves are commands written in `docs/this-repository.md` (T55).
     it.
 
 - **R4. A tracked merge script.** `scripts/merge.py`, run by the
-  coordinating session from the main checkout (on `main`, up to date
-  with `origin/main`), with the pull request's worktree named, does the
-  merge steps `docs/this-repository.md` sets, under the merge lock that
-  `scripts/pr-state.py` keeps (spec 0013, R15), and refuses unless that
-  lock is held for this pull request. Its steps, each refusing, with a
-  message and exit 1, when it fails, and stopping with exit 2 when it
-  can't look:
+  coordinating session from the main checkout, does the merge steps
+  `docs/this-repository.md` sets, under the merge lock that
+  `scripts/pr-state.py` keeps (spec 0013, R15). Its form: `merge.py
+  check|merge --pr <n> --sha <sha> --worktree <path> --subject-file
+  <file> --message-file <file>`, the two files in the pull request's
+  state folder (the subject without its ` (#<n>)`, which the script
+  adds). Before anything else it refuses unless it runs in the main
+  checkout, on `main`, at the commit `origin/main` names after a fetch,
+  and unless `scripts/pr-state.py lock status` names this pull request
+  as the lock's holder; and the worktree must be the one
+  `pull-requests.tsv` names for the pull request. Its steps, each
+  refusing, with a message and exit 1, when it fails, and stopping with
+  exit 2 when it can't look:
   1. *The checks.* From `gh pr view <n> --json
      headRefOid,statusCheckRollup`: the head is the commit given, a
-     40-character SHA; and every check `docs/this-repository.md` lists
-     as one that must pass (the `gitleaks` job of **Check for secrets**,
-     and every job of **Security scan** and **Accessibility check**,
-     report jobs included, and from R10's build, **Script tests**) is
-     there for that head and completed with success. The list of
-     required checks is data the script holds, by workflow and job name,
-     and a test shows each name is a job the workflows define. A check
-     missing, pending, failed, cancelled, skipped or neutral is a
-     refusal.
+     40-character SHA; every check `docs/this-repository.md` lists as one
+     that must pass (the `gitleaks` job of **Check for secrets**, and
+     every job of **Security scan** and **Accessibility check**, report
+     jobs included) is there for that head and completed with success;
+     and no check of those workflows is there that the list doesn't
+     name, so a job added or renamed in a workflow stops the merge until
+     the list is brought into line (CLAUDE.md's lesson "Compare from both
+     sides"). The list is data the script holds, by workflow and job
+     name. A check missing, pending, failed, cancelled, skipped or
+     neutral is a refusal. **Script tests** (R10) joins the list only
+     once the maintainer has made it required (Rollout, step 4).
   2. *The message.* R5's squash check of the subject (with its `
-     (#<n>)`) and the message file, at that head.
+     (#<n>)`) and the message, at that head.
   3. *The merge.* `gh pr merge <n> --squash --delete-branch
      --match-head-commit <sha> --subject "<subject> (#<n>)" --body-file
      <file>`, run in the pull request's worktree, only when steps 1 and
-     2 passed in the same run.
+     2 passed in the same run. When it exits other than 0, the script
+     asks GitHub (`gh pr view <n> --json state,mergeCommit`) whether the
+     pull request merged: if it did, it goes on to step 4 and says the
+     merge command failed after merging; if it didn't, it exits 1 with
+     the merge command's message; if it can't tell, it exits 2 saying it
+     couldn't tell whether the pull request merged.
   4. *What GitHub recorded.* The merged commit's subject and message,
      read back from GitHub, compared with what step 2 checked, trailing
      newlines stripped (CLAUDE.md's lesson on squash merges); any
      difference, a `Co-authored-by:` line GitHub added included, is
      printed and exits 1, after the merge, for the coordinating session
      to report.
+
   `check` runs steps 1 and 2 only, to show before the maintainer is
-  told the pull request is ready; `merge` runs all four. The subject and
-  message come from files in the pull request's state folder, never
-  from the command line's own text, so what is checked is byte for byte
-  what is merged.
+  told the pull request is ready; `merge` runs all four. What is checked
+  is byte for byte what is merged, since both come from the same files.
   - *Check:* tests with `gh` and `git` stubbed show: a pass on a
     recorded rollup of a merged pull request (the sample under "What it
     relies on"); a refusal for each check missing, pending, failed,
-    cancelled or skipped, a head other than the one given, a short or
-    unknown SHA, the lock free or held for another pull request; no
-    merge command run when step 1 or 2 fails; a difference in what was
-    recorded reported with exit 1. Seen in the repository as the
+    cancelled or skipped, a check of those workflows the list doesn't
+    name, a head other than the one given, a short or unknown SHA, the
+    lock free or held for another pull request, a run outside the main
+    checkout, off `main`, or behind `origin/main`, and a worktree other
+    than the line's; no merge command run when step 1 or 2 fails; the
+    three outcomes after a failed merge command; a difference in what
+    was recorded reported with exit 1. Seen in the repository as the
     building pull request leaves it; the first real merge through it is
     seen only after the merge, recorded in the next pull request's
     changelog entry.
@@ -253,10 +338,15 @@ themselves are commands written in `docs/this-repository.md` (T55).
   what `.claude/tools/merge-check.sh` does today, and, for the squash,
   runs the commit's own `scripts/fragments.py verify` first (spec 0013,
   R6). Its two uses: `squash`, the final subject line, a blank line and
-  the message, as the merge will record them (R4); and `pr`, a pull
-  request's title and description, run on the exact files before `gh pr
-  create`, and before each `gh pr edit` that changes the title or the
-  description, the review log's updates included (T19). It fails
+  the message, as the merge will record them (R4), at the pull request's
+  head; and `pr --title-file <file> --body-file <file>`, a pull
+  request's title, a blank line and its description, checked as one
+  text against the rule files at `origin/main` after a fetch (the rules
+  already approved), run on the exact files before `gh pr create`, and
+  before each `gh pr edit` that changes the title or the description,
+  the review log's updates included (T19). A finding is reported by
+  rule and line, read from gitleaks' JSON report with `--redact`, never
+  with the matched text (CLAUDE.md's lessons on gitleaks' output). It fails
   closed: it runs gitleaks from an empty temporary folder (so no
   `.gitleaksignore` is read), with copies of the rule files taken from
   the commit and held outside the repository (CLAUDE.md's gitleaks
@@ -276,7 +366,9 @@ themselves are commands written in `docs/this-repository.md` (T55).
     marker in the text; a `.gitleaksignore` in the folder it is run
     from; a baseline file (`-b`); `--exit-code 0` (the script refuses to
     be given options for gitleaks); and a text holding a sample token,
-    which fails with the rule and line but not the token. Each test
+    which fails with the rule and line but not the token. The tests run
+    the pinned gitleaks itself (a stub couldn't show a rule catching its
+    sample), and fail, never skip, where it isn't installed. Each test
     checks the exit status and the output. A clean text passes. Seen in
     the repository as the building pull request leaves it.
 
@@ -285,8 +377,9 @@ themselves are commands written in `docs/this-repository.md` (T55).
   2026-12-11 (its header and checks: run only in the main checkout,
   clean with untracked files shown whatever the user's config says,
   every commit pushed, `git fsck` passing; the state root copied first,
-  then the checkout without `.claude/worktrees/`, the scanner cache and
-  `.github/a11y/node_modules/`; rsync's exit status checked, 23 and 24
+  then the checkout with today's exclusions (`.claude/worktrees/`,
+  `.github/a11y/node_modules/`, `.DS_Store` files, and the folders R2
+  deletes until they are gone); rsync's exit status checked, 23 and 24
   tried three times; a dry run; a log line in the main checkout's
   `.claude/state/logs/`), with its two destinations read from R3's
   file. It refuses, as today, when a destination is missing; it never
@@ -309,12 +402,20 @@ themselves are commands written in `docs/this-repository.md` (T55).
   only. The log must not exist yet (an old log's marker would read as
   this run's end), and must be under the main checkout's
   `.claude/state/logs/` or the state root. A command that can't be
-  started gives the marker with exit 127 and the wrapper exits 2. The
-  marker is written only by R7's wrapper, R9's runner and R11's scans,
-  each once, as the last line of the whole job; no step of a job writes
-  a line beginning `WORK COMPLETE:`.
+  started gives the marker with exit 127 and the wrapper exits 2. While
+  the command runs, the wrapper ignores the interrupt, hang-up and
+  terminate signals, which reach the command through its process group
+  (the wrapper passes on a terminate signal sent to it alone); when the
+  command ends by a signal, the marker gives 128 plus the signal's
+  number, and the wrapper exits with that. When the terminal has gone,
+  the marker still goes to the log. The marker is written only by R7's
+  wrapper, R9's runner and R11's scans, each once, as the last line of
+  the whole job; no step of a job writes a line beginning `WORK
+  COMPLETE:`, and R9's and R11's scripts are never run through the
+  wrapper.
   - *Check:* tests show the marker as the log's last line for a command
-    that passes, fails and can't be started; the exit statuses above; a
+    that passes, fails and can't be started, and for one stopped by an
+    interrupt (exit 130); the exit statuses above; a
     refusal, writing nothing, for an existing log, a log elsewhere, and a
     name with other characters; the output in the log matching what was
     shown. Seen in the repository as the building pull request leaves
@@ -326,22 +427,28 @@ themselves are commands written in `docs/this-repository.md` (T55).
   such template, every placeholder is written `{{<name>}}`, `<name>`
   being lower-case letters, digits and `-`, and the template's leading
   comment lists each name once with what it is to hold, the guidance
-  the placeholders carry today moving there; an optional part of
-  today's templates (written `<, and …>`) becomes a placeholder whose
-  value may be empty. The script drops the leading comment, puts each
-  value in place of every `{{<name>}}` for its name, in one pass, so a
-  value that holds `{{` is left as it is, and writes the output. It
+  the placeholders carry today moving there. An optional part of
+  today's templates (written `<, and …>`) keeps its text in the
+  template, as a block between `{{#<name>}}` and `{{/<name>}}`, kept
+  when the script is given `--keep <name>` and dropped otherwise; a
+  placeholder inside a block kept must be given a value, and one inside
+  a block dropped must not. The script drops the leading comment and
+  the blocks not kept, puts each value in place of every `{{<name>}}`
+  for its name, in one pass, so a value that holds `{{` is left as it
+  is, and writes the output. It
   refuses, writing nothing: a name given that the template doesn't
   hold; a name the template holds with no value given (an empty value
   only when given as `--value <name>=`); a name given twice; a value
   file missing or unreadable; an output that exists already (each round
   gets a fresh brief); an output outside the state root and the main
-  checkout's `.claude/state/`; a template outside those two folders, or
-  without its leading comment. Each pull request's own text (a
+  checkout's `.claude/state/`; a `--keep` naming no block; a template
+  outside `docs/reviewing/` and `docs/sessions/` of the checkout the
+  session works in (its worktree, or the main checkout), or without its
+  leading comment. Each pull request's own text (a
   yardstick, the facts given) is written fresh in its state folder and
   given with `--value-file`.
-  - *Check:* tests show each refusal and a filled brief; a test fills
-    every template in `docs/reviewing/` and `docs/sessions/` with a
+  - *Check:* tests show each refusal, a block kept and one dropped, and
+    a filled brief; a test fills every template in `docs/reviewing/` and `docs/sessions/` with a
     value for each of its names and finds no `{{` left that the values
     didn't bring, and the leading comment of each names exactly the
     placeholders its body holds. Seen in the repository as the building
@@ -354,9 +461,12 @@ themselves are commands written in `docs/this-repository.md` (T55).
   the commit given (or, without one, in the working tree), made under a
   temporary folder outside any checkout (CLAUDE.md's lesson "A test can
   pass only because of where it runs"). It prints each module's name
-  and exit status, and ends with R7's marker, `WORK COMPLETE: run-tests
-  exit <status>`. It exits 0 only when every module passed and each ran
-  at least one test (unittest's "NO TESTS RAN", exit 5, is a failure),
+  and exit status, to its output and, given `--log <path>` (a new file,
+  under the places R7 allows), to that log too, and ends with R7's
+  marker, `WORK COMPLETE: run-tests exit <status>`. It exits 0 only when
+  every module passed and each ran at least one test, read from its
+  `Ran <n> tests` line as well as its exit status, since only newer
+  Pythons exit 5 when no test ran (CLAUDE.md's lesson),
   1 when any failed or ran none, and 2 when it couldn't run (no modules
   found, a copy that failed, a Python older than the lowest version).
   Before anything else it checks that the Python running it is at least
@@ -367,7 +477,7 @@ themselves are commands written in `docs/this-repository.md` (T55).
   repository's other script tests are" mean through it from then on.
   - *Check:* tests (with stubbed test modules in a throwaway checkout)
     show exit 0 for passing modules, 1 for a failing one and for one
-    that ran no tests, 2 for no modules and for an older Python
+    that ran no tests (whether it exits 0 or 5), 2 for no modules and for an older Python
     (stubbed version), the marker last in every case, and a copy run
     from outside any checkout. Seen in the repository as the building
     pull request leaves it.
@@ -377,13 +487,17 @@ themselves are commands written in `docs/this-repository.md` (T55).
   (ADR 0013), on the lowest Python version R9 states, failing the check
   when the runner exits other than 0. It follows the rules for
   workflows (actions pinned by commit SHA, `permissions: contents:
-  read`, `persist-credentials: false`, a timeout) and spec 0003's for a
-  new check: `.github/scripts/check-reads.sh` defines what it reads
-  (`scripts/`, its own workflow, and `.github/scripts/` files it runs),
-  it skips a push with nothing new for it, and it runs in full once a
-  week on `main`. It is added to the list of checks that must pass at a
-  merge in `docs/this-repository.md` and in R4's script once the
-  maintainer has made it required in the ruleset (Rollout).
+  read`, `persist-credentials: false`, a timeout). It installs the
+  pinned gitleaks the way **Check for secrets** does, for R5's tests.
+  It runs on every push, never skipping: its tests read files across
+  the repository (the templates, the workflows, the secrets rules, the
+  scan configuration), so it has no definition in
+  `.github/scripts/check-reads.sh` and, as spec 0003 says of a check
+  without one, scans every time. Once the maintainer has made it
+  required in the ruleset (Rollout), it is added to the list of checks
+  that must pass at a merge in `docs/this-repository.md`, to R4's list,
+  and to `docs/08-making-changes.md` §2.4's list of required checks
+  (spec 0010, R4).
   - *Check:* the workflow passes actionlint, zizmor and the other
     scans; its run on the building pull request's head shows each
     module's status and the marker, and fails on a branch made to break
@@ -393,16 +507,20 @@ themselves are commands written in `docs/this-repository.md` (T55).
     merge.
 
 - **R11. Scans run by one tracked script.** `.github/scripts/scan-locally.sh`
-  takes one or more tools, then the mode (`<tool>… [gate|report]`),
-  runs each in turn even after one fails, prints each one's name and
-  exit status, and ends with R7's marker, `WORK COMPLETE: scan-locally
+  takes one or more tools, then the mode, and a log (`<tool>…
+  [gate|report] [--log <path>]`, the log a new file under the places R7
+  allows), runs each in turn even after one fails, prints each one's
+  name and exit status (to the log too, when given), and ends with R7's
+  marker, `WORK COMPLETE: scan-locally
   exit <status>`, exiting with the worst status (2 over 1 over 0). Its
   header says that zizmor needs `GH_TOKEN`, and that its cache folder is
   shared by every checkout, so a run from one replaces the tools another
   installed (T137).
-  - *Check:* run with two tools, one made to fail (a tool name it
-    doesn't install), it runs both, prints both statuses and the marker
-    last, and exits 2; with both passing, 0. Seen in the repository as
+  - *Check:* a test in a throwaway repository, with
+    `install-scanner.sh` and `security-scan.sh` replaced by stubs, runs
+    two tools, one made to fail, and finds both run, both statuses and
+    the marker last, exit 2, and the same in the log; with both
+    passing, 0. Seen in the repository as
     the building pull request leaves it.
 
 - **R12. The setup check reports local scripts.**
@@ -414,8 +532,8 @@ themselves are commands written in `docs/this-repository.md` (T55).
   doesn't list as a difference, "local script not recorded", handled as
   the record's "Keeping this record right" says (removed, or moved into
   the repository by a pull request). It doesn't look in `.claude/skills/`
-  (tracked, and checked already), `.claude/worktrees/` (checkouts), or
-  the caches the setup record lists (the scanner cache), and it reads
+  (tracked, and checked already) or `.claude/worktrees/` (checkouts),
+  and it reads
   each folder or stops with its "couldn't look" status, never skipping
   one it can't list (CLAUDE.md's lessons on `os.walk` and `pathlib`).
   The table is empty once R2's deletion is done; a row there needs a
@@ -432,15 +550,24 @@ themselves are commands written in `docs/this-repository.md` (T55).
     marker gets the state `ended (exit <status>): check it has stopped`;
   - a `fork` or `reviewer` line whose state file's last line that isn't
     blank begins `WORK COMPLETE:` gets the state `ended: check its
-    report is in`; every brief template asks its agent to write that
-    line, `WORK COMPLETE: <its state file's name> exit 0`, as the last
-    thing it does;
+    report is in`; every brief template in `docs/reviewing/` asks its
+    agent to write that line, `WORK COMPLETE: <its state file's name>
+    exit 0`, as the last thing it does, and CLAUDE.md's "Dividing the
+    work" asks the same of every fork's brief;
   - a `ci` line whose checks have all finished (`gh pr checks` exits 0,
     or 1 having listed checks with none pending) gets `all checks
     finished: <counts>`;
-  - a line whose `State` is the same in its last three rows (the
-    `Time so far` aside) gets `no change in 3 rows: check it is still
-    running`, until the state changes.
+  - a line whose state has been the same in the tick's last three rows
+    for it gets `; no change in 3 rows: check it is still running` added
+    after its state, until the state changes. States are compared whole,
+    before a cell is cut to its 140 characters, with every clock time
+    and duration taken out (`HH:MM`, `m:ss`, `h:mm:ss`, and an age such
+    as "last written 2:10 ago"), so a stopped reviewer, whose age grows
+    each row, is still seen as unchanged; the comparison never reads the
+    flag itself. The tick keeps the last state it found for each line in
+    the folder's `progress.stall`, beside `progress.last` and under the
+    same lock, so a tick that restarts carries on counting; rows a
+    session adds itself (R16) don't count.
 
   The tick never takes a line off the watch list itself. On a row with
   one of these states, the session checks what the state names (the
@@ -453,13 +580,16 @@ themselves are commands written in `docs/this-repository.md` (T55).
     log, a state file and stubbed `gh` output, the marker recognised
     only as a last line and only in its exact form (a step's own `exit
     0` or `done` not), the stall flag at the third unchanged row and not
-    the second, and no line removed by the tick. Seen in the repository
+    the second, a reviewer whose only change is its age flagged, the
+    count carried across a restarted tick, and no line removed by the
+    tick. Seen in the repository
     as the building pull request leaves it.
 
 - **R14. Documents in step, and what came before.** Every document that
   names a script under `.claude/`, the way briefs are filled, how tests
   are run, the merge steps, the backup, the progress watcher's states,
-  or the settings particular to one computer is brought into line in
+  the tables and view (R15, R16, R17), how state folders are named, or
+  the settings particular to one computer is brought into line in
   the building pull request ("Change one, check them all"): among them
   CLAUDE.md ("Keeping state on local disk", "Let the maintainer watch
   anything long", "Dividing the work", the lesson "Fill each round's
@@ -475,6 +605,71 @@ themselves are commands written in `docs/this-repository.md` (T55).
     each change against this spec. Seen in the repository as the
     building pull request leaves it.
 
+- **R15. One table to watch, and a view of the open pull requests
+  (T191).** Every row the tick or a session adds to a pull request's
+  `progress.md` (spec 0011's R5 and R6) is also added, by the same
+  operation and under the coordinating table's lock, to the
+  coordinating session's `progress.md` in the main checkout, its `Work`
+  cell starting with the pull request (`#55`), or before it has one
+  with its branch's description (the part after the branch's last
+  `/`), and a colon. A session's rows start when the coordinating
+  session launches it: as it adds the session's line to
+  `pull-requests.tsv`, it starts the session's table in its state
+  folder with a first row, "launched", which reaches the coordinating
+  table too. The tick also rewrites `.claude/state/pull-requests.md`,
+  at each pass and at least once a minute, under the dashboard's lock:
+  a title line, then a table with the columns `branch`, `pr`, `session`
+  and `stage`, one row per line of `pull-requests.tsv` in its order,
+  the branch cut to what follows its last `/`, the session id to what
+  follows its last `-`, the number and stage as they are (with no line,
+  a row saying no pull request is open). `pull-requests.tsv` itself is
+  unchanged. Each pull request's state folder is named for its branch's
+  description: `prs add` refuses a line whose state folder isn't, and
+  after a failed rename (spec 0013, F3), the coordinating session's
+  `prs` command that replaces the line with the worktree's branch also
+  renames the state folder to match, refusing when the new name is
+  taken. The view therefore shows the branch alone.
+  - *Check:* `test_progress.py` shows a pull request's row added to
+    both tables with its prefix (the number, or the branch description
+    without one), a table started at launch with its first row, the view
+    rewritten with the four columns and the cut values from a sample
+    `pull-requests.tsv`, and the tsv unchanged; `test_pr_state.py` shows
+    `prs add` refusing a state folder named otherwise, and the
+    replacement renaming the folder, or refusing when the name is taken.
+    Seen in the repository as the building pull request leaves it.
+
+- **R16. A session's own steps (T192).** Every session, the
+  coordinating session included, adds a row with `progress.py add` as
+  it starts each step of its own, its `State` naming the step: for a
+  pull request's session, among others, deleting the stale copies,
+  renaming and resetting its branch, reading its brief and work file,
+  the search of other specs and ADRs, drafting, each commit and push,
+  each review round's fixes, assembling, and waiting for approval; for
+  the coordinating session, the start-of-pull-request checks, filling a
+  brief, starting a session, adding its line, handing out IDs, each
+  merge and each removal. The brief template in `docs/sessions/` and
+  CLAUDE.md's "Dividing the work" say so. When nothing a folder's watch
+  list names is running, the tick's row for it shows the session's last
+  step and the time since its row ("own step: <step>, <m:ss> so far"),
+  never "no work running" while a step is under way; a session marks
+  the end of its work with a last step, "done" or "waiting for
+  <whom>", which the tick shows as it is.
+  - *Check:* `test_progress.py` shows the tick's row giving the last
+    step and its time when nothing is listed, and "waiting for …" shown
+    as it is; the two documents say so. Seen in the repository as the
+    building pull request leaves it; that sessions add the rows is seen
+    only after the merge, in the tables.
+
+- **R17. A fork's watch line (T193).** A fork's watch line names its
+  state file and one or more paths inside the checkout the fork works
+  in (its pull request's worktree, or the main checkout); `watch fork`
+  refuses any other path, naming it, and the tick reads the fork's diff
+  in that checkout. Spec 0011's R6 points here.
+  - *Check:* `test_progress.py` shows `watch fork` refusing a path
+    outside the checkout, accepting one inside it, and the tick giving
+    the diff for a path inside it. Seen in the repository as the
+    building pull request leaves it.
+
 ## Failure cases
 
 - **F1.** The merge script's copy in the main checkout is older than
@@ -484,11 +679,12 @@ themselves are commands written in `docs/this-repository.md` (T55).
   - *Check:* R4's check covers it; `docs/this-repository.md` says so.
 - **F2.** The merge lock is held for this pull request but `main` moved
   since it was taken (another pull request merged by hand on GitHub):
-  `gh pr merge` refuses because the branch is behind, and the merge
-  script exits 1 having merged nothing, saying so; the coordinating
-  session releases the lock as spec 0013's R15 says. Under R4.
-  - *Check:* a test with `gh pr merge` stubbed to refuse shows exit 1
-    and the message.
+  `gh pr merge` refuses because the branch is behind, GitHub says the
+  pull request is still open, and the merge script exits 1 having merged
+  nothing, saying so; the coordinating session releases the lock as spec
+  0013's R15 says. Under R4.
+  - *Check:* a test with `gh pr merge` stubbed to refuse and `gh pr
+    view` to say open shows exit 1 and the message.
 - **F3.** The merge succeeds but reading back what GitHub recorded
   fails (a network error): the script exits 2 saying the merge is done
   and the comparison couldn't be made, and the coordinating session
@@ -545,6 +741,22 @@ themselves are commands written in `docs/this-repository.md` (T55).
   older than R13): its row keeps its state until the stall flag shows,
   and the session checks it as R13 says. Under R13.
   - *Check:* R13's check, a state file left unchanged.
+- **F16.** A session's branch rename failed (spec 0013, F3): the line
+  is replaced with the worktree's branch and its state folder renamed to
+  match; when that name is taken, the replacement refuses, and the
+  coordinating session tells the maintainer. Under R15.
+  - *Check:* R15's check.
+- **F17.** A session's work ends in no pull request (given up, or
+  folded into another): its rows carry its branch's description to the
+  end, and its line goes as spec 0013's removal of a worktree without a
+  pull request says. Under R15.
+  - *Check:* R15's check, a line with `-` for its number.
+- **F18.** The coordinating table is missing or not in spec 0011's form
+  when a pull request's row is added: the pull request's own table gets
+  its row, the addition to the coordinating table is refused with its
+  message on the tick's output, and the tick goes on (spec 0011, F5).
+  Under R15.
+  - *Check:* a test with the coordinating table's header broken.
 
 ## Threat model
 
@@ -603,10 +815,17 @@ with `scripts/pr-state.py`.
   found" with the bytes scanned. Relied on by R5. Evidence, 2026-12-11:
   `gitleaks version` printed `8.30.1`, and `gitleaks stdin --help`
   listed those options; the merge of #54 used `merge-check.sh`, which
-  runs it so.
+  runs it so. Its JSON report (`-r - -f json`) gives each finding's
+  `RuleID` and `StartLine`, and with `--redact` shows `Match` and
+  `Secret` as `REDACTED`; without `-v` its own output gives only the
+  count. Relied on by R5's report of a finding. Evidence, 2026-12-11:
+  the main session ran it on a token made of random characters: exit
+  3, `leaks found: 1`, and the report's `RuleID` `github-pat`,
+  `StartLine` 1, `Secret` `REDACTED`.
 - **gh 2.103.3's `gh pr view --json headRefOid,statusCheckRollup`.**
   Each check run is an object with `__typename` `CheckRun`,
-  `workflowName`, `name`, `status` and `conclusion`. Relied on by R4.
+  `workflowName`, `name`, `status` and `conclusion`. Relied on by R4,
+  and by R4's test, which uses the sample below as its rollup.
   Evidence, 2026-12-11: `<work>/samples/gh-pr-view-54-rollup.json`, the
   rollup of #54: eleven `CheckRun`s, each `COMPLETED` and `SUCCESS`,
   named as the workflows' jobs (`gitleaks`, `semgrep (gate)`, `checkov
@@ -614,11 +833,14 @@ with `scripts/pr-state.py`.
 - **GitHub's squash merge recording the given subject and message.**
   Relied on by R4's step 4, which reports any difference rather than
   assuming none. Evidence: CLAUDE.md's lesson on squash merges.
-- **Python's `unittest` exit statuses.** A module that runs no tests
-  exits 5 with "NO TESTS RAN"; one that passes exits 0 with "Ran <n>
-  tests". Relied on by R9. Evidence, 2026-12-11, Python 3.15.2:
-  `<work>/samples/unittest-none.txt` (a module with no tests, exit 5)
-  and `<work>/samples/unittest-run.txt` (a module of 17 tests, exit 0).
+- **Python's `unittest` output.** A module prints `Ran <n> tests`, and
+  exits 0 when they pass; one that runs no tests prints `Ran 0 tests`,
+  and exits 5 with "NO TESTS RAN" in Python 3.13 and later but 0 with
+  `OK` in 3.9.6 (CLAUDE.md's lesson), so R9 reads the count. Relied on
+  by R9. Evidence, 2026-12-11: `<work>/samples/unittest-none.txt` (a
+  module with no tests, Python 3.15.2, exit 5),
+  `<work>/samples/unittest-run.txt` (a module of 17 tests, exit 0), and
+  the run under `/usr/bin/python3` 3.9.6 the lesson records.
 - **rsync's exit statuses on macOS.** Relied on by R6, as today's
   backup does. Evidence: CLAUDE.md's lesson "macOS's rsync fails a copy
   when a file vanishes during it".
@@ -634,14 +856,17 @@ with `scripts/pr-state.py`.
   `scripts/local-settings.example.json`, their tests in
   `scripts/tests/`, and `.github/workflows/script-tests.yml`.
 - Changed: `scripts/progress.py` and `scripts/tests/test_progress.py`
-  (R13); `scripts/check-claude-setup.py` and its tests (R12);
+  (R13, R15, R16, R17); `scripts/pr-state.py` and its tests (R15's
+  state folder names); `scripts/check-claude-setup.py` and its tests (R12);
   `.github/scripts/scan-locally.sh` (R11);
   `.github/scripts/check-reads.sh` and `.github/scripts/scan-needed.sh`
-  (R10); every template in `docs/reviewing/` and `docs/sessions/` (R8,
-  R13); CLAUDE.md; `docs/this-repository.md`; `docs/claude-code-setup.md`;
+  (R10, which leaves them unchanged unless the build finds a reason);
+  every template in `docs/reviewing/` and `docs/sessions/` (R8, R13,
+  R16); CLAUDE.md; `docs/this-repository.md`; `docs/claude-code-setup.md`;
   `docs/lessons-evidence.md` (rows of the rules and lessons changed);
   `.gitignore`'s comment; `docs/08-making-changes.md` where it says how
-  tests or merges are run; specs 0001, 0002, 0011, 0012 and 0013 where
+  tests or merges are run, and §2.4's list of required checks once
+  **Script tests** is required; specs 0001, 0002, 0011, 0012 and 0013 where
   the search found them naming `.claude/tools/` or a filled-in brief's
   form (pointers, in this pull request); TODO.md and CHANGELOG.md.
 - Outside the repository: the merge check and backup in the main
@@ -654,8 +879,9 @@ with `scripts/pr-state.py`.
 Each requirement's check, above. Every refusal and failure case is a
 test that fails for the reason it names, its message read as well as its
 exit status. Before the building pull request asks for approval, R9's
-runner passes in the checkout and with `--copy`, on the lowest Python
-version and the newest installed, and R10's run passes on its head.
+runner passes in the checkout and with `--copy` on the newest Python
+installed, and R10's run passes on its head, on the lowest version
+(which needn't be installed locally).
 `text-check.py` is shown to fail on a real-looking token made at random
 (R5), and the merge script runs `check` on the building pull request
 itself before it is merged by the old merge check (Rollout).
@@ -699,9 +925,6 @@ For the maintainer, before the first review round:
 3. **Code coverage** (T93's second part): measure it in this build,
    which brings a new pinned tool (`coverage`) under ADR 0018's rules,
    or leave it in T93?
-4. **The settings file's place**: the state root (backed up with it,
-   per clone), or a folder of the computer's own outside the state root
-   (per computer, which the backup would then also copy)?
 
 ## Follow-ups
 

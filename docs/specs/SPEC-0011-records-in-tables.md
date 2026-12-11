@@ -287,8 +287,10 @@ check: how a reviewer tells it is met, and when it can be seen.
   table through the main session's check of its state file.
   What a row shows when a piece of work reports its end, or reports
   the same state three rows running, and that the tick never takes a
-  line off the watch list itself, are set by spec 0014's R13 (added
-  2026-12-11).
+  line off the watch list itself, are set by spec 0014's R13; that the
+  coordinating session's table also carries every pull request's rows,
+  from a session's launch, by its R15; and that every session adds a
+  row for each step of its own, by its R16 (added 2026-12-11).
   "Keeping state on local disk" names the file among the state files.
 
   When pull requests are worked in worktrees (spec 0013, which makes
@@ -578,6 +580,14 @@ check: how a reviewer tells it is met, and when it can be seen.
     looks at GitHub each take the full 10 seconds, ending within 50
     seconds. Seen in the repository as the pull request that builds this
     spec leaves it.
+
+  Spec 0014 changes the tick (added 2026-12-11): its R13 sets the
+  "ended" states, the flag after three unchanged rows, and the tick's
+  `progress.stall`; its R15 copies each pull request's rows to the
+  coordinating session's table and has the tick rewrite a view of
+  `pull-requests.tsv`; its R16 has the tick show a session's own last
+  step when nothing listed runs, in place of "no work running"; and its
+  R17 sets what a fork's watch line may name.
 - **R7. Why, and what came before.** Each rule R1 to R5 changes says
   what was done before and why it changed ("Keeping the documents
   right"): until the pull request that builds this spec, the forms

@@ -634,7 +634,8 @@ Three things stop two pull requests from simply running side by side:
   `session`, `stage`, separated by single tabs; then one line per open
   pull request with those six fields, separated by single tabs: its
   branch; its worktree, an absolute path; its state folder, the bare
-  `<work>` name that spec 0011's `--dir` takes; its pull request number,
+  `<work>` name that spec 0011's `--dir` takes (named for the branch's
+  description once spec 0014's R15 is built; added 2026-12-11); its pull request number,
   or `-` before it has one; its session's id, or `-`; and its stage,
   one of R12's. It holds no comments or blank lines. A line with other
   than six fields, a field holding a tab or a line break, or a stage not
@@ -920,7 +921,8 @@ Three things stop two pull requests from simply running side by side:
   as spec 0011's R5 and R6 say, in its own folder, and the watcher adds
   a pull request's progress rows when none was added for 50 seconds, as
   spec 0011's R6 tick does. Spec 0004's R7 and spec 0011's R5 and R6
-  are amended in this pull request to match.
+  are amended in this pull request to match. (Spec 0014's R13, R15, R16
+  and R17 add to what the watcher shows and writes; added 2026-12-11.)
   - *Check:* specs 0004 and 0011 say so (this pull request's changes to
     them); the watcher's tests: two pull requests' watch lists give two
     rows each minute, a pull request with nothing running still gets its
