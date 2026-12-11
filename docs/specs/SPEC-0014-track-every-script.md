@@ -41,8 +41,27 @@
     the pull request number and the stage kept, and only one of the
     branch and the state folder shown; the file itself unchanged, since
     the scripts read its full values (the maintainer, 2026-12-11, about
-    15:00). A fork's diff is shown again (T193; the maintainer,
-    2026-12-11, 14:50).
+    15:00). The dashboard and that view become one: the dashboard's
+    branch column keeps only what follows the last `/` (the maintainer,
+    2026-12-11, 15:04), and the view leaves out the session column, its
+    columns being the branch, the pull request, the stage, the work
+    running and the last row (the maintainer, 2026-12-11, 15:10). A
+    fork's diff is shown again (T193; the maintainer, 2026-12-11, 14:50);
+    T193 is an ordinary bug, not a weakness to keep out of the
+    repository (the maintainer, 2026-12-11, about 15:08).
+  - A temporary untracked helper is allowed for a short time, until a
+    tracked script takes over what it does: "We have to get that pump
+    primed from somewhere" (the maintainer, 2026-12-11, 15:05). The
+    first is the main checkout's `.claude/tools/pr-view.py`, which
+    rewrites `.claude/state/pull-requests-view.md` each minute until
+    R15's build puts the view in the tick, and is deleted then.
+  - The scripts of finished work are deleted, as T189 says; what each
+    did stays in its pull request's review log and changelog entry
+    (the maintainer, 2026-12-11, about 15:08).
+  - The lowest Python version the scripts and their tests need is 3.12
+    (the maintainer, 2026-12-11, about 15:08, T150).
+  - Code coverage stays in T93, not in this build (the maintainer,
+    2026-12-11, about 15:08).
   - The items this spec takes on, under ADR 0021, as sharing its files
     or rules: T14 and T19 (one script checks every text Claude publishes
     against the secrets rules: the squash message, and a pull request's
@@ -108,6 +127,19 @@
     `~/…` is refused; the end-marker line is asked of agents by the
     templates in `docs/reviewing/` and of forks by CLAUDE.md's
     "Dividing the work".
+  - From the second builder check, of R15 to R17 (Claude, 2026-12-11;
+    open to review): a session's own steps are added by a command of
+    their own, `progress.py step`, which records the step and its start
+    in the folder's `progress.step`; a row copied to the coordinating
+    table doesn't count as that table's own row for the tick's 50
+    seconds; a new `prs rename` replaces a line's branch and renames its
+    state folder together; a session's `add` or `step` whose copy is
+    refused keeps its own row and exits 1 saying so; the view shows
+    "couldn't look" when it can't read the pull request list, and is
+    checked before it is rewritten; a step waiting on someone, or done,
+    isn't flagged as stalled; `prs add` checks the folder's name exactly;
+    and `watch fork` compares resolved paths in the checkout
+    `pull-requests.tsv` names.
 
 ## Problem
 
@@ -188,8 +220,8 @@ themselves are commands written in `docs/this-repository.md` (T55).
   they are pushed: the secrets check's hooks and CI already read every
   pushed commit; comments are T19's widening, not in its text, and are
   left for a later item if wanted.
-- Measuring the scripts' code coverage (T93's second part), unless the
-  maintainer answers otherwise (Open questions).
+- Measuring the scripts' code coverage (T93's second part), which stays
+  in T93 (the maintainer's decision above).
 - Fixing T186's flaky test; R10's check isn't made required until it
   passes reliably (Rollout).
 - Automating the review rounds in GitHub Actions (T15).
@@ -216,7 +248,11 @@ themselves are commands written in `docs/this-repository.md` (T55).
   request whose spec or scope names it, recorded in TODO.md when found;
   until then the commands are run one by one, each long one through
   R7's wrapper (R9's and R11's scripts write their own log and marker,
-  and are never wrapped). The rule "Let the maintainer watch anything long" says a
+  and are never wrapped). A temporary helper may bridge the gap for a
+  short time (the maintainer's decision above): it is named in its
+  work's state file, in the setup record's table of local scripts, with
+  the TODO.md item for the tracked script that replaces it, and is
+  deleted in the pull request that builds that script. The rule "Let the maintainer watch anything long" says a
   long job runs through a tracked script (R7, R9, R11) rather than "a
   script first", and CLAUDE.md's lesson "Fill each round's brief from
   its template" says a brief is filled by R8's script, with values
@@ -236,9 +272,10 @@ themselves are commands written in `docs/this-repository.md` (T55).
   is deleted whole, being rebuilt elsewhere now): moved
   into the repository (the merge check, R4; the backup, R6), replaced
   by a tracked script that does its job (brief filling, R8; test runs,
-  R9; scan runs, R11; a long command watched, R7), or deleted, with the
-  answer the maintainer gives for the scripts of finished work (Open
-  questions). Its pull request's description gives the counts by kind.
+  R9; scan runs, R11; a long command watched, R7), or deleted, the
+  scripts of finished work among them (the maintainer's decision
+  above); `.claude/tools/pr-view.py`, the temporary helper R15 replaces,
+  is deleted with them once the build has merged. Its pull request's description gives the counts by kind.
   The local copies are deleted only after the building pull request
   merges and `main` is fast-forwarded, by the coordinating session, so
   a merge before then still has the old merge check (Rollout).
@@ -471,8 +508,8 @@ themselves are commands written in `docs/this-repository.md` (T55).
   found, a copy that failed, a Python older than the lowest version).
   Before anything else it checks that the Python running it is at least
   the lowest version the scripts and their tests need, stated once, in
-  the script, and named in `docs/this-repository.md` (T150; the version
-  is an open question). `docs/this-repository.md` names it as how the
+  the script, and named in `docs/this-repository.md`: Python 3.12
+  (T150; the maintainer's decision above). `docs/this-repository.md` names it as how the
   scripts' tests are run (T157), and specs that say tests run "as the
   repository's other script tests are" mean through it from then on.
   - *Check:* tests (with stubbed test modules in a throwaway checkout)
@@ -536,10 +573,14 @@ themselves are commands written in `docs/this-repository.md` (T55).
   and it reads
   each folder or stops with its "couldn't look" status, never skipping
   one it can't list (CLAUDE.md's lessons on `os.walk` and `pathlib`).
-  The table is empty once R2's deletion is done; a row there needs a
-  reason the maintainer gave.
+  The table holds only temporary helpers (R1), each row naming the
+  helper's path and the TODO.md item for the tracked script that
+  replaces it; a row whose item is no longer in TODO.md is reported as a
+  difference too, since its helper should have gone with that build. It
+  is empty once R2's deletion is done.
   - *Check:* tests in a throwaway tree show a script by name and by `#!`
-    reported, a listed one not, the skipped folders skipped, a folder it
+    reported, a listed one not, a listed one whose TODO.md item is gone
+    reported, the skipped folders skipped, a folder it
     can't list giving exit 2, and a file that isn't a script ignored.
     Seen in the repository as the building pull request leaves it; the
     empty result, only after the merge (R2).
@@ -588,7 +629,8 @@ themselves are commands written in `docs/this-repository.md` (T55).
 - **R14. Documents in step, and what came before.** Every document that
   names a script under `.claude/`, the way briefs are filled, how tests
   are run, the merge steps, the backup, the progress watcher's states,
-  the tables and view (R15, R16, R17), how state folders are named, or
+  the tables and the dashboard (R15, R16, R17), how state folders are
+  named and renamed (`prs rename`), temporary helpers, or
   the settings particular to one computer is brought into line in
   the building pull request ("Change one, check them all"): among them
   CLAUDE.md ("Keeping state on local disk", "Let the maintainer watch
@@ -605,70 +647,114 @@ themselves are commands written in `docs/this-repository.md` (T55).
     each change against this spec. Seen in the repository as the
     building pull request leaves it.
 
-- **R15. One table to watch, and a view of the open pull requests
+- **R15. One table to watch, and one view of the open pull requests
   (T191).** Every row the tick or a session adds to a pull request's
-  `progress.md` (spec 0011's R5 and R6) is also added, by the same
-  operation and under the coordinating table's lock, to the
-  coordinating session's `progress.md` in the main checkout, its `Work`
-  cell starting with the pull request (`#55`), or before it has one
-  with its branch's description (the part after the branch's last
-  `/`), and a colon. A session's rows start when the coordinating
-  session launches it: as it adds the session's line to
-  `pull-requests.tsv`, it starts the session's table in its state
-  folder with a first row, "launched", which reaches the coordinating
-  table too. The tick also rewrites `.claude/state/pull-requests.md`,
-  at each pass and at least once a minute, under the dashboard's lock:
-  a title line, then a table with the columns `branch`, `pr`, `session`
-  and `stage`, one row per line of `pull-requests.tsv` in its order,
-  the branch cut to what follows its last `/`, the session id to what
-  follows its last `-`, the number and stage as they are (with no line,
-  a row saying no pull request is open). `pull-requests.tsv` itself is
-  unchanged. Each pull request's state folder is named for its branch's
-  description: `prs add` refuses a line whose state folder isn't, and
-  after a failed rename (spec 0013, F3), the coordinating session's
-  `prs` command that replaces the line with the worktree's branch also
-  renames the state folder to match, refusing when the new name is
-  taken. The view therefore shows the branch alone.
+  `progress.md` (spec 0011's R5 and R6; R16's steps included) is also
+  added, by the same operation and under the coordinating table's lock,
+  to the coordinating session's `progress.md` in the main checkout, its
+  `Work` cell starting with the pull request (`#55`), or before it has
+  one with its branch's description (the part after the branch's last
+  `/`), and a colon. A copied row doesn't change the coordinating
+  folder's `progress.last`, so the tick still gives the coordinating
+  session's own work its row when none of its own was added for 50
+  seconds. When the copy is refused (F18), the pull request's own row
+  stays; the tick prints the refusal and goes on, and a session's `add`
+  or `step` prints it and exits 1, saying its own row was added (the
+  one exception to spec 0011's "no file changed" on exit 1). A session's
+  rows start when the coordinating session launches it: as it adds the
+  session's line to `pull-requests.tsv`, it starts the session's table
+  in its state folder with a first step, "launched" (R16), which reaches
+  the coordinating table too.
+
+  The dashboard the tick rewrites (`.claude/state/dashboard.md`, spec
+  0011's R6) becomes the one view of the open pull requests: its header
+  row `| Branch | PR | Stage | Work running | Last row |`, a row for each
+  line of `pull-requests.tsv` in its order, the branch cut to what
+  follows its last `/`, the number (or `-`) and stage as they are, the
+  work running and the last row's time as the dashboard gives them
+  today, and the coordinating session's row as today. With no line, a
+  row saying no pull request is open; when the state root or the list
+  can't be read, one row saying "couldn't look" and why; a line that
+  can't be read, a row naming its number. Its title line and the check
+  of its lines 1, 3 and 4 before a rewrite stay as spec 0011's R6 sets
+  them. `pull-requests.tsv` itself is unchanged. The temporary
+  `.claude/state/pull-requests-view.md` goes with its helper (R2).
+
+  Each pull request's state folder is named for its branch's
+  description, exactly the part after the branch's last `/` (the whole
+  name when it has none): `prs add` refuses a line whose state folder
+  isn't, and one whose folder is there already holding a work file
+  that names another branch. After a failed rename (spec 0013, F3), the
+  coordinating session runs a new command, `prs rename --branch <old>
+  --to <new>`, which, holding `pull-requests.lock`, renames the state
+  folder to the new branch's description and then rewrites the line's
+  branch and folder; it refuses, changing nothing, when the new name is
+  taken or the folder's `watching.txt` lists anything, and puts the
+  folder back if writing the line fails. The brief template in
+  `docs/sessions/` and `docs/this-repository.md` name it in place of
+  "`prs remove`, then `prs add`".
   - *Check:* `test_progress.py` shows a pull request's row added to
     both tables with its prefix (the number, or the branch description
-    without one), a table started at launch with its first row, the view
-    rewritten with the four columns and the cut values from a sample
-    `pull-requests.tsv`, and the tsv unchanged; `test_pr_state.py` shows
-    `prs add` refusing a state folder named otherwise, and the
-    replacement renaming the folder, or refusing when the name is taken.
-    Seen in the repository as the building pull request leaves it.
+    without one), the coordinating `progress.last` unchanged by a copy,
+    a table started at launch with its first step, a refused copy (a
+    broken coordinating header) keeping the pull request's row, the
+    tick going on, and `add` exiting 1; and the dashboard rewritten with
+    the five columns and the cut branch from a sample
+    `pull-requests.tsv`, its "couldn't look" and unreadable-line rows,
+    and the tsv unchanged. `test_pr_state.py` shows `prs add` refusing a
+    folder named otherwise and one holding another branch's work file,
+    and `prs rename` renaming folder and line, refusing a name taken or
+    a folder with work listed, and putting the folder back when the
+    line can't be written. Seen in the repository as the building pull
+    request leaves it.
 
 - **R16. A session's own steps (T192).** Every session, the
-  coordinating session included, adds a row with `progress.py add` as
-  it starts each step of its own, its `State` naming the step: for a
-  pull request's session, among others, deleting the stale copies,
-  renaming and resetting its branch, reading its brief and work file,
-  the search of other specs and ADRs, drafting, each commit and push,
-  each review round's fixes, assembling, and waiting for approval; for
-  the coordinating session, the start-of-pull-request checks, filling a
-  brief, starting a session, adding its line, handing out IDs, each
-  merge and each removal. The brief template in `docs/sessions/` and
-  CLAUDE.md's "Dividing the work" say so. When nothing a folder's watch
-  list names is running, the tick's row for it shows the session's last
-  step and the time since its row ("own step: <step>, <m:ss> so far"),
-  never "no work running" while a step is under way; a session marks
-  the end of its work with a last step, "done" or "waiting for
-  <whom>", which the tick shows as it is.
-  - *Check:* `test_progress.py` shows the tick's row giving the last
-    step and its time when nothing is listed, and "waiting for …" shown
-    as it is; the two documents say so. Seen in the repository as the
-    building pull request leaves it; that sessions add the rows is seen
-    only after the merge, in the tables.
+  coordinating session included, runs `progress.py step <text>` (with
+  `--dir` for a pull request's folder) as it starts each step of its
+  own: for a pull request's session, among others, deleting the stale
+  copies, renaming and resetting its branch, reading its brief and work
+  file, the search of other specs and ADRs, drafting, each commit and
+  push, each review round's fixes, assembling, and waiting for
+  approval; for the coordinating session, the start-of-pull-request
+  checks, filling a brief, starting a session, adding its line, handing
+  out IDs, each merge and each removal. `step` adds a row (its `Work`
+  cell `own step`, its `State` the text) and records the text and the
+  time it started in the folder's `progress.step`, under the folder's
+  lock. The brief template in `docs/sessions/` and CLAUDE.md's
+  "Dividing the work" say so. When nothing the folder's watch list
+  names is listed (a line in an "ended" state still counts as listed
+  until it is taken off), the tick's row for the folder gives the last
+  step and the time since it started (`own step: <text>, <m:ss> so
+  far`), never "no work running" while a step is recorded; a step whose
+  text starts `waiting for` or is `done` is shown without the `own
+  step:` prefix, and isn't flagged by R13's count, which applies to
+  every other step row as to a watched line. A missing or unreadable
+  `progress.step` gives "no work running", as today.
+  - *Check:* `test_progress.py` shows `step` adding its row and
+    recording the step, the tick's row giving the step and its time when
+    nothing is listed, a "waiting for …" step shown bare and never
+    flagged, another step flagged after three unchanged rows, and a
+    missing `progress.step` giving "no work running"; the two documents
+    say so. Seen in the repository as the building pull request leaves
+    it; that sessions add the rows is seen only after the merge, in the
+    tables.
 
 - **R17. A fork's watch line (T193).** A fork's watch line names its
-  state file and one or more paths inside the checkout the fork works
-  in (its pull request's worktree, or the main checkout); `watch fork`
-  refuses any other path, naming it, and the tick reads the fork's diff
-  in that checkout. Spec 0011's R6 points here.
+  state file, which must be in the folder's own state folder, and one or
+  more paths inside the checkout the fork works in: for a pull
+  request's folder, the worktree `pull-requests.tsv` names when `watch`
+  runs; for the coordinating session's, the main checkout. `watch fork`
+  resolves each path (a relative one against that checkout, links
+  followed, a path that doesn't exist yet allowed) and refuses any that
+  doesn't fall inside the checkout's resolved top, naming it, writing
+  nothing; the tick reads the fork's diff in that checkout. Spec 0011's
+  R6 points here.
   - *Check:* `test_progress.py` shows `watch fork` refusing a path
-    outside the checkout, accepting one inside it, and the tick giving
-    the diff for a path inside it. Seen in the repository as the
-    building pull request leaves it.
+    outside the checkout and a state file outside the state folder,
+    accepting a relative path, a path through a link to inside the
+    checkout and one not yet made, and the tick giving the diff for a
+    path inside it. Seen in the repository as the building pull request
+    leaves it.
 
 ## Failure cases
 
@@ -741,10 +827,10 @@ themselves are commands written in `docs/this-repository.md` (T55).
   older than R13): its row keeps its state until the stall flag shows,
   and the session checks it as R13 says. Under R13.
   - *Check:* R13's check, a state file left unchanged.
-- **F16.** A session's branch rename failed (spec 0013, F3): the line
-  is replaced with the worktree's branch and its state folder renamed to
-  match; when that name is taken, the replacement refuses, and the
-  coordinating session tells the maintainer. Under R15.
+- **F16.** A session's branch rename failed (spec 0013, F3): `prs
+  rename` replaces the line's branch and renames its state folder to
+  match; when that name is taken, it refuses, and the coordinating
+  session tells the maintainer. Under R15.
   - *Check:* R15's check.
 - **F17.** A session's work ends in no pull request (given up, or
   folded into another): its rows carry its branch's description to the
@@ -753,9 +839,10 @@ themselves are commands written in `docs/this-repository.md` (T55).
   - *Check:* R15's check, a line with `-` for its number.
 - **F18.** The coordinating table is missing or not in spec 0011's form
   when a pull request's row is added: the pull request's own table gets
-  its row, the addition to the coordinating table is refused with its
-  message on the tick's output, and the tick goes on (spec 0011, F5).
-  Under R15.
+  its row, and the copy is refused as R15 says (the tick prints it and
+  goes on; a session's `add` or `step` exits 1 saying its own row was
+  added; spec 0011, F5). A time-out on the coordinating table's lock is
+  handled the same way. Under R15.
   - *Check:* a test with the coordinating table's header broken.
 
 ## Threat model
@@ -896,7 +983,7 @@ Nothing is published with the site, and nothing needs AWS. In order:
    example, with the backup's two folders, and the coordinating session
    runs the new backup once.
 3. The coordinating session deletes the local scripts R2 lists (and
-   the scripts of finished work, as the maintainer answers), then runs
+   the scripts of finished work, and the temporary `pr-view.py`), then runs
    R12's check, and records both in the next pull request's changelog
    entry.
 4. Once **Script tests** has passed on `main` and on each pull request
@@ -912,24 +999,13 @@ scripts' last state, which does the same jobs.
 
 ## Open questions
 
-For the maintainer, before the first review round:
-
-1. **The scripts of finished work.** T189 says each local script is
-   moved into the repository or deleted. About 100 of them sit in the
-   folders of finished pull requests, as a record of what was run there.
-   Delete them all (R12 then finds nothing), or keep finished work's
-   folders as records that no rule runs, and have R12 skip them?
-2. **The lowest Python version** the scripts and their tests need (T150),
-   which CI runs on and R9 checks. CI's scanners use 3.12; the tests
-   need 3.10 or later; the maintainer's computer has 3.15.2.
-3. **Code coverage** (T93's second part): measure it in this build,
-   which brings a new pinned tool (`coverage`) under ADR 0018's rules,
-   or leave it in T93?
+None. The maintainer answered the draft's three on 2026-12-11 (its
+decisions above).
 
 ## Follow-ups
 
 - T55: the rest of its command blocks, and CLAUDE.md's force-push step.
-- T93: code coverage, unless taken on (Open questions).
+- T93: code coverage.
 - T186: the flaky test of `scripts/progress.py`, before R10's check is
   made required.
 - T15: running the review rounds in Actions, which can use R8's script.

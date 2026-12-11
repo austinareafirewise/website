@@ -584,8 +584,8 @@ check: how a reviewer tells it is met, and when it can be seen.
   Spec 0014 changes the tick (added 2026-12-11): its R13 sets the
   "ended" states, the flag after three unchanged rows, and the tick's
   `progress.stall`; its R15 copies each pull request's rows to the
-  coordinating session's table and has the tick rewrite a view of
-  `pull-requests.tsv`; its R16 has the tick show a session's own last
+  coordinating session's table and makes the dashboard one view of
+  `pull-requests.tsv` (its branch cut, its columns changed); its R16 has the tick show a session's own last
   step when nothing listed runs, in place of "no work running"; and its
   R17 sets what a fork's watch line may name.
 - **R7. Why, and what came before.** Each rule R1 to R5 changes says

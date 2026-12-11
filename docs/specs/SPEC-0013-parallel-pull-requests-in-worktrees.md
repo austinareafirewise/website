@@ -1057,7 +1057,9 @@ Three things stop two pull requests from simply running side by side:
   branch -m` fails (exit 128, "fatal: a branch named '<name>' already
   exists"). Under R1: the session stops before any work and tells the
   coordinating session, which removes its worktree as R10 says for a
-  worktree with no pull request.
+  worktree with no pull request. (Once spec 0014 is built, the line is
+  first replaced with `prs rename`, which renames the state folder with
+  it, its R15; added 2026-12-11.)
   - *Check:* R10's test of a worktree with no pull request covers it.
 - **F4.** Two pull requests add a TODO.md item at the same time. Under
   R7: each gets its own ID; an ID `main` already has is refused at
