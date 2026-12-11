@@ -10,7 +10,7 @@ Work from before this file started is in the git history.
 
 - **Build specs 0013 and 0011: parallel pull requests and progress
   tables**
-  ([#NN](https://github.com/austinareafirewise/website/pull/NN)). Builds
+  ([#52](https://github.com/austinareafirewise/website/pull/52)). Builds
   spec 0013 (several pull requests at once, each in a git worktree and
   Claude Code session of its own, coordinated from the main checkout),
   spec 0011 as amended in #50 (records kept as tables, and one progress
