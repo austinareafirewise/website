@@ -333,8 +333,8 @@ work is written down locally as it happens.
   backup copies it. Until 2026-12-11 that place was the main checkout's
   `.claude/state/`; the rule changed to the state root when the
   desktop app was found to refuse a worktree session's writes there,
-  memory included, and the state moves there once T184's build has
-  merged (TODO.md, T184).
+  memory included, and the state moved there on 2026-12-11, at 03:27
+  Central, once the build of that change had merged.
 - **Before a compaction, check nothing needed is only in the
   conversation**: a decision, a reason, a file in a temporary folder.
 - **After a compaction or crash**, read `session.md` and the files it points
@@ -1043,13 +1043,14 @@ done as possible, still approving each (2026-12-10).
   the name the app gave it, and its first push sets the branch's
   upstream (`git push -u origin HEAD`), which deleting the branch with
   `git branch -d` relies on. The main checkout stays on `main` and
-  holds no pull request's work. The one exception is the move of the
-  shared state out of the main checkout (2026-12-11): until the state
-  has moved (TODO.md, T184), every pull request, the build that moves
-  it included, is worked in the main checkout, one at a time, as before
-  2026-12-10, with no line in `pull-requests.tsv`, no merge lock, no
-  fragments and no counter, and merged with the merge check and a
-  pinned squash merge.
+  holds no pull request's work. Until the shared state moved out of the
+  main checkout, on 2026-12-11 at 03:27 Central, there was one
+  exception: every pull request, the build that moved it included, was
+  worked in the main checkout, one at a time, as before 2026-12-10,
+  with no line in `pull-requests.tsv`, no merge lock, no fragments and
+  no counter, and merged with the merge check and a pinned squash
+  merge, so that nothing had to read the state from two places at
+  once. The exception ended when the state moved.
 - **A coordinating session**, in the main checkout, starts each pull
   request's session (a session of its own in the desktop app, with a
   worktree, and a brief from the template `docs/this-repository.md`

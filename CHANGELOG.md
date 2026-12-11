@@ -34,8 +34,9 @@ Work from before this file started is in the git history.
   where the state, the memory folder and the details files now live,
   R1's exception while the state moves, R2's permission mode and F36's
   stop. A merge made by hand on GitHub is marked as out of the norm in
-  CLAUDE.md's "Merging" and docs/08, and a merge refused because the
-  branch is behind `main` is a known reason to release the merge lock.
+  CLAUDE.md's "Merging", docs/08 and README.md, and a merge refused
+  because the branch is behind `main` is a known reason to release the
+  merge lock.
   Closes T180. T184 now holds only the move itself, made after this
   merges. While the state root didn't exist yet (F35), the build ran the
   setup check at its start and again before approval, each from `main`
