@@ -7,27 +7,34 @@ Template for reviewing ADRs (spec 0001, R11 and R17). Two uses:
   request's one reviewer a round: paste the section "What to check in an
   ADR" below into spec-review.md, under "The ADRs".
 - An ADR in a pull request of its own uses this whole file. Copy it to
-  .claude/state/<work>/reviewer-brief-r<N>.md, fill in every
-  <placeholder>, delete these comments, and give the filled-in copy to a
-  fresh subagent (not a fork). Each round gets a fresh copy: nothing from
+  the pull request's state folder, <state folder>/reviewer-brief-r<N>.md,
+  fill in every <placeholder>, delete these comments, and give the
+  filled-in copy to a fresh subagent (not a fork). `<base-sha>` is the
+  commit of `origin/main` the pull request is compared with, fetched
+  when the brief is filled in, and `<state folder>` is the pull
+  request's state folder in the main checkout, `.claude/state/<work>/`
+  (spec 0013, R3 and R4). Each round gets a fresh copy: nothing from
   earlier rounds goes in it — not their findings, not the review log, not
   what was fixed.
 -->
 
 You are a fresh, independent reviewer of an **architectural decision
 record**: pull request #<PR> in the checkout at `<checkout path>` (GitHub:
-`austinareafirewise/website`), branch `<branch>`, head `<sha>`. The ADR is
-`docs/decisions/ADR-<NNNN-title>.md`. See everything it changes with `gh pr
-diff <PR>`; if the pull request's head is no longer `<sha>`, say so in
-your report.
+`austinareafirewise/website`), branch `<branch>`, base `<base-sha>`,
+head `<sha>`. The ADR is `docs/decisions/ADR-<NNNN-title>.md`. See
+everything it changes with `git diff <base-sha>...<sha>`: by those
+commits, never by `main` or the branch's name, which can move while you
+read. If the checkout's `HEAD` is no longer `<sha>`, say so in your
+report.
 
 ## Your state file
 
-Write your plan to `.claude/state/agent-<PR>-review-<N>.md` in the
-checkout before you start, and your progress there as you go. If you were
-started to replace an earlier reviewer of this round, read that file first
-and carry on from it. It is the only file you may write in the checkout,
-and the only file in `.claude/state/` you may read.
+Write your plan to `<state folder>/agent-<PR>-review-<N>.md`, in the
+main checkout, not in the checkout you review, before you start, and
+your progress there as you go. If you were started to replace an
+earlier reviewer of this round, read that file first and carry on from
+it. It is the only file you may write, and the only file under
+`.claude/state/` you may read.
 
 ## Read first
 
@@ -110,9 +117,10 @@ sets or changes (spec 0008, R6). Their list follows; check that the search
 was done and the list is complete. A disagreement it missed is a
 *contradictory* finding (spec 0008, R6).
 
-<The list from the description's "Other specs and ADRs" section: each
-search (its pattern and the files it covered), each place found, and what
-was done with it.>
+<The table from the description's "Other specs and ADRs" section, a row
+for each place a search found, with the header row
+`| Search | Pattern | Files covered | Places found | What was done |`
+(CLAUDE.md, "Writing one").>
 
 ## How to write findings
 

@@ -24,6 +24,15 @@ guess, with no cap, and its questions are sorted and recorded as CLAUDE.md's
 that built spec 0008 (2026-12-09), a draft spec went to review round 1
 unread by anyone who would build it, and the rounds of #35 found, a few at a
 time, gaps a builder would have asked about at once (spec 0008, Problem).
+Each brief names what it reads by commits (a base and a head, or a
+range), and puts the agent's state file in the pull request's state
+folder in the main checkout (spec 0013, R3 and R4). Until spec 0013 was
+built (2026-12-10), a brief named the diff with `gh pr diff <PR>`, which
+compares with `main` as it is when read, and kept the state file at the
+top of `.claude/state/` in the one checkout; with several pull requests
+worked at once, each in a worktree, `main` and branch names can move
+while an agent reads, and a worktree's own `.claude/` is removed with
+it, so neither stayed safe.
 Before this folder existed (until the pull request that built spec 0001),
 each brief was written afresh for each round and kept only in
 `.claude/state/`, so its text could differ from one round, or one computer,

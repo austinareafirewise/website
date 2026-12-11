@@ -2,29 +2,34 @@
 
 <!--
 Template for a code review round (spec 0001, R9 and R11; CLAUDE.md,
-"Reviewing a pull request"). Copy it to
-.claude/state/<work>/reviewer-brief-r<N>.md, fill in every <placeholder>,
-delete these comments, and give the filled-in copy to a fresh subagent (not
-a fork). Each round gets a fresh copy: nothing from earlier rounds goes in
-it — not their findings, not the review log, not what was fixed.
+"Reviewing a pull request"). Copy it to the pull request's state folder,
+<state folder>/reviewer-brief-r<N>.md, fill in every <placeholder>,
+delete these comments, and give the filled-in copy to a fresh subagent
+(not a fork). `<base-sha>` is the commit of `origin/main` the pull
+request is compared with, fetched when the brief is filled in, and
+`<state folder>` is the pull request's state folder in the main
+checkout, `.claude/state/<work>/` (spec 0013, R3 and R4). Each round
+gets a fresh copy: nothing from earlier rounds goes in it — not their
+findings, not the review log, not what was fixed.
 -->
 
 You are a fresh, independent reviewer of pull request #<PR> in the
 checkout at `<checkout path>` (GitHub: `austinareafirewise/website`),
-branch `<branch>`, head `<sha>`. See everything it changes with `gh pr
-diff <PR>`; if the pull request's head is no longer `<sha>`, say so in
-your report.
+branch `<branch>`, base `<base-sha>`, head `<sha>`. See everything it
+changes with `git diff <base-sha>...<sha>`: by those commits, never by
+`main` or the branch's name, which can move while you read. If the
+checkout's `HEAD` is no longer `<sha>`, say so in your report.
 
 ## Your state file
 
-Write your plan to `.claude/state/agent-<PR>-review-<N>.md` in the
-checkout before you start, and your progress there as you go. If you were
-started to replace an earlier reviewer of this round, read that file first
-and carry on from it. It is the only file you may write in the checkout,
-and the only file in `.claude/state/` you may read, apart from the samples
-the spec names in its "What it relies on" section (under
-`.claude/state/<work>/samples/`, spec 0008, R2)<, and the details file
-named under "What it builds">.
+Write your plan to `<state folder>/agent-<PR>-review-<N>.md`, in the
+main checkout, not in the checkout you review, before you start, and
+your progress there as you go. If you were started to replace an
+earlier reviewer of this round, read that file first and carry on from
+it. It is the only file you may write, and the only file under
+`.claude/state/` you may read, apart from the samples the spec names in
+its "What it relies on" section (under `<state folder>/samples/`, spec
+0008, R2)<, and the details file named under "What it builds">.
 
 ## Read first
 

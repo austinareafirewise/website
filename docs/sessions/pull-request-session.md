@@ -1,0 +1,92 @@
+# Brief: the session for <branch description>
+
+<!--
+Template for the brief the coordinating session gives each pull
+request's session as it starts it in the desktop app, a session of its
+own with a worktree (spec 0013, R2 and R4; ADR 0023; CLAUDE.md,
+"Dividing the work"). Copy it to the pull request's state folder,
+.claude/state/<work>/session-brief.md in the main checkout, fill in
+every <placeholder>, delete these comments, and start the session with
+it. Before starting it, the coordinating session has run the
+start-of-pull-request checks in the main checkout, added the pull
+request's line to .claude/state/pull-requests.tsv with `python3
+scripts/pr-state.py prs add`, and compared the files this work will
+change with those of the pull requests already open (spec 0013, R2, R5
+and R9).
+
+This brief says what to do and points to where each rule is set; it
+doesn't restate the rules.
+-->
+
+You are the session for one pull request: <what it is for, and the
+TODO.md items it takes on, by ID>. You work it in the worktree the app
+made for this session. For this pull request you are "the main session"
+wherever CLAUDE.md says so, and "the checkout" is your worktree (spec
+0013, R3). The coordinating session, in the main checkout at
+`<main checkout path>`, keeps the shared state, and merges.
+
+## Before any other work
+
+1. Delete the stale copy of the main checkout's `.claude/state/` and
+   `.claude/tools/` that the app put in your worktree: run `python3
+   scripts/pr-state.py delete-stale-copies` in the worktree. It refuses
+   anywhere but a linked worktree. Never read or write those copies
+   before you delete them (spec 0013, R4).
+2. Fetch `origin`, rename your branch to `<branch>` with `git branch
+   -m`, and reset it onto `origin/main`, before anything is committed or
+   pushed (spec 0013, R1; `docs/this-repository.md`, Branch names).
+3. Read your work file, `<state folder>/work.md`, and anything it
+   points to. If you were started to replace an earlier session for
+   this pull request, it says where that one stopped (CLAUDE.md, "After
+   a compaction or crash").
+
+## Where things are
+
+- Your state folder is `<state folder>`, in the main checkout, found
+  from your worktree with `python3 scripts/pr-state.py main-checkout`.
+  Your work file, your agents' state files, your progress table and
+  watch list, your logs and your drafts all go there, never in your
+  worktree's own `.claude/` (spec 0013, R4; CLAUDE.md, "Keeping state on
+  local disk").
+- The local tools are run from the main checkout's `.claude/tools/`, by
+  that path.
+
+## What the coordinating session gave you
+
+- Carry-over, to go in as this pull request's first commit (CLAUDE.md,
+  "Nothing waits outside the repository"; spec 0013, R8): <the list, or
+  "none">.
+- What the start-of-pull-request checks found (`docs/this-repository.md`,
+  "At the start of every pull request"): <the result>. Don't run them
+  again.
+- Reviews this pull request carries (the monthly review of lessons, or
+  one tool's lessons after a pin moved): <which, or "none">.
+
+## While you work
+
+- Your stage goes in `pull-requests.tsv` through `python3
+  scripts/pr-state.py prs set`, and nowhere else, at each change (spec
+  0013, R12).
+- CHANGELOG.md and TODO.md rows go in as fragments under
+  `changes/<branch description>/`, assembled with `scripts/fragments.py`
+  before you ask for approval (CLAUDE.md, "Tracking work"; spec 0013,
+  R6). Ask the coordinating session for each new TODO.md ID (spec 0013,
+  R7).
+- Something for the list of what waits outside the repository goes to
+  the coordinating session, and under `## Carry-over` in your work file,
+  marked `sent` once sent (spec 0013, R8).
+- Your progress table and watch list are kept with `scripts/progress.py`
+  in your state folder; don't start a watcher of your own (spec 0011,
+  R5; spec 0013, R11).
+- No `git stash` while worktrees are in use; commit work in progress
+  instead (spec 0013, R3).
+- A merge of `main` that conflicts anywhere but the lesson files stops
+  you: tell the maintainer (spec 0013, R9).
+
+## When it is approved
+
+The maintainer approves in the coordinating session's conversation, and
+only the coordinating session merges, under the merge lock
+(`docs/this-repository.md`, Merging; spec 0013, R15). Tell it when the
+pull request is ready, with its number and head commit, and set your
+stage to `approval`.

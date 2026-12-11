@@ -4,10 +4,14 @@
 Template for a builder check (CLAUDE.md, "Specifying a change", under
 "Writing one"). Spec 0008, R1, says when one runs and when it doesn't,
 and what it reads; where a pull request has several specs or amendments
-that need one, each gets its own copy of this brief. Copy it to
-.claude/state/<work>/builder-check-brief-<NNNN>.md, named by the spec it
-checks, fill in every <placeholder>, delete these comments, and give the
-filled-in copy to a fresh subagent (not a fork).
+that need one, each gets its own copy of this brief. Copy it to the pull
+request's state folder, <state folder>/builder-check-brief-<NNNN>.md,
+named by the spec it checks, fill in every <placeholder>, delete these
+comments, and give the filled-in copy to a fresh subagent (not a fork).
+`<base-sha>` is the commit of `origin/main` the pull request is compared
+with, fetched when the brief is filled in, and `<state folder>` is the
+pull request's state folder in the main checkout,
+`.claude/state/<work>/` (spec 0013, R3 and R4).
 
 Nothing of the author's goes in it: not the work's other state files, not
 the conversation, not notes on why the draft says what it says, not the
@@ -22,9 +26,11 @@ recorded is CLAUDE.md's "Specifying a change", under "Writing one".
 You are a talented developer who has been handed a **draft specification**
 and asked to build what it describes, in the checkout at `<checkout path>`
 (GitHub: `austinareafirewise/website`), branch `<branch>`, head `<sha>`.
-Read the branch as it is at that commit. The draft is
-`docs/specs/SPEC-<NNNN-slug>.md`<, which amends the spec as merged on
-`main`; the requirements it adds or alters are <IDs>. Read the whole spec,
+Read the branch as it is at that commit, never by the branch's name,
+which can move while you read. The draft is
+`docs/specs/SPEC-<NNNN-slug>.md`<, which amends the spec as it is at
+`<base-sha>` (`git show <base-sha>:docs/specs/SPEC-<NNNN-slug>.md`);
+the requirements it adds or alters are <IDs>. Read the whole spec,
 but ask only about those requirements and what they depend on: text the
 amendment doesn't touch is already approved, and isn't reopened>. You
 can't talk to the person who wrote it. Before you could plan the build
@@ -37,13 +43,14 @@ built.
 
 ## Your state file
 
-Write your plan to `.claude/state/agent-<work>-builder-check-<NNNN>.md` in the
-checkout before you start, and your progress there as you go. If you were
-started to replace an earlier builder check, read that file first and
-carry on from it. It is the only file you may write in the checkout, and
-the only file in `.claude/state/` you may read, apart from the samples the
-draft names in its "What it relies on" section (under
-`.claude/state/<work>/samples/`)<, and the details file
+Write your plan to `<state folder>/agent-<work>-builder-check-<NNNN>.md`,
+in the main checkout, not in the checkout you read, before you start,
+and your progress there as you go. If you were started to replace an
+earlier builder check, read that file first and carry on from it. It is
+the only file you may write, and the only file under `.claude/state/`
+you may read, apart from the samples the draft names in its "What it
+relies on" section (under `<state folder>/samples/`)<, and the details
+file
 `.claude/state/specs/SPEC-NNNN-details.md`, which holds what the spec
 keeps out of public text (spec 0001, R5)>.
 

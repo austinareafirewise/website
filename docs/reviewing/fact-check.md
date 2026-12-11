@@ -9,10 +9,15 @@ only TODO.md and its changelog entry; a change to a spec that only corrects
 wording or facts, or adds the details it held back; the spec an urgent fix
 owes, recording what was built; a spec merged as withdrawn; an ADR merged
 as rejected); and to re-check what
-an earlier check found wrong. Copy it to
-.claude/state/<work>/factcheck-brief<-N>.md, fill in every <placeholder>,
+an earlier check found wrong. Copy it to the pull request's state folder,
+<state folder>/factcheck-brief<-N>.md, fill in every <placeholder>,
 delete these comments, and give it to a fresh subagent (not a fork). Unlike
-a review round, a check of facts has no cap.
+a review round, a check of facts has no cap. `<from-sha>` and `<to-sha>`
+are commits, never `main` or a branch's name, which can move while the
+checker reads, and `<state folder>` is the pull request's state folder
+in the main checkout, `.claude/state/<work>/` (spec 0013, R3 and R4).
+The counts the checker reports go in the review log's table of checks
+of facts (CLAUDE.md, "One round", step 7).
 -->
 
 You are a fresh, independent checker. Your job is narrow: verify the
@@ -71,12 +76,13 @@ commits record; don't re-derive them. Or "Nothing.">
 
 ## Your state file
 
-Write your plan to `.claude/state/agent-<PR>-factcheck<-N>.md` in the
-checkout before you start, and your progress there as you go. If you were
-started to replace an earlier checker, read that file first. It is the only
-file you may write in the checkout, and the only file in `.claude/state/`
-you may read, apart from the samples a spec names in its "What it relies
-on" section (under `.claude/state/<work>/samples/`, spec 0008, R2)<, and
+Write your plan to `<state folder>/agent-<PR>-factcheck<-N>.md`, in the
+main checkout, not in the checkout you check, before you start, and your
+progress there as you go. If you were started to replace an earlier
+checker, read that file first. It is the only file you may write, and
+the only file under `.claude/state/` you may read, apart from the
+samples a spec names in its "What it relies on" section (under
+`<state folder>/samples/`, spec 0008, R2)<, and
 the details file `.claude/state/specs/SPEC-NNNN-details.md`, which holds
 what a spec keeps out of public text>. Read CLAUDE.md, with
 `docs/this-repository.md`, which it imports, for the repository's rules;
@@ -94,10 +100,13 @@ file's rows the commits change as you would any other claim.
   third party's code only as text; run none of it.
 - Test, don't assert: quote the command and its result for each claim you
   check, with both its exit code and its output.
-- **No cap:** report every false claim, each with file and line, what it
-  says, what is true, the evidence, and a suggested correction, marked
-  *verified* or *suspected*. "No false claims found" is a valid result.
-  Don't pad.
+- **Count every claim you check.** Give, at the top of your report, how
+  many claims you checked, how many you found true, how many false and
+  how many you couldn't settle; the last three add up to the first.
+- **No cap:** report every false claim and every one you couldn't
+  settle, each with file and line, what it says, what is true, the
+  evidence, and a suggested correction, marked *verified* or
+  *suspected*. "No false claims found" is a valid result. Don't pad.
 - **Lessons:** end the report with a "Lessons" heading listing anything a
   tool, script or service did that you didn't expect, or "None"; a lesson
   is never a false claim (CLAUDE.md, "Reviewing a pull request", step 4).
