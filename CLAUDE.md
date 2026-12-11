@@ -1669,6 +1669,16 @@ trigger.
   one whose branch has commits no other branch or remote has. Before
   removing a worktree, check its ignored files and its unpushed commits
   yourself.
+- **`status.showUntrackedFiles = no` hides untracked files from
+  `git status` and from `git worktree remove`** (Apple Git 2.54.0,
+  2026-12-10, in throwaway repositories). With it set in a user's
+  config, `git status --porcelain` printed nothing for an untracked
+  file, exit 0, and `git worktree remove` removed a worktree holding
+  one, exit 0, deleting the file; with `--ignored=matching` as well,
+  `git status` stops with "Unsupported combination of ignored and
+  untracked-files arguments", exit 128. A check that must see untracked
+  files passes `--untracked-files=all`, and doesn't count on `git
+  worktree remove` to refuse them.
 - **`git rev-parse --git-common-dir` gives a relative path in the main
   checkout and an absolute one in a linked worktree** (Apple Git
   2.54.0, 2026-12-10): `.git` at the top of the main checkout, `../.git`
