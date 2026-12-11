@@ -76,8 +76,10 @@ wherever CLAUDE.md says so, and "the checkout" is your worktree (spec
   `python3 scripts/fragments.py drop <commit>` as CLAUDE.md, "Tracking
   work", says, and force-push only with the maintainer's OK.
 - Something for the list of what waits outside the repository goes to
-  the coordinating session, and under `## Carry-over` in your work file,
-  marked `sent` once sent (spec 0013, R8).
+  the coordinating session, and under the `## Carry-over` heading your
+  work file keeps; once it is sent, start its line with `- [sent] `
+  (spec 0013, R8). The removal check refuses a work file without that
+  heading, or with any other line under it.
 - Your progress table and watch list are kept with `scripts/progress.py`
   in your state folder; don't start a watcher of your own (spec 0011,
   R5; spec 0013, R11).

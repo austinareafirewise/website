@@ -485,13 +485,20 @@ def unsent_notes(work_file: Path) -> list[str]:
         raise Refused(f"refused: no work file at {shown(work_file)}") from None
     except (OSError, UnicodeDecodeError) as error:
         raise CantLook(f"can't read the work file ({type(error).__name__})") from None
-    unsent, inside = [], False
+    # Every line under the heading is a note, whatever its form, unless it
+    # starts with the sent marker: a form the check didn't know would
+    # otherwise pass unread. With no heading there is nothing to read, so
+    # that is refused rather than passed.
+    unsent, inside, found = [], False, False
     for line in text.split("\n"):
         if line.startswith("## "):
             inside = line.rstrip() == CARRY_OVER
+            found = found or inside
             continue
-        if inside and line.startswith("- ") and not line.startswith(SENT):
+        if inside and line.strip() and not line.startswith(SENT):
             unsent.append(line)
+    if not found:
+        raise Refused(f"refused: the work file {shown(work_file)} has no '{CARRY_OVER}' heading")
     return unsent
 
 
@@ -728,6 +735,11 @@ def run(a: argparse.Namespace, cwd: Path) -> tuple[list[str], list[str]]:
         if a.action in ("list", "count"):
             rows, problems = read_table(state_dir(cwd) / "pull-requests.tsv")
             if a.action == "count":
+                # R9 counts every line below the header: one that can't be
+                # read can't be left out of the count, so the count can't look.
+                if problems:
+                    raise CantLook(f"pull-requests.tsv has {len(problems)} line(s) not in R5's form: "
+                                   + "; ".join(problems))
                 return [str(len(rows))], problems
             return ["\t".join(row) for row in rows], problems
         return {"add": prs_add, "set": prs_set, "remove": prs_remove}[a.action](cwd, a), []

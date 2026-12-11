@@ -318,6 +318,15 @@ class PullRequestsTest(Fixture):
         count = self.script("prs", "count")  # F20: the header isn't counted
         self.assertEqual((count.returncode, count.stdout), (0, "2\n"))
 
+    def test_count_cant_look_when_a_line_isnt_valid(self) -> None:  # R9: every line below the header counts
+        self.assertEqual(self.add("a").returncode, 0)
+        with self.tsv.open("a") as stream:
+            stream.write("only\tthree\tfields\n")
+        count = self.script("prs", "count")
+        self.assertEqual((count.returncode, count.stdout), (2, ""))
+        self.assertIn("can't look: pull-requests.tsv has 1 line(s) not in R5's form", count.stderr)
+        self.assertIn("line 3:", count.stderr)
+
     def test_unreadable_file_cant_look(self) -> None:
         self.assertEqual(self.add("a").returncode, 0)
         self.tsv.chmod(0o000)
@@ -482,6 +491,22 @@ class RemovalTest(Fixture):
         self.assert_refused("1 carry-over note(s) not marked sent")
         work.write_text("# w\n\n## Carry-over\n- [sent] T190 added\n- [sent] lesson about git\n\n## Next\n- x\n")
         self.assertEqual(self.check().returncode, 0)
+
+    def test_a_carry_over_note_in_any_form_is_unsent_unless_marked(self) -> None:  # R8
+        work = self.state / "w" / "work.md"
+        for note in ("* T190 added", "1. T190 added", "T190 added, as a paragraph",
+                     "- sent: T190 added", "  - [sent] T190 added"):
+            with self.subTest(note):
+                work.write_text(f"# w\n\n## Carry-over\n- [sent] T191 added\n\n{note}\n\n## Next\n- x\n")
+                self.assert_refused("1 carry-over note(s) not marked sent")
+
+    def test_a_work_file_without_the_carry_over_heading_is_refused(self) -> None:  # R8
+        work = self.state / "w" / "work.md"
+        for text in ("# w\n\n## Next\n- x\n", "# w\n\n### Carry-over\n- T190 added\n",
+                     "# w\n\n## Carry-over notes\n- T190 added\n"):
+            with self.subTest(text):
+                work.write_text(text)
+                self.assert_refused("has no '## Carry-over' heading")
 
     def test_no_work_file_is_refused(self) -> None:
         (self.state / "w" / "work.md").unlink()

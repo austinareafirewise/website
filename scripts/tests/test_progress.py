@@ -753,6 +753,8 @@ class WorktreeTickTests(TickBase):
         self.tick(1)
         self.assertTrue(any("pull-requests.tsv" in line and "skipped" in line for line in self.out))
         self.assertEqual(len(self.repo.rows(self.one)), 1)
+        dashboard = (self.repo.state / "dashboard.md").read_text()  # 0011 R6: in the dashboard too
+        self.assertIn("| pull-requests.tsv | - | couldn't look: line ", dashboard)
 
     def test_a_removed_worktree_says_couldnt_look_for_forks_and_reviewers_only(self) -> None:  # 0011 F30; 0004 F1
         (self.one / "agent-f.md").write_text("- x\n")

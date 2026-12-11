@@ -110,7 +110,8 @@ either way. *Falls short*: a gap, described in its row.
     maintainer's (spec 0013, R15).
   - One merge at a time, under the merge lock (spec 0013, R15). Before
     every attempt to merge, the coordinating session runs `python3
-    scripts/pr-state.py merge-prepare <n>`, which takes the lock (a
+    scripts/pr-state.py merge-prepare --pr <n> --worktree <path>`, which
+    takes the lock (a
     folder under `.claude/state/` that one taker alone can make, holding
     the pull request's number and the time), fetches `origin/main`, and
     says whether the branch is behind it or up to date, releasing the
@@ -122,7 +123,8 @@ either way. *Falls short*: a gap, described in its row.
     commit that resolved a conflict in the lesson files, CI on the new
     head, the merge check, the merge itself (run in the pull request's
     worktree) and the check of what GitHub recorded, and released then
-    with `python3 scripts/pr-state.py lock release <n>`. When an attempt
+    with `python3 scripts/pr-state.py lock release --pr <n>`. When an
+    attempt
     stops for a reason the coordinating session knows (CI fails, the
     approval check below fails, the check of facts finds a claim false
     or unsettled, or the merge of `main` conflicts outside the lesson
@@ -165,9 +167,14 @@ either way. *Falls short*: a gap, described in its row.
 - **Removing a worktree** (spec 0013, R10): once a pull request has
   merged or closed, the coordinating session runs `python3
   scripts/check-claude-setup.py`, then `python3 scripts/pr-state.py
-  removal-check <branch>`, and removes the worktree and its branch as
-  CLAUDE.md's "Dividing the work" says, never with `--force`; the
-  removal ends with `python3 scripts/pr-state.py prs remove <branch>`.
+  removal-check --branch <branch>` (step 2 of CLAUDE.md's procedure in
+  "Dividing the work"), checks that nothing runs there and archives the
+  session (steps 3 and 4), and then runs `python3 scripts/pr-state.py
+  remove --branch <branch>` (steps 5 and 6): it runs the removal check
+  again, removes the worktree without `--force`, deletes the branch with
+  `-d` or, for a squash-merged one, `-D` (a branch `-d` refuses is left
+  and reported), confirms that git lists neither, and removes the pull
+  request's line from `pull-requests.tsv`.
   Anything that fails stops the removal and is reported.
 - **No check scans when there is nothing new for it to scan**, as spec
   0003 and ADR 0006 set it, with the detail of what "new" means for each
@@ -247,9 +254,10 @@ couldn't look:
   app puts in a new worktree, refusing anywhere but a linked worktree
   (`delete-stale-copies`); keeps `.claude/state/pull-requests.tsv`,
   the open pull requests with their worktrees, state folders and stages
-  (`prs add`, `set`, `remove`, `list`); hands out TODO.md IDs
-  (`next-id`); checks a worktree before its removal (`removal-check`);
-  and takes, reports and releases the merge lock (`merge-prepare`,
+  (`prs add`, `set`, `remove`, `list`, `count`); hands out TODO.md IDs
+  (`next-id`); checks a worktree before its removal (`removal-check`)
+  and removes it with its branch (`remove`); and takes, reports and
+  releases the merge lock (`merge-prepare`,
   `lock take`, `release`, `status`).
 - `scripts/fragments.py`: assembles a pull request's CHANGELOG.md and
   TODO.md fragments (`assemble`), takes out an earlier assembly

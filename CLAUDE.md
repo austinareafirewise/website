@@ -447,9 +447,10 @@ Claude Code session's. CHANGELOG.md records what was done.
   tells the maintainer before starting it. A pull request session that
   finds something for the list sends it to the coordinating session,
   which notes it straight away; it also keeps each such note under a
-  `## Carry-over` heading in its work file, marked `sent` once sent, and
-  before it reports its pull request done, every note there is marked
-  `sent`. Other work a rule gives to "the next pull request we open" or
+  `## Carry-over` heading in its work file, which every work file has,
+  and once a note is sent it starts the note's line with `- [sent] `;
+  before it reports its pull request done, every line there starts so.
+  Other work a rule gives to "the next pull request we open" or
   "the first pull request we open each month" goes to one pull request
   session's brief the same way.
 - **A weakness that isn't fixed** goes into TODO.md only in general terms —
@@ -1062,8 +1063,9 @@ done as possible, still approving each (2026-12-10).
      closed one, is on `origin`; `git status --porcelain` in the
      worktree lists nothing; the only ignored paths are those
      `docs/this-repository.md` allows, with no `.claude/state/` or
-     `.claude/tools/` at all; and the pull request's work file has no
-     note under `## Carry-over` not marked `sent`.
+     `.claude/tools/` at all; and the pull request's work file has a
+     `## Carry-over` heading, and every line under it starts with
+     `- [sent] `.
   3. It checks, with the app's session and Terminal tools, that nothing
      still runs there: the session idle, and no agent, Terminal tab or
      background command working in it.

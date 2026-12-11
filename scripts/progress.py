@@ -604,6 +604,10 @@ def gather(ctx: Context) -> list[Folder]:
         prs, problems = [], []
     for problem in problems:
         ctx.out(f"{clock_cell(ctx.clock())} pull-requests.tsv: {problem}; skipped")
+        # Spec 0011, R6: "couldn't look" for that line in the dashboard too.
+        # The path is the file itself, so no table is read or added to.
+        folders.append(Folder(ctx.state / "pull-requests.tsv", "pull-requests.tsv", "-", ctx.main, False,
+                              problem=f"couldn't look: {problem}"))
     for pr in prs:
         folder = Folder(ctx.state / pr.work, pr.title, pr.stage, pr.worktree, not pr.worktree.is_dir())
         if not folder.path.is_dir():

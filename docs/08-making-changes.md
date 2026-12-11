@@ -295,6 +295,17 @@ commit, and the pull request's title when it has more; the message is every
 commit's message. Neither the title nor anything typed into the merge box is
 checked until it is already on `main`, so make sure they name no one.
 
+Before merging it yourself, on GitHub or with `gh pr merge`, run
+`python3 scripts/fragments.py verify <sha>` in the checkout, with the
+head's SHA (below). It passes, exit 0, when git tracks no file under
+`changes/` at that commit. Exit 1 means a fragment is still tracked,
+waiting to be assembled into CHANGELOG.md and TODO.md, and exit 2 that
+it couldn't look; either way, don't merge (spec 0013, R6: no CI job
+runs it). Spec 0013's R15 has the
+coordinating session make merges one at a time under its merge lock
+(`docs/this-repository.md`, "Merging"); a merge you make yourself on
+GitHub isn't under that lock.
+
 Pin the merge to the commit you read, so nothing pushed since slips in. Its
 SHA is on the pull request's own page (not the repository's front page): the
 **Commits** tab, beside **Conversation**, **Checks** and **Files changed**,
