@@ -135,6 +135,21 @@
     the coordinating table is titled once and never started afresh for
     a pull request; **Script tests** is added to `is_known_check`; and
     the Problem's count of modules that fail under 3.9.6 is corrected.
+  - Five review rounds had run when round 5 reported, a stop rule; the
+    maintainer chose to fix its four findings, refuse a check listed
+    twice for one head, add the usage snapshot, and run a sixth round
+    before the check of facts (the maintainer, 2026-12-11, about 15:52).
+    The account's usage is shown under the dashboard, refreshed by the
+    coordinating session at each update on any pull request, and marked
+    stale when old (the maintainer, 2026-12-11, 15:46 and 15:49); the
+    command that writes it and the 60 minutes are Claude's calls (open
+    to review).
+  - From review round 5 (Claude, 2026-12-11; open to review): open pull
+    requests' scripts are listed under them in R12's table until they
+    are done; `progress.copied` holds the title and the newest row
+    copied, and a mismatch copies the table once (F22); the list of
+    specs this pull request changes is corrected; ADR 0024 records the
+    temporary-helper exception.
   - The scripts already tracked in `scripts/`, among them
     `scripts/fire-danger-signs.py` and `scripts/clean-hoa-export.ps1`,
     are the repository's own tools, kept, and given tests where they
@@ -381,7 +396,10 @@ themselves are commands written in `docs/this-repository.md` (T55).
      the list is brought into line (CLAUDE.md's lesson "Compare from both
      sides"). The list is data the script holds, by workflow and job
      name. A check missing, pending, failed, cancelled, skipped or
-     neutral is a refusal. **Script tests** (R10) joins the list only
+     neutral is a refusal, and so is a workflow and job name that appears
+     more than once for the head (a workflow run again by hand), the
+     duplicates named (CLAUDE.md's lesson "Compare from both sides, and
+     key on what tells things apart"). **Script tests** (R10) joins the list only
      once the maintainer has made it required (Rollout, step 4).
   2. *The message.* R5's squash check of the subject (with its `
      (#<n>)`) and the message, at that head.
@@ -410,7 +428,7 @@ themselves are commands written in `docs/this-repository.md` (T55).
     recorded rollup of a merged pull request (the sample under "What it
     relies on"); a refusal for each check missing, pending, failed,
     cancelled or skipped, a check of those workflows the list doesn't
-    name, a head other than the one given, a short or unknown SHA, the
+    name, a check listed twice for the head, a head other than the one given, a short or unknown SHA, the
     lock free or held for another pull request, a run outside the main
     checkout, off `main`, or behind `origin/main`, and a worktree other
     than the line's, each for `merge`; `check` passing in a worktree
@@ -652,11 +670,16 @@ themselves are commands written in `docs/this-repository.md` (T55).
   one it can't list (CLAUDE.md's lessons on `os.walk` and `pathlib`).
   The table holds only temporary helpers (R1), each row naming the
   helper's path and either the TODO.md item for the tracked script that
-  replaces it, or, for the three local tools Rollback keeps until its
+  replaces it; or, for the three local tools Rollback keeps until its
   step 3 (`.claude/tools/merge-check.sh`, `.claude/tools/backup-to-icloud.sh`
-  and `.claude/tools/pr-view.py`), "spec 0014, Rollout step 3"; a row
-  whose item is no longer in TODO.md is reported as a difference too,
-  since its helper should have gone with that build. The building pull
+  and `.claude/tools/pr-view.py`), "spec 0014, Rollout step 3"; or, for a
+  script in the state folder of a pull request open when the build
+  merges, that pull request ("open pull request #<n>"). A row whose item
+  is no longer in TODO.md, or whose pull request is no longer open, is
+  reported as a difference too, since its helper should have gone with
+  that build or that pull request: the coordinating session deletes a
+  pull request's listed scripts, and their rows, when it removes that
+  pull request's worktree. The building pull
   request adds those three rows; the coordinating session removes them
   with step 3, after which the table is empty.
   - *Check:* tests in a throwaway tree show a script by name and by `#!`
@@ -756,8 +779,13 @@ themselves are commands written in `docs/this-repository.md` (T55).
   the tick writes the coordinating table for a pull request: a pull
   request's session never writes anything in the main checkout's
   `.claude/` (spec 0013, F34). The tick records, in each pull request's
-  folder, under that folder's lock, the last row it copied
-  (`progress.copied`), so a restarted tick copies each row once. A
+  folder, under that folder's lock, in `progress.copied`, the table's
+  title line and the text of the newest row it copied, so a restarted
+  tick copies each row once: at each pass it copies the rows above that
+  row. When the title line differs, or that row is no longer in the
+  table (the table was started afresh, or edited by hand), the tick
+  copies every row of the table as it now is, once, and records it
+  again (F22). A
   copied row doesn't change the coordinating folder's `progress.last`,
   so the tick still gives the coordinating session's own work its row
   when none of its own was added for 50 seconds. When the copy is
@@ -794,6 +822,22 @@ themselves are commands written in `docs/this-repository.md` (T55).
   once, rather than refused (F19). `pull-requests.tsv` itself is unchanged. The temporary
   `.claude/state/pull-requests-view.md` goes with its helper (R2).
 
+  Under the dashboard's table the tick shows the account's usage: the
+  5-hour limit, each weekly limit and the usage credits, each with its
+  share used and when it resets, and the time it was read. No script
+  can read these figures, which only the desktop app's `get_usage` tool
+  gives a session, so the coordinating session reads them and writes
+  them with a new command, `progress.py usage`, which takes one line
+  per limit on its standard input (`<limit>	<used>	<resets>`),
+  refuses a line not in that form, and writes `.claude/state/usage.md`
+  whole, stamped with the time from the clock, under the dashboard's
+  lock. The coordinating session refreshes it each time it has an
+  update on any pull request: a session's report, a stage change, a
+  merge (the maintainer's decision above). The tick copies that table
+  under the dashboard's, with "read <HH:MM>, <m> min ago", and adds
+  "stale" once it is more than 60 minutes old; with no `usage.md`, a
+  line saying the usage hasn't been read yet.
+
   Each pull request's state folder is named for its branch's
   description, exactly the part after the branch's last `/` (the whole
   name when it has none): `prs add` refuses a line whose state folder
@@ -812,7 +856,7 @@ themselves are commands written in `docs/this-repository.md` (T55).
   - *Check:* `test_progress.py` shows a pull request's rows copied by
     the tick to the coordinating table with their prefix (the number, or
     the branch description without one), each once across a restarted
-    tick, `add` and `step` in a pull request's folder writing nothing in
+    tick and across a pull request's table started afresh, `add` and `step` in a pull request's folder writing nothing in
     the main checkout, the coordinating `progress.last` unchanged by a
     copy, a table started at launch with its first step, a refused copy
     (a broken coordinating header) keeping the pull request's rows and
@@ -821,7 +865,10 @@ themselves are commands written in `docs/this-repository.md` (T55).
     branch without its date and the names without the branch's
     description, from a sample `pull-requests.tsv`, its "couldn't look"
     and unreadable-line rows, an old-form dashboard rewritten and another
-    form refused, and the tsv unchanged. `test_pr_state.py` shows `prs add` refusing a
+    form refused, and the tsv unchanged; `usage` writing `usage.md` from
+    three lines and refusing a line of another form, the dashboard
+    showing the usage with its age, "stale" past 60 minutes, and the
+    line for no `usage.md`. `test_pr_state.py` shows `prs add` refusing a
     folder named otherwise, one whose work file names another branch,
     and one whose work file has no `Branch: ` line,
     and `prs rename` renaming folder and line, refusing a name taken or
@@ -982,8 +1029,21 @@ themselves are commands written in `docs/this-repository.md` (T55).
   merge and Rollout's step 3: the three local tools Rollback keeps are
   listed in R12's table as R12 says, so they aren't reported; the
   scripts of finished work are deleted at step 2, right after the
-  merge, so none is left to report. Under R12 and Rollout.
-  - *Check:* R12's check, a row naming "spec 0014, Rollout step 3".
+  merge; and those of pull requests still open are listed under their
+  pull request until it is done. Under R12 and Rollout.
+  - *Check:* R12's check, rows naming "spec 0014, Rollout step 3" and an
+    open pull request, and one naming a pull request no longer open
+    reported.
+- **F22.** A pull request's table is started afresh, or edited by hand,
+  after the tick has copied some of its rows: its record of the newest
+  row copied no longer matches, so it copies the table's rows as they
+  now are, once, as R15 says. Under R15.
+  - *Check:* R15's check, a table started afresh after a copy.
+- **F23.** The coordinating session doesn't refresh the usage (it is
+  busy, or `get_usage` fails): the dashboard keeps the last snapshot
+  with its age, marked stale past 60 minutes, so an old one is plain.
+  Under R15.
+  - *Check:* R15's check, a snapshot 61 minutes old.
 
 ## Threat model
 
@@ -1069,6 +1129,12 @@ with `scripts/pr-state.py`.
   {"oid":"e1ed34bd…"},"state":"MERGED"}`, exit 0) and
   `<work>/samples/gh-api-commit-message-54.txt` (#54's recorded subject
   and message, exit 0).
+- **The desktop app's `get_usage` tool.** It gives a session the
+  account's 5-hour limit, weekly limits and usage credits, each with its
+  share used and when it resets. Relied on by R15's usage table, which
+  the coordinating session writes from it. Evidence, 2026-12-11:
+  `<work>/samples/usage-snapshot.md`, the coordinating session's
+  snapshot read at 15:51 (four limits, each with its share and reset).
 - **Python's `unittest` output.** A module prints `Ran <n> tests`, and
   exits 0 when they pass; one that runs no tests prints `Ran 0 tests`,
   and exits 5 with "NO TESTS RAN" in Python 3.13 and later but 0 with
@@ -1103,7 +1169,9 @@ with `scripts/pr-state.py`.
   `docs/lessons-evidence.md` (rows of the rules and lessons changed);
   `.gitignore`'s comment; `docs/08-making-changes.md` where it says how
   tests or merges are run, and §2.4's list of required checks once
-  **Script tests** is required; specs 0001, 0002, 0011, 0012 and 0013 where
+  **Script tests** is required; the pointers this pull request adds to specs 0002, 0004, 0011 and 0013
+  stay as they are, and the build changes no other spec (specs 0001 and
+  0012 were found to agree) where
   the search found them naming `.claude/tools/` or a filled-in brief's
   form (pointers, in this pull request); TODO.md and CHANGELOG.md.
 - Outside the repository: the merge check and backup in the main
@@ -1134,7 +1202,9 @@ Nothing is published with the site, and nothing needs AWS. In order:
    example, with the backup's two folders, and the coordinating session
    runs the new backup once, and deletes the scripts of finished work
    and the old scanner cache (R2), keeping the three local tools R12's
-   table lists until step 3.
+   table lists until step 3; the scripts in the state folders of pull
+   requests still open are listed in that table under their pull
+   request, and deleted when it is done.
 3. Once the new merge script has made a merge, the coordinating
    session deletes the three local tools and removes their rows from
    R12's table, in the next pull request's first commit, then runs

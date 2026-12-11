@@ -51,7 +51,12 @@ on every computer, and because the four jobs the local helpers do are
 the same each time, so one tracked script for each replaces dozens of
 copies. The values that differ by computer (the backup's folders) go in
 one file in the state root, outside every checkout and copied with the
-state to iCloud, so the tracked scripts hold no personal data.
+state to iCloud, so the tracked scripts hold no personal data. A
+temporary untracked helper may bridge the gap for a short time, until a
+tracked script takes over what it does ("We have to get that pump
+primed from somewhere", the maintainer, 2026-12-11): it is listed, with
+the TODO.md item for the script that replaces it, in the setup record's
+table of local scripts, and deleted with that script's build.
 
 ### Consequences
 
@@ -63,8 +68,9 @@ state to iCloud, so the tracked scripts hold no personal data.
 - Good, because long jobs end in one known marker, which the watcher can
   read.
 - Bad, because work that needs a script no tracked one provides waits
-  for a pull request to add it, or runs its commands one by one until
-  then.
+  for a pull request to add it, runs its commands one by one until then,
+  or uses a temporary helper that no review has read, for the short
+  time until its replacement is built.
 - Bad, because the templates change form (named placeholders), and the
   finished work's local scripts are deleted or set aside.
 
@@ -72,7 +78,8 @@ state to iCloud, so the tracked scripts hold no personal data.
 
 Spec 0014's checks: the setup check finds no script under the main
 checkout's `.claude/` or in the state root that its record doesn't list,
-and no rule or brief names one to run.
+its table of local scripts holds only temporary helpers, each with what
+replaces it, and no rule or brief names one to run.
 
 ## Pros and Cons of the Options
 
