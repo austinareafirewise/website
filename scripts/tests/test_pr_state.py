@@ -638,7 +638,7 @@ class MergeLockTest(Fixture):
         self.assertIn("held by #12", self.script("lock", "status").stdout)
         self.assertEqual(self.git("rev-parse", "HEAD", cwd=worktree), head)
 
-    def test_behind_says_merge_main(self) -> None:
+    def test_behind_says_take_out_then_merge_main(self) -> None:
         worktree = self.worktree()
         self.add_line("feat", worktree)
         self.commit(worktree)
@@ -646,7 +646,8 @@ class MergeLockTest(Fixture):
         self.git("push", "-q", "origin", "main")
         result = self.script("merge-prepare", "--pr", "12", "--worktree", str(worktree))
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("behind: merge main into the branch and assemble again", result.stdout)
+        self.assertIn("behind: take out the assembled fragments (python3 scripts/fragments.py "
+                      "take-out), merge main into the branch, then assemble again", result.stdout)
         self.assertIn("held by #12", self.script("lock", "status").stdout)
 
     def test_a_failed_attempt_releases_the_lock(self) -> None:

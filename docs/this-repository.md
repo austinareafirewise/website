@@ -119,9 +119,10 @@ either way. *Falls short*: a gap, described in its row.
     the pull request's number and the time), fetches `origin/main`, and
     says whether the branch is behind it or up to date, releasing the
     lock itself if anything it does fails. Only when the branch is
-    behind does the pull request's session then take out the
-    assembled fragments, merge `main` and assemble again
-    (`scripts/fragments.py`; spec 0013, R6). The lock is held, in this
+    behind does the coordinating session then ask the pull request's
+    session to take out the assembled fragments, merge `main`, assemble
+    again and push (`scripts/fragments.py`; spec 0013, R3 and R6), and
+    it goes on once that session reports. The lock is held, in this
     order, through that merge and the assembly, the check of facts on a
     commit that resolved a conflict in the lesson files, CI on the new
     head, the merge check, the merge itself (run in the pull request's
@@ -178,7 +179,13 @@ either way. *Falls short*: a gap, described in its row.
   `-d` or, for a squash-merged one, `-D` (a branch `-d` refuses is left
   and reported), confirms that git lists neither, and removes the pull
   request's line from `pull-requests.tsv`.
-  Anything that fails stops the removal and is reported.
+  Anything that fails stops the removal and is reported. The only
+  ignored paths the removal check allows in a worktree (step 2) are
+  `__pycache__/` folders and `.DS_Store` files anywhere in it,
+  `.github/a11y/node_modules/` and `.claude/settings.local.json`; it
+  refuses any other ignored path, `.claude/state/` and `.claude/tools/`
+  among them (`scripts/pr-state.py`, `ignored_allowed`; spec 0013,
+  R10).
 - **No check scans when there is nothing new for it to scan**, as spec
   0003 and ADR 0006 set it, with the detail of what "new" means for each
   check:

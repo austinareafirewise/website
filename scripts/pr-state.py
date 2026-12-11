@@ -50,8 +50,9 @@ checkout's `.claude/state/`, found as the parent folder of `git rev-parse
   (R15). A lock is never removed by anyone but its holder: a lock left
   behind is reported, with its holder and time, for the maintainer to decide.
 - `merge-prepare` takes the merge lock, fetches `origin/main` and says
-  whether the pull request's branch is `behind` it (merge `main`, then
-  assemble again) or `up-to-date` (no merge of `main`), keeping the lock;
+  whether the pull request's branch is `behind` it (take out the
+  assembled fragments, merge `main`, then assemble again) or `up-to-date`
+  (no merge of `main`), keeping the lock;
   when it fails, it releases the lock it took.
 
 Exit status: 0 done; 1 refused, or found something, with a message saying
@@ -704,7 +705,8 @@ def merge_prepare(cwd: Path, number: str, worktree_arg: str) -> list[str]:
             lines.append("up-to-date: the branch has origin/main; merge no main, "
                          "and go on under the lock")
         elif behind.returncode == 1:
-            lines.append("behind: merge main into the branch and assemble again, under the lock")
+            lines.append("behind: take out the assembled fragments (python3 scripts/fragments.py "
+                         "take-out), merge main into the branch, then assemble again, under the lock")
         else:
             raise CantLook("git couldn't compare the branch with origin/main")
     except BaseException:

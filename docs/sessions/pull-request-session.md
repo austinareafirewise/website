@@ -87,7 +87,12 @@ wherever CLAUDE.md says so, and "the checkout" is your worktree (spec
   heading, or with any other line under it.
 - Your progress table and watch list are kept with `scripts/progress.py`
   in your state folder; don't start a watcher of your own (spec 0011,
-  R5; spec 0013, R11).
+  R5; spec 0013, R11). Run every `progress.py` command with `--dir`
+  and your state folder's name, the last part of `<state folder>`;
+  without it, the command writes the coordinating session's table and
+  watch list. Give `watch` the files in your state folder (agents'
+  state files, logs) as absolute paths: a relative path is read from
+  your worktree, where they aren't (spec 0011, R6).
 - No `git stash` while worktrees are in use; commit work in progress
   instead (spec 0013, R3).
 - A merge of `main` that conflicts anywhere but the lesson files stops
@@ -100,3 +105,12 @@ only the coordinating session merges, under the merge lock
 (`docs/this-repository.md`, Merging; spec 0013, R15). Tell it when the
 pull request is ready, with its number and head commit, and set your
 stage to `approval`.
+
+When the coordinating session, holding the merge lock, tells you your
+branch is behind `main`, run `python3 scripts/fragments.py take-out`,
+merge `origin/main` with git, run `python3 scripts/fragments.py
+assemble`, push, and tell it the new head commit; your worktree's
+commits stay with you (spec 0013, R3, R6 and R15). A merge that
+conflicts anywhere but the lesson files stops you: tell the
+coordinating session and the maintainer, and resolve nothing (spec
+0013, R9).

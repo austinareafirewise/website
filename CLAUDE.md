@@ -96,10 +96,13 @@ stops. Neither lowers the other.
     taken, reported and released only through the tracked pull-request
     state script (`docs/this-repository.md` names it). Before every
     attempt to merge, it takes the lock; under it, it fetches
-    `origin/main`, and only when the branch is behind it, merges `main`
-    into the branch and assembles again
-    ([Fragments](#tracking-work-todomd-and-changelogmd)); a branch
-    already up to date goes on without that merge, still under the lock.
+    `origin/main`, and only when the branch is behind it, has the pull
+    request's session take out the assembled fragments, merge `main`
+    into the branch, assemble again and push
+    ([Fragments](#tracking-work-todomd-and-changelogmd)), since that
+    worktree's commits stay with its own session, and goes on once that
+    session reports; a branch already up to date goes on without that
+    merge, still under the lock.
     It holds the lock through that merge and assembly, the check of
     facts on a commit that resolved a conflict in the lesson files, CI
     on the new head, the merge check, the merge itself (run in the pull
