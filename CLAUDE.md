@@ -88,6 +88,52 @@ stops. Neither lowers the other.
     Anything else means don't merge.
   - Then merge, pinned to the commit that was checked, with the subject
     and message that were checked.
+  - *With several pull requests at once* ([Several pull requests at
+    once](#several-pull-requests-at-once)), only the coordinating
+    session merges, and only on an approval given in its own
+    conversation: an approval another session reports isn't the
+    maintainer's. Merges happen one at a time, under a merge lock,
+    taken, reported and released only through the tracked pull-request
+    state script (`docs/this-repository.md` names it). Before every
+    attempt to merge, it takes the lock; under it, it fetches
+    `origin/main`, and only when the branch is behind it, merges `main`
+    into the branch and assembles again
+    ([Fragments](#tracking-work-todomd-and-changelogmd)); a branch
+    already up to date goes on without that merge, still under the lock.
+    It holds the lock through that merge and assembly, the check of
+    facts on a commit that resolved a conflict in the lesson files, CI
+    on the new head, the merge check, the merge itself (run in the pull
+    request's worktree) and the check of what GitHub recorded, and
+    releases it then. When its own attempt stops for a reason it knows
+    (CI fails, the approval check below fails, the check of facts finds
+    a claim false or unsettled, or the merge of `main` conflicts outside
+    the lesson files), it releases the lock itself, says why, and the
+    pull request goes back to the step that reason calls for. Another
+    pull request that finds the lock held waits. A lock found held when
+    no attempt of this session's is under way is never removed by a
+    script or a session on its own: the session stops and tells the
+    maintainer its holder and when it was taken, and the maintainer
+    decides.
+  - *An approval stands across a merge of `main`* that the lock above
+    makes, or that `main` moving after the approval needs, only when
+    that merge conflicted nowhere but the lesson files, the check of
+    facts on the commit that resolved any such conflict found nothing
+    false or unsettled, CI passes again on the new head, and the
+    fragments script's approval check passes: for every file the pull
+    request changes, CHANGELOG.md and TODO.md included, the lines it
+    adds and removes against `main`, each taken as a sorted list
+    without date headings or blank lines, are the same at the new head
+    as at the approved one. Before merging, the coordinating session
+    tells the maintainer which commit was approved, which merged `main`,
+    and that the check passed. Otherwise the pull request is approved
+    again.
+
+  Until 2026-12-10 one session worked one pull request at a time and
+  merged it itself. With several open at once, each merge makes every
+  other branch merge `main` again before it may merge, and two merges at
+  once could each pass against a `main` the other was about to change,
+  so merges are made one at a time, by one session, under a lock (the
+  maintainer, 2026-12-10).
 - **Warn before an OS prompt.** Before running anything likely to make the
   maintainer's computer ask a question — a local server (macOS asks whether
   the program may "find devices on your local network"), a newly downloaded
@@ -134,32 +180,34 @@ stops. Neither lowers the other.
     adds, changes or removes a row, and says why; a lesson moved into
     `docs/this-repository.md` takes its evidence inline, and its row is
     removed.
-  - *How it goes in:* a lesson commit touches only one or both of the two
-    lesson files, with the evidence file where a row changes, or the
+  - *How it goes in:* a lesson commit touches only one or both of the
+    two lesson files, with the evidence file where a row changes, or the
     evidence file alone (a row added, changed or removed). Every lesson
     under the `###` subsections of [Lessons learned](#lessons-learned)
     has a row of its own there, whatever its evidence names. A commit
     that records, moves, retitles, merges or removes a lesson, or a rule
     with a row or with evidence that names this repository, adds,
-    changes or removes the row in the same commit, so each row's key matches a lesson
-    or rule as they stand; a pull request that adds to this file a rule a
-    spec or ADR sets adds that rule's row, naming the spec or ADR, and one
-    that renames, retitles or removes a rule or lesson with a row outside
-    a lesson commit (a spec's build, say) changes the row in the same pull
-    request, as "Change one, check them all" asks. It goes in the pull
-    request the lesson came from; with no pull request open, or after
-    approval (a lesson pushed then would need approving again), as
-    [Nothing waits outside the
-    repository](#tracking-work-todomd-and-changelogmd) says; one the final
-    check of facts teaches, as [When to stop](#when-to-stop) says. While a
-    fork holds one of the three files, or a fresh reviewer reads the
-    checkout, it waits, noted in `.claude/state/session.md`, as [Dividing
-    the work](#dividing-the-work) says. A lesson commit doesn't change the
-    scope of the review, but its factual claims are checked in the next
-    round, or in the check of facts, like any others — lessons have been
-    wrong. A commit that changes only `docs/this-repository.md`'s "last
-    reviewed" line, or a tool's line beside it, is a record commit of the
-    same kind, allowed in any pull request a lesson commit is.
+    changes or removes the row in the same commit, so each row's key
+    matches a lesson or rule as they stand; a pull request that adds to
+    this file a rule a spec or ADR sets adds that rule's row, naming the
+    spec or ADR, and one that renames, retitles or removes a rule or
+    lesson with a row outside a lesson commit (a spec's build, say)
+    changes the row in the same pull request, as "Change one, check them
+    all" asks. It goes in the pull request the lesson came from; with no
+    pull request open, or after approval (a lesson pushed then would
+    need approving again), as [Nothing waits outside the
+    repository](#tracking-work-todomd-and-changelogmd) says; one the
+    final check of facts teaches, as [When to stop](#when-to-stop) says.
+    While a fork holds one of the three files, or a fresh reviewer reads
+    the checkout, it waits, noted where **One agent each** in [Dividing
+    the work](#dividing-the-work) says (`.claude/state/session.md`, or,
+    with several pull requests at once, the pull request's work file). A
+    lesson commit doesn't change the scope of the review, but its
+    factual claims are checked in the next round, or in the check of
+    facts, like any others — lessons have been wrong. A commit that
+    changes only `docs/this-repository.md`'s "last reviewed" line, or a
+    tool's line beside it, is a record commit of the same kind, allowed
+    in any pull request a lesson commit is.
 
   Until 2026-12-08 this rule said "as soon as possible" and named no
   trigger, and the maintainer had to ask whether the surprises found
@@ -172,18 +220,22 @@ stops. Neither lowers the other.
   evidence file, the process rules in the specs and ADRs, the briefs in
   `docs/reviewing/` and the local memory folder, and reports what that
   brief lists (conflicts, items no longer true or misplaced, rows and
-  lessons out of step, among others). It runs in the first pull request we
-  open each month, the month by the maintainer's own time zone (a
+  lessons out of step, among others). It runs in the first pull request
+  we open each month, the month by the maintainer's own time zone (a
   Dependabot update doesn't count); a month with no pull request of ours
   isn't made up twice: the review runs once, in the first one opened
   after it. It also runs, for the lessons about one tool, in any pull
-  request that moves that tool's pin; for a pin a Dependabot pull request
-  moved, in the next pull request we open. It isn't a review round: it has
-  no cap, and its findings don't hold the pull request it runs in. The
-  brief says where each finding goes. The run is recorded in
-  `docs/this-repository.md`'s "last reviewed" line, or, for one tool's
-  lessons, a line of its own, in a record commit (above). It is a fresh
-  reviewer for [Dividing the work](#dividing-the-work).
+  request that moves that tool's pin; for a pin a Dependabot pull
+  request moved, in the next pull request we open. It isn't a review
+  round: it has no cap, and its findings don't hold the pull request it
+  runs in. The brief says where each finding goes. The run is recorded
+  in `docs/this-repository.md`'s "last reviewed" line, or, for one
+  tool's lessons, a line of its own, in a record commit (above). It is a
+  fresh reviewer for [Dividing the work](#dividing-the-work). With
+  several pull requests at once, the coordinating session gives each
+  such run to one pull request session's brief, as it does what waits
+  outside the repository ([Tracking
+  work](#tracking-work-todomd-and-changelogmd)).
 
 ## Keeping state on local disk
 
@@ -192,7 +244,8 @@ can crash. Nothing needed to carry on may live only in a conversation, so
 work is written down locally as it happens.
 
 - **Write before each step**: what you are about to do, and then what
-  happened. State files live in `.claude/state/` in the checkout, which is
+  happened. State files live in `.claude/state/` in the checkout (with
+  several pull requests at once, the main checkout: below), which is
   gitignored, so they never reach GitHub — and not in a temporary folder,
   which doesn't survive a restart.
 - **`.claude/state/session.md` is the index**: the work in progress, the
@@ -216,10 +269,41 @@ work is written down locally as it happens.
   against a spec** in [Specifying a change](#specifying-a-change)). A
   temporary folder is only for what can be rebuilt, and `session.md` says
   how to rebuild it.
+- **The progress table**, `.claude/state/progress.md`, and the watch
+  list beside it, `.claude/state/watching.txt`, are state files too:
+  [Dividing the work](#dividing-the-work) says how they are kept.
+- **With several pull requests at once** ([Several pull requests at
+  once](#several-pull-requests-at-once)), all state lives in the main
+  checkout. Each pull request's state folder, `.claude/state/<work>/`,
+  holds its work file, its agents' state files, its progress table and
+  watch list, its logs and its drafts, and is found from a worktree as
+  the folder above `git rev-parse --path-format=absolute
+  --git-common-dir` (without the option, the main checkout gets a
+  relative path); so it survives the worktree's removal and is in the
+  backup. The local tools are run from the main checkout's
+  `.claude/tools/` by that path. A worktree's own `.claude/` holds
+  nothing needed: git ignores it, and removing the worktree deletes it
+  without a word. The desktop app copies the main checkout's
+  `.claude/state/` and `.claude/tools/` into a new worktree; that copy
+  is a stale snapshot, which no session reads or writes, and the pull
+  request's session deletes it before any other work, through the
+  pull-request state script, which refuses outside a linked worktree.
+  Files more than one session writes, `.claude/state/pull-requests.tsv`
+  (a line per open pull request: its branch, worktree, state folder,
+  number, session and stage) and the TODO.md ID counter, are changed
+  only through that script, which holds a lock across its read, write
+  and move into place (**Two writers lose rows unless they take a
+  lock**, in [Lessons learned](#lessons-learned)). Until 2026-12-10 one
+  checkout held one pull request's work at a time, and its state lived
+  beside it; a worktree has no `.claude/state/` of its own worth
+  keeping, so the state stays where every session can find it and the
+  backup copies it.
 - **Before a compaction, check nothing needed is only in the
   conversation**: a decision, a reason, a file in a temporary folder.
 - **After a compaction or crash**, read `session.md` and the files it points
-  to before doing anything else.
+  to before doing anything else. A pull request's session that stops or
+  crashes is replaced by a new session in the same worktree, told to
+  read its work file first.
 - State files may hold what can't go in the repository, such as details of a
   weakness that isn't fixed, because git ignores them and they are never
   pushed to GitHub. A maintainer's own backup of the checkout may copy them,
@@ -231,14 +315,17 @@ TODO.md is the one list of what still needs doing, kept in the repository
 so work can be picked up without relying on anyone's memory — or on a
 Claude Code session's. CHANGELOG.md records what was done.
 
-- **Add an item as soon as it is known**, whatever it came from: a finding
-  outside a pull request's scope, something below the standard noticed
-  elsewhere, a principle the project doesn't meet, a maintainer's request.
-  Give it the next unused ID, where it came from, its importance, its
-  difficulty, and anything it needs beyond a pull request, using the
-  scales at the top of TODO.md, and keep the table sorted by importance,
-  then by how many items depend on it directly (more first), then
-  difficulty, then ID.
+- **Add an item as soon as it is known**, whatever it came from: a
+  finding outside a pull request's scope, something below the standard
+  noticed elsewhere, a principle the project doesn't meet, a
+  maintainer's request. Give it the next unused ID (with several pull
+  requests at once, from the one counter the coordinating session keeps,
+  through the pull-request state script, which starts past the highest
+  ID `main` has and never hands out one twice), where it came from, its
+  importance, its difficulty, and anything it needs beyond a pull
+  request, using the scales at the top of TODO.md, and keep the table
+  sorted by importance, then by how many items depend on it directly
+  (more first), then difficulty, then ID.
 - **Record what each item depends on**, because work that unblocks other
   work is worth doing first. An item that blocks a more important one takes
   on that importance. Within the same importance, an item that others
@@ -254,7 +341,9 @@ Claude Code session's. CHANGELOG.md records what was done.
   no pull request it came from, or after approval, as **Nothing waits
   outside the repository** below says. A pull request that changes only
   TODO.md and its changelog entry needs just the check of factual claims
-  described under [When to stop](#when-to-stop), not review rounds.
+  described under [When to stop](#when-to-stop), not review rounds. With
+  several pull requests at once, the rows and the entry are written as
+  fragments (**Fragments, with several pull requests at once**, below).
 - **When an item is done**, the pull request that does it removes its row from
   TODO.md. Every pull request adds an entry to CHANGELOG.md before it is
   approved: under the date it is written, in the maintainer's own time zone
@@ -264,31 +353,92 @@ Claude Code session's. CHANGELOG.md records what was done.
   when it merges, so nothing about that merge is left to record later.
   Dependabot's dependency updates are the exception: the git history records
   them, and a row such a merge closes is removed as the next bullet says.
-- **Nothing waits outside the repository.** Anything that couldn't go into
-  the pull request it belongs to — a TODO.md item finished without a pull
-  request of ours (a setting changed, a Dependabot merge), an item or
-  lesson learned after approval or in the final check of facts, a
-  correction to an earlier changelog entry — is noted in
+- **Fragments, with several pull requests at once.** Every pull request
+  adds an entry at the top of CHANGELOG.md and most change TODO.md rows,
+  so two open at once conflict there whenever either merges `main`. So
+  a pull request writes its changelog entry and its TODO.md rows
+  (added, changed or removed) as files in a tracked folder of its own,
+  `changes/<branch description>/`, not in the two files: its entry with
+  the date it was written; a changed row both as the branch found it
+  and as it is to be; a removed row by its ID and as the branch found
+  it. TODO.md's prose, and corrections to earlier changelog entries,
+  are still edited in the files themselves. The fragments script
+  (`docs/this-repository.md` names it) assembles them into the two
+  files, only on a branch up to date with `origin/main`, first taking
+  out what its earlier assemblies put in, and removes the folder, in a
+  commit that touches only those files and `changes/`.
+  - The assembly is made before approval is asked, so the check of
+    facts reads the assembled entry and rows, and the maintainer
+    approves them. A later change to them (a claim the check of facts
+    finds false, say) is written as a fragment again and assembled
+    again, never as an edit to CHANGELOG.md or TODO.md.
+  - Before merging `main` into a branch it has assembled, the pull
+    request's session runs the take-out alone, in a commit touching
+    only the two files, with the subject the script gives it; then it
+    merges `main` with git and assembles again. A conflict in those two
+    files in that merge is a direct edit `main` also changed, and stops
+    the session, which tells the maintainer ([Several pull requests at
+    once](#several-pull-requests-at-once)).
+  - No `changes/` folder reaches `main`: the merge check runs the
+    script's check that git tracks no file under it, and fails closed.
+  - Wherever a rule names a commit or pull request that changes only
+    TODO.md, or only TODO.md and its changelog entry, or lists TODO.md
+    and CHANGELOG.md among the only files a commit or pull request may
+    touch (the carry-over commit below, and what a correction's pull
+    request holds, [Specifying a change](#specifying-a-change)), a
+    change to the matching fragment counts as that change, and so does
+    the assembly commit: the rows and the entry such a commit adds or
+    changes go in as fragments, and only a correction to an earlier
+    changelog entry is made in CHANGELOG.md itself.
+
+  Until 2026-12-10 each pull request edited CHANGELOG.md and TODO.md
+  directly, which worked while one pull request was open at a time.
+- **Nothing waits outside the repository.** Anything that couldn't go
+  into the pull request it belongs to — a TODO.md item finished without
+  a pull request of ours (a setting changed, a Dependabot merge), an
+  item or lesson learned after approval or in the final check of facts,
+  a correction to an earlier changelog entry — is noted in
   `.claude/state/session.md` straight away, and goes in as the **first
-  commit of the next pull request we open**, whatever that pull request is
-  for: a commit touching only TODO.md, CHANGELOG.md, the setup record
-  `docs/this-repository.md` names, the two lesson files and the evidence
-  file `docs/lessons-evidence.md`, whose claims that pull request's review
-  checks like any lesson commit's, and whose changelog entry names any
-  item closed that way. Only the record goes in early; the fix for
-  something found below the standard still gets a pull request whose spec
-  or scope names it, as [the standard](#the-standard) and **Clear items
-  together** below say. So every pull request starts by checking which
-  TODO.md items are now done and what is waiting, and by the
-  start-of-pull-request checks `docs/this-repository.md` lists; when one
-  of those can't look, the session stops and tells the maintainer before
-  the pull request's own work. The one thing that does wait is the detail
-  of a weakness that isn't fixed, which stays out of the repository until
-  it is (next bullet). Until 2026-11-02 such changes waited instead for a
-  `docs` pull request of their own (or, for a Dependabot merge, the next
-  one to touch TODO.md); that left them recorded only on one computer,
-  sometimes across several merges, and a changelog entry known to be wrong
-  stayed wrong on `main` in the meantime.
+  commit of the next pull request we open** (with several pull requests
+  at once, as the last paragraph of this bullet says), whatever that
+  pull request is for: a commit touching only TODO.md, CHANGELOG.md, the
+  setup record `docs/this-repository.md` names, the two lesson files and
+  the evidence file `docs/lessons-evidence.md`, whose claims that pull
+  request's review checks like any lesson commit's, and whose changelog
+  entry names any item closed that way. Only the record goes in early;
+  the fix for something found below the standard still gets a pull
+  request whose spec or scope names it, as [the standard](#the-standard)
+  and **Clear items together** below say. So every pull request starts
+  by checking which TODO.md items are now done and what is waiting, and
+  by the start-of-pull-request checks `docs/this-repository.md` lists;
+  when one of those can't look, the session stops and tells the
+  maintainer before the pull request's own work. The one thing that does
+  wait is the detail of a weakness that isn't fixed, which stays out of
+  the repository until it is (next bullet). Until 2026-11-02 such
+  changes waited instead for a `docs` pull request of their own (or, for
+  a Dependabot merge, the next one to touch TODO.md); that left them
+  recorded only on one computer, sometimes across several merges, and a
+  changelog entry known to be wrong stayed wrong on `main` in the
+  meantime.
+
+  With several pull requests at once ([Several pull requests at
+  once](#several-pull-requests-at-once)), the coordinating session keeps
+  the list, in `session.md`, and gives it, whole, to the next pull
+  request session it starts, in its brief, as that pull request's first
+  commit; the list is then empty. That commit adds and changes TODO.md
+  rows and the changelog entry as fragments (above). The coordinating
+  session also runs the start-of-pull-request checks, in the main
+  checkout, before starting each pull request's session, and puts what
+  they find in its brief; the pull request's session doesn't run them
+  again, and when one can't look, the coordinating session stops and
+  tells the maintainer before starting it. A pull request session that
+  finds something for the list sends it to the coordinating session,
+  which notes it straight away; it also keeps each such note under a
+  `## Carry-over` heading in its work file, marked `sent` once sent, and
+  before it reports its pull request done, every note there is marked
+  `sent`. Other work a rule gives to "the next pull request we open" or
+  "the first pull request we open each month" goes to one pull request
+  session's brief the same way.
 - **A weakness that isn't fixed** goes into TODO.md only in general terms —
   naming the area that needs work, not what is wrong or how it could be
   used — or not at all. Its details go to the maintainer in the
@@ -366,22 +516,24 @@ change had to do was first reviewed at the same time as the code, and
 cases a reviewer raised mid-review were left for later. Agreeing it first
 gives every review round a settled yardstick.
 
-- **When a spec is needed.** Every change needs an approved spec before its
-  code is written, except: a typo or wording fix that changes no meaning; a
-  revert of a merged change; a commit brought in under [Nothing waits
-  outside the repository](#tracking-work-todomd-and-changelogmd); a pull
-  request that changes only TODO.md and its changelog entry; Dependabot's
-  updates; a pull request of specs and ADRs (as **Approval and changes**
-  below defines one); a new pin of the third-party skills loaded here
-  (`docs/this-repository.md`); and a correction (next bullet). An urgent
-  fix (a live weakness or outage) may also skip the spec with the
-  maintainer's say-so in the conversation: its pull request adds a TODO.md
-  item for the spec it owes, and that spec, recording what was built,
-  follows in a pull request of specs and ADRs, with status *implemented*,
-  checked as facts. A pull request without a spec states its scope and
-  threat model in its description, and that is its reviewers' yardstick.
-  Work that turns out to fit none of these exceptions stops until it has a
-  spec.
+- **When a spec is needed.** Every change needs an approved spec before
+  its code is written, except: a typo or wording fix that changes no
+  meaning; a revert of a merged change; a commit brought in under
+  [Nothing waits outside the
+  repository](#tracking-work-todomd-and-changelogmd); a pull request
+  that changes only TODO.md and its changelog entry (or only their
+  fragments, [Tracking work](#tracking-work-todomd-and-changelogmd));
+  Dependabot's updates; a pull request of specs and ADRs (as **Approval
+  and changes** below defines one); a new pin of the third-party skills
+  loaded here (`docs/this-repository.md`); and a correction (next
+  bullet). An urgent fix (a live weakness or outage) may also skip the
+  spec with the maintainer's say-so in the conversation: its pull
+  request adds a TODO.md item for the spec it owes, and that spec,
+  recording what was built, follows in a pull request of specs and ADRs,
+  with status *implemented*, checked as facts. A pull request without a
+  spec states its scope and threat model in its description, and that is
+  its reviewers' yardstick. Work that turns out to fit none of these
+  exceptions stops until it has a spec.
 - **A correction** brings the prose of a document into line with what it
   describes, and needs no spec. Until 2026-12-08 a correction needed a
   spec like any other change, though there was nothing to specify, and
@@ -406,16 +558,18 @@ gives every review round a settled yardstick.
     change that retired it); with no recorded reason, the change isn't a
     correction. Nor is one whose sources disagree with each other.
   - *Its pull request* names, for each change, its source, in its
-    description; that takes the place of a scope and threat model. Besides
-    its corrections it holds only its own new CHANGELOG.md entry; the
-    removal of the TODO.md rows it closes, with the changes to other rows
-    that needs; the TODO.md items and lessons it turns up, each as a
-    commit touching only that file (for a lesson, the files a lesson
-    commit may touch, the evidence file among them); and any commit
-    brought in under Nothing waits outside the repository. It gets a check
-    of its factual claims (`docs/reviewing/fact-check.md`) instead of
-    review rounds, and the maintainer's approval like any other pull
-    request.
+    description; that takes the place of a scope and threat model.
+    Besides its corrections it holds only its own new CHANGELOG.md
+    entry; the removal of the TODO.md rows it closes, with the changes
+    to other rows that needs (with several pull requests at once, the
+    entry and the rows as fragments, [Tracking
+    work](#tracking-work-todomd-and-changelogmd)); the TODO.md items and
+    lessons it turns up, each as a commit touching only that file (for a
+    lesson, the files a lesson commit may touch, the evidence file among
+    them); and any commit brought in under Nothing waits outside the
+    repository. It gets a check of its factual claims
+    (`docs/reviewing/fact-check.md`) instead of review rounds, and the
+    maintainer's approval like any other pull request.
   - *The check* confirms, for each change, that its source says what the
     corrected text now says, and reports a change that does more than
     correct: one that changes a rule, requirement or principle where it
@@ -456,32 +610,46 @@ gives every review round a settled yardstick.
     before review round 1. A spec that would disagree is brought into
     line in the same pull request, with a pointer to where the rule is now
     set; an accepted ADR is named as one the change adds to or
-    supersedes; and the searches (each pattern and the files it covered),
-    each place found and what was done with it are listed in the pull
-    request's description and copied into each round's brief.
-  - *The builder check.* A new spec, and an amendment that adds or alters
-    a requirement, gets one before the maintainer is asked the draft's
-    open questions: a fresh subagent reads the draft as the person who
-    must build it, from the brief `docs/reviewing/builder-check.md`, and
-    reports where it would have to guess. It doesn't run for a
-    correction, a status change, a change that only corrects wording or
-    facts or adds held-back details, a spec owed by an urgent fix, a spec
-    merged as *withdrawn*, or a pointer added to another spec because of
-    a new or changed one. Claude sorts each question: *answered
-    already*, and the answer goes into the spec; *Claude's call*, which a
-    sensible builder could settle without changing what gets built, added
-    to the spec's decisions as Claude's, with the date, and open to
-    review; or *the maintainer's*, asked with the draft's other open
-    questions. A question Claude can't place is the maintainer's. The
-    check goes in the review log above round 1: how many questions of each
-    kind, and that the maintainer's were answered. It isn't a review
-    round, has no cap, and doesn't count toward [When to
-    stop](#when-to-stop).
+    supersedes; and the searches, each place found and what was done
+    with it are listed in the pull request's description and copied into
+    each round's brief. The list is a table, a row for each place a
+    search found, with the columns `Search`, `Pattern`, `Files covered`,
+    `Places found` and `What was done` (the search's ID and pattern
+    repeated on each of its rows); a place is named by its file and
+    requirement or section, and what was done is "brought into line",
+    "added to, not edited" (an accepted ADR) or "judged to agree", with
+    the reason in a few words. A search that found nothing has one row,
+    saying so in `Places found`, with the line it was first shown to
+    match.
+  - *The builder check.* A new spec, and an amendment that adds or
+    alters a requirement, gets one before the maintainer is asked the
+    draft's open questions: a fresh subagent reads the draft as the
+    person who must build it, from the brief
+    `docs/reviewing/builder-check.md`, and reports where it would have
+    to guess. It doesn't run for a correction, a status change, a change
+    that only corrects wording or facts or adds held-back details, a
+    spec owed by an urgent fix, a spec merged as *withdrawn*, or a
+    pointer added to another spec because of a new or changed one.
+    Claude sorts each question: *answered already*, and the answer goes
+    into the spec; *Claude's call*, which a sensible builder could
+    settle without changing what gets built, added to the spec's
+    decisions as Claude's, with the date, and open to review; or *the
+    maintainer's*, asked with the draft's other open questions. A
+    question Claude can't place is the maintainer's. The check goes in
+    the review log above round 1, as a table, a row for each builder
+    check (the spec or amendment checked), with the columns `Builder
+    check`, `Questions`, `Answered already`, `Claude's calls`, `The
+    maintainer's` and `The maintainer's answered` (yes, or which are
+    open). A pull request in which no builder check runs says so above
+    the rounds in one line, with the reason. It isn't a review round,
+    has no cap, and doesn't count toward [When to stop](#when-to-stop).
 
   Until 2026-12-09, a draft went to review round 1 read by no one who
   would build it, and nothing asked for the search: review rounds found a
   builder's gaps a few at a time, and found other specs still stating
-  rules a new one had changed.
+  rules a new one had changed. Until 2026-12-10 neither record had a set
+  form, and both were written as prose or lists; the maintainer asked
+  for tables on 2026-12-09, so that they can be compared at a glance.
 - **A spec about a weakness that isn't fixed** names the area that needs
   work in general terms only, as TODO.md does, and its requirements and
   checks are written so they don't describe the weakness. The details live in
@@ -681,16 +849,26 @@ How a session shares its work with agents:
   commands that change the checkout's working tree, index or current
   branch (switching branches, `stash`, `restore`, `reset` and the like)
   stay with the main session too: a fork that needs one asks the main
-  session to run it. A throwaway clone under the scratch folder, which no
-  one else uses, is outside this rule. While a fresh reviewer reads the
-  checkout (a review round, a check of facts, a builder check, or the
-  review of lessons), no one changes it: no commit, no edit to a tracked
-  file, and none of those git commands; files under `.claude/state/`,
-  which git ignores, are outside this. A lesson or TODO.md item found
-  meanwhile is noted in `.claude/state/session.md` and committed once that
-  reading ends, as under a fork's hold. Until 2026-12-08 this part said
-  nothing of a reviewer, and a lesson committed during a review round
-  changed the file under the reviewer.
+  session to run it. A throwaway clone under the scratch folder, which
+  no one else uses, is outside this rule. While a fresh reviewer reads
+  the checkout (a review round, a check of facts, a builder check, or
+  the review of lessons), no one changes it: no commit, no edit to a
+  tracked file, and none of those git commands; files under
+  `.claude/state/`, which git ignores, are outside this. A lesson or
+  TODO.md item found meanwhile is noted in `.claude/state/session.md`
+  and committed once that reading ends, as under a fork's hold. Until
+  2026-12-08 this part said nothing of a reviewer, and a lesson
+  committed during a review round changed the file under the reviewer.
+  With several pull requests at once ([Several pull requests at
+  once](#several-pull-requests-at-once)), each pull request's session is
+  its main session and "the checkout" is its worktree: a hold covers
+  that worktree's files, index and `HEAD` only, since branch refs and
+  the stash are shared by every worktree, and a lesson or item noted
+  while it holds goes in that pull request's work file, in its state
+  folder, rather than in `session.md`; one the pull request can't commit
+  reaches the coordinating session as **Nothing waits outside the
+  repository** in [Tracking work](#tracking-work-todomd-and-changelogmd)
+  says.
 - **Lessons an agent finds** go in its report, under a heading of their
   own ("Lessons"); the agent doesn't edit either lesson file. A fork that
   finds one partway through also notes it in its state file at once and
@@ -725,22 +903,193 @@ How a session shares its work with agents:
   time so far and its state file's length; the maintainer asked then to
   see each kind of work's real state.
 
+  Each report is a row added to the table in
+  `.claude/state/progress.md`, newest first, just under its header row,
+  with the columns `Clock` (stamped by the progress script from the
+  system clock), `Work`, `Time so far` (a clock reading), `State` (the
+  work's real state, as the list above gives it, on one line, several
+  lines joined with "; ") and `Estimate`. The file is shown to the
+  maintainer in the app's file pane, opened without a line number. Each
+  piece of work (a pull request, or a branch before it has one) has a
+  table of its own: before its first row the file is started afresh
+  under a title naming the work (its pull request number once known, its
+  branch, and the TODO.md items it takes on), and the previous file is
+  kept as `.claude/state/progress-<name>.md`, `<name>` being its pull
+  request (`pr41`) or, without one, its branch's description. The
+  once-a-minute row comes from the progress script's tick, which the
+  main session starts once, in the app's Terminal panel, when the work
+  starts, and stops when the session's work is done; one tick runs at a
+  time. The tick reads the watch list `.claude/state/watching.txt`, a
+  line for each piece of work running: its kind (a fork, a fresh
+  reviewer, a command, or CI on a pull request), when it started,
+  recorded as it is launched, and its file (an agent's state file, a
+  command's log) or, for CI, the pull request's number. The main session
+  adds a line with the script's `watch` as it launches the work (or
+  pushes, for CI), and takes it off with `unwatch` when the agent's
+  report arrives, the command ends or every check has finished; nothing
+  else changes the file. Only the main session adds rows, by hand or
+  through its tick; a fork's progress reaches the table through the main
+  session's check of its state file. `docs/this-repository.md` names the
+  script. Until 2026-12-10 the forms weren't set, and one table was
+  reused under the previous pull request's title, which misled the
+  maintainer, who watches it.
+
+  With several pull requests at once ([Several pull requests at
+  once](#several-pull-requests-at-once)), "the main session" here is
+  each pull request's own session and "the checkout" its worktree: a
+  fork's diff is taken in its pull request's worktree, and a reviewer's
+  "whether the checkout has changed" and "whether the pull request's
+  head has moved" are about its own pull request's worktree and branch;
+  each session reports about its own work. Each pull request has its
+  own `progress.md` and `watching.txt` in its state folder, written only
+  by its session, for its own work, and by the one tick. That one tick
+  runs on the computer, from the main checkout, started in the Terminal
+  panel by the coordinating session and stopped by it when no pull
+  request has work running; a pull request's session starts none of its
+  own. Every minute, whether or not anything changed, it prints a line
+  for each open pull request (its number or branch, its stage, each
+  piece of work running with its time so far and its state as listed
+  above, and the time of its table's last row) and one for the
+  coordinating session's own work when it has any, which is watched and
+  reported like any session's; it prints a line as soon as anything it
+  watches changes; it adds a pull request's rows when none was added for
+  50 seconds; and it rewrites `.claude/state/dashboard.md`, which the
+  maintainer can open in the file pane. So a session's report is no
+  longer the only place its work can be seen while it is busy with
+  another step. Until 2026-12-10 a watcher's lines reached the
+  maintainer only through the session's replies, which stop while it is
+  busy, and a watcher started and stopped for each step left the steps
+  between unwatched (the maintainer, 2026-12-08).
+
 Until 2026-12-08 a session did most of its work itself, using agents
 mainly for review; the maintainer decided then that forks, which carry the
 whole conversation, do the work, so nothing is lost in a brief and the
 main session is free to watch.
 
+### Several pull requests at once
+
+Pull requests whose work doesn't overlap are worked at the same time,
+each in a git worktree and a Claude Code session of its own, so that
+none waits on another's review rounds, CI or approval. Until 2026-12-10
+one session worked one pull request at a time in the one checkout, and
+every other TODO.md item waited behind whichever held it; the maintainer
+asked to stop being the bottleneck and to have as many pull requests
+done as possible, still approving each (2026-12-10).
+
+- **One worktree per pull request**, made when its session starts, where
+  the desktop app puts it by default (`<repo>/.claude/worktrees`).
+  Before any work its session fetches `origin`, renames its branch to
+  the repository's pattern (`docs/this-repository.md`) with `git branch
+  -m`, resets it onto `origin/main`, and deletes the stale copy of
+  `.claude/state/` and `.claude/tools/` the app made ([Keeping state on
+  local disk](#keeping-state-on-local-disk)); nothing is pushed under
+  the name the app gave it. The main checkout stays on `main` and holds
+  no pull request's work.
+- **A coordinating session**, in the main checkout, starts each pull
+  request's session (a session of its own in the desktop app, with a
+  worktree, and a brief from the template `docs/this-repository.md`
+  names, giving the branch name to take, the state folder and the
+  carry-over), adds that pull request's line to
+  `.claude/state/pull-requests.tsv` through the pull-request state
+  script as it starts the session, and keeps that file and `session.md`.
+  It holds the list of what waits outside the repository and runs the
+  start-of-pull-request checks ([Tracking
+  work](#tracking-work-todomd-and-changelogmd)), hands out TODO.md IDs,
+  runs the one watcher ([Dividing the work](#dividing-the-work)) and the
+  backup, merges ([Merging](#ground-rules)), and removes each worktree
+  when its pull request is done (below). It changes no tracked file
+  itself: its own changes go through a pull request in a worktree, like
+  any other. Its one git change in the main checkout is to fast-forward
+  `main` to `origin/main` after each merge.
+- **Each pull request's session is its main session.** Wherever this
+  file says "the main session", it means, for a pull request, the
+  session working it in its worktree: its commits, pushes, forks,
+  reviewers and checks of facts stay with it (its merge is the
+  coordinating session's), and "the checkout" in a rule about one pull
+  request means its worktree. **One agent each** ([Dividing the
+  work](#dividing-the-work)) holds within each worktree; another pull
+  request's worktree, and the main checkout, are outside it. Branch refs
+  and the stash are shared by every worktree and may move while a
+  worktree is held, so every reviewer's, check of facts' and builder
+  check's brief names its base and head as commits, never as `main` or
+  a branch; and no session runs `git stash` while worktrees are in use,
+  a commit of work in progress taking its place.
+- **Its stage** is recorded in `pull-requests.tsv`, through the
+  pull-request state script only, at each change: `building`,
+  `round-<N>`, `fact-check` and `approval` by the pull request's
+  session, `merging` and `done` by the coordinating session. The watcher
+  shows it.
+- **Only work that doesn't overlap runs at once.** Before starting a
+  pull request beside others, the coordinating session compares the
+  files each will change (from its spec's "Files and documents
+  affected", or its scope statement), and starts it only while fewer
+  than three pull requests are open, counted as the lines below the
+  header of `pull-requests.tsv` (a merged or closed one counting until
+  its line is removed), and only if none but the fragments and the
+  lesson files is shared; otherwise it waits, and says why. A merge of
+  `main` that conflicts only in this file, `docs/this-repository.md` or
+  `docs/lessons-evidence.md` is resolved by the pull request's session
+  keeping both sides, in a commit that touches only those files, whose
+  claims are checked as facts like a lesson commit's. A merge of `main`
+  that conflicts anywhere else, CHANGELOG.md and TODO.md included,
+  stops the pull request's session, which tells the maintainer and
+  doesn't resolve it on its own.
+- **One watcher, one Terminal tab.** The one tick takes one tab for all
+  the pull requests; a session that needs a tab for a long command and
+  finds none free tells the maintainer (**Close a Terminal tab once its
+  run is done**, in [Lessons learned](#lessons-learned)).
+- **A worktree is removed once its pull request is done**, by the
+  coordinating session, under a standing approval:
+  1. It runs the start-of-pull-request setup check
+     (`docs/this-repository.md`), since a removed worktree's
+     transcripts are no longer read.
+  2. It runs the pull-request state script's removal check, which
+     refuses, saying what it found, unless the pull request is merged
+     or closed; its branch's head is the merged `headRefOid`, or, for a
+     closed one, is on `origin`; `git status --porcelain` in the
+     worktree lists nothing; the only ignored paths are those
+     `docs/this-repository.md` allows, with no `.claude/state/` or
+     `.claude/tools/` at all; and the pull request's work file has no
+     note under `## Carry-over` not marked `sent`.
+  3. It checks, with the app's session and Terminal tools, that nothing
+     still runs there: the session idle, and no agent, Terminal tab or
+     background command working in it.
+  4. It archives the session. An archive the app refuses, or the
+     maintainer doesn't approve in the app's own prompt, stops the
+     removal there, reported; the refusal is never worked around, and
+     nothing after it runs.
+  5. It runs `git worktree remove` without `--force`, and deletes the
+     local branch itself, archiving being relied on to remove neither:
+     a branch that is part of `main` with `git branch -d`; a
+     squash-merged one with `git branch -D`, only once the script has
+     shown its head is the merged `headRefOid` (**After a squash merge,
+     `git branch -d` depends on a ref it doesn't own**, in [Lessons
+     learned](#lessons-learned)); a closed pull request's with `git
+     branch -d`, the branch left and reported when `-d` refuses.
+  6. It confirms that `git worktree list` and the local branches no
+     longer show either, removes the pull request's line from
+     `pull-requests.tsv` through the script, and tells the maintainer.
+
+  Anything that fails stops the removal and is reported. A worktree
+  whose session never opened a pull request (its branch rename failed,
+  or its work was given up) is removed the same way, except that in
+  place of step 2's first two checks the script checks that every commit
+  on its branch is on a remote-tracking branch of `origin`, and the
+  branch is deleted with `git branch -d`, or left and reported when
+  `-d` refuses.
+
 ## Reviewing a pull request
 
 Before a pull request is merged, it goes through rounds of independent
 review until a round finds nothing material — or until the rounds stop
-converging, and a person decides. A few kinds get a check of their factual
-claims instead ([When to stop](#when-to-stop)): a correction ([Specifying
-a change](#specifying-a-change)); a pull request that changes only TODO.md
-and its changelog entry; a change to an approved spec that only corrects
-its wording or facts, or adds the details it held back; the spec an urgent
-fix owes, recording what was built; a spec merged as *withdrawn*; and an
-ADR merged as *rejected*.
+converging, and a person decides. A few kinds get a check of their
+factual claims instead ([When to stop](#when-to-stop)): a correction
+([Specifying a change](#specifying-a-change)); a pull request that
+changes only TODO.md and its changelog entry (or only their fragments,
+[Tracking work](#tracking-work-todomd-and-changelogmd)); a change to an
+approved spec that only corrects its wording or facts, or adds the
+details it held back; the spec an urgent fix owes, recording what was
+built; a spec merged as *withdrawn*; and an ADR merged as *rejected*.
 
 ### Before the first round: scope and threat model
 
@@ -770,7 +1119,9 @@ is wrong is for a person to decide.
 1. **A fresh reviewer.** Start a new subagent — a fresh one, not a fork, which
    would carry this whole conversation, with a brief filled in from the
    template in `docs/reviewing/` for the kind of review (a spec, an ADR,
-   code). Give it the branch, the pull request number, its yardstick (the
+   code). Give it the branch, the pull request number, the base and
+   head it reviews as commits (never as `main` or a branch, which can
+   move while it reads), its yardstick (the
    spec and the accepted ADRs it names, or the description's scope and
    threat model) and its follow-up list,
    TODO.md, [the standard](#the-standard), the project's principles with
@@ -855,9 +1206,26 @@ is wrong is for a person to decide.
    Fix what was found; don't add
    new capability to answer a finding — new code is new surface for the next
    round, and a pull request that grows each round can't converge.
-7. **Record the round** in the pull request description's review log:
-   round number, counts by rank (blocking, should fix, question), verified /
-   not reproduced, fixed / declined. Describe findings neutrally.
+7. **Record the round** in the pull request description's review log,
+   which records the rounds in one table, a row for each round, with the
+   columns `Round`, `Blocking`, `Should fix`, `Question`, `Verified /
+   not reproduced` and `Fixed / declined`. A count goes in each count
+   column; a short reason (a stop rule hit and the maintainer's choice,
+   a finding declined and why) goes in the last cell, after its counts,
+   and a round that found nothing material says so there. Anything
+   longer goes in a paragraph below the table. Each check of facts
+   ([When to stop](#when-to-stop)) is recorded below the rounds (or
+   alone, for a pull request that gets only checks of facts), in one
+   table, a row for each check, with the columns `Check of facts`,
+   `Claims checked`, `True`, `False`, `Unsettled` and `Fixed or taken
+   out`: the check's number; how many claims it checked; how many it
+   found true, false and unsettled, the three adding up to the claims
+   checked; and what was done with each false or unsettled one. What it
+   read (the commits, and the changelog entry and TODO.md rows against
+   the branch) goes in a line below the table. Describe findings
+   neutrally. Until 2026-12-10 these forms weren't set, and rounds and
+   checks were written as prose or lists; the maintainer asked for
+   tables on 2026-12-09, so that they can be compared at a glance.
 8. **Record the lessons** the round taught, as the ground rules say. The
    next round checks their claims.
 
@@ -870,7 +1238,10 @@ review rounds ready to merge.
 Lessons, TODO.md updates and fixes of wording or fact that misled no one,
 pushed after that round, get a check of their own before the merge, from the brief
 `docs/reviewing/fact-check.md`: a fresh reviewer verifies only the factual claims
-in those commits. It doesn't restart the count. A claim it finds wrong is
+in those commits, counts every claim it checks, and reports the counts
+with each false or unsettled claim; it is recorded in the review log's
+table of checks of facts ([One round](#one-round), step 7). It doesn't
+restart the count. A claim it finds wrong is
 fixed and checked again; one that can't be settled is taken out, and it and
 any lessons that check itself teaches go into the next pull request, as
 [Nothing waits outside the repository](#tracking-work-todomd-and-changelogmd)
