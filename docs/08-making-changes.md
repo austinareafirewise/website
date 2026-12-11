@@ -343,8 +343,7 @@ and `--body-file` (CLAUDE.md, "Merging"; the command is in
 A change under `src/` is live about a minute after the merge (§3.1).
 
 Afterwards, back on your computer (if you merged with `gh pr merge
---delete-branch` anywhere but the worktree that holds the branch, skip
-the last line; see below):
+--delete-branch`, skip the last line; see below):
 
 ```bash
 git switch main
@@ -365,7 +364,8 @@ branch), `-d` refuses, saying the branch is not fully merged, and only
 nothing to delete: it removes the local branch as well, and `git branch
 -D` reports that the branch isn't found. Run in the linked worktree
 that holds the branch, though, it deletes only the remote branch and
-leaves the local one, to be deleted as above.
+leaves the local one, which the worktree's removal deletes
+(`docs/this-repository.md`, "Merging").
 
 ### 2.4 Make GitHub hold the line
 
