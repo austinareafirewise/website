@@ -41,7 +41,7 @@ Work from before this file started is in the git history.
   setup check at its start from `main` at dfbf359 (exit 0, no
   differences), ran no backup, and kept the backup tool as it stood
   before the change (SHA-256 `7596e72e…`) to run until the merge. Spec
-  0013 is implemented. T186, T187 and T188 added. Lessons:
+  0013 is implemented. T186, T187, T188 and T189 added. Lessons:
   watch a command of several steps by what its last step writes; and a
   script that fills a brief is made fresh from the template too;
   macOS's rsync exits 23 when a file vanishes during a copy; and a
