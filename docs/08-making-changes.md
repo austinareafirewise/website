@@ -578,7 +578,7 @@ Excel writes, would pass gitleaks unread. A file that belongs in the
 repository is listed by path in `.githooks/allowed-documents.txt` — open it
 and check it first.
 
-The checks run in three places:
+The checks run in these places:
 
 | Where | When | Checks |
 | --- | --- | --- |
@@ -586,11 +586,14 @@ The checks run in three places:
 | GitHub (**Check for secrets**) | each push of any branch that brings a commit | the pushed commits including merges, their messages, documents |
 | GitHub (**Security scan**) | each push of any branch, each scanner only when the push changes something it reads; all of them weekly on `main` | nine scanners over the workflows, scripts, templates, code, history and media (§4.3) |
 | GitHub (**Accessibility check**) | each push of any branch that changes something under `src/` or the check itself; weekly on `main` | every page under `src/`, in a browser (§4.4) |
+| GitHub (**Script tests**) | each push of any branch that changes a tracked file; weekly on `main` | the scripts' tests in `scripts/tests/`, run by `scripts/run-tests.py` on Python 3.12, the lowest version the scripts need; run them yourself with `python3 scripts/run-tests.py` (or `--copy` to run from a copy of the files git tracks) |
 | The deploy (**Deploy to Amplify**) | before every publish of the site | everything under `src/`, as it is about to go live |
 
 The GitHub checks, **Check for secrets**, the `(gate)` jobs of **Security
 scan** and **Accessibility check**, are the ones a pull request must pass
-(§2.4), and they run whether or not anyone turned the hooks on. Each
+(§2.4), and they run whether or not anyone turned the hooks on.
+**Script tests** isn't yet one of them: it is made required once it has
+passed reliably for a week (TODO.md, T198). Each
 runs on every push, as a pull request needs its result, but first decides
 whether the push brings anything new for it to read (spec 0003): on a
 branch, anything changed since it left `main`; on `main`, anything since
