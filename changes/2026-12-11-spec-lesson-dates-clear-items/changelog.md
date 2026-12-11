@@ -12,7 +12,8 @@
   tracked script checks the lines each pull request adds to Markdown.
   The website's own dates stay in US Central for now. Spec 0012's R6
   points to spec 0015. Adds T197 to TODO.md, for perhaps letting a
-  visitor choose their own time zone and format later; notes the spec
+  visitor choose their own time zone and format later, and T200, on how
+  the merge lock gives its time; notes the spec
   on T185's row; and records on T155's row that it needs no spec of its
   own, being built against spec 0005's amended R1 after spec 0014's
   build. Closes none, since the spec's build closes T185.
