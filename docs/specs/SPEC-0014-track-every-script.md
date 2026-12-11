@@ -58,7 +58,8 @@
     primed from somewhere" (the maintainer, 2026-12-11, 15:05). The
     first is the main checkout's `.claude/tools/pr-view.py`, which
     rewrites `.claude/state/pull-requests-view.md` each minute until
-    R15's build puts the view in the tick, and is deleted then.
+    R15's build puts the view in the tick, and is deleted then (since
+    review round 6, kept until Rollout's step 3, as R2 says).
   - The scripts of finished work are deleted, as T189 says; what each
     did stays in its pull request's review log and changelog entry
     (the maintainer, 2026-12-11, about 15:08).
