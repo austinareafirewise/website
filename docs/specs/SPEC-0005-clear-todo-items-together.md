@@ -307,7 +307,9 @@ ADRs are kept or how pull requests are written:
   them, both indexes, both templates' copy instructions, CLAUDE.md's
   "Where specs live" and "Where ADRs live", and the patterns in
   `docs/reviewing/` follow. A spec's details file is
-  `.claude/state/specs/SPEC-NNNN-details.md`. `README.md` and
+  `.claude/state/specs/SPEC-NNNN-details.md` (in the state root's
+  `specs/` since spec 0013's amendment of 2026-12-11 is built, which
+  spec 0013's R4 sets). `README.md` and
   `TEMPLATE.md` in each folder keep their names. The bodies of ADRs
   already accepted (0001 to 0007) are left as they are, since only an
   accepted ADR's status line is ever edited (CLAUDE.md, "Recording

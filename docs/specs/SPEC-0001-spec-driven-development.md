@@ -318,6 +318,12 @@ check: how a reviewer tells it is met.
   the details are added to the spec in a pull request checked as facts
   (R8). No ADR describes a weakness that isn't fixed: an ADR for such a
   decision is written after the fix merges.
+  - Since spec 0013's amendment of 2026-12-11 (T184) is built, the
+    details file is `SPEC-NNNN-details.md` in the state root's
+    `specs/`, beside the main checkout, which spec 0013's R4 sets, as
+    the desktop app refuses a worktree session's writes to the main
+    checkout's `.claude/`; where this spec names
+    `.claude/state/specs/`, that folder is meant.
   - *Check:* CLAUDE.md states it, beside "A weakness that isn't fixed",
     with the details file's name. Seen in the repository as the pull
     request that builds it leaves it.

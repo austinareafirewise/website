@@ -10,8 +10,10 @@ Every section stays. One that doesn't apply says "None." Delete these
 comments before the first review round.
 
 A spec about a weakness that isn't fixed names the area in general terms
-only, and keeps its details in .claude/state/specs/SPEC-NNNN-details.md until
-the fix merges (spec 0001, R5).
+only, and keeps its details in SPEC-NNNN-details.md until the fix merges
+(spec 0001, R5): in the main checkout's .claude/state/specs/, or, once
+spec 0013's amendment of 2026-12-11 is built, in the state root's specs/
+(spec 0013, R4).
 
 Until 2026-12-08 this template didn't ask when each acceptance check can be
 seen, and a check that could only be seen after the merge was found only

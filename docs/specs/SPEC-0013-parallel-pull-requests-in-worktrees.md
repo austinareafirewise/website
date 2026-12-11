@@ -321,8 +321,8 @@
     `…/Austin Area Firewise Alliance/website-state/` on the maintainer's
     computer. Claude's calls, from the builder check (2026-12-11; open
     to review): the main checkout's `.claude/state/` keeps what the
-    coordinating session alone writes, the dashboard and a spec's
-    details file (`.claude/state/specs/`) among it; the command that
+    coordinating session alone writes, the dashboard among it; the
+    command that
     makes the state root writes `pull-requests.tsv`'s header, and inside
     a state root that is there a missing `pull-requests.tsv` is "nothing
     listed", as before; the state moves across by a tested command of
@@ -351,7 +351,16 @@
     the auto-memory folder is the state root's `memory/`, every
     session's `autoMemoryDirectory` names it, and the migration moves it
     with the shared files; spec 0002's R4 and R5 and spec 0012's R6
-    point to R4 for its place.
+    point to R4 for its place. After review round 1 the maintainer
+    decided on 2026-12-11 that every pull request, the build of this
+    amendment included, is worked in the main checkout, one at a time,
+    until that build has merged and the state has moved, an exception
+    to R1 (Rollout and rollback gives the order), and that the details
+    files a spec keeps out of public text live in the state root's
+    `specs/`, private because outside any repository, rather than in
+    the main checkout's `.claude/state/specs/`, which a worktree
+    session can't write; spec 0001's R5 and spec 0005's R3 point to R4
+    for their place.
 
 ## Problem
 
@@ -430,7 +439,12 @@ Three things stop two pull requests from simply running side by side:
   GitHub has it, whatever the app named it or cut it from. Its first
   push sets the branch's upstream (`git push -u origin HEAD`), which
   R10's `git branch -d` relies on. The main checkout stays on `main` and
-  holds no pull request's work.
+  holds no pull request's work. The one exception: until the build of
+  this spec's amendment of 2026-12-11 (T184) has merged and the state
+  has moved to the state root (Rollout and rollback), every pull
+  request, that build included, is worked in the main checkout, one at
+  a time, on its branch there, as before this spec (the maintainer,
+  2026-12-11).
   - *Check:* `docs/this-repository.md` and CLAUDE.md say so, the push
     with `-u` among it. Seen in the
     repository as the pull request that builds this leaves it; that it is
@@ -448,7 +462,8 @@ Three things stop two pull requests from simply running side by side:
   TODO.md IDs (R7), runs the one watcher (R11), runs the backup, and
   removes each worktree when its pull request is done (R10). It changes
   no tracked file itself: its own changes go through a pull request in a
-  worktree, like any other. Its one git change in the main checkout is
+  worktree, like any other (in the main checkout until the state has
+  moved, R1's exception). Its one git change in the main checkout is
   to fast-forward `main` to `origin/main` after each merge.
   Before starting each pull request's session, it runs the
   start-of-pull-request checks in the main checkout
@@ -500,8 +515,11 @@ Three things stop two pull requests from simply running side by side:
   so the app's file pane opens each pull request's progress table. The
   main checkout's `.claude/state/` keeps only what the coordinating
   session alone writes: `session.md`, its own progress table and watch
-  list, the dashboard (R11), its logs, and the details files specs keep
-  out of public text (`.claude/state/specs/`). Where another spec, a
+  list, the dashboard (R11) and its logs. The details file a spec keeps
+  out of public text (spec 0001, R5) is
+  `<state root>/specs/SPEC-NNNN-details.md`: private, being outside any
+  repository, so no commit can take it, and written by whichever
+  session works the spec. Where another spec, a
   brief or CLAUDE.md names a place under `.claude/state/` for one pull
   request's files (its plan, its samples, its filled-in briefs), a pull
   request worked in a worktree keeps them at the same place under its
@@ -514,26 +532,36 @@ Three things stop two pull requests from simply running side by side:
   auto-memory folder is `memory/` in the state root: every session's
   `autoMemoryDirectory` names it, since the app refuses a worktree
   session's Write to the main checkout's `.claude/state/memory/` too
-  (F34). The shared files already under the main checkout's
-  `.claude/state/` (`pull-requests.tsv`, the ID counter and their locks)
-  and the memory folder move to it through another command of that
-  script, which refuses while a pull request is open or the merge lock
-  is held; the folders of finished work stay where they are. The local
-  tools are run from the main checkout's `.claude/tools/` by the main
-  checkout's path. Until 2026-12-11 the state lived under the main
-  checkout's `.claude/state/`, which a worktree session's Edit and Write
-  can't reach, so the first two pull requests worked in worktrees were
-  stopped (T184). Nothing needed is kept in a worktree's own `.claude/`,
-  which git ignores and `git worktree remove` deletes without a word
-  (F2). The app copies the main checkout's `.claude/state/` and
-  `.claude/tools/` into a new worktree when it makes it (about 615 MB
-  and 13,480 files on 2026-12-10); that copy is a stale snapshot, which
-  no session reads or writes, and the pull request's session deletes it
-  at its start, before any other work (F23), through a tracked script
-  that refuses unless it runs in a linked worktree (`git rev-parse
-  --git-dir` differs from `--git-common-dir`) and the folders it deletes
-  are under `git rev-parse --show-toplevel`, which isn't the main
-  checkout's top (F28).
+  (F34). For that folder, the part of spec 0002's R4 check that asks
+  `git check-ignore` whether git ignores it, and
+  `scripts/setup-claude-memory.py`'s matching safeguard, become a check
+  that the folder is outside every checkout: `git check-ignore` can't
+  judge a path outside the repository and exits 128 there (CLAUDE.md's
+  lesson on it). That script stops with its "couldn't look" status
+  when the state root is missing, and makes at most `memory/` inside a
+  state root that is there. The shared files already under the main
+  checkout's `.claude/state/` (`pull-requests.tsv`, the ID counter and
+  their locks), the memory folder and the details files in
+  `.claude/state/specs/` move to it through another command of that
+  script, which reads the old `pull-requests.tsv` and the old lock's
+  place to decide, and refuses while a pull request is open there or
+  the merge lock is held there; it runs in the order Rollout and
+  rollback gives. The folders of finished work stay where they are.
+  The local tools are run from the main checkout's `.claude/tools/` by
+  the main checkout's path. Until 2026-12-11 the state lived under the
+  main checkout's `.claude/state/`, which a worktree session's Edit and
+  Write can't reach, so the first two pull requests worked in worktrees
+  were stopped (T184). Nothing needed is kept in a worktree's own
+  `.claude/`, which git ignores and `git worktree remove` deletes
+  without a word (F2). The app copies the main checkout's
+  `.claude/state/` and `.claude/tools/` into a new worktree when it
+  makes it (about 615 MB and 13,480 files on 2026-12-10); that copy is a
+  stale snapshot, which no session reads or writes, and the pull
+  request's session deletes it at its start, before any other work
+  (F23), through a tracked script that refuses unless it runs in a
+  linked worktree (`git rev-parse --git-dir` differs from
+  `--git-common-dir`) and the folders it deletes are under `git
+  rev-parse --show-toplevel`, which isn't the main checkout's top (F28).
   - *Check:* CLAUDE.md's "Keeping state on local disk" says so; the
     tracked scripts that find the state root find the same one from a
     worktree, from the main checkout and from a folder below its top,
@@ -545,10 +573,15 @@ Three things stop two pull requests from simply running side by side:
     files and the memory folder moves them and leaves other folders
     where they are, and
     refuses, moving nothing, while a pull request is open or the lock is
-    held; the local backup's copy of the state root, a sibling of its
+    held; `setup-claude-memory.py`'s and `check-claude-setup.py`'s
+    tests: a memory folder outside every checkout is accepted without
+    `git check-ignore`, a missing state root gives "couldn't look" and
+    creates nothing, and at most `memory/` is made inside one that is
+    there; the local backup's copy of the state root, a sibling of its
     copy of the main checkout, and a memory written in a worktree
-    session landing in the state root's `memory/`, are seen after
-    the merge,
+    session landing in the state root's `memory/`, and a details file
+    written by a worktree session landing in its `specs/`, are seen
+    after the merge,
     recorded in the build's changelog entry; the deletion script's
     tests: it deletes
     a linked worktree's copies, and refuses, deleting nothing, in the
@@ -1465,20 +1498,25 @@ does the same after its reset, and its force-push comes from the reset.
   root in spec 0004 (R5's hold, and "What it relies on") and spec 0011
   (a decision, R5, R6, F27 and its files), spec 0002 (R4 and R5: the
   memory folder's place), spec 0012 (R6: the memory folder the review
-  reads), and `docs/specs/TEMPLATE.md` (the samples' place); its build
+  reads), spec 0001 (R5) and spec 0005 (R3) (the details file's place),
+  and `docs/specs/TEMPLATE.md` (the samples' and the details file's
+  places); its build
   changes `scripts/pr-state.py` (finding the state root, the command
   that makes it and the one that moves the shared files and the memory
   folder), `scripts/setup-claude-memory.py` and
   `scripts/check-claude-setup.py` (the `autoMemoryDirectory` they write
   and check) and their tests, `scripts/fragments.py` (if it reads shared
   state) and `scripts/progress.py` and their tests; CLAUDE.md's "Keeping
-  state on local disk" and the rules that name
-  `.claude/state/pull-requests.tsv`, the state folder, the memory folder
-  or the merge lock's place; `docs/this-repository.md`'s "Keeping state
-  on local disk", Merging and the local backup;
+  state on local disk", "A weakness that isn't fixed" and "A spec about
+  a weakness that isn't fixed" (the details file), and the rules that
+  name `.claude/state/pull-requests.tsv`, the state folder, the memory
+  folder or the merge lock's place; `docs/this-repository.md`'s
+  "Keeping state on local disk", Merging and the local backup;
   `docs/sessions/pull-request-session.md`, the briefs in
   `docs/reviewing/` and `docs/08-making-changes.md`, which name a pull
-  request's state folder in the main checkout (R13); and the local
+  request's state folder in the main checkout, and the four briefs that
+  name the details file (code review, spec review, builder check, check
+  of facts) (R13); and the local
   backup in `.claude/tools/`, which git ignores. The merge check doesn't
   change.
 
@@ -1493,7 +1531,10 @@ that makes it with `pull-requests.tsv`'s header, a state root with no
 `pull-requests.tsv` listing nothing, the command that moves the shared
 files and the memory folder, and its refusals while a pull request is
 open or the lock is
-held, the watcher with no state root, and its deletion of the stale
+held, the memory scripts' state root (a memory folder outside every
+checkout accepted without `git check-ignore`, a missing state root
+refused with nothing made, and at most `memory/` made), the watcher
+with no state root, and its deletion of the stale
 copies refused in the main checkout and below its top; R5's two writers
 at once and a line of the wrong shape; R6's two branches merged one
 after the other, a changed row whose base differs, an added row sorted
@@ -1542,6 +1583,28 @@ build of spec 0011); then the rules. Rolled back by reverting the
 build's pull requests and removing any worktrees (each about 615 MB
 while the app's copy of the state folder is in it); fragments not yet
 assembled on an open branch would then be assembled by hand.
+
+The amendment of 2026-12-11 (T184) is rolled out so that nothing has to
+read state from two places at once. Until its build has merged and the
+state has moved, every pull request, that build included, is worked in
+the main checkout, one at a time (R1's exception). After the build's
+squash merge, in this order: the coordinating session releases the
+build's merge lock with `main`'s old copy of the script, before
+fast-forwarding `main`; removes the build's line from the old
+`pull-requests.tsv` with that copy (it has no worktree to remove);
+fast-forwards `main`; makes the state root with the new command; moves
+the shared files, the memory folder and the details files with the
+move command, which reads the old `pull-requests.tsv` and the old
+lock's place and refuses unless both say nothing is open and nothing
+held; runs `scripts/setup-claude-memory.py`, so `autoMemoryDirectory`
+names the state root's `memory/`; and restarts every running session,
+so none keeps writing the old memory folder. Worktrees are used from
+the next pull request started after that. Rolled back by moving the
+shared files, the memory folder and the details files back to the main
+checkout's `.claude/state/`, reverting the build, and running
+`setup-claude-memory.py` from the reverted `main`, so
+`autoMemoryDirectory` names the old folder again, then restarting the
+sessions.
 
 ## Open questions
 

@@ -539,7 +539,12 @@ used whenever one might apply and that they override default behaviour.
     which spec 0013's R4 sets, as the desktop app refuses a worktree
     session's writes to the main checkout's `.claude/`; where this
     spec names `.claude/state/memory/`, the script writes, and the
-    check expects, that folder.
+    check expects, that folder. For it, the `git check-ignore` part of
+    this check, and the script's matching safeguard, become a check
+    that the folder is outside every checkout, since `git check-ignore`
+    exits 128 on a path outside the repository; the script stops with
+    its "couldn't look" status when the state root is missing and
+    makes at most `memory/` inside one that is there (spec 0013, R4).
 
 - **R5. The check at the start of every development cycle.**
   `scripts/check-claude-setup.py`, read-only, checks and reports:
