@@ -243,16 +243,20 @@
     whether the script made the refused commit, which the script can't
     tell, so the stop rule was hit a third time; the maintainer chose
     one clearing step for every refusal a hand change causes, and a
-    final round (2026-12-10). That step is the drop (R6): drop the
-    commit, make again under another subject any hand change it held,
-    run the script again; dropping a whole assembly or take-out leaves
-    the branch as before, tested with the build's script (What it relies
-    on). It replaces the builder check's decision that a refused commit
-    is cleared by rewriting it, and its narrowing after round 3.
+    final round (2026-12-10). That step is the drop (R6), tested with
+    the build's script (What it relies on). It replaces the builder
+    check's decision that a refused commit is cleared by rewriting it,
+    and its narrowing after round 3.
     Claude's calls (2026-12-10; open to review): an ID `origin/main`
     gained after the row was assembled is cleared by a withdrawn row for
     it and an added row under a new ID; and a withdrawn row that no
     earlier fragment names is refused (F31).
+  - From review round 5 of that amendment, the fifth and last the rules
+    allow without a person's say: round 5 found that a drop by rebase
+    flattens a merge of `main` made after the dropped commit; the
+    maintainer chose to fix it and run a sixth round (2026-12-10). The
+    drop (R6) now resets the branch to the dropped commit's parent and
+    makes again what came after.
 
 ## Problem
 
@@ -478,16 +482,20 @@ Three things stop two pull requests from simply running side by side:
   it can see of that): what was assembled is changed only by later
   fragments and another assembly, whose take-out removes the earlier one
   first. Every refusal that a hand change causes, here and in F30, is
-  cleared by one step, the *drop*: the session drops from the branch the
-  commit the refusal names, or, where it can name none, the commit that
-  changed by hand what the script wrote (a take-out reverted, an
-  assembled entry edited), force-pushing with the maintainer's OK if it
-  was pushed; makes again, in a commit with another subject, any hand
-  change that commit held that is still wanted; and runs the script
-  again. Dropping a whole assembly or take-out leaves the branch as it
-  was before it (What it relies on), so the script needn't tell who made
-  a commit. The assembly refuses an entry already in its date's list
-  word for word, and an added row whose ID the table already holds. When
+  cleared by one step, the *drop*: the session resets the branch to the
+  parent of the commit the refusal names, or, where it can name none,
+  of the commit that changed by hand what the script wrote (a take-out
+  reverted, an assembled entry edited), so that commit and every later
+  one go; makes again, each under a subject of its own, the later hand
+  changes still wanted; brings the branch up to date in R6's order (a
+  take-out alone if it holds an assembly, a merge of `main`, an
+  assembly); and force-pushes with the maintainer's OK if it was
+  pushed. A merge of `main` after the dropped commit is so made again
+  rather than flattened by a rebase. Resetting to before a whole
+  assembly or take-out leaves the branch as it was then (What it relies
+  on), so the script needn't tell who made a commit. The assembly
+  refuses an entry already in its date's list word for word, and an
+  added row whose ID the table already holds. When
   `origin/main` holds that ID, it says to take a new ID (R7) and write a
   withdrawn row for the old ID and an added row under the new one, or,
   for a fragment still in `changes/`, to rewrite it; otherwise it names
@@ -559,9 +567,11 @@ Three things stop two pull requests from simply running side by side:
     assembled entry edited by hand, and F30's commits, one given either
     subject by hand that touches another file, a merge given either
     subject, and an assembly and a take-out each amended to touch
-    another file (F30); an added row that moves another row by the
-    sort, then a take-out, leaves TODO.md byte for byte as `main` has it
-    when the branch made no direct edit;
+    another file (F30), and a take-out amended to touch another file
+    with a merge of `main` after it, which gives the same CHANGELOG.md
+    and TODO.md as a run with no amendment; an added row that moves
+    another row by the sort, then a take-out, leaves TODO.md byte for
+    byte as `main` has it when the branch made no direct edit;
     `verify` fails on a head with a tracked file under `changes/` and
     passes without. Seen as R4's.
 - **R7. TODO.md IDs from one counter.** A new TODO.md item takes its ID
@@ -1096,20 +1106,25 @@ rounds), 0021 (related items together). It creates ADR 0023.
   of `main` and two assemblies pass (31 tests, exit 0, on the build's
   branch).
 - **Dropping a whole assembly or take-out restores the branch.** With
-  the commit dropped, the branch's files and its first-parent history
-  are as they were before the script made it, so the assembly or
-  take-out run again gives what it gave before, whoever made the dropped
-  commit. Relied on by R6's drop, F30. Evidence, 2026-12-10: with the
-  build's fragment script and its tests' harness, in throwaway
-  repositories (Apple Git 2.54.0): an assembly amended to touch another
-  file, dropped with `git rebase --onto` its parent (a later commit
-  kept), then assembled again, gave the same CHANGELOG.md and TODO.md as
-  the first assembly, exit 0; a take-out amended the same way, dropped
-  with `git reset --hard` to the assembly, then run again, gave the same
-  files as the first take-out, exit 0; a commit given the assembly's
-  subject by hand, and a merge given it, each dropped and made again
-  (the commit under another subject, the merge with git's own), then an
-  assembly, exit 0.
+  the branch reset to the commit's parent, its files and first-parent
+  history are as they were before the script made it, so the assembly
+  or take-out run again, and a merge of `main` made again after it,
+  give what they gave before, whoever made the dropped commit. A rebase
+  that drops it instead (`git rebase --onto <c>^ <c>`) flattens a later
+  merge of `main`, which is then no longer an ancestor of the branch
+  (review round 5, reproduced), so R6's drop resets and redoes. Relied
+  on by R6's drop, F30. Evidence, 2026-12-10: with the build's fragment
+  script and its tests' harness, in throwaway repositories (Apple Git
+  2.54.0): an assembly, then a take-out amended to touch another file,
+  then a merge of a `main` that had gained its own entry for the same
+  date and a row; reset to the assembly, a take-out alone, the merge
+  made again (exit 0, no conflict) and an assembly (exit 0) gave
+  CHANGELOG.md and TODO.md byte for byte as a run with no amendment
+  (assembly, take-out, merge, assembly), both entries and both rows in
+  place; with no merge after it, a take-out amended the same way, reset
+  to the assembly and run again, gave the same files as the first
+  take-out, and an amended assembly, dropped with a later commit kept
+  and assembled again, the same as the first assembly, exit 0.
 - **gh 2.103.3's `pr merge --delete-branch` in a worktree.** Run in the
   linked worktree holding the head branch, it skips deleting the local
   branch, with a warning, and goes on. Relied on by R10, F13. Evidence,
@@ -1199,7 +1214,8 @@ holds, in `changes/` and already assembled; a withdrawn row with
 nothing to cancel, F31; an entry and a row already in place after a
 take-out reverted by hand, and an assembled entry edited by hand; F30's
 commits, one given either subject by hand, a merge given either, and
-an amended assembly and take-out, each cleared by the drop), and
+an amended assembly and take-out, and an amended take-out with a
+merge of `main` after it, each cleared by the drop), and
 `verify`; R7's two requests at once and the counter behind
 `main`; R5's line added and removed; R10's refusals, a leftover
 `.claude/state/` copy among them, and its pass, its squash-merged branch
