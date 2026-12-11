@@ -478,7 +478,11 @@ check: how a reviewer tells it is met, and when it can be seen.
     pass run at the same time, each stopped after 10 seconds as above,
     so that a pass over three pull requests ends within the row's bound
     of a minute. What it meets:
-    - no `pull-requests.tsv`: nothing listed, not "couldn't look";
+    - the state root missing or unreadable: "couldn't look" for the
+      state root each minute, and the tick goes on over
+      `.claude/state/` (spec 0013's F33; amendment, 2026-12-11);
+    - no `pull-requests.tsv` inside a state root that is there:
+      nothing listed, not "couldn't look";
     - a listed folder with no `progress.md` yet: its line says "not
       started", and no row is added;
     - a listed folder that is missing, a line not in spec 0013's R5
@@ -555,17 +559,20 @@ check: how a reviewer tells it is met, and when it can be seen.
     own pull request's worktree; one tick adds rows to both folders and
     to `.claude/state/`, and goes on past a folder that is missing; and
     a bad `--dir` name is refused; `tick --dir` and `watch --dir` for an
-    unlisted folder refused; no `pull-requests.tsv` taken as nothing
-    listed; a listed folder with no `progress.md` shown "not started"
-    with no row; a removed worktree with its folder kept, "couldn't
-    look" in its fork and reviewer rows only, its CI row added; an idle
-    pull request's "no work running" row; R11's line printed for each
-    pull request and the coordinating session each minute, and a line
-    printed at the pass a fork's diff changes; the dashboard rewritten
-    with the columns above, its rewrite refused when its header is
-    changed; and a pass with three pull requests whose looks at GitHub
-    each take the full 10 seconds, ending within 50 seconds. Seen in the repository as the pull
-    request that builds this spec leaves it.
+    unlisted folder refused; no `pull-requests.tsv` inside a state root
+    that is there taken as nothing listed; a missing state root shown as
+    "couldn't look" each minute, with rows still added to
+    `.claude/state/`; a listed folder with no `progress.md` shown "not
+    started" with no row; a removed worktree with its folder kept,
+    "couldn't look" in its fork and reviewer rows only, its CI row
+    added; an idle pull request's "no work running" row; R11's line
+    printed for each pull request and the coordinating session each
+    minute, and a line printed at the pass a fork's diff changes; the
+    dashboard rewritten with the columns above, its rewrite refused when
+    its header is changed; and a pass with three pull requests whose
+    looks at GitHub each take the full 10 seconds, ending within 50
+    seconds. Seen in the repository as the pull request that builds this
+    spec leaves it.
 - **R7. Why, and what came before.** Each rule R1 to R5 changes says
   what was done before and why it changed ("Keeping the documents
   right"): until the pull request that builds this spec, the forms

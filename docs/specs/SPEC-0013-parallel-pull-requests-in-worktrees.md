@@ -1251,6 +1251,17 @@ Three things stop two pull requests from simply running side by side:
     worked around; the session brief says where its state goes. Seen
     after the merge, when a pull request is worked in a worktree,
     recorded in the build's changelog entry.
+- **F35.** The build's own pull request, worked in the main checkout
+  before the state root exists, runs the setup check or the backup,
+  and its new copies meet the missing state root (F33). Under Rollout
+  and rollback: until the build merges, both are run as `main` has
+  them, and after the merge the state root is made first, before any
+  backup or setup check (amendment, 2026-12-11; T184).
+  - *Check:* the build's pull request records each setup check and
+    backup it ran, with the copy it ran (`origin/main`'s, by commit)
+    and a pass; after the merge, the coordinating session's log shows
+    the state root made before the first backup. Seen during and after
+    the build, recorded in its changelog entry.
 
 ## Threat model
 
@@ -1570,8 +1581,11 @@ does the same after its reset, and its force-push comes from the reset.
   name the details file (code review, spec review, builder check, check
   of facts) (R13); `docs/claude-code-setup.md`'s "The maintainer's own
   settings" (its auto-memory bullet, which names the folder's place);
-  and the local backup in `.claude/tools/`, which git ignores. The
-  merge check doesn't change.
+  `docs/lessons-evidence.md` (the row "Keeping state on local disk,
+  With several pull requests at once", which names R4's state in the
+  main checkout, and rows for the rules F33 and F34 bring); and the
+  local backup in `.claude/tools/`, which git ignores. The merge check
+  doesn't change.
 
 ## Test plan
 
@@ -1646,9 +1660,16 @@ state has moved, every pull request, that build included, is worked in
 the main checkout, one at a time (R1's exception), with no line in
 `pull-requests.tsv` and no merge lock. The build is merged that way;
 its squash merge, run in the main checkout, also fast-forwards `main`
-(CLAUDE.md's lesson on `gh pr merge --delete-branch`). Then, with no
+(CLAUDE.md's lesson on `gh pr merge --delete-branch`). While the build
+is worked, before it merges, the build's pull request runs the setup
+check and the backup as `main` has them, not its own new copies, which
+would stop at the missing state root (F35): the setup check from a copy
+of `origin/main`'s `scripts/check-claude-setup.py` taken with `git
+show` into the pull request's state folder and run from there, and the
+backup tool as it stood before the build changed it. Then, with no
 pull request open and no lock held, in this order: the coordinating
-session makes the state root with the new command; moves the shared
+session's first step is to make the state root with the new command,
+before any backup or setup check; it then moves the shared
 files, the memory folder and the details files with the move command,
 which reads the old `pull-requests.tsv` and the old lock's place and
 refuses unless both say nothing is open and nothing held; runs
