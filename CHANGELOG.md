@@ -8,6 +8,37 @@ Work from before this file started is in the git history.
 
 ## 2026-12-11
 
+- **Correct docs/08's branch deletion after a squash merge**
+  ([#55](https://github.com/austinareafirewise/website/pull/55)).
+  `docs/08-making-changes.md` §2.3 now says that after a squash merge
+  `git branch -d` deletes a branch while its upstream still contains its
+  head, and refuses once that ref is gone, rather than always refusing;
+  that the branch's head is checked against the commit that was merged
+  before `-D`; and that `gh pr merge --delete-branch`, run in the linked
+  worktree that holds the branch, leaves the local branch, which the
+  worktree's removal deletes (CLAUDE.md's lessons on both, and
+  `docs/this-repository.md`'s "Merging"; the first reproduced again in a
+  throwaway repository with Apple Git 2.54.0). T177's row now says T176
+  corrected docs/08 §2.3. Closes T176. Also records the move of the
+  shared state to the state root, made after #54 merged (e1ed34b), at
+  03:27 to 03:28 Central on 2026-12-11: `python3 scripts/pr-state.py
+  make-state-root`, `move-state` (which moved `pull-requests.tsv`, the
+  TODO.md ID counter and `memory/`; there was no `specs/` to move),
+  `python3 scripts/setup-claude-memory.py`, `python3
+  scripts/check-claude-setup.py` (no differences) and the backup each
+  exited 0, `prs count` gave 0 and the merge lock was free; the
+  coordinating session, the only one running, was restarted at 03:32,
+  and the maintainer added the state root to its folders at 14:52.
+  CLAUDE.md, `docs/this-repository.md` and `docs/08-making-changes.md`
+  now say that R1's exception, which had every pull request worked in
+  the main checkout until the state moved, ended then, and
+  `docs/reviewing/README.md` that the state has moved. #54's entry below
+  now names README.md among the files that mark a merge by hand as out
+  of the norm. The setup record gives the desktop app as 19.9903.1, with
+  Claude Code 2.1.341 in the coordinating session and 2.1.345 in the
+  worktree sessions started that afternoon. Closes T184. Lesson: a
+  worktree session's transcripts are in a project folder of their own.
+
 - **Build of spec 0013's state root and T180**
   ([#54](https://github.com/austinareafirewise/website/pull/54)). Builds
   spec 0013's amendment of 2026-12-11. `scripts/pr-state.py` keeps the
@@ -34,8 +65,9 @@ Work from before this file started is in the git history.
   where the state, the memory folder and the details files now live,
   R1's exception while the state moves, R2's permission mode and F36's
   stop. A merge made by hand on GitHub is marked as out of the norm in
-  CLAUDE.md's "Merging" and docs/08, and a merge refused because the
-  branch is behind `main` is a known reason to release the merge lock.
+  CLAUDE.md's "Merging", docs/08 and README.md, and a merge refused
+  because the branch is behind `main` is a known reason to release the
+  merge lock.
   Closes T180. T184 now holds only the move itself, made after this
   merges. While the state root didn't exist yet (F35), the build ran the
   setup check at its start and again before approval, each from `main`
