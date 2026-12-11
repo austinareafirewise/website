@@ -8,6 +8,36 @@ Work from before this file started is in the git history.
 
 ## 2026-12-10
 
+- **Spec 0013: assembly commits found by their subject**
+  ([#51](https://github.com/austinareafirewise/website/pull/51)). A pull
+  request of specs and ADRs amending spec 0013, from the build of its R6
+  and the maintainer's decision of 2026-12-10 to amend R6 before the
+  build goes on. R6 now finds the branch's earlier assembly commits by
+  their fixed subject, "Assembly of fragments", as a take-out is found
+  by its own, rather than as the commits that delete files under
+  `changes/`, which missed an assembly run after a take-out and a merge
+  of `main`. After the review rounds' stop rule was hit, the maintainer
+  narrowed the scope and then chose one clearing step: the script's own
+  commits are never changed by hand, and what was assembled is changed
+  only by later fragments (a later fragment for a row replaces an
+  earlier one, and a new withdrawn-row fragment cancels the branch's
+  earlier ones for that ID) and another assembly; every refusal a hand
+  change causes is cleared by the drop: the fragment script's new `drop`
+  command resets the branch to the parent of the commit the refusal
+  names and lists the commits to make again, and the session makes again
+  what is still wanted, the dropped commit's own change and a merge of
+  `main` among it. The assembly refuses an entry or row already in
+  place, telling an ID `main` holds (take a new ID) from a hand change,
+  and a withdrawn row with nothing to cancel (F31); a new failure case,
+  F30, refuses a commit given either fixed subject that the script
+  didn't make as it stands; and R1's first push sets the branch's
+  upstream, which R10's `git branch -d` relies on. The same amendment
+  corrects the note on `git branch -d` after a squash merge in "What it
+  relies on", which T175 tracks on the build's branch, where its row is
+  to be removed by the build after it merges `main`. T177, T178 and T179
+  added. Lessons: `git diff-tree --name-only` shows nothing for a merge,
+  `%s` is the whole first paragraph of a message, and a revert's subject
+  isn't always `Revert "…"`.
 - **Spec 0013 and ADR 0023: several pull requests at once, in
   worktrees** ([#50](https://github.com/austinareafirewise/website/pull/50)).
   A pull request of specs and ADRs, for T173 and T119, from the

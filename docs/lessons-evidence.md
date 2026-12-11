@@ -110,7 +110,9 @@ are owed only for CLAUDE.md's general lessons and rules: the lessons in
 | zizmor `--offline` silently skips the | #8 (2026-11-01) | Added to CLAUDE.md in #8 (fa774dd), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | shellcheck's GitHub releases carry no | #32 (2026-12-08) | Added to CLAUDE.md in #32 (73fbcc3), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | PyPI's upload order isn't its | #32 (2026-12-08) | Added to CLAUDE.md in #32 (73fbcc3), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
-| `git log -p` and `--name-only` | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
+| `git log -p` and `--name-only` | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main`; `git diff-tree` added from the builder check of spec 0013's R6 amendment (2026-12-10), reproduced by the main session |
+| `%s` is the whole first paragraph, not the first line | The builder check of spec 0013's R6 amendment (2026-12-10) | Reported by the builder check, and reproduced by the main session in a throwaway repository |
+| A revert's subject isn't always `Revert "…"` | Review round 1 of the amendment of spec 0013's R6 (2026-12-10) | Reported by the reviewer, and reproduced by the main session in a throwaway repository |
 | `--diff-filter=AM` silently drops renames; add `--no-renames` | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | With the default `core.quotePath`, a | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | `color.ui=always` (or `color.diff=always`) in a | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |

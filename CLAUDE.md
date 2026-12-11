@@ -1595,7 +1595,22 @@ trigger.
 ### git
 
 - `git log -p` and `--name-only` show **nothing** for merge commits; use
-  `--remerge-diff` to see what a merge itself changed.
+  `--remerge-diff` to see what a merge itself changed. So does `git
+  diff-tree --name-only -r <merge>`, so a check that a commit touches
+  only certain files passes any merge; compare with the first parent
+  (`git diff <c>^1 <c>`) (Apple Git 2.54.0, 2026-12-10).
+- **`%s` is the whole first paragraph, not the first line.** A message
+  whose second line follows with no blank line between gives `%s` as
+  both lines joined by a space (`Assembly of fragments second line`;
+  Apple Git 2.54.0, 2026-12-10), so a match on the exact subject misses
+  it.
+- **A revert's subject isn't always `Revert "…"`.** `git revert
+  --reference --no-edit` (or `revert.reference=true` in a user's
+  config) records the placeholder `# *** SAY WHY WE ARE REVERTING ON
+  THE TITLE LINE ***` as the subject, exit 0, so a check that finds
+  reverts by `Revert "` misses it; and `git revert` takes no `-q`: it
+  exits 129 with its usage and reverts nothing (Apple Git 2.54.0,
+  2026-12-10).
 - `--diff-filter=AM` silently drops renames; add `--no-renames`.
 - With the default `core.quotePath`, a name with accents is printed quoted
   and escaped, so its real ending can't be matched. List names with
