@@ -237,8 +237,22 @@
     ID `origin/main` holds from one it doesn't; a later fragment for a
     row replaces an earlier one whatever their kinds, and a withdrawn
     row cancels every earlier fragment for that ID, while the entry is
-    only replaced; and F30's clearing step depends on whether the script
-    made the refused commit.
+    only replaced.
+  - From review round 4 of that amendment: round 4 found four more
+    should-fix gaps, among them that F30's clearing step turned on
+    whether the script made the refused commit, which the script can't
+    tell, so the stop rule was hit a third time; the maintainer chose
+    one clearing step for every refusal a hand change causes, and a
+    final round (2026-12-10). That step is the drop (R6): drop the
+    commit, make again under another subject any hand change it held,
+    run the script again; dropping a whole assembly or take-out leaves
+    the branch as before, tested with the build's script (What it relies
+    on). It replaces the builder check's decision that a refused commit
+    is cleared by rewriting it, and its narrowing after round 3.
+    Claude's calls (2026-12-10; open to review): an ID `origin/main`
+    gained after the row was assembled is cleared by a withdrawn row for
+    it and an added row under a new ID; and a withdrawn row that no
+    earlier fragment names is refused (F31).
 
 ## Problem
 
@@ -463,15 +477,23 @@ Three things stop two pull requests from simply running side by side:
   by hand, nor their subjects given to other commits (F30 refuses what
   it can see of that): what was assembled is changed only by later
   fragments and another assembly, whose take-out removes the earlier one
-  first. The assembly refuses an entry already in its date's list word
-  for word, and an added row whose ID the table already holds. When
-  `origin/main` holds that ID, it says to take a new ID (R7) and rewrite
-  the fragment. Otherwise, as the take-out does when what it takes out
-  isn't as the assembly left it, it says that the assembled text or the
-  script's commits were changed by hand (a take-out reverted, an
-  assembled entry edited), and that dropping that change (a pushed
-  commit with a force-push and the maintainer's OK) and running it again
-  clears it. The assembly
+  first. Every refusal that a hand change causes, here and in F30, is
+  cleared by one step, the *drop*: the session drops from the branch the
+  commit the refusal names, or, where it can name none, the commit that
+  changed by hand what the script wrote (a take-out reverted, an
+  assembled entry edited), force-pushing with the maintainer's OK if it
+  was pushed; makes again, in a commit with another subject, any hand
+  change that commit held that is still wanted; and runs the script
+  again. Dropping a whole assembly or take-out leaves the branch as it
+  was before it (What it relies on), so the script needn't tell who made
+  a commit. The assembly refuses an entry already in its date's list
+  word for word, and an added row whose ID the table already holds. When
+  `origin/main` holds that ID, it says to take a new ID (R7) and write a
+  withdrawn row for the old ID and an added row under the new one, or,
+  for a fragment still in `changes/`, to rewrite it; otherwise it names
+  the drop, as the take-out does when what it takes out isn't as the
+  assembly left it. It refuses a withdrawn row that no earlier fragment
+  on the branch names, naming the ID (F31). The assembly
   is made before approval is asked, so the check of facts reads the
   assembled entry and rows, and the maintainer approves them. Any change
   to the entry or rows after an assembly (a claim the check of facts
@@ -528,17 +550,18 @@ Three things stop two pull requests from simply running side by side:
     branch's earlier addition, change or removal of it, the row gone or
     put back as `main` has it after the next assembly; and, for each
     refusal, its message and that its clearing step clears it: an added
-    row whose ID `origin/main` holds (take a new ID); an entry and an
-    added row already in place after a take-out reverted by hand, and an
-    assembled entry edited by hand (drop the change); a commit with the
-    assembly's subject that touches another file, and an assembly
-    amended to touch one (drop the file, after which the next take-out
-    still takes the entry out); a commit with the take-out's subject
-    that touches another file, and a merge given either subject (give it
-    another subject, after which it is read as an ordinary commit)
-    (F30); an added row that moves another row by the sort, then a
-    take-out, leaves TODO.md byte for byte as `main` has it when the
-    branch made no direct edit;
+    row whose ID `origin/main` holds, with its fragment still in
+    `changes/` (rewritten) and already assembled (a withdrawn row and a
+    new ID); a withdrawn row that no earlier fragment names (fixed or
+    deleted, F31); and, each cleared by the drop, after which the
+    assembly and the take-out give what they gave before: an entry and
+    an added row already in place after a take-out reverted by hand, an
+    assembled entry edited by hand, and F30's commits, one given either
+    subject by hand that touches another file, a merge given either
+    subject, and an assembly and a take-out each amended to touch
+    another file (F30); an added row that moves another row by the
+    sort, then a take-out, leaves TODO.md byte for byte as `main` has it
+    when the branch made no direct edit;
     `verify` fails on a head with a tracked file under `changes/` and
     passes without. Seen as R4's.
 - **R7. TODO.md IDs from one counter.** A new TODO.md item takes its ID
@@ -790,7 +813,8 @@ Three things stop two pull requests from simply running side by side:
 - **F7.** A TODO.md fragment changes or removes a row that another pull
   request has since removed or changed, so `main`'s row isn't the one
   the fragment found. Under R6: the assembly refuses, naming the row,
-  and the session fixes the fragment in a commit touching only it.
+  and the session writes a later fragment for that row, or rewrites one
+  still in `changes/`, in a commit touching only fragments.
   - *Check:* R6's check covers it.
 - **F8.** The coordinating session stops or crashes. Under R2 and R11: the
   pull request sessions carry on; the watcher's line stops moving, which
@@ -924,13 +948,16 @@ Three things stop two pull requests from simply running side by side:
   and its changes against that parent touch CHANGELOG.md, TODO.md and
   `changes/` alone, and as a take-out likewise with CHANGELOG.md and
   TODO.md alone. Any other commit with either subject is refused, naming
-  it and the rewrite that clears it, force-pushed with the maintainer's
-  OK: one the script made keeps its subject and drops the files it
-  shouldn't touch, since another subject would drop its fragments; any
-  other, a merge among them, gets another subject. The approval check
-  (R14) and `verify` walk no history and don't apply it. A subject given
-  by hand to a commit that touches only the allowed files isn't detected
-  (Threat model).
+  it and the drop (R6) as what clears it. The approval check (R14) and
+  `verify` walk no history and don't apply it. A subject given by hand
+  to a commit that touches only the allowed files isn't detected (Threat
+  model).
+  - *Check:* R6's check covers it.
+- **F31.** A withdrawn row names an ID that no earlier fragment on the
+  branch names (a typo, or an ID from another branch). Under R6: the
+  assembly refuses, naming the ID, rather than ignore it, so a row the
+  session meant to withdraw isn't left added, changed or removed unseen;
+  the session fixes or deletes that fragment.
   - *Check:* R6's check covers it.
 
 ## Threat model
@@ -1068,6 +1095,21 @@ rounds), 0021 (related items together). It creates ADR 0023.
   both kinds of commit by subject, and its tests of a take-out, a merge
   of `main` and two assemblies pass (31 tests, exit 0, on the build's
   branch).
+- **Dropping a whole assembly or take-out restores the branch.** With
+  the commit dropped, the branch's files and its first-parent history
+  are as they were before the script made it, so the assembly or
+  take-out run again gives what it gave before, whoever made the dropped
+  commit. Relied on by R6's drop, F30. Evidence, 2026-12-10: with the
+  build's fragment script and its tests' harness, in throwaway
+  repositories (Apple Git 2.54.0): an assembly amended to touch another
+  file, dropped with `git rebase --onto` its parent (a later commit
+  kept), then assembled again, gave the same CHANGELOG.md and TODO.md as
+  the first assembly, exit 0; a take-out amended the same way, dropped
+  with `git reset --hard` to the assembly, then run again, gave the same
+  files as the first take-out, exit 0; a commit given the assembly's
+  subject by hand, and a merge given it, each dropped and made again
+  (the commit under another subject, the merge with git's own), then an
+  assembly, exit 0.
 - **gh 2.103.3's `pr merge --delete-branch` in a worktree.** Run in the
   linked worktree holding the head branch, it skips deleting the local
   branch, with a warning, and goes on. Relied on by R10, F13. Evidence,
@@ -1153,9 +1195,11 @@ added and taken out again, a take-out alone followed by a merge of
 take-out, a fragment deleted by hand not applied again, a later
 fragment of another kind and a withdrawn row, each refusal with its
 message and its clearing step shown to clear it (an ID `origin/main`
-holds; an entry and a row already in place after a take-out reverted
-by hand; F30's commits with either subject, an amended assembly's
-entry still taken out afterwards), and
+holds, in `changes/` and already assembled; a withdrawn row with
+nothing to cancel, F31; an entry and a row already in place after a
+take-out reverted by hand, and an assembled entry edited by hand; F30's
+commits, one given either subject by hand, a merge given either, and
+an amended assembly and take-out, each cleared by the drop), and
 `verify`; R7's two requests at once and the counter behind
 `main`; R5's line added and removed; R10's refusals, a leftover
 `.claude/state/` copy among them, and its pass, its squash-merged branch
