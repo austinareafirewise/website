@@ -2575,6 +2575,19 @@ trigger.
   kept its branch; `git worktree remove` and `git branch -d` removed
   them. So a session in a worktree has a stale copy of the state files
   beside it, and its clean-up is checked, not assumed.
+- **The desktop app refuses a worktree session's Edit and Write on the
+  main checkout's `.claude/` folder.** A session in a worktree the app
+  made, Claude Code 2.1.341, 2026-12-11, had its Write tool stopped by
+  a `PreToolUse:Write` hook of the app's: the file "is in the base
+  repo's shared .claude/ directory. Edit the worktree's own .claude/
+  instead, or run that change from a non-worktree session". In the same
+  session, Write worked in the worktree's own `.claude/` and in a folder
+  outside any checkout, with no refusal. A second worktree session had
+  written to the main checkout's `.claude/` through Bash without being
+  stopped, so the hook acts on those tools, not on the path, and a
+  write by another route works around it, which isn't done. A plan that
+  has worktree sessions keep files in the main checkout's `.claude/`
+  can't be carried out as written.
 - **The desktop app's Claude Code isn't on the shell's path, and running
   it installs another.** The app keeps its own copy under
   `~/Library/Application Support/Claude/claude-code/<version>/`, so
