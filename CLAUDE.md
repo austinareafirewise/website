@@ -1277,7 +1277,7 @@ trigger.
   own** (Apple Git 2.54.0, 2026-12-10, in throwaway repositories). A
   squash-merged branch is never part of `main`, so `-d` deletes it only
   while its upstream, the remote-tracking ref it is set to follow, still
-  points at its head: then it exits 0, warning "merged to
+  contains its head (points at it, or at a later commit): then it exits 0, warning "merged to
   'refs/remotes/origin/<branch>', but not yet merged to HEAD". A ref of
   the same name that isn't its upstream (a branch pushed without `-u`)
   doesn't count: `-d` exits 1. Once that ref is gone (`git fetch --prune`, or `git
@@ -1410,12 +1410,15 @@ trigger.
   (BSD grep 2.6.0, 2026-12-09), where the shell's grep and `perl`
   matched. Check a search's exit status as well as its output: 1 is "no
   match", 2 is an error.
-- **The shell's grep refuses some patterns a script's grep reads.** In
-  Claude Code's shell, `grep -n '^\+- \*\*\|zz' <file>` stopped with
-  ugrep's "error at position 5 ... invalid syntax" and exit 2, while the
-  same command run by `bash -c` matched the line and exited 0 (ugrep
-  7.8.4 and BSD grep 2.6.0, 2026-12-10). Try a basic-regex alternation
-  as the script will run it, or write it with `-E`.
+- **The shell's grep refuses a `\+` with nothing to repeat.** In Claude
+  Code's shell, `grep -n '\+b' <file>` stopped with ugrep's "error at
+  position 5 ... empty (sub)expression" and exit 2, and `grep -n
+  '^\+- \*\*\|zz' <file>` likewise with "invalid syntax", while the same
+  commands run by `bash -c`, under `/usr/bin/grep`, read `\+` as a
+  literal `+` and matched (ugrep 7.8.4 and BSD grep 2.6.0, 2026-12-10).
+  An alternation (`'other\|zz'`) and a `\+` after a character (`'a\+'`)
+  worked in both. Write a literal plus as `[+]`, and try a pattern as the
+  script will run it.
 - **A bounded repeat on a very long line is slow in `/usr/bin/grep`.**
   `grep -o '.\{0,200\}word.\{0,200\}'` on one 6 MB line took 18
   seconds, and `perl` with the same pattern 0.01 (BSD grep 2.6.0,
