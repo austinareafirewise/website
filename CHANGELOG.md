@@ -8,6 +8,31 @@ Work from before this file started is in the git history.
 
 ## 2026-12-10
 
+- **Spec 0013 and ADR 0023: several pull requests at once, in
+  worktrees** ([#50](https://github.com/austinareafirewise/website/pull/50)).
+  A pull request of specs and ADRs, for T173 and T119, from the
+  maintainer's request and seven decisions of 2026-12-10. Spec 0013
+  (*draft* until its final check) sets one git worktree and one Claude
+  Code session per pull request, with a coordinating session in the main
+  checkout and every pull request's state kept there; CHANGELOG.md and
+  TODO.md changes written as fragments, assembled on the branch before
+  approval, with TODO.md IDs from one counter; an approval that stands
+  across a merge of `main` only when a script shows the pull request's
+  own changes unchanged; at most three at once; each worktree removed by
+  tested checks once its pull request is done; and one watcher, with a
+  dashboard, for all of them. ADR 0023 records the options weighed.
+  Specs 0004 (R5, R7) and 0011 (R5, R6) are amended to match, and spec
+  0004 goes back to *approved*. A throwaway session in a worktree showed
+  it uses the main checkout's memory folder. T173 becomes spec 0013's
+  build and T119 points to where it is now set; both depend on T147,
+  whose row takes spec 0011's amended requirements. Three TODO.md rows
+  put back in the stated order. Lessons: `git worktree remove` deletes
+  ignored files, and doesn't look for unpushed commits; `gh pr merge
+  --delete-branch` in the branch's own worktree keeps the local branch;
+  `git rev-parse --git-common-dir` is relative in the main checkout; the
+  desktop app names and bases a session's worktree branch itself, copies
+  the checkout's ignored `.claude/` folder into the worktree, and leaves
+  the worktree when the session is archived.
 - **Setup check: identical copies count as one, and dates from synced
   manifests** ([#49](https://github.com/austinareafirewise/website/pull/49)).
   Builds spec 0002's amendment of 2026-12-10 (#48).
