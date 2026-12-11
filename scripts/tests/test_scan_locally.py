@@ -21,7 +21,10 @@ GIT_ENV = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
 
 # The stub scan exits with the status the test names for each tool, and
 # says which tool and mode it was given.
-INSTALL = '#!/bin/sh\necho "installed $1"\n'
+# The stub install fails, as a hash mismatch would, for a tool named in
+# STUB_INSTALL_FAILS.
+INSTALL = ('#!/bin/sh\ncase " $STUB_INSTALL_FAILS " in *" $1 "*) '
+           'echo "install-scanner: hash mismatch for $1" >&2; exit 1 ;; esac\necho "installed $1"\n')
 SCAN = ('#!/bin/sh\necho "scanned $1 $2"\n'
         'eval "s=\\${STUB_STATUS_$(echo "$1" | tr - _):-0}"\nexit "$s"\n')
 
@@ -101,6 +104,27 @@ class ScanLocallyTest(unittest.TestCase):
         p = self.run_scan("bandit", "exiftool", bandit=1)
         self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
         self.assertEqual(self.lines(p.stdout)[-1], "WORK COMPLETE: scan-locally exit 1")
+
+    def test_a_failed_install_fails_that_tool_without_scanning_and_the_others_run(self):
+        for tool in ("exiftool", "bandit"):   # both kinds of install
+            with self.subTest(tool=tool):
+                other = "bandit" if tool == "exiftool" else "exiftool"
+                env_before = os.environ.get("STUB_INSTALL_FAILS")
+                os.environ["STUB_INSTALL_FAILS"] = tool
+                try:
+                    p = self.run_scan(tool, other)
+                finally:
+                    if env_before is None:
+                        del os.environ["STUB_INSTALL_FAILS"]
+                    else:
+                        os.environ["STUB_INSTALL_FAILS"] = env_before
+                self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
+                self.assertIn(f"hash mismatch for {tool}", p.stdout)
+                self.assertNotIn(f"scanned {tool} gate", p.stdout)
+                self.assertIn(f"== scan-locally: {tool} exit 2", p.stdout)
+                self.assertIn(f"scanned {other} gate", p.stdout)
+                self.assertIn(f"== scan-locally: {other} exit 0", p.stdout)
+                self.assertEqual(self.lines(p.stdout)[-1], "WORK COMPLETE: scan-locally exit 2")
 
     def test_a_tool_it_doesnt_install_fails_and_the_others_run(self):
         p = self.run_scan("shellcheck", "exiftool")

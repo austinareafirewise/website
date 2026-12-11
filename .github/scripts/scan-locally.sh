@@ -95,6 +95,9 @@ cache="${AAFA_SCAN_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/aafa-scan}"
 export SCANNER_BIN="$cache/bin"
 
 # One tool, installed and scanned; run in a subshell, so its exit ends only it.
+# The subshell turns errexit back on (`set +e` is in force where it starts),
+# so a failed step ends that tool rather than running on with whatever copy
+# of it is on PATH; a failed install says so and gives 2.
 scan_one() {  # tool
     local tool="$1"
     mkdir -p "$SCANNER_BIN"
@@ -106,9 +109,11 @@ scan_one() {  # tool
         [ -n "$py" ] || { echo "scan-locally.sh: $tool needs Python 3.12 or 3.13 (python3.12 or python3.13 on PATH)" >&2; exit 2; }
         mkdir -p "$cache/py"
         ln -sf "$py" "$cache/py/python3"
-        PATH="$cache/py:$PATH" "$root/.github/scripts/install-scanner.sh" "$tool" ;;
+        PATH="$cache/py:$PATH" "$root/.github/scripts/install-scanner.sh" "$tool" ||
+            { echo "scan-locally.sh: installing $tool failed: not scanning with another copy" >&2; exit 2; } ;;
       exiftool)
-        "$root/.github/scripts/install-scanner.sh" "$tool" ;;
+        "$root/.github/scripts/install-scanner.sh" "$tool" ||
+            { echo "scan-locally.sh: installing $tool failed: not scanning with another copy" >&2; exit 2; } ;;
       *)
         echo "scan-locally.sh: $tool is pinned as a Linux x86-64 build for GitHub's runners and isn't installed here; put a copy of your own on PATH and run .github/scripts/security-scan.sh" >&2
         exit 2 ;;
@@ -138,7 +143,7 @@ for tool in "${tools[@]}"; do
     # The tool's own status, read from PIPESTATUS straight away; a failure of
     # tee (the log) counts as "couldn't look".
     set +e
-    ( scan_one "$tool" ) 2>&1 | tee -a "$out"
+    ( set -e; scan_one "$tool" ) 2>&1 | tee -a "$out"
     statuses=("${PIPESTATUS[@]}")
     set -e
     status="${statuses[0]}"
