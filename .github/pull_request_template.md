@@ -41,11 +41,19 @@ doesn't apply.
 <!--
 For a pull request of specs and ADRs (CLAUDE.md, "Specifying a change",
 under "Approval and changes"): the search of every other spec and ADR for
-each rule it sets or changes, made before review round 1 (spec 0008, R6):
-each search, its pattern and the files it covered; each place found; and
-what was done with it, places judged to agree included. A search that
-found nothing still lists the searches run. The same list is copied into
-each review round's brief. Every other pull request removes this section.
+each rule it sets or changes, made before review round 1 (spec 0008, R6),
+as a table with a row for each place a search found, the search's ID and
+pattern repeated on each of its rows (CLAUDE.md, "Writing one"):
+
+| Search | Pattern | Files covered | Places found | What was done |
+| --- | --- | --- | --- | --- |
+
+What was done is "brought into line", "added to, not edited" or "judged
+to agree", with the reason in a few words. A search that found nothing
+has one row, saying so under "Places found", with the line it was first
+shown to match. Write a `|` inside a cell as `\|`. The same table is
+copied into each review round's brief. Every other pull request removes
+this section.
 -->
 
 ## TODO.md items cleared
@@ -67,16 +75,45 @@ request"). Or "None".
 ## Review log
 
 <!--
-Each review round, or the check of facts: counts by rank, verified or
-not reproduced, fixed or declined (CLAUDE.md, "Reviewing a pull request",
-step 7). Where a builder check ran (spec 0008, R1, says when it runs and
-when it doesn't), first that check, above round 1: how many of its
-questions were answered already, the author's calls and the maintainer's,
-and that the maintainer's were answered.
+Tables, each with a row per round or check, as CLAUDE.md's "Reviewing a
+pull request", step 7, sets them; anything more goes in a paragraph
+below the table. Write a `|` inside a cell as `\|`.
+
+First, where a builder check ran (spec 0008, R1, says when it runs and
+when it doesn't), a row for each spec or amendment it checked, above the
+rounds (CLAUDE.md, "Writing one"); where none ran, one line saying so,
+with the reason:
+
+| Builder check | Questions | Answered already | Claude's calls | The maintainer's | The maintainer's answered |
+| --- | --- | --- | --- | --- | --- |
+
+Then the review rounds, a count in each count column and a short reason
+(a stop rule hit and the maintainer's choice, a finding declined and
+why) in the last cell, after its counts:
+
+| Round | Blocking | Should fix | Question | Verified / not reproduced | Fixed / declined |
+| --- | --- | --- | --- | --- | --- |
+
+Then the checks of facts, below the rounds, or alone for a pull request
+that gets only checks of facts, with what each read in a line below the
+table (CLAUDE.md, "When to stop"):
+
+| Check of facts | Claims checked | True | False | Unsettled | Fixed or taken out |
+| --- | --- | --- | --- | --- | --- |
 -->
 
 <!--
-Before approval: CHANGELOG.md has this pull request's entry, and TODO.md
-loses the rows it clears, in the change itself (CLAUDE.md, "Tracking
-work").
+Before approval: this pull request's CHANGELOG.md entry and its TODO.md
+rows (the rows it clears, adds or changes) are written as fragments in
+`changes/<branch description>/` and assembled into CHANGELOG.md and
+TODO.md by `scripts/fragments.py`, so the check of facts and the
+approval read them as they will merge; `changes/` itself never reaches
+`main` (CLAUDE.md, "Tracking work"; spec 0013, R6). A change after the
+assembly goes in as a new fragment (a row taken back as
+`withdraw: T<n>`), and a refusal caused by a hand change to the
+script's commits is cleared with `python3 scripts/fragments.py drop
+<commit>`, as CLAUDE.md says. Until spec 0013 was
+built (2026-12-10), the entry and rows were edited into the two files
+directly, which, with several pull requests open at once, made each
+later one conflict with the first to merge.
 -->

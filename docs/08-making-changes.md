@@ -34,6 +34,17 @@ Each session keeps its own history. Starting a new one for an unrelated job is
 usually better than continuing a long one, because a fresh session is not
 carrying three hours of someone else's context.
 
+Claude Code can work on several pull requests at once (spec 0013, ADR
+0023). The session opened on this folder is then the *coordinating*
+session: it stays on `main`, starts a session of its own for each pull
+request, each in a git worktree the app makes under `.claude/worktrees/`,
+keeps the list of what is open, and merges each pull request once you
+approve it in its conversation. Each pull request's session does that
+pull request's work in its worktree. `CLAUDE.md`, "Dividing the work",
+and `docs/this-repository.md` say how. Until spec 0013 was built
+(2026-12-10), one session worked one pull request at a time in this
+folder, so the next waited until the last had merged.
+
 A session loads more than this repository provides: plugins installed
 through your Claude account, and what the desktop app and Claude Code bring
 with them. [claude-code-setup.md](claude-code-setup.md) records what our work
@@ -245,24 +256,36 @@ pass (§4) and read the **Files changed** tab. GitHub doesn't let you approve
 your own pull request; merging after reading it is the approval. Before
 that, it goes through rounds of independent review, or, for the few kinds
 CLAUDE.md's "Reviewing a pull request" lists (a correction and a
-TODO.md-only update among them), a check of its factual claims. If a Claude Code session is to merge it,
-tell the session in the conversation that this pull request, by number, is
-approved, after the last push to it (CLAUDE.md, "Ground rules").
+TODO.md-only update among them), a check of its factual claims. If Claude Code is to merge it,
+tell the coordinating session, in its conversation, that this pull
+request, by number, is approved, after the last push to it (CLAUDE.md,
+"Ground rules"); only that session merges, one pull request at a time
+(spec 0013, R15).
 
 Before it is merged, the pull request adds a short entry to
 [`CHANGELOG.md`](../CHANGELOG.md) at the repository root (Dependabot's
 dependency updates are the exception), and updates
 [`TODO.md`](../TODO.md), the list of everything still to do, if it
-finishes an item or turns up a new one. Its first commit brings in
-anything noted as waiting (the maintainer's Claude Code sessions keep that
-list in `.claude/state/session.md`, on the maintainer's computer), such as a
-TODO.md item finished by changing a setting, or a lesson learned after an
-approval. `CLAUDE.md` says how both files
-are kept. On the maintainer's computer it also starts by running
-`python3 scripts/check-claude-setup.py`, which compares what Claude Code has
-installed and used with [claude-code-setup.md](claude-code-setup.md);
-that document says what to do with each kind of difference, and that a
-session stops and asks when the check can't look.
+finishes an item or turns up a new one. It writes both as small files of
+its own under `changes/`, which `scripts/fragments.py` assembles into the
+two files before you are asked to approve, so several pull requests open
+at once don't each edit the same lines (spec 0013, R6); `changes/` itself
+never reaches `main`. If the script refuses because one of its own
+commits was changed by hand, its `drop <commit>` command starts the
+step that clears it (`CLAUDE.md`, "Tracking work"). Until spec 0013 was
+built (2026-12-10), each pull request edited the two files directly.
+Its first commit brings in anything noted as waiting (the coordinating
+session keeps that list in `.claude/state/session.md`, on the
+maintainer's computer, and gives it to the next pull request's session),
+such as a TODO.md item finished by changing a setting, or a lesson
+learned after an approval. `CLAUDE.md` says how both files are kept. On
+the maintainer's computer the
+coordinating session also runs `python3 scripts/check-claude-setup.py`
+before starting each pull request's session, which compares what Claude
+Code has installed and used with
+[claude-code-setup.md](claude-code-setup.md); that document says what to
+do with each kind of difference, and that the session stops and asks
+when the check can't look.
 
 Merge with **Squash and merge**: the branch's commits become one commit on
 `main`, so `main` reads as one line per change. Check the subject and
@@ -271,6 +294,17 @@ the subject is the commit's own subject when the pull request has one
 commit, and the pull request's title when it has more; the message is every
 commit's message. Neither the title nor anything typed into the merge box is
 checked until it is already on `main`, so make sure they name no one.
+
+Before merging it yourself, on GitHub or with `gh pr merge`, run
+`python3 scripts/fragments.py verify <sha>` in the checkout, with the
+head's SHA (below). It passes, exit 0, when git tracks no file under
+`changes/` at that commit. Exit 1 means a fragment is still tracked,
+waiting to be assembled into CHANGELOG.md and TODO.md, and exit 2 that
+it couldn't look; either way, don't merge (spec 0013, R6: no CI job
+runs it). Spec 0013's R15 has the
+coordinating session make merges one at a time under its merge lock
+(`docs/this-repository.md`, "Merging"); a merge you make yourself on
+GitHub isn't under that lock.
 
 Pin the merge to the commit you read, so nothing pushed since slips in. Its
 SHA is on the pull request's own page (not the repository's front page): the

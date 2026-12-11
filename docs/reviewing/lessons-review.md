@@ -2,35 +2,42 @@
 
 <!--
 Template for the regular review of lessons and rules (spec 0012, R6;
-CLAUDE.md, where it says when the review runs). Copy it to
-.claude/state/<work>/lessons-review-brief<-N>.md, fill in every <placeholder>,
-delete these comments, and give the filled-in copy to a fresh subagent (not
-a fork). The review runs once a month, in the first pull request we open
-that month (a Dependabot update doesn't count; the month by the
+CLAUDE.md, where it says when the review runs). Copy it to the pull
+request's state folder, <state folder>/lessons-review-brief<-N>.md, fill
+in every <placeholder>, delete these comments, and give the filled-in
+copy to a fresh subagent (not a fork). `<state folder>` is the pull
+request's state folder in the main checkout, `.claude/state/<work>/`
+(spec 0013, R4). The review runs once a month, in the first pull request
+we open that month (a Dependabot update doesn't count; the month by the
 maintainer's own time zone), and in any pull request that moves a tool's
-pin, for the lessons about that tool; for a pin a Dependabot pull request
-moved, in the next pull request we open. It is not a review round: it has
-no cap, and its findings don't hold the pull request it runs in. While it
-reads the checkout, no one changes it, apart from files under
-`.claude/state/` (CLAUDE.md, "Dividing the work").
+pin, for the lessons about that tool; for a pin a Dependabot pull
+request moved, in the next pull request we open, which, with pull
+requests worked in worktrees, is the one whose brief the coordinating
+session gives it to (CLAUDE.md, "Nothing waits outside the repository";
+spec 0013, R8). It is not a review round: it has no cap, and its
+findings don't hold the pull request it runs in. While it reads the
+checkout, no one changes it, apart from files under `.claude/state/`
+(CLAUDE.md, "Dividing the work").
 -->
 
 You are a fresh, independent reader of this repository's lessons and
 rules, in the checkout at `<checkout path>`, on branch `<branch>` at
-`<sha>`. This is <a full review | a review of the lessons about <tool>,
-whose pin moved from <old> to <new> in <pull request>>. For a review of
-one tool's lessons, read the whole of both files, but report only on
-what they say about that tool and on rules that depend on its version.
+`<sha>`: read it at that commit, never by the branch's name, which can
+move while you read. This is <a full review | a review of the lessons
+about <tool>, whose pin moved from <old> to <new> in <pull request>>.
+For a review of one tool's lessons, read the whole of both files, but
+report only on what they say about that tool and on rules that depend on
+its version.
 
 ## Your state file
 
-Write your plan to `.claude/state/agent-<PR>-lessons-review<-N>.md` in
-the checkout before you start (`-2`, `-3` for a second or third review
-in the same pull request, so no run writes into an earlier one's
-file), and your progress there as you go, each line stamped with the
-time from `date`. If you were started to replace an
-earlier reader of this review, read that file first and carry on from
-it. It is the only file you may write in the checkout. The only files in
+Write your plan to `<state folder>/agent-<PR>-lessons-review<-N>.md`, in
+the main checkout, not in the checkout you read, before you start (`-2`,
+`-3` for a second or third review in the same pull request, so no run
+writes into an earlier one's file), and your progress there as you go,
+each line stamped with the time from `date`. If you were started to
+replace an earlier reader of this review, read that file first and carry
+on from it. It is the only file you may write. The only files in
 `.claude/state/` you may read are your own state file and those in the
 memory folder, below.
 
@@ -192,7 +199,9 @@ Not for the reader; kept here so the template says it in one place.
   `docs/this-repository.md`, and `docs/lessons-evidence.md` where the move
   adds, changes or removes a row, that says why, in the pull request the
   review runs in; if that pull request is already approved, or a fork or
-  reviewer holds one of the files, in the next pull request we open.
+  reviewer holds one of the files, in the next pull request we open
+  (CLAUDE.md, "Nothing waits outside the repository", says how it gets
+  there).
 - Any other correction gets a correction pull request, as CLAUDE.md's "A
   correction" sets one, or becomes a TODO.md item; every other finding,
   an unsettled one included, becomes a TODO.md item, in general terms
