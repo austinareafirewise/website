@@ -197,8 +197,25 @@
     under `changes/`, so a rule that found assembly commits by the
     files they delete would miss it, and the next run would apply its
     fragments twice. Assembly commits are now found by their fixed
-    subject, as a take-out is (R6, F30). The same amendment corrects
-    the note on `git branch -d` in "What it relies on" (TODO.md, T175).
+    subject, as a take-out is (R6, F30), and R1's first push sets the
+    branch's upstream, which R10's `git branch -d` relies on (R1). The
+    same amendment corrects the note on `git branch -d` in "What it
+    relies on" (TODO.md, T175).
+  - From the builder check of that amendment: a commit F30 refuses is
+    cleared by rewriting that one commit (dropping the files it
+    shouldn't touch, or giving it another subject) and force-pushing
+    with the maintainer's OK, then running the script again; a test
+    shows the rewrite clears it (the maintainer, 2026-12-10). Claude's
+    calls (2026-12-10; open to review): the files a commit touches are
+    its changes against its first parent, and a commit with more than
+    one parent that carries either subject is refused (F30); the whole
+    subject, as `git log --format=%s` gives it, must equal the fixed
+    text, and a revert of an assembly or a take-out, whose subject
+    begins `Revert "`, is refused as F30 says; the assembly, the
+    take-out and the approval check apply F30, while `verify`, which
+    reads only the head, doesn't; and F30's file check is the whole of
+    its guard, an assembly edited within those files being caught by
+    the take-out's own refusal.
 
 ## Problem
 
@@ -274,9 +291,12 @@ Three things stop two pull requests from simply running side by side:
   its session fetches `origin`, renames its branch to the repository's
   pattern (`docs/this-repository.md`, Branch names) with `git branch -m`
   and resets it onto `origin/main`, so the branch starts from `main` as
-  GitHub has it, whatever the app named it or cut it from. The main
-  checkout stays on `main` and holds no pull request's work.
-  - *Check:* `docs/this-repository.md` and CLAUDE.md say so. Seen in the
+  GitHub has it, whatever the app named it or cut it from. Its first
+  push sets the branch's upstream (`git push -u origin HEAD`), which
+  R10's `git branch -d` relies on. The main checkout stays on `main` and
+  holds no pull request's work.
+  - *Check:* `docs/this-repository.md` and CLAUDE.md say so, the push
+    with `-u` among it. Seen in the
     repository as the pull request that builds this leaves it; that it is
     followed is seen after the merge, in `git worktree list` and the
     branch names while two pull requests are open, recorded in the
@@ -466,7 +486,9 @@ Three things stop two pull requests from simply running side by side:
     applied by the next assembly; a commit with the assembly's subject
     that touches a file other than CHANGELOG.md, TODO.md and `changes/`
     is refused, naming it, and so is one with the take-out's subject
-    that touches a file other than CHANGELOG.md and TODO.md (F30); an
+    that touches a file other than CHANGELOG.md and TODO.md, a merge
+    given either subject, and a revert of an assembly; rewriting the
+    refused commit as the refusal says clears it (F30); an
     added row that moves another row by
     the sort, then a take-out, leaves TODO.md byte for byte as `main`
     has it when the branch made no direct edit; `verify` fails on a head
@@ -846,14 +868,21 @@ Three things stop two pull requests from simply running side by side:
   around, and nothing after the archive runs.
   - *Check:* CLAUDE.md's procedure says so (R13).
 - **F30.** A commit on the branch is given the assembly's subject,
-  "Assembly of fragments", by hand, or an assembly commit is amended to
-  touch more files. Under R6: the script reads a commit with that
-  subject as an assembly only when it touches CHANGELOG.md, TODO.md and
-  `changes/` alone, and otherwise refuses, naming the commit and saying
-  to give it another subject, so no fragment is read from a commit that
-  isn't one. A commit with the take-out's subject, "Take-out of
-  assembled fragments", that touches any file but CHANGELOG.md and
-  TODO.md is refused the same way.
+  "Assembly of fragments", by hand, an assembly commit is amended to
+  touch more files, or one is reverted. Under R6: the script reads a
+  commit as an assembly only when its whole subject is that text, it
+  has one parent, and its changes against that parent touch
+  CHANGELOG.md, TODO.md and `changes/` alone; a commit with the
+  take-out's subject, "Take-out of assembled fragments", likewise only
+  when it has one parent and touches CHANGELOG.md and TODO.md alone.
+  Any other commit with either subject, a merge among them, and any
+  commit whose subject begins `Revert "` followed by either, is
+  refused, naming it and saying to rewrite that one commit (drop the
+  files it shouldn't touch, or give it another subject) and force-push
+  with the maintainer's OK, then run the script again. The assembly,
+  the take-out and the approval check (R14) refuse; `verify` reads only
+  the head and doesn't. This is a check of the files only: an assembly
+  edited within those files is caught by the take-out's own refusal.
   - *Check:* R6's check covers it.
 
 ## Threat model
@@ -975,8 +1004,13 @@ rounds), 0021 (related items together). It creates ADR 0023.
 - **Git keeps a commit's subject as written.** `git log -1
   --format=%s <commit>` prints the subject the script gave the commit,
   and `git rev-list --first-parent` lists a merge of `main` by the
-  merge commit alone, whose subject git writes ("Merge …"), so a merge
-  is never read as an assembly or a take-out. Relied on by R6, F30.
+  merge commit alone, whose subject git writes ("Merge …") unless one
+  is given by hand (`git merge -m`), which is why F30 refuses a merge
+  with either subject. `%s` is the message's whole first paragraph,
+  joined into one line, so a message with a second line and no blank
+  line before it isn't matched; and `git diff-tree --name-only` shows
+  nothing for a merge, so the files a commit touches are taken against
+  its first parent (CLAUDE.md's git lessons). Relied on by R6, F30.
   Evidence, 2026-12-10: the build of this spec's fragment script finds
   both kinds of commit by subject, and its tests of a take-out, a merge
   of `main` and two assemblies pass (31 tests, exit 0, on the build's
@@ -1064,8 +1098,9 @@ conflicting direct edit stopped, the refusals on a branch behind
 added and taken out again, a take-out alone followed by a merge of
 `main` and two assemblies, a row moved by the sort and put back by the
 take-out, a fragment deleted by hand not applied again, a commit given
-the assembly's or the take-out's subject that touches another file
-refused (F30), and
+the assembly's or the take-out's subject that touches another file, a
+merge given either subject and a revert of an assembly refused, and the
+refused commit rewritten as the refusal says then passing (F30), and
 `verify`; R7's two requests at once and the counter behind
 `main`; R5's line added and removed; R10's refusals, a leftover
 `.claude/state/` copy among them, and its pass, its squash-merged branch
