@@ -2129,12 +2129,13 @@ trigger.
   there", while under 3.13.18 the same tests had 2 errors, exit 1
   (2026-12-11). Run a suite on the lowest Python it supports, as well as
   the newest.
-- **Python 3.15 exits 120 when its output's reader has gone, even after
-  the script caught the error.** A script that printed 100,000
-  characters into `| head -c1` and caught `BrokenPipeError` exited 120,
-  printing "Exception ignored while flushing sys.stdout", under Python
-  3.15.2; under 3.13.18 the same script exited 0 (2026-12-11). Output
-  still buffered at exit is flushed again then; a script whose exit
+- **Python can exit 120 when its output's reader has gone, even after
+  the script caught the error.** A script that writes and flushes a line
+  at a time into `| head -c1`, catching `OSError`, exited 120, printing
+  "Exception ignored while flushing sys.stdout", under Python 3.13.18
+  and 3.15.2: what it couldn't write stays buffered, and the flush at
+  exit fails again. One large `print` caught inside `try` exited 120
+  under 3.15.2 but 0 under 3.13.18 (2026-12-11). A script whose exit
   status matters points standard output at `/dev/null` (`os.dup2`) once
   a write fails.
 - **`os.walk` skips a folder it can't list, and says nothing.** Without
