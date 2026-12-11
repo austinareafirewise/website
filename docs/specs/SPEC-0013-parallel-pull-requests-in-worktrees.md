@@ -74,8 +74,8 @@
     session, stage); `session.md` stays prose. A pull request's session
     writes its own number and stage through the script (Claude,
     2026-12-10; open to review).
-  - A TODO.md fragment gives each row it changes both as the branch
-    found it and as it is to be; the assembly refuses when `main`'s row
+  - A TODO.md fragment gives each row it changes both as `main` has it
+    and as it is to be; the assembly refuses when `main`'s row
     differs from the first (F7), and sorts the table again by TODO.md's
     stated order rather than placing rows by an anchor (Claude,
     2026-12-10; open to review).
@@ -91,9 +91,14 @@
     on the assembled head (Claude, 2026-12-10; open to review).
   - There is no `changes/` folder on `main`. The fragment script has a
     `verify` command that fails when git tracks any file under
-    `changes/`; the merge check calls it, and no CI job does: a
-    maintainer merging on GitHub runs it first (Claude, 2026-12-10; open
-    to review).
+    `changes/`; the merge check calls it, and no CI job does (Claude,
+    2026-12-10; open to review). Every merge is the coordinating
+    session's, through the merge check (R15); a maintainer merging on
+    GitHub themselves is out of the norm, and runs `verify` first (the
+    maintainer, 2026-12-10; amended 2026-12-11, T180). Until that
+    amendment this decision said only that a maintainer merging on
+    GitHub runs `verify` first, which read as a second way to merge
+    that the workflow planned for.
   - The app copies the main checkout's ignored `.claude/` content into a
     new worktree; the pull request's session deletes the copies of
     `.claude/state/` and `.claude/tools/` at its start, so nothing can
@@ -267,6 +272,28 @@
     command, which checks the commit, prints the commits to make again
     and resets; the session makes them again and brings the branch up to
     date (R6).
+- **Later decisions:**
+  - 2026-12-11, in a pull request of specs and ADRs (TODO.md, T180 to
+    T183), with review rounds, as spec 0001's R8 asks of a change that
+    alters a requirement: R15 says every merge is expected to be the
+    coordinating session's, and that a maintainer's merge on GitHub is
+    out of the norm, an exception the workflow doesn't plan for (F32).
+    The maintainer decided this on 2026-12-10, during #52, calling such
+    a merge "out of spec, out of context, and extra-ordinary", and
+    keeping the allowance as an exception. It adds to ADR 0014, whose
+    ruleset still lets a lone maintainer merge, and to ADR 0023, whose
+    coordinating session merges, and edits neither. The same amendment
+    brings wording into line with what was built, changing nothing
+    built: F1 and "What it relies on" say `git worktree remove` refuses
+    untracked files only while `status.showUntrackedFiles` isn't `no`
+    (T181); R6, its decision and the Design give a fragment's row as
+    `main` has it, not "as the branch found it" (T182); and R15 has the
+    pull request's session, not the coordinating session, merge `main`
+    into the branch under the lock, as R3 keeps a worktree's commits
+    with its own session (T183). This spec's status goes back to
+    *approved* when that pull request merges, and to *implemented* when
+    the pull request that brings CLAUDE.md's ground rule "Merging" and
+    `docs/08-making-changes.md` into line with R15 merges.
 
 ## Problem
 
@@ -447,9 +474,10 @@ Three things stop two pull requests from simply running side by side:
   writes its CHANGELOG.md entry and its TODO.md rows (added, changed or
   removed) as files in a tracked folder of its own,
   `changes/<branch description>/`, not in CHANGELOG.md or TODO.md: its
-  entry with the date it was written, a changed row both as the branch
-  found it and as it is to be, a removed row by its ID and as the branch
-  found it, and a withdrawn row by its ID alone. TODO.md's prose and
+  entry with the date it was written, a changed row both as `main` has
+  it and as it is to be, a removed row by its ID and as `main` has it
+  (never, for either, as an earlier assembly left it), and a withdrawn
+  row by its ID alone. TODO.md's prose and
   corrections to earlier changelog entries
   are still edited in the files themselves, and reach `main`'s copies
   through git's own merges. A tracked, tested script assembles the
@@ -458,7 +486,8 @@ Three things stop two pull requests from simply running side by side:
   Each run first takes out what the branch's earlier assemblies since
   its last take-out put in (the *take-out*): it removes each entry and
   row they added, and each `## <date>` heading they added, and puts
-  back each row they changed or removed as the branch found it, and
+  back each row they changed or removed as its fragment gives it, as
+  `main` has it, and
   sorts TODO.md's table again by its stated order, since a row an
   assembly added or changed can move rows no fragment names; it
   refuses, with what it found, when one isn't as that assembly left
@@ -773,14 +802,20 @@ Three things stop two pull requests from simply running side by side:
 - **R15. Merges happen one at a time.** Only the coordinating session
   merges a pull request, once the maintainer has approved it in that
   session's conversation (CLAUDE.md, Merging); an approval reported by
-  another session isn't the maintainer's. Before every attempt to merge
-  a pull request, it takes the merge lock: a folder under
+  another session isn't the maintainer's. Every merge is expected to be
+  made this way. A maintainer can still merge a pull request on GitHub
+  themselves, as GitHub's ruleset allows (ADR 0014), but that is out of
+  the norm: an exception the workflow doesn't plan for, not a second way
+  to merge (the maintainer, 2026-12-10; F32). Before every attempt to
+  merge a pull request, it takes the merge lock: a folder under
   `.claude/state/` made with `mkdir`, which succeeds for one taker only,
   holding the pull request's number and the time it was taken, from
   `date`. Under the lock it fetches `origin/main` and, only when the
-  branch is behind it, merges `main` into the pull request and assembles
-  again (R6, R14, F6); a branch already up to date goes on without that
-  merge, still under the lock. It holds the lock, in this order, through
+  branch is behind it, has the pull request's session take out the
+  assembled fragments, merge `main` into the branch, assemble again and
+  push, since a worktree's commits stay with its own session (R3, R6,
+  R14, F6), and goes on once that session reports; a branch already up
+  to date goes on without that merge, still under the lock. It holds the lock, in this order, through
   that merge of `main` and the assembly when there is one, the check of
   facts on a commit that
   resolved a conflict in the lesson files (R9, R14), run by a fresh
@@ -799,7 +834,9 @@ Three things stop two pull requests from simply running side by side:
   and the maintainer decides. A tracked, tested script takes, reports
   and releases the lock.
   - *Check:* CLAUDE.md's Merging and `docs/this-repository.md`'s Merging
-    say so; the script's tests: a second take while the lock is held
+    say so, CLAUDE.md's Merging and `docs/08-making-changes.md` calling
+    a maintainer's merge on GitHub an exception, out of the norm; the
+    script's tests: a second take while the lock is held
     fails, naming its holder; release by the holder succeeds and by
     another pull request is refused; an attempt that stops for a known
     reason (a failed CI run, say) releases the lock; a lock left behind
@@ -811,11 +848,21 @@ Three things stop two pull requests from simply running side by side:
 
 ## Failure cases
 
-- **F1.** `git worktree remove` refuses a worktree with modified or
-  untracked files (exit 128, "contains modified or untracked files",
-  Apple Git 2.54.0). Under R10: the removal stops and the coordinating
-  session tells the maintainer what is there; it never uses `--force`.
-  - *Check:* R10's check covers it.
+- **F1.** A worktree to be removed holds modified or untracked files.
+  `git worktree remove` refuses it (exit 128, "contains modified or
+  untracked files", Apple Git 2.54.0), but only while
+  `status.showUntrackedFiles` isn't `no`: with that set in a user's
+  config, `git status --porcelain` lists no untracked file and `git
+  worktree remove` removes the worktree, deleting the file, exit 0
+  (CLAUDE.md's git lesson on it). Under R10: the removal check runs git
+  with `status.showUntrackedFiles` set to `normal`, whatever the user's
+  config, so it lists the file and refuses; the removal stops and the
+  coordinating session tells the maintainer what is there; it never
+  uses `--force`. Until 2026-12-11 this case said only that `git
+  worktree remove` refuses such a worktree, which a user's config can
+  make untrue (T181).
+  - *Check:* R10's check covers it, with the removal check's test of an
+    untracked file under `status.showUntrackedFiles = no`.
 - **F2.** `git worktree remove` deletes, without a word, a worktree whose
   only files outside git are ignored ones (a `.claude/state/` in it,
   exit 0). Under R4 and R10: nothing needed is kept there, and the
@@ -992,6 +1039,17 @@ Three things stop two pull requests from simply running side by side:
   session meant to withdraw isn't left added, changed or removed unseen;
   the session fixes or deletes that fragment.
   - *Check:* R6's check covers it.
+- **F32.** A maintainer merges a pull request on GitHub themselves,
+  outside the coordinating session (amendment, 2026-12-11; T180). Under
+  R15: this is out of the norm, an exception the workflow doesn't plan
+  for; the maintainer runs the fragment script's `verify` first (the
+  decision on `verify`). The merge takes no lock, so an attempt of the
+  coordinating session's under way at that moment finds its branch
+  behind `main`, which GitHub's ruleset refuses to merge ("What it
+  relies on"): the attempt stops for a reason it knows, and the lock is
+  released, as R15 says. The pull request merged on GitHub is then
+  merged like any other for R10, whose checks don't ask who merged it.
+  - *Check:* R15's check covers it.
 
 ## Threat model
 
@@ -1035,8 +1093,8 @@ here) records the choices and the options weighed.
 - Fragments: `changes/<branch description>/changelog.md` (the date and
   the entry, as it will stand in CHANGELOG.md) and
   `changes/<branch description>/todo.md` (rows to add, in full; rows to
-  change, each as found and as it is to be; rows to remove, each by its
-  ID and as found; rows withdrawn, each by its ID alone). One tracked
+  change, each as `main` has it and as it is to be; rows to remove,
+  each by its ID and as `main` has it; rows withdrawn, each by its ID alone). One tracked
   script, in `scripts/`, with tests, assembles them, verifies that none
   are left, hands out IDs, writes the shared
   state files under its lock, checks an approval across a merge of
@@ -1065,9 +1123,10 @@ does the same after its reset, and its force-push comes from the reset.
 
 - **git worktree, Apple Git 2.54.0 (Apple Git-157).** A new worktree
   holds only the tracked files (of `.claude/`, only `.claude/skills/`);
-  `remove` refuses modified or untracked files and a locked worktree,
-  deletes ignored files without a word, and doesn't look at unpushed
-  commits; a branch checked out in one worktree can't be checked out in
+  `remove` refuses modified or untracked files (untracked ones only
+  while `status.showUntrackedFiles` isn't `no`, F1) and a locked
+  worktree, deletes ignored files without a word, and doesn't look at
+  unpushed commits; a branch checked out in one worktree can't be checked out in
   another, nor deleted; `rev-parse --git-common-dir` in a worktree gives
   the main checkout's `.git`; branch refs and the stash are shared by
   every worktree (a commit to `main` in the main checkout changed `git
@@ -1077,8 +1136,10 @@ does the same after its reset, and its force-push comes from the reset.
   Evidence, 2026-12-10: runs in a throwaway repository under the
   scratch folder, each command with its output and exit status
   recorded in the sample
-  `.claude/state/t173/samples/git-worktree-runs.md` (spec 0008, R2).
-  The app's copied files' modification times aren't relied on: R10
+  `.claude/state/t173/samples/git-worktree-runs.md` (spec 0008, R2);
+  the `status.showUntrackedFiles` case, CLAUDE.md's git lesson on it
+  (2026-12-10, in throwaway repositories), and the removal check's test
+  of it (`scripts/tests/test_pr_state.py`). The app's copied files' modification times aren't relied on: R10
   refuses any copy still there (R4 deletes it).
 - **The desktop app's session worktrees.** It makes a new session's
   worktree at `<repo>/.claude/worktrees/<name>` by default (its
@@ -1163,9 +1224,14 @@ does the same after its reset, and its force-push comes from the reset.
   serves as a lock. Relied on by R5, R15. Evidence: CLAUDE.md's lesson
   "Two writers lose rows unless they take a lock" (2026-12-09).
 - **GitHub's ruleset for `main`.** Required checks are strict: a branch
-  must be up to date with `main` to merge. Relied on by R6, F6.
-  Evidence, 2026-12-10: `gh api repos/<owner>/<repo>/rulesets/28977416`,
-  `strict_required_status_checks_policy: true`.
+  must be up to date with `main` to merge. A pull request needs no
+  approving review, so a maintainer can merge one on GitHub, and only
+  by squashing; no one bypasses the ruleset. Relied on by R6, R15, F6,
+  F32. Evidence, 2026-12-10: `gh api
+  repos/<owner>/<repo>/rulesets/28977416`,
+  `strict_required_status_checks_policy: true`; 2026-12-11, the same
+  call: `required_approving_review_count: 0`, `allowed_merge_methods:
+  ["squash"]`, `bypass_actors: []`.
 - **Claude Code's auto-memory in a worktree.** From Claude Code 2.1.211
   a worktree reads its local settings from the main checkout's
   `.claude/settings.local.json`, so every session shares one memory
@@ -1218,6 +1284,12 @@ does the same after its reset, and its force-push comes from the reset.
 - `.claude/tools/backup-to-icloud.sh` (leaves out `.claude/worktrees/`)
   and `.claude/tools/merge-check.sh` (runs `verify`), which git ignores:
   changed in the build and recorded in `session.md`.
+- Amendment, 2026-12-11 (T180 to T183): this spec and its row in
+  `docs/specs/README.md`; its build changes CLAUDE.md's ground rule
+  "Merging" and the passage of `docs/08-making-changes.md` on merging a
+  pull request yourself, so that a maintainer's merge on GitHub reads
+  as the exception R15 makes it, and `docs/lessons-evidence.md`'s row
+  for that rule, which names R15.
 
 ## Test plan
 
