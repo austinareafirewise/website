@@ -2540,6 +2540,17 @@ trigger.
   2026-12-09; the rest from its binary, read as text, not run,
   2026-12-10.) Splitting a file and importing the parts doesn't shrink
   what a session reads; only less text does.
+- **A subagent is given the session's copy of CLAUDE.md, not the file
+  on disk.** Claude Code 2.1.341 gives a fresh subagent the project
+  instructions the session loaded, so a change to CLAUDE.md made since
+  doesn't reach it: on 2026-12-11 a fresh subagent quoted a CLAUDE.md
+  sentence as it read before a commit made at 23:30 the evening before,
+  where the file at the checkout's head had the new wording, and a
+  checker of facts found its copy lacked another sentence added since.
+  A reviewer or checker told the rules are in CLAUDE.md judges by the
+  session's copy unless its brief has it read the file from the commit
+  it checks; a brief says so whenever CLAUDE.md has changed during the
+  session.
 - **The desktop app names a session's worktree branch itself.** Its
   tool for starting a session takes `branch_name` as "a short slug" to
   which "the app adds the user's branch prefix and a suffix", and cuts
