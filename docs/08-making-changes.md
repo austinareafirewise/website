@@ -335,10 +335,17 @@ the merge; if you merge by hand, from the command line:
 gh pr merge <number> --squash --delete-branch --match-head-commit <sha>
 ```
 
-Claude Code also writes the subject and message itself, checks them for
-secrets and personal data before merging, and passes them with `--subject`
-and `--body-file` (CLAUDE.md, "Merging"; the command is in
-`docs/this-repository.md`, "Ground rules").
+Claude Code also writes the subject and message itself, and the
+coordinating session merges with `python3 scripts/merge.py merge`, which
+checks the head's required checks, checks the subject and message for
+secrets with `scripts/text-check.py`, merges pinned to the head with
+`--subject` and `--body-file`, and compares what GitHub recorded
+(CLAUDE.md, "Merging"; `docs/this-repository.md`, "Ground rules", sets
+the steps; spec 0014, R4 and R5). If you merge by hand, run `python3
+scripts/text-check.py squash` on the subject and message first
+(`--help` gives its arguments). Until spec 0014 was built (2026-12-11),
+those steps were commands written in `docs/this-repository.md` and a
+local script of the maintainer's.
 
 A change under `src/` is live about a minute after the merge (§3.1).
 

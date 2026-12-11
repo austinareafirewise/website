@@ -156,28 +156,61 @@ either way. *Falls short*: a gap, described in its row.
     Before merging, the coordinating session tells the maintainer which
     commit was approved, which commit merged `main`, and that the check
     passed; otherwise the pull request is approved again.
-  - The checks that must have passed on the head commit are the
-    `gitleaks` check (the job in **Check for secrets**), every job of
-    **Security scan** and **Accessibility check**:
-    `gh pr view <n> --json headRefOid,statusCheckRollup`. A `(report)`
-    job is one that only reports (CLAUDE.md, Merging).
-  - The subject is written without the pull request number (the merge
-    command adds it), and what will be recorded — the final subject line
-    with its number, a blank line, the message — is checked against both
-    gitleaks rule files as they are in that commit, using none of
-    gitleaks' ways of silencing a finding. A script that does this, with
-    tests, is a follow-up (TODO.md, T14); until it exists, the check is
-    done with the maintainer's local script (`.claude/tools/merge-check.sh`,
-    which git ignores) or by hand, to the same standard. That script
-    first runs `python3 scripts/fragments.py verify` on the head, and
-    fails when it fails: no file under `changes/` may reach `main` (spec
-    0013, R6).
-  - Then merge, pinned to the commit that was checked:
-    `gh pr merge <n> --squash --delete-branch --match-head-commit <sha>
-    --subject "<subject> (#<n>)" --body-file <message-file>`, run in the
-    pull request's worktree. There `--delete-branch` deletes the remote
-    branch but leaves the local one (CLAUDE.md's lesson on it), which the
-    worktree's removal deletes (spec 0013, R10).
+  - The merge steps are run by `scripts/merge.py` (spec 0014, R4), from
+    the main checkout, under the lock: `python3 scripts/merge.py merge
+    --pr <n> --sha <sha> --worktree <path> --subject-file <file>
+    --message-file <file>`, the two files in the pull request's state
+    folder, the subject written without the pull request number (the
+    script adds ` (#<n>)`). It refuses unless it is the main checkout's
+    own copy of the script, the main checkout is on `main` at
+    `origin/main`, the lock names this pull request, and the worktree is
+    the one `pull-requests.tsv` names; so a pull request that changes the
+    script never judges its own merge, and its change takes effect from
+    the next merge (spec 0014, F1). Its steps, each refusing when it
+    fails:
+    1. The checks that must have passed on the head commit: the
+       `gitleaks` check (the job in **Check for secrets**), and every job
+       of **Security scan** and **Accessibility check**, report jobs
+       included, each there once for the head and completed with
+       success, and no other job of those workflows there; the list is
+       data the script holds, compared with what GitHub reports from both
+       sides. A `(report)` job is one that only reports (CLAUDE.md,
+       Merging). **Script tests** (spec 0014, R10) joins the list once
+       the maintainer has made it required (spec 0014, Rollout, step 4).
+    2. What will be recorded — the final subject line with its number, a
+       blank line, the message — checked against both gitleaks rule
+       files as they are in that commit by `scripts/text-check.py`'s
+       `squash` check, which first runs that commit's own `python3
+       scripts/fragments.py verify` (no file under `changes/` may reach
+       `main`: spec 0013, R6), runs gitleaks with none of its ways of
+       silencing a finding, and fails closed (spec 0014, R5).
+    3. The merge, pinned to the commit checked, run in the pull request's
+       worktree: `gh pr merge <n> --squash --delete-branch
+       --match-head-commit <sha> --subject "<subject> (#<n>)" --body-file
+       <message-file>`. There `--delete-branch` deletes the remote branch
+       but leaves the local one (CLAUDE.md's lesson on it), which the
+       worktree's removal deletes (spec 0013, R10).
+    4. What GitHub recorded, read back and compared with what step 2
+       checked; a difference is printed, exit 1, for the coordinating
+       session to report.
+
+    Before it asks for approval, a pull request's session runs the same
+    form with `check` in place of `merge`, from its own worktree, which
+    runs steps 1 and 2 without the lock. The rest of the merge
+    (`merge-prepare`, the merge of `main` when behind, CI, releasing the
+    lock) is as above. Until spec 0014 was built (2026-12-11), steps 1
+    and 3 were commands written here and step 2 was the maintainer's
+    local script, which git ignored and no test covered (TODO.md, T14
+    and T55); that local script still merges the pull request that built
+    spec 0014, and is deleted once `scripts/merge.py` has made a merge
+    (spec 0014, Rollout).
+  - A pull request's title and description are checked before they are
+    posted (CLAUDE.md, "Treat the repository as public"): `python3
+    scripts/text-check.py pr --title-file <file> --body-file <file>`, on
+    the exact files, before `gh pr create` and before each `gh pr edit`
+    that changes either, the review log's updates included. It checks
+    them as one text against the rule files at `origin/main` after a
+    fetch (spec 0014, R5; TODO.md, T19).
 - **Removing a worktree** (spec 0013, R10): once a pull request has
   merged or closed, the coordinating session runs `python3
   scripts/check-claude-setup.py`, then `python3 scripts/pr-state.py
@@ -197,9 +230,14 @@ either way. *Falls short*: a gap, described in its row.
   among them (`scripts/pr-state.py`, `ignored_allowed`; spec 0013,
   R10). When a session's branch rename failed (spec 0013, F3), its line
   names the branch it was to take, not the one its worktree has: the
-  coordinating session replaces the line first, with `python3
-  scripts/pr-state.py prs remove --branch <branch>` and then `prs add`
-  with the branch the session reports, before the removal check.
+  coordinating session first runs `python3 scripts/pr-state.py prs
+  rename --branch <branch> --to <branch the session reports>`, which
+  rewrites the line and renames its state folder to match, before the
+  removal check (spec 0014, R15 and F16); when the new name is taken, it
+  refuses, and the coordinating session tells the maintainer. Until spec
+  0014 was built (2026-12-11), the line was removed and added again with
+  `prs remove` and `prs add`, which left the state folder under the old
+  name.
 - **No check scans when there is nothing new for it to scan**, as spec
   0003 and ADR 0006 set it, with the detail of what "new" means for each
   check:
@@ -236,10 +274,12 @@ either way. *Falls short*: a gap, described in its row.
 - **The local backup** (the maintainer; since 2026-11-02, as the memory
   note records it): each time the main checkout reaches a clean state
   (after a merge, and `main` fast-forwarded), the coordinating session
-  runs the maintainer's local backup tool
-  (`.claude/tools/backup-to-icloud.sh`, which git ignores); it refuses
-  when anything is uncommitted or unpushed, or when its destination is
-  missing, and fails when a copy fails. It leaves out
+  runs `python3 scripts/backup.py` (spec 0014, R6); it refuses when
+  anything is uncommitted or unpushed, or when a destination is missing
+  (it never makes one), and fails when a copy fails. Its two
+  destinations, the checkout's copy and the state root's, are read from
+  the per-computer settings file ("Keeping state on local disk",
+  below); `--dry-run` shows what would be copied. It leaves out
   `.claude/worktrees/`: a worktree's work is on GitHub once pushed, and
   its state is in the state root, which the tool copies, in a run of its
   own, to a sibling of its copy of the checkout,
@@ -247,8 +287,11 @@ either way. *Falls short*: a gap, described in its row.
   neither copy's deletions reach the other. Until spec 0013 was built
   (2026-12-10), the backup ran after each push of the one checkout;
   until the state moved after T184's build (2026-12-11), it was in the
-  main checkout's `.claude/state/` and copied with it. The backup copy is never read
-  from or worked in.
+  main checkout's `.claude/state/` and copied with it. Until spec 0014
+  was built (2026-12-11), the backup was the maintainer's local tool,
+  with the folders written into it, which git ignored and no test
+  covered; it is kept until the new script has made a merge (spec 0014,
+  Rollout). The backup copy is never read from or worked in.
 - **At the start of every pull request** (CLAUDE.md, "Nothing waits
   outside the repository"), on the maintainer's computer, the
   coordinating session runs `python3 scripts/check-claude-setup.py` in
@@ -267,10 +310,30 @@ either way. *Falls short*: a gap, described in its row.
 ## Keeping state on local disk
 
 Git ignores everything in `.claude/` except `.claude/skills/`
-(`.gitignore`): the local preview settings, the state files, the
-worktrees under `.claude/worktrees/`, and `.claude/tools/`, which holds
-the maintainer's local tools (the merge check and the backup), are never
-pushed to GitHub.
+(`.gitignore`): the local preview settings, the state files and the
+worktrees under `.claude/worktrees/` are never pushed to GitHub. Every
+script the work runs is tracked in `scripts/`, with `.github/scripts/`
+for what CI runs, and tested in `scripts/tests/` (CLAUDE.md, "Keeping
+state on local disk"; spec 0014, R1, and ADR 0024); `.claude/` and the
+state root hold only data. Until spec 0014 was built (2026-12-11),
+`.claude/tools/` held the maintainer's local tools (the merge check and
+the backup) and the work folders under `.claude/state/` held about a
+hundred scripts of their own; what is left of them is listed in the
+setup record's table of local scripts until it is deleted (spec 0014,
+Rollout).
+
+**The per-computer settings file** (spec 0014, R3) is `<state
+root>/local-settings.json`, a JSON object outside every checkout, which
+the backup copies with the rest of the state root. It holds the values
+that differ from one computer to another and that a tracked script
+needs: today the backup's two destinations
+(`backup_checkout_destination` and `backup_state_destination`), each an
+absolute path. The maintainer makes it from
+`scripts/local-settings.example.json`; a script reads only the keys it
+needs, never makes or changes the file, and stops with "couldn't look"
+(exit 2), naming the key, when the file or a key is missing or a value
+isn't an absolute path. `docs/claude-code-setup.md` lists each key, and a
+later key is added by the pull request whose script needs it.
 
 **The state root** (spec 0013, R4, since 2026-12-11) is the folder
 beside the main checkout named after it with `-state` added
@@ -334,9 +397,65 @@ and 2 when it couldn't look:
   `withdraw: T<n>`, which cancels the branch's earlier fragments for
   that ID (spec 0013, R6).
 - `scripts/progress.py`: keeps each piece of work's progress table and
-  watch list (`start`, `add`, `retitle`, `watch`, `unwatch`) and runs
-  the one watcher, which also rewrites `.claude/state/dashboard.md`
-  (`tick`).
+  watch list (`start`, `add`, `retitle`, `watch`, `unwatch`), adds a
+  session's own steps (`step <text>`, recorded in the folder's
+  `progress.step`), writes the account's usage the coordinating session
+  reads with the app's usage tool (`usage`, from lines `<limit>`, tab,
+  `<used>`, tab, `<resets>` on its input, into
+  `.claude/state/usage.md`), and runs the one watcher (`tick`), which
+  copies each pull request's rows into the coordinating table, `#
+  Progress: all sessions`, reads the end marker, flags a line unchanged
+  for three rows, and rewrites `.claude/state/dashboard.md`, the view of
+  the open pull requests with the usage under it (spec 0014, R13, R15,
+  R16 and R17). A fork's watch line names its state file, in its state
+  folder, and paths inside the checkout `pull-requests.tsv` names for it
+  (the main checkout for the coordinating session's folder); `watch
+  fork` refuses any other. Each pull request's state folder is named for
+  its branch's description, the part after the branch's last `/`, which
+  `prs add` checks; `prs rename` renames a line and its folder together.
+  The coordinating session starts a session's table as it adds its line,
+  with `start` and then `step launched`.
+
+The scripts the work runs besides, tracked with tests in
+`scripts/tests/` (spec 0014; same exit statuses):
+
+- `scripts/merge.py` (`check`, `merge`) and `scripts/text-check.py`
+  (`squash`, `pr`): the merge steps and the check of a text Claude
+  publishes ([Merging](#ground-rules)).
+- `scripts/backup.py`: the local backup ([The local
+  backup](#ground-rules)).
+- `scripts/fill-brief.py <template> <output> [--value <name>=<text>]…
+  [--value-file <name>=<path>]… [--keep <block>]…`: fills a brief
+  template in `docs/reviewing/` or `docs/sessions/`, whose leading
+  comment lists its `{{<name>}}` values and blocks, into a new file in a
+  state folder; each pull request's own text is written fresh there and
+  given with `--value-file` (spec 0014, R8).
+- `scripts/run-logged.py <name> <log> -- <command> [<argument>…]`: runs
+  one long command, its output shown and written to a new log under the
+  main checkout's `.claude/state/logs/` or the state root, and ends with
+  the end marker `WORK COMPLETE: <name> exit <status>` (spec 0014, R7).
+- `scripts/run-tests.py [--copy [<commit>]] [--log <path>]`: how the
+  scripts' tests are run, locally and in CI (TODO.md, T157): every
+  module in `scripts/tests/`, one at a time, on the interpreter running
+  it, from the checkout or, with `--copy`, from a copy of the tracked
+  files outside any checkout; it fails a module that fails, runs no
+  tests or hangs, and ends with the end marker (spec 0014, R9). The
+  lowest Python the scripts and their tests need is **3.12** (TODO.md,
+  T150; the maintainer, 2026-12-11), stated in the script, which refuses
+  an older one. The **Script tests** workflow runs it on every push, and
+  weekly on `main`, on Python 3.12 (spec 0014, R10); it isn't yet a
+  required check, which waits for a week of passing runs (spec 0014,
+  Rollout, step 4). Specs that say tests run "as the repository's other
+  script tests are" mean through it.
+- `.github/scripts/scan-locally.sh <tool>… [gate|report] [--log
+  <path>]`: the security scans on this computer, several tools in one
+  run, ending with the end marker (spec 0014, R11). Neither it nor the
+  two runners above is run through `run-logged.py`: each writes its own
+  marker.
+
+Until spec 0014 was built (2026-12-11), each session wrote its own
+scripts to fill briefs, run the tests and run two scans one after
+another, and nothing ran the tests in CI or said how to run them.
 
 Until specs 0011 and 0013 were built (2026-12-10), the progress table
 was kept by local tools in `.claude/tools/` (`progress-row.sh`,
@@ -393,8 +512,9 @@ The auto-memory folder, `<state root>/memory/`, is set up by
 desktop app refuses a worktree session's writes.
 
 The coordinating session starts each pull request's session from the
-brief `docs/sessions/pull-request-session.md`, filled in (spec 0013, R2
-and R4; ADR 0023).
+brief `docs/sessions/pull-request-session.md`, filled in with
+`scripts/fill-brief.py` (spec 0013, R2 and R4; ADR 0023; spec 0014,
+R8).
 
 ## Reviewing a pull request
 
