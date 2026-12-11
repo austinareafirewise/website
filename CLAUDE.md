@@ -1965,7 +1965,7 @@ trigger.
   Run in the main checkout with the branch checked out there, it
   switches to the base branch and pulls it, so the local `main` is
   fast-forwarded by the merge command itself: merging a pull request
-  so on 2026-12-10 printed "Updating ... Fast-forward" and left the
+  so on 2026-12-11 printed "Updating ... Fast-forward" and left the
   checkout on `main` (gh 2.103.3).
 - A GitHub release's files don't share its date: each has its own
   `created_at` and `updated_at`. shellcheck v0.11.0 was published
