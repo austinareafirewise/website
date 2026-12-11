@@ -19,8 +19,9 @@ Work from before this file started is in the git history.
   approval, with TODO.md IDs from one counter; an approval that stands
   across a merge of `main` only when a script shows the pull request's
   own changes unchanged; at most three at once; each worktree removed by
-  tested checks once its pull request is done; and one watcher, with a
-  dashboard, for all of them. ADR 0023 records the options weighed.
+  tested checks once its pull request is done; merges one at a time,
+  by the coordinating session alone, under a merge lock; and one
+  watcher, with a dashboard, for all of them. ADR 0023 records the options weighed.
   Specs 0004 (R5, R7) and 0011 (R5, R6) are amended to match, and spec
   0004 goes back to *approved*. A throwaway session in a worktree showed
   it uses the main checkout's memory folder. T173 becomes spec 0013's
@@ -32,7 +33,10 @@ Work from before this file started is in the git history.
   `git rev-parse --git-common-dir` is relative in the main checkout; the
   desktop app names and bases a session's worktree branch itself, copies
   the checkout's ignored `.claude/` folder into the worktree, and leaves
-  the worktree when the session is archived.
+  the worktree when the session is archived; after a squash merge, `git
+  branch -d` depends on a remote-tracking ref it doesn't own; and `git
+  branch -m` onto a name that exists fails the same way whatever holds
+  it.
 - **Setup check: identical copies count as one, and dates from synced
   manifests** ([#49](https://github.com/austinareafirewise/website/pull/49)).
   Builds spec 0002's amendment of 2026-12-10 (#48).
