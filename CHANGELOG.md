@@ -29,15 +29,15 @@ Work from before this file started is in the git history.
   exited 0, `prs count` gave 0 and the merge lock was free; the
   coordinating session, the only one running, was restarted at 03:32,
   and the maintainer added the state root to its folders at 14:52.
-  CLAUDE.md, `docs/this-repository.md`, `docs/08-making-changes.md` and
-  `docs/reviewing/README.md` now say that R1's exception, which had
-  every pull request worked in the main checkout until the state moved,
-  ended then. #54's entry below now names README.md among the files that
-  mark a merge by hand as out of the norm. The setup record gives the
-  desktop app as 19.9903.1, with Claude Code 2.1.341 in the coordinating
-  session and 2.1.345 in the worktree sessions started that afternoon.
-  Closes T184. Lesson: a worktree session's transcripts are in a project
-  folder of their own.
+  CLAUDE.md, `docs/this-repository.md` and `docs/08-making-changes.md`
+  now say that R1's exception, which had every pull request worked in
+  the main checkout until the state moved, ended then, and
+  `docs/reviewing/README.md` that the state has moved. #54's entry below
+  now names README.md among the files that mark a merge by hand as out
+  of the norm. The setup record gives the desktop app as 19.9903.1, with
+  Claude Code 2.1.341 in the coordinating session and 2.1.345 in the
+  worktree sessions started that afternoon. Closes T184. Lesson: a
+  worktree session's transcripts are in a project folder of their own.
 
 - **Build of spec 0013's state root and T180**
   ([#54](https://github.com/austinareafirewise/website/pull/54)). Builds
