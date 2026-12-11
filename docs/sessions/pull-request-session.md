@@ -8,11 +8,14 @@ own with a worktree (spec 0013, R2 and R4; ADR 0023; CLAUDE.md,
 .claude/state/<work>/session-brief.md in the main checkout, fill in
 every <placeholder>, delete these comments, and start the session with
 it. Before starting it, the coordinating session has run the
-start-of-pull-request checks in the main checkout, added the pull
-request's line to .claude/state/pull-requests.tsv with `python3
-scripts/pr-state.py prs add`, and compared the files this work will
-change with those of the pull requests already open (spec 0013, R2, R5
-and R9).
+start-of-pull-request checks in the main checkout and compared the
+files this work will change with those of the pull requests already
+open (spec 0013, R2 and R9). As it starts it, once the app has made
+the worktree and the session, it adds the pull request's line to
+.claude/state/pull-requests.tsv with `python3 scripts/pr-state.py prs
+add`: the branch name the session will take, the worktree's path as
+`git worktree list` shows it, and the session's id (spec 0013, R2 and
+R5).
 
 This brief says what to do and points to where each rule is set; it
 doesn't restate the rules.
@@ -35,6 +38,8 @@ wherever CLAUDE.md says so, and "the checkout" is your worktree (spec
 2. Fetch `origin`, rename your branch to `<branch>` with `git branch
    -m`, and reset it onto `origin/main`, before anything is committed or
    pushed (spec 0013, R1; `docs/this-repository.md`, Branch names).
+   Your first push sets the branch's upstream: `git push -u origin
+   HEAD` (spec 0013, R1).
 3. Read your work file, `<state folder>/work.md`, and anything it
    points to. If you were started to replace an earlier session for
    this pull request, it says where that one stopped (CLAUDE.md, "After

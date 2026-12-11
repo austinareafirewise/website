@@ -454,6 +454,26 @@ class RemovalTest(Fixture):
         (self.wt / "new.txt").write_text("x\n")
         self.assert_refused("has changes or untracked files: ?? new.txt")
 
+    def test_an_untracked_file_is_refused_whatever_the_users_config(self) -> None:  # F1
+        # status.showUntrackedFiles = no hides untracked files from git status.
+        (self.home / ".gitconfig").write_text("[status]\n\tshowUntrackedFiles = no\n")
+        (self.wt / "new.txt").write_text("x\n")
+        self.assert_refused("has changes or untracked files: ?? new.txt")
+
+    def test_a_worktree_detached_at_the_branchs_head_is_removed(self) -> None:  # F24
+        # Archiving the session leaves the worktree with its HEAD detached.
+        self.git("checkout", "-q", "--detach", cwd=self.wt)
+        self.git("push", "-q", "origin", "--delete", "feat")
+        removed = self.script("remove", "--branch", "feat")
+        self.assertEqual(removed.returncode, 0, removed.stderr)
+        self.assertIn("deleted the branch feat with git branch -D", removed.stdout)
+        self.assertNotIn(str(self.wt), self.git("worktree", "list"))
+        self.assertNotIn("feat", self.git("branch", "--list"))
+
+    def test_a_worktree_detached_at_another_commit_is_refused(self) -> None:
+        self.git("checkout", "-q", "--detach", "HEAD~1", cwd=self.wt)
+        self.assert_refused("doesn't have feat checked out")
+
     def test_a_modified_file_is_refused(self) -> None:
         (self.wt / "f.txt").write_text("changed\n")
         self.assert_refused("has changes or untracked files")

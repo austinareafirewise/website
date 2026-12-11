@@ -82,10 +82,13 @@ CARRY_OVER = "## Carry-over"
 SENT = "- [sent] "
 # Git's output must not change with the user's configuration (CLAUDE.md, git lessons).
 GIT_CONFIG = {
-    "GIT_CONFIG_COUNT": "3",
+    "GIT_CONFIG_COUNT": "4",
     "GIT_CONFIG_KEY_0": "color.ui", "GIT_CONFIG_VALUE_0": "never",
     "GIT_CONFIG_KEY_1": "core.quotePath", "GIT_CONFIG_VALUE_1": "false",
     "GIT_CONFIG_KEY_2": "advice.forceDeleteBranch", "GIT_CONFIG_VALUE_2": "false",
+    # A user's status.showUntrackedFiles = no would hide untracked files from the
+    # removal check (F1), and make --ignored=matching fail.
+    "GIT_CONFIG_KEY_3": "status.showUntrackedFiles", "GIT_CONFIG_VALUE_3": "normal",
 }
 
 
@@ -442,6 +445,11 @@ def branch_head(main: Path, branch: str) -> str:
     return result.stdout.strip()
 
 
+def worktree_head(worktree: Path) -> str:
+    return git_out("rev-parse", "--verify", "HEAD^{commit}", cwd=worktree,
+                   what="read the worktree's HEAD").strip()
+
+
 def gh_pr(main: Path, number: str) -> tuple[str, str]:
     env = {**os.environ}
     result = subprocess.run(["gh", "pr", "view", number, "--json", "state,headRefOid",
@@ -510,9 +518,11 @@ def removal_check(cwd: Path, branch: str) -> tuple[str, list[str]]:
     listed = worktrees(main)
     if str(worktree.resolve()) not in listed or not os.path.isdir(worktree):
         raise Refused(f"refused: the worktree {shown(worktree)} is already gone; record it (F17)")
-    if listed[str(worktree.resolve())] != branch:
-        raise Refused(f"refused: {shown(worktree)} doesn't have {branch} checked out")
     head = branch_head(main, branch)
+    checked_out = listed[str(worktree.resolve())]
+    # Archiving the session detaches the worktree's HEAD (F24): accept it at the branch's head.
+    if checked_out != branch and not (checked_out == "" and worktree_head(worktree) == head):
+        raise Refused(f"refused: {shown(worktree)} doesn't have {branch} checked out")
     lines = []
     if pr == "-":
         unpushed = git_out("rev-list", f"refs/heads/{branch}", "--not", "--remotes=origin",

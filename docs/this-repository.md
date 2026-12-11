@@ -98,11 +98,14 @@ either way. *Falls short*: a gap, described in its row.
   request's session starts, on a branch it names itself. Before any
   work, that session fetches `origin`, renames its branch to the
   pattern above with `git branch -m`, and resets it onto `origin/main`,
-  so the branch starts from `main` as GitHub has it. The main checkout
-  stays on `main`, where the coordinating session works (CLAUDE.md,
-  "Dividing the work"). Until spec 0013 was built (2026-12-10), each
-  pull request was worked on its branch in the one checkout, one at a
-  time, so a second pull request waited for the first to merge.
+  so the branch starts from `main` as GitHub has it. Its first push
+  sets the branch's upstream (`git push -u origin HEAD`), which the
+  worktree's removal relies on to delete the branch with `git branch
+  -d`. The main checkout stays on `main`, where the coordinating
+  session works (CLAUDE.md, "Dividing the work"). Until spec 0013 was
+  built (2026-12-10), each pull request was worked on its branch in the
+  one checkout, one at a time, so a second pull request waited for the
+  first to merge.
 - **Merging** here (CLAUDE.md's ground rule "Merging" sets the rule):
   - Squash merges only. Only the coordinating session does them, and
     only once the maintainer has approved in that session's

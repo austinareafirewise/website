@@ -997,8 +997,10 @@ done as possible, still approving each (2026-12-10).
   -m`, resets it onto `origin/main`, and deletes the stale copy of
   `.claude/state/` and `.claude/tools/` the app made ([Keeping state on
   local disk](#keeping-state-on-local-disk)); nothing is pushed under
-  the name the app gave it. The main checkout stays on `main` and holds
-  no pull request's work.
+  the name the app gave it, and its first push sets the branch's
+  upstream (`git push -u origin HEAD`), which deleting the branch with
+  `git branch -d` relies on. The main checkout stays on `main` and
+  holds no pull request's work.
 - **A coordinating session**, in the main checkout, starts each pull
   request's session (a session of its own in the desktop app, with a
   worktree, and a brief from the template `docs/this-repository.md`
