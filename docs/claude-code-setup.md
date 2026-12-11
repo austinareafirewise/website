@@ -246,8 +246,11 @@ What the script reads, and what it can't see:
   left out. A hook can also reach outside its folder: research-superpowers'
   `drift-check` runs `scripts/bib-search.py` from the session's working
   folder when there is one (this repository has none), and reads its own
-  settings under `~/.config/research-superpowers/`. The hash can't see
-  those.
+  settings under `~/.config/research-superpowers/`. Claude Code also
+  keeps a data folder for three plugins outside their own folders, in
+  `~/.claude/plugins/data/`: `research-desk-inline/`,
+  `research-superpowers-inline/` and `superpowers-inline/` (each empty on
+  2026-12-11). The hash can't see those.
 
 ## What our work uses
 
