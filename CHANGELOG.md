@@ -17,14 +17,16 @@ Work from before this file started is in the git history.
   found by its own, rather than as the commits that delete files under
   `changes/`, which missed an assembly run after a take-out and a merge
   of `main`. A new failure case, F30, refuses a commit given either
-  fixed subject that isn't one (given it by hand, amended, a merge or a
-  revert), cleared by rewriting that commit with the maintainer's OK;
-  and R1's first push now sets the branch's upstream, which R10's `git
+  fixed subject that isn't one (given it by hand, amended, or a
+  merge), cleared by rewriting that commit with the maintainer's OK,
+  and the take-out's refusal now says how a reverted assembly is
+  cleared; and R1's first push now sets the branch's upstream, which R10's `git
   branch -d` relies on. The same amendment corrects the note on `git
   branch -d` after a squash merge in "What it relies on", which T175
   tracks on the build's branch, where its row is removed. T177 added.
-  Lessons: `git diff-tree --name-only` shows nothing for a merge, and
-  `%s` is the whole first paragraph of a message.
+  Lessons: `git diff-tree --name-only` shows nothing for a merge,
+  `%s` is the whole first paragraph of a message, and a revert's
+  subject isn't always `Revert "…"`.
 - **Spec 0013 and ADR 0023: several pull requests at once, in
   worktrees** ([#50](https://github.com/austinareafirewise/website/pull/50)).
   A pull request of specs and ADRs, for T173 and T119, from the
