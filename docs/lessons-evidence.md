@@ -121,6 +121,7 @@ are owed only for CLAUDE.md's general lessons and rules: the lessons in
 | With the default `core.quotePath`, a | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | A user's config can replace `git diff`'s patch, and still exit 0 | #58 (2026-12-11) | Found by review round 1 of #58 (spec 0015), in throwaway repositories, and reproduced by the author |
 | A pathspec's case doesn't follow `core.ignorecase` | #58 (2026-12-11) | Found by review round 1 of #58 (spec 0015), in a throwaway repository, and reproduced by the author |
+| A pathspec is read from the folder git runs in | #58 (2026-12-11) | Found by review round 3 of #58 (spec 0015), in a throwaway repository, and reproduced by the author |
 | `color.ui=always` (or `color.diff=always`) in a | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | `--numstat` shows `-` and `-` | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | macOS's rsync fails a copy when a file vanishes during it | #54's review round 2 (2026-12-11) | The reviewer's trial in a scratch folder: 4 of 6 runs exited 23 while a loop replaced a file by temp-and-rename; the main session's repeat: 1 of 4; round 3's reviewer: 3 of 6. |
