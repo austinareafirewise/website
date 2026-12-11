@@ -1300,8 +1300,10 @@ def local_scripts(context: Context) -> dict[str, Path]:
     even when it holds a sample of a script) aren't looked in. Every other
     folder is listed or the check can't look: `os.walk` with an error
     handler, never `rglob()`, which skips a folder it can't list and says
-    nothing (CLAUDE.md's lessons on `os.walk` and `pathlib`). Links to
-    folders aren't followed. A script in the main checkout is named by its
+    nothing (CLAUDE.md's lessons on `os.walk` and `pathlib`). A link to a
+    folder isn't followed, and the check can't look past it, so it stops
+    with "couldn't look" (CLAUDE.md's lesson "Every file is either read or
+    refused"); a link to a file is read as the file. A script in the main checkout is named by its
     path there (`.claude/tools/x.sh`); one in the state root as
     `<state root>/<path>`.
     """
@@ -1323,6 +1325,10 @@ def local_scripts(context: Context) -> dict[str, Path]:
             here = Path(dirpath)
             dirnames[:] = sorted(name for name in dirnames
                                  if name != "samples" and here / name not in skipped)
+            for name in dirnames:   # os.walk lists a link to a folder here, and never enters it
+                if os.path.islink(here / name):
+                    raise CantLook(f"{shown(here / name, context)} is a link to a folder, which isn't followed:"
+                                   " replace it with the folder itself, or remove it")
             for name in sorted(filenames):
                 path = here / name
                 if name in IGNORED_NAMES or kind_here(path, context) != "file":

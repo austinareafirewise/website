@@ -119,7 +119,8 @@ entries missing or not a list, an entry not an object, or two entries
 with one name or id), a folder it can't list where it looks for skills,
 commands, copies or local scripts or in a folder it hashes (until 2026-12-10 such a
 folder was skipped without a word), a file under the main checkout's
-`.claude/` or in the state root whose first bytes it can't read, no
+`.claude/` or in the state root whose first bytes it can't read, a link
+to a folder there (which it doesn't follow), no
 local-scripts table, TODO.md or the state root's `pull-requests.tsv`
 unreadable when a row of that table needs it, a record file missing or listing a file twice, a version it can't
 read, no transcript entry naming Claude Code's version and a time, or the
@@ -615,7 +616,9 @@ name ends in `.sh`, `.bash`, `.zsh`, `.py`, `.js`, `.mjs`, `.cjs`,
 look in `.claude/skills/` (tracked, and checked as copies),
 `.claude/worktrees/` (checkouts), or any folder named `samples/`
 (evidence, which is data even when it holds a sample of a script), and
-it reads every other folder or can't look (spec 0014, R12). A script in
+it reads every other folder or can't look (spec 0014, R12); a link to a
+folder is "couldn't look", since it isn't followed: replace it with the
+folder itself, or remove it. A script in
 the main checkout is named by its path there; one in the state root as
 `<state root>/<path>`.
 

@@ -1956,6 +1956,24 @@ class LocalScriptsTest(unittest.TestCase):
                 self.locked.remove(folder)
                 folder.rmdir()
 
+    def test_linked_folder_is_cant_look(self) -> None:
+        elsewhere = self.f.root / "elsewhere"
+        write(elsewhere / "helper.sh", "echo\n")
+        for link, shown in ((self.claude / "tools", ".claude/tools"),
+                            (self.state / "linked", "~/src/repo-state/linked")):
+            with self.subTest(link=shown):
+                link.parent.mkdir(parents=True, exist_ok=True)
+                link.symlink_to(elsewhere, target_is_directory=True)
+                self.assertCantLook(f"{shown} is a link to a folder")
+                link.unlink()
+
+    def test_linked_folder_in_a_skipped_place_is_left_alone(self) -> None:
+        elsewhere = self.f.root / "elsewhere"
+        write(elsewhere / "helper.sh", "echo\n")
+        (self.claude / "state" / "work").mkdir(parents=True)
+        (self.claude / "state" / "work" / "samples").symlink_to(elsewhere, target_is_directory=True)
+        self.assertClean()
+
     def test_file_it_cannot_read_is_cant_look(self) -> None:
         path = write(self.claude / "state" / "work" / "runner", "#!/bin/sh\n")
         self.lock(path)
