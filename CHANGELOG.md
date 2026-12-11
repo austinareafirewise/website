@@ -22,18 +22,20 @@ Work from before this file started is in the git history.
   only by later fragments (a later fragment for a row replaces an
   earlier one, and a new withdrawn-row fragment cancels the branch's
   earlier ones for that ID) and another assembly; every refusal a hand
-  change causes is cleared by dropping the commit it names and running
-  the script again. The assembly refuses an entry or row already in
-  place, telling an ID `main` holds (take a new ID) from a hand change,
-  and a withdrawn row with nothing to cancel (F31); a new failure case,
-  F30, refuses a commit given either fixed subject that the script
-  didn't make as it stands; and R1's first push sets the branch's
-  upstream, which R10's `git branch -d` relies on. The same amendment
-  corrects the note on `git branch -d` after a squash merge in "What it
-  relies on", which T175 tracks on the build's branch, where its row is
-  removed. T177 and T178 added. Lessons: `git diff-tree --name-only`
-  shows nothing for a merge, `%s` is the whole first paragraph of a
-  message, and a revert's subject isn't always `Revert "…"`.
+  change causes is cleared by the drop: resetting the branch to the
+  parent of the commit it names and making again what came after, a
+  merge of `main` among it. The assembly refuses an entry or row already
+  in place, telling an ID `main` holds (take a new ID) from a hand
+  change, and a withdrawn row with nothing to cancel (F31); a new
+  failure case, F30, refuses a commit given either fixed subject that
+  the script didn't make as it stands; and R1's first push sets the
+  branch's upstream, which R10's `git branch -d` relies on. The same
+  amendment corrects the note on `git branch -d` after a squash merge in
+  "What it relies on", which T175 tracks on the build's branch, where
+  its row is to be removed by the build after it merges `main`. T177 and
+  T178 added. Lessons: `git diff-tree --name-only` shows nothing for a
+  merge, `%s` is the whole first paragraph of a message, and a revert's
+  subject isn't always `Revert "…"`.
 - **Spec 0013 and ADR 0023: several pull requests at once, in
   worktrees** ([#50](https://github.com/austinareafirewise/website/pull/50)).
   A pull request of specs and ADRs, for T173 and T119, from the
