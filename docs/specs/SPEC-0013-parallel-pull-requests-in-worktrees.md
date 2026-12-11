@@ -39,6 +39,11 @@
     worktree, deletes the local branch and archives the session without
     asking each time, never with `--force`, and says it did (the
     maintainer, 2026-12-10; Q5).
+  - After a squash merge the local branch is deleted with `git branch
+    -D`, but only once R10's script has shown that its head is the pull
+    request's merged `headRefOid`; anything else stops the removal and
+    is reported. `--force` stays forbidden for `git worktree remove`
+    (the maintainer, 2026-12-10, after review round 1).
   - At most three pull requests are worked at once (the maintainer,
     2026-12-10; Q6).
   - Shared auto-memory in a worktree session is checked now, in one
@@ -210,8 +215,10 @@ Three things stop two pull requests from simply running side by side:
 - **R2. A coordinating session.** One Claude Code session, in the main
   checkout, coordinates: it starts each pull request's session (in the
   desktop app, a session of its own with a worktree, and a brief naming
-  the branch name to take, the state folder and any carry-over), keeps
-  `.claude/state/pull-requests.tsv` (R5) and `.claude/state/session.md`,
+  the branch name to take, the state folder and any carry-over), adds
+  that pull request's line to `.claude/state/pull-requests.tsv` through
+  R5's script as it starts the session, keeps that file (R5) and
+  `.claude/state/session.md`,
   holds the list of what waits outside the repository (R8), hands out
   TODO.md IDs (R7), runs the one watcher (R11), runs the backup, and
   removes each worktree when its pull request is done (R10). It changes
@@ -278,7 +285,8 @@ Three things stop two pull requests from simply running side by side:
   number and stage. A pull request's own files under its state folder
   are written by its session alone.
   - *Check:* the script's tests run two writers at once and keep every
-    change, and refuse a line of each wrong shape above. Seen as R4's.
+    change, add a line and remove it again, and refuse a line of each
+    wrong shape above. Seen as R4's.
 - **R6. CHANGELOG.md and TODO.md through fragments.** A pull request
   writes its CHANGELOG.md entry and its TODO.md rows (added, changed or
   removed) as files in a tracked folder of its own,
@@ -293,11 +301,19 @@ Three things stop two pull requests from simply running side by side:
   removes the folder, in a commit that touches only those files and
   `changes/`. The assembly is made before approval is asked, so the
   check of facts reads the assembled entry and rows, and the maintainer
-  approves them. After a merge of `main` that conflicts only in
+  approves them. Any change to the entry or rows after an assembly (a
+  claim the check of facts finds false, say) is written as a fragment
+  in `changes/` again and assembled again, never as an edit to
+  CHANGELOG.md or TODO.md. The pull request's fragments are those of
+  every assembly commit on its branch, in branch order: the commits in
+  `git rev-list --first-parent --reverse <merge base>..HEAD` that delete
+  files under `changes/`, each one's fragments read from its parent
+  commit, a later fragment for the same entry or row taking the place
+  of an earlier one. After a merge of `main` that conflicts only in
   CHANGELOG.md and TODO.md, running the script again resolves them by
-  taking `main`'s copies and applying the pull request's fragments
-  again, read from the commit before its assembly. It refuses, with what
-  to do, a fragment it can't apply (F7). There is no `changes/` folder
+  taking `main`'s copies and applying those fragments again. It
+  refuses, with what to do, a fragment it can't apply (F7). There is no
+  `changes/` folder
   on `main`: the script's `verify` command fails when git tracks any
   file under `changes/`, and the merge check runs it. Wherever a rule
   names a commit or a pull request that changes only TODO.md, or only
@@ -313,7 +329,9 @@ Three things stop two pull requests from simply running side by side:
     script's tests: two branches that each add an entry and a row, merged
     one after the other, give both entries and both rows in order with
     no hand edit; a changed row whose base differs from `main`'s is
-    refused; an added row is sorted into place; `verify` fails on a head
+    refused; an added row is sorted into place; a fact-check fix written
+    as a fragment and assembled after the first assembly, then a merge
+    of `main`, keeps the fix (F25); `verify` fails on a head
     with a tracked file under `changes/` and passes without. Seen as
     R4's.
 - **R7. TODO.md IDs from one counter.** A new TODO.md item takes its ID
@@ -344,7 +362,8 @@ Three things stop two pull requests from simply running side by side:
   pull request beside others, the coordinating session compares the
   files each will change (from its spec's "Files and documents
   affected", or its scope statement) and starts it only while fewer than
-  three pull requests are open, and only if none but the fragments and
+  three pull requests are open, counted as the lines of
+  `pull-requests.tsv` (R5), and only if none but the fragments and
   the lesson files is shared; otherwise it waits. A merge of `main` that
   conflicts only in CLAUDE.md, `docs/this-repository.md` or
   `docs/lessons-evidence.md` is resolved by the pull request's session
@@ -374,9 +393,15 @@ Three things stop two pull requests from simply running side by side:
   agent, Terminal tab or background command working in it). Then it
   archives the session, and only then runs `git worktree remove` without
   `--force` and deletes the local branch itself: archiving isn't relied
-  on to remove either (F24). It confirms that `git worktree list` and
-  the list of local branches no longer show them, and tells the
-  maintainer it did, as a standing approval allows. Anything that fails
+  on to remove either (F24). It deletes a branch that is part of `main`
+  with `git branch -d`; a squash-merged one, which `-d` refuses once its
+  remote-tracking ref is gone, with `git branch -D`, only once the
+  script has shown its head is the merged `headRefOid` (the maintainer,
+  2026-12-10). It confirms that `git worktree list` and the list of
+  local branches no longer show them, and, as its last step, removes
+  the pull request's line from `pull-requests.tsv` through R5's script.
+  It tells the maintainer it did, as a standing approval allows.
+  Anything that fails
   stops the removal and is reported.
   - *Check:* CLAUDE.md says so; the script's tests refuse a worktree
     with an untracked file, one with an ignored path not on the list,
@@ -384,7 +409,10 @@ Three things stop two pull requests from simply running side by side:
     whose work file has a note not sent, and
     one whose branch has a commit not pushed, and pass one that is clean
     and one holding only an untouched copy; after a removal, neither the
-    worktree nor its branch is listed. Seen as R4's; a real removal is seen after the merge,
+    worktree nor its branch is listed, and `pull-requests.tsv` has no
+    line for it; a squash-merged branch whose head is the merged
+    `headRefOid` is deleted, and one whose head differs is refused. Seen
+    as R4's; a real removal is seen after the merge,
     recorded in the build's changelog entry.
 - **R11. One watcher for all the work (T119).** One watcher runs on the
   computer, from the main checkout, started by the coordinating session
@@ -436,13 +464,16 @@ Three things stop two pull requests from simply running side by side:
   files, CI passes again on the new head, and a tracked script confirms
   that the pull request's own changes against `main` are what they were
   at the approved commit: its diff from the merge base, outside
-  CHANGELOG.md and TODO.md, is the same, and the entry and rows its
-  fragments give are the same. The session tells the maintainer, before
+  CHANGELOG.md and TODO.md, is the same, and the entry and rows in
+  CHANGELOG.md and TODO.md at the new head are the same as those at the
+  approved head (read from the two files, not from the fragments). The
+  session tells the maintainer, before
   merging, which commit was approved, which merged `main`, and that the
   script passed. Otherwise the pull request is approved again.
   - *Check:* CLAUDE.md's Merging says so; the script's tests: a merge of
     `main` that changes nothing of the pull request's own passes; one
-    that changes a line of it, or of its fragments, fails. Seen as R4's.
+    that changes a line of it, or an entry or row as assembled, fails.
+    Seen as R4's.
 
 ## Failure cases
 
@@ -457,9 +488,11 @@ Three things stop two pull requests from simply running side by side:
   removal stops when `git status --porcelain --ignored` lists anything
   beyond what the repository's build leaves.
   - *Check:* R10's check covers it.
-- **F3.** The branch for a new pull request is already checked out in
-  another worktree (exit 128, "already used by worktree"). Under R1: the
-  session isn't started, and the coordinating session reports it.
+- **F3.** The branch name a new pull request is to take already exists,
+  checked out in another worktree or not, so the new session's `git
+  branch -m` fails (exit 128, "fatal: a branch named '<name>' already
+  exists"). Under R1: the session stops before any work and tells the
+  coordinating session, which removes its worktree as R10 says.
   - *Check:* R1's check covers it.
 - **F4.** Two pull requests add a TODO.md item at the same time. Under
   R7: each gets its own ID; an ID `main` already has is refused at
@@ -563,6 +596,13 @@ Three things stop two pull requests from simply running side by side:
   as cleaning the worktree up. Under R10: the coordinating session
   removes both itself after archiving, and checks they are gone.
   - *Check:* R10's check covers it.
+- **F25.** The check of facts finds the assembled entry or a row wrong
+  after the assembly, and `main` then moves. Under R6: the fix is
+  written as a fragment and assembled again, so the next run after the
+  merge of `main` applies it with the earlier fragments; under R14: the
+  script compares the entry and rows as assembled at the approved head
+  and at the new head, so a fix the merge lost fails it.
+  - *Check:* R6's and R14's checks cover it.
 
 ## Threat model
 
@@ -657,7 +697,14 @@ rounds), 0021 (related items together). It creates ADR 0023.
   files the main session read (`session.md`'s copy matched the main
   checkout's byte for byte at that moment), and which, once archived,
   left its worktree and branch for `git worktree remove` and `git branch
-  -d` to remove (each exit 0).
+  -d` to remove (each exit 0; that branch had no commits of its own).
+- **`git branch -d` after a squash merge.** A squash-merged branch is
+  never part of `main`: `-d` deletes it, exit 0 with a warning, only
+  while `refs/remotes/origin/<branch>` still points at its head, and
+  exits 1, "not fully merged", once that ref is gone (`git push
+  --delete` and `git fetch --prune` remove it); `-D` deletes it either
+  way. Relied on by R10. Evidence, 2026-12-10: reproduced in throwaway
+  repositories, Apple Git 2.54.0 (review round 1, and the main session).
 - **gh 2.103.3's `pr merge --delete-branch` in a worktree.** Run in the
   linked worktree holding the head branch, it skips deleting the local
   branch, with a warning, and goes on. Relied on by R10, F13. Evidence,
@@ -726,9 +773,11 @@ each seen to fail on the code before it: R4's main checkout found from a
 worktree and from a folder below the top; R5's two writers at once and
 a line of the wrong shape; R6's two branches merged one after the other,
 a changed row whose base differs, an added row sorted into place, the
-re-run after a conflicting merge of `main`, and `verify`; R7's two
-requests at once and the counter behind `main`; R10's refusals and its
-pass; R11's two pull requests, the one with nothing running, the missing
+re-run after a conflicting merge of `main`, a fix assembled after the
+first assembly kept across a merge of `main`, and `verify`; R7's two
+requests at once and the counter behind `main`; R5's line added and
+removed; R10's refusals and its pass, and its squash-merged branch;
+R11's two pull requests, the one with nothing running, the missing
 folder, and the second watcher refused; R14's unchanged and changed
 cases. A test that needs worktrees makes them in a throwaway clone, run
 once from outside the checkout (CLAUDE.md, "A test can pass only because

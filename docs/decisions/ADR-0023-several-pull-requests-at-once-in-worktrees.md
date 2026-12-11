@@ -148,8 +148,9 @@ worktree, one session and one state folder per pull request.
 
 - Good, because the repository is shared: one fetch serves all, and a
   branch can't be checked out in two places by mistake.
-- Good, because the desktop app makes and cleans up a session's worktree
-  itself.
+- Good, because the desktop app makes a session's worktree itself.
+- Bad, because archiving a session leaves its worktree (its head
+  detached) and its branch, so their removal is ours.
 - Bad, because a worktree's ignored `.claude/state/` and
   `.claude/tools/` aren't the main checkout's (`git worktree add`
   makes none, and the desktop app copies a snapshot), so state and
