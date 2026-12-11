@@ -101,8 +101,9 @@ exits non-zero and names the file and step when something has moved.
 
 ## The sign-in page's appearance
 
-The Cognito hosted sign-in page is branded to match the site. It has no
-CloudFormation resource, so it is applied by hand and the styling is kept in
+The Cognito hosted sign-in page is branded to match the site. The stack's
+template ([`infra/cms-stack.yaml`](../infra/cms-stack.yaml)) doesn't set its
+look, so it is applied by hand and the styling is kept in
 [`infra/cognito-hosted-ui.css`](../infra/cognito-hosted-ui.css). Re-apply it
 after any change to that file:
 
