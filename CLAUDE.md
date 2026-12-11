@@ -2576,16 +2576,16 @@ trigger.
   them. So a session in a worktree has a stale copy of the state files
   beside it, and its clean-up is checked, not assumed.
 - **The desktop app refuses a worktree session's Edit and Write on the
-  main checkout's `.claude/` folder.** A session in a worktree the app
-  made, Claude Code 2.1.341, 2026-12-11, had its Write tool stopped by
+  main checkout's `.claude/` folder.** A probe session in a worktree
+  the app made, Claude Code 2.1.341, 2026-12-11, had its Write tool stopped by
   a `PreToolUse:Write` hook of the app's: the file "is in the base
   repo's shared .claude/ directory. Edit the worktree's own .claude/
   instead, or run that change from a non-worktree session". In the same
   session, Write worked in the worktree's own `.claude/` and in a folder
-  outside any checkout, with no refusal. A third had a memory refused
-  the same way: its auto-memory folder was set to the main checkout's
-  `.claude/state/memory/`, so a worktree session can't save a memory
-  there. A second worktree session had
+  outside any checkout, with no refusal. Another probe had a memory
+  refused the same way: its auto-memory folder was set to the main
+  checkout's `.claude/state/memory/`, so a worktree session can't save
+  a memory there. A worktree session working a pull request had
   written to the main checkout's `.claude/` through Bash without being
   stopped, so the hook acts on those tools, not on the path, and a
   write by another route works around it, which isn't done. A plan that
