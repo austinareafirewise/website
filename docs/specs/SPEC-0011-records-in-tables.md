@@ -181,7 +181,8 @@ another maintainer, may not use them.
   form, and that the table gets a row at least once a minute while work
   runs, each row showing what R7 lists for its kind of work.
 - The other scripts in `.claude/tools/` (the merge check, T14; the
-  backup script): they stay where they are. `progress-row.sh`,
+  backup script): they stay where they are. (Spec 0014, once built,
+  moves both into `scripts/`, with tests; added 2026-12-11.) `progress-row.sh`,
   `progress-ticker.sh` and `watch-work.sh`, which R6's script replaces,
   are retired.
 
@@ -284,6 +285,13 @@ check: how a reviewer tells it is met, and when it can be seen.
   session's work is done. Only the main session adds rows,
   by hand or through the tick it started; a fork's progress reaches the
   table through the main session's check of its state file.
+  What a row shows when a piece of work reports its end, or reports
+  the same state three rows running, and that the tick never takes a
+  line off the watch list itself, are set by spec 0014's R13; that the
+  coordinating session's table also carries every pull request's rows,
+  from a session's launch, under a title of its own that is never
+  started afresh for a pull request, by its R15; and that every session
+  adds a row for each step of its own, by its R16 (added 2026-12-11).
   "Keeping state on local disk" names the file among the state files.
 
   When pull requests are worked in worktrees (spec 0013, which makes
@@ -357,7 +365,9 @@ check: how a reviewer tells it is met, and when it can be seen.
     that branch, run with `GIT_SSH_COMMAND` set to `ssh -o BatchMode=yes
     -o ConnectTimeout=5`, so it never stops to ask for a key, and
     stopped after 10 seconds; "couldn't tell" when it fails or is
-    stopped); never what its state file says;
+    stopped); never what its state file says (spec 0014's R13 lets the
+    tick test its last line for the end marker, showing nothing of it;
+    added 2026-12-11);
   - a command: the last three lines of its log that aren't blank,
     joined with "; " (R5), a line ending at a line feed, a carriage
     return or both, so a progress bar's carriage returns never reach a
@@ -573,6 +583,14 @@ check: how a reviewer tells it is met, and when it can be seen.
     looks at GitHub each take the full 10 seconds, ending within 50
     seconds. Seen in the repository as the pull request that builds this
     spec leaves it.
+
+  Spec 0014 changes the tick (added 2026-12-11): its R13 sets the
+  "ended" states, the flag after three unchanged rows, and the tick's
+  `progress.stall`; its R15 copies each pull request's rows to the
+  coordinating session's table and makes the dashboard one view of
+  `pull-requests.tsv` (its branch cut, its columns changed); its R16 has the tick show a session's own last
+  step when nothing listed runs, in place of "no work running"; and its
+  R17 sets what a fork's watch line may name.
 - **R7. Why, and what came before.** Each rule R1 to R5 changes says
   what was done before and why it changed ("Keeping the documents
   right"): until the pull request that builds this spec, the forms
@@ -652,7 +670,9 @@ check: how a reviewer tells it is met, and when it can be seen.
   report arrived, but it wasn't taken off): the tick keeps reporting it
   as running, its last write growing older each minute, which shows on
   the table; R5 has the main session take it off when its report
-  arrives. Under R5 and R6.
+  arrives. Spec 0014's R13 adds an "ended" state for an agent that
+  writes its end marker, and a flag after three unchanged rows (added
+  2026-12-11). Under R5 and R6.
   - *Check:* R5's check covers the rule; R6's tick test shows a row's
     last write as the time since the state file was written.
 - **F14.** The table file is changed by hand (its title edited, a row

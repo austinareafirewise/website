@@ -547,7 +547,9 @@ used whenever one might apply and that they override default behaviour.
     makes at most `memory/` inside one that is there (spec 0013, R4).
 
 - **R5. The check at the start of every development cycle.**
-  `scripts/check-claude-setup.py`, read-only, checks and reports:
+  `scripts/check-claude-setup.py`, read-only, checks and reports (and,
+  once spec 0014 is built, the scripts under the main checkout's
+  `.claude/` and in the state root, as its R12 sets; added 2026-12-11):
   - each copy in `.claude/skills/` and `vendor/claude/` against its
     record's blob SHAs, the records being `.claude/skills/SENIORGATE.md`
     and each `vendor/claude/<SOURCE>.md`: a file changed, missing or not

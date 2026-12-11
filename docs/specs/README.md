@@ -22,3 +22,4 @@ starts from [TEMPLATE.md](TEMPLATE.md), which isn't a spec itself.
 | [0011](SPEC-0011-records-in-tables.md) | Keep review logs, checks of facts, searches and progress reports in tables | approved |
 | [0012](SPEC-0012-general-and-repository-lessons.md) | Keep general lessons and rules apart from this repository's, and review them regularly | implemented |
 | [0013](SPEC-0013-parallel-pull-requests-in-worktrees.md) | Work on several pull requests at once, each in a worktree of its own, and watch them all in one place | implemented |
+| [0014](SPEC-0014-track-every-script.md) | Track every script the work runs, with tests, and keep only data and one computer's settings local | approved |

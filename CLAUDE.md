@@ -1521,6 +1521,33 @@ trigger.
 - `--redact` hides only the secret itself: the rest of the matched text
   is shown, the author and email appear unredacted in verbose output, and
   JSON reports also carry the commit message.
+- `gitleaks stdin` without `-v` prints only how many leaks it found
+  (`leaks found: 1`, exit 3 with `--exit-code 3`, 1 without it), not
+  their rule or line; a JSON report
+  (`-r - -f json`) gives each one's `RuleID` and `StartLine`, and with
+  `--redact` its `Match` and `Secret` read `REDACTED` (8.30.1,
+  2026-12-11). A check that must say which rule and line, without the
+  secret, reads the JSON report.
+- With a JSON report sent to standard output (`-r - -f json`),
+  `gitleaks stdin` writes the report there and its own lines
+  ("scanned ~N bytes", "no leaks found" or "leaks found: N") to standard
+  error (8.30.1, 2026-12-11). A check that reads both captures the two
+  streams apart.
+- gitleaks colours its log lines (the time, "INF", "scanned ~N bytes",
+  "no leaks found") with terminal escape codes even when standard error
+  is a pipe; `--no-color` removes them, though its help describes it as
+  for verbose output (8.30.1, 2026-12-11, read with `od -c`). A script
+  that reads those lines passes `--no-color`.
+- **`gitleaks stdin` without `-c` uses the current folder's
+  `.gitleaks.toml`.** Its help gives the order: `-c`, then
+  `GITLEAKS_CONFIG`, then `GITLEAKS_CONFIG_TOML`, then "(target
+  path)/.gitleaks.toml", and only then its default rules; for `stdin`
+  the target is the folder it runs in. Run at the top of a checkout
+  whose `.gitleaks.toml` holds only its own rules, it read a GitHub
+  token made of random characters and printed "no leaks found", exit 0,
+  where run from another folder it found the token, exit 3 (with
+  `--exit-code 3`; 8.30.1,
+  2026-12-11). Name the rules with `-c` every time.
 - `gitleaks dir` scans only one path: given several (a file list through
   `xargs`, say), it scans the current directory instead.
 - Go RE2 regexes are case-sensitive unless they start with `(?i)`, and
@@ -1747,6 +1774,13 @@ trigger.
   a throwaway repository). A check that a folder is safe because git
   ignores it can't be pointed at a folder outside the checkout; such a
   folder needs a check of its own (that it is outside every checkout).
+- **`git diff` and `git status` refuse a path outside the repository
+  too.** Given an absolute path outside the checkout after `--`, `git
+  diff --shortstat HEAD` and `git status --porcelain` each stop with
+  "fatal: ... is outside repository at ..." and exit 128 (Apple Git
+  2.54.0, 2026-12-11), rather than reporting no change. A script that
+  asks git about paths it was given checks they are inside the checkout
+  first, and treats exit 128 as "couldn't look".
 - **`git rev-parse --git-common-dir` gives a relative path in the main
   checkout and an absolute one in a linked worktree** (Apple Git
   2.54.0, 2026-12-10): `.git` at the top of the main checkout, `../.git`
@@ -1935,6 +1969,12 @@ trigger.
   `python3 main.py` and failed under `python3 -I main.py` with
   `ModuleNotFoundError` (Python 3.15.2, 2026-12-10). Scripts run with
   `-I` stand alone, or are imported by path.
+- **`unittest` reports "no tests ran" by its exit status only in newer
+  Pythons.** `python3 -m unittest <module>` on a module holding no tests
+  printed `NO TESTS RAN` and exited 5 under Python 3.13.18 and 3.15.2,
+  but printed `OK` and exited 0 under macOS's 3.9.6 (2026-12-11; 3.10 to
+  3.12 not tried). A runner that must fail when nothing ran reads the
+  `Ran <n> tests` line as well as the exit status.
 - **`Path.read_text()` turns a lone carriage return into a line end.**
   It reads in universal-newline mode, so `a\rb\r\nc` split on `\n`
   gave `a`, `b`, `c`; opened with `newline=""` it gave `a\rb\r`, `c`
