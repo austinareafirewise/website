@@ -1962,6 +1962,11 @@ trigger.
   when it is run in the linked worktree that holds the branch: there it
   warns, skips the local delete, and still merges (gh 2.103.3's
   `pkg/cmd/pr/merge/merge.go`, read as source, not run, 2026-12-10).
+  Run in the main checkout with the branch checked out there, it
+  switches to the base branch and pulls it, so the local `main` is
+  fast-forwarded by the merge command itself: merging a pull request
+  so on 2026-12-10 printed "Updating ... Fast-forward" and left the
+  checkout on `main` (gh 2.103.3).
 - A GitHub release's files don't share its date: each has its own
   `created_at` and `updated_at`. shellcheck v0.11.0 was published
   2025-08-04, and its `.tar.gz` files were added on 2026-01-05; even in an
