@@ -30,8 +30,9 @@ range), and puts the agent's state file in the pull request's state
 folder in the state root beside the main checkout (spec 0013, R3 and
 R4). Until 2026-12-11 that folder was in the main checkout's
 `.claude/state/`, which the desktop app refuses a worktree session's
-Edit and Write tools, so spec 0013's amendment of that day moves the
-state out of every checkout (TODO.md, T184). Until spec 0013 was
+Edit and Write tools, so spec 0013's amendment of that day put the
+state outside every checkout, and it moved there that day at 03:27
+Central (T184). Until spec 0013 was
 built (2026-12-10), a brief named the diff with `gh pr diff <PR>`, which
 compares with `main` as it is when read, and kept the state file at the
 top of `.claude/state/` in the one checkout; with several pull requests
