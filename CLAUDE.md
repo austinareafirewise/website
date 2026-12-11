@@ -1273,6 +1273,20 @@ trigger.
   2.54.0, 2026-12-10): `.git` at the top of the main checkout, `../.git`
   from a folder below it, and the full path in a worktree. A script that
   finds the main checkout from it passes `--path-format=absolute`.
+- **After a squash merge, `git branch -d` depends on a ref it doesn't
+  own** (Apple Git 2.54.0, 2026-12-10, in throwaway repositories). A
+  squash-merged branch is never part of `main`, so `-d` deletes it only
+  while its remote-tracking ref still points at its head: then it exits
+  0, warning "merged to 'refs/remotes/origin/<branch>', but not yet
+  merged to HEAD". Once that ref is gone (`git fetch --prune`, or `git
+  push --delete`, which removes it as it deletes the remote branch),
+  `-d` exits 1, "not fully merged", and only `-D` removes the branch.
+  Check the branch's head against the commit that was merged, then use
+  `-D`.
+- **`git branch -m` onto a name that exists fails the same way whatever
+  holds it** (Apple Git 2.54.0, 2026-12-10): exit 128, "a branch named
+  '<name>' already exists", whether that branch is checked out in
+  another worktree or not.
 
 ### Git hooks
 
