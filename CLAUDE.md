@@ -2484,6 +2484,14 @@ trigger.
   a second writer, and the copies shared one temporary name. Holding a
   lock across the read, write and rename (a directory made with `mkdir`,
   which is atomic) kept 60 of 60.
+- **A section a check counts mustn't sit where a log is appended.** A
+  work file whose last heading was the section a removal check counts
+  (its carry-over notes, each to be marked sent) collected the session's
+  step log, appended at the end of the file, under that heading: the
+  check refused with 16 notes "not marked sent", every one a log line
+  (2026-12-11). Put a counted section before any section that is
+  appended to, or have the check count only lines in the form a note
+  takes.
 
 ### Claude Code
 
