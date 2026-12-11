@@ -2355,6 +2355,14 @@ trigger.
   `delete`. So what a check counts from the transcripts (tools used, the
   newest Claude Code version) is only what the sessions still there
   show; record what must last when it is seen.
+- **A search of the transcripts finds the searching session's own.**
+  A session's transcript, and a subagent's (under its parent's
+  `<session>/subagents/`), is written to the same project folder as the
+  ones it searches, as it runs: on 2026-12-11 a checker's search of a
+  checkout's transcripts for a lesson's error text matched its own
+  runs of that test beside the ones it was looking for. A search of
+  transcripts for evidence leaves out its own session's transcript, or
+  names the run it expects by session.
 - **Find typed commands in a transcript by the entry, not the tag.**
   A command typed in a session (`/model`) is stored as a user entry
   whose `message.content` is a string holding the command's name in a
