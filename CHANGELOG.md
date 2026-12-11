@@ -19,20 +19,24 @@ Work from before this file started is in the git history.
   script refuses to use until one command makes it, a tested command
   moves the shared files into, the coordinating session adds to its
   folders, and the backup copies to a sibling folder (T184, the
-  maintainer's decisions of 2026-12-11). A merge made by hand on GitHub
+  maintainer's decisions of 2026-12-11). Details files of unfixed
+  weaknesses move there too, and until T184's build merges and the
+  state is moved every pull request is worked in the main checkout, in
+  the order the rollout gives. A merge made by hand on GitHub
   is marked as out of the norm, kept only as an exception (T180), and a
   merge GitHub refuses because the branch is behind `main` becomes a
   known reason to release the merge lock. F1 now says `git worktree
   remove` refuses untracked files only while `status.showUntrackedFiles`
   isn't `no` (T181), R6 gives a fragment's row as `main` has it (T182),
   and R15 has the pull request's session merge `main` under the lock
-  (T183). Specs 0002, 0004, 0011 and 0012 and the spec template point to
-  the state root. Closes T181, T182 and T183. T184 added; it and T180
+  (T183). Specs 0001, 0002, 0004, 0005, 0011 and 0012 and the spec
+  template point to the state root. Closes T181, T182 and T183. T184 added; it and T180
   stay open for the build, which changes CLAUDE.md,
   `docs/this-repository.md`, `docs/08-making-changes.md`, the briefs,
-  the scripts and their tests, the backup, and moves the state. Lesson:
-  the desktop app refuses a worktree session's Edit and Write on the
-  main checkout's `.claude/` folder, its memory folder included.
+  the scripts and their tests, the backup, and moves the state.
+  Lessons: the desktop app refuses a worktree session's Edit and Write
+  on the main checkout's `.claude/` folder, its memory folder included;
+  `git check-ignore` can't judge a path outside the repository.
 
 ## 2026-12-10
 
