@@ -399,7 +399,9 @@ check: how a reviewer tells it is met, and when it can be seen.
   maintainer watching it sees it, and tries again at the next pass
   rather than stopping; no missing or unreadable input stops it.
   The file is `progress.md` in the table's folder, found as **Which
-  files** below says, under the main checkout; there is no other path,
+  files** below says (the coordinating session's under the main
+  checkout, a pull request's in the state root, spec 0013's R4); there
+  is no other path,
   and its tests run it in a throwaway repository. Its layout: line 1
   `# Progress: <title>`, line 2 blank, line 3 the header row
   `| Clock | Work | Time so far | State | Estimate |`, line 4
@@ -545,8 +547,10 @@ check: how a reviewer tells it is met, and when it can be seen.
     checkout; and each look at GitHub (`git ls-remote` and `gh pr
     checks`) stopped after 10 seconds with "couldn't tell"; and, since
     2026-12-10, in a throwaway clone with two worktrees: run from a
-    worktree, every operation writes under the main checkout's
-    `.claude/state/`, never the worktree's; two `--dir` folders each get
+    worktree, every operation writes in the state root beside the main
+    checkout (spec 0013's R4), never under the worktree; the bare
+    `.claude/state/` stays the coordinating session's; two `--dir`
+    folders each get
     their own rows and `progress.last`; a fork line's path is read in its
     own pull request's worktree; one tick adds rows to both folders and
     to `.claude/state/`, and goes on past a folder that is missing; and

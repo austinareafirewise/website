@@ -328,9 +328,10 @@
     listed", as before; the state moves across by a tested command of
     R5's script, which the coordinating session runs only when no pull
     request is open and no merge lock is held, after the build has
-    merged and `main` is fast-forwarded, the build's own merge lock
-    having been taken and released by `main`'s copy of the script before
-    that; only the shared files (`pull-requests.tsv`, the ID counter and
+    merged (a pull request worked under R1's exception has no line in
+    `pull-requests.tsv` and takes no merge lock, so none is left by the
+    build); only the shared files (`pull-requests.tsv`, the ID counter
+    and
     their locks) move, and the folders of finished work stay where they
     are, so the evidence paths approved specs name stay true;
     `docs/specs/TEMPLATE.md`, which names the samples' place, is brought
@@ -444,7 +445,11 @@ Three things stop two pull requests from simply running side by side:
   has moved to the state root (Rollout and rollback), every pull
   request, that build included, is worked in the main checkout, one at
   a time, on its branch there, as before this spec (the maintainer,
-  2026-12-11).
+  2026-12-11). Such a pull request has no line in `pull-requests.tsv`,
+  takes no merge lock (R15) and is merged as before this spec, with
+  the merge check and a squash merge pinned to the checked commit
+  (`docs/this-repository.md`, Merging); R10's removal and R4's deletion
+  of the app's stale copy don't apply to it, as it has no worktree.
   - *Check:* `docs/this-repository.md` and CLAUDE.md say so, the push
     with `-u` among it. Seen in the
     repository as the pull request that builds this leaves it; that it is
@@ -570,10 +575,14 @@ Three things stop two pull requests from simply running side by side:
     command that makes it makes it, with `pull-requests.tsv`'s header,
     and refuses one already there; a state root with no
     `pull-requests.tsv` lists nothing; the command that moves the shared
-    files and the memory folder moves them and leaves other folders
-    where they are, and
-    refuses, moving nothing, while a pull request is open or the lock is
-    held; `setup-claude-memory.py`'s and `check-claude-setup.py`'s
+    files, the memory folder and the details files moves them and
+    leaves other folders where they are; it accepts a target
+    `pull-requests.tsv` that holds only the header the make command
+    wrote, and refuses, moving nothing, on any other target already
+    there (a `pull-requests.tsv` with rows, an ID counter, or a
+    `memory/` or `specs/` with anything in it), on any of its sources it
+    can't read, and while a pull request is open or the lock is held;
+    `setup-claude-memory.py`'s and `check-claude-setup.py`'s
     tests: a memory folder outside every checkout is accepted without
     `git check-ignore`, a missing state root gives "couldn't look" and
     creates nothing, and at most `memory/` is made inside one that is
@@ -801,7 +810,9 @@ Three things stop two pull requests from simply running side by side:
   three pull requests are open, counted as the lines below the header
   of `pull-requests.tsv` (R5), a merged or closed pull request counting
   until R10 removes its line, and only if none but the fragments and
-  the lesson files is shared; otherwise it waits. A merge of `main` that
+  the lesson files is shared; otherwise it waits. Under R1's exception
+  only one pull request is open at a time, and it has no line. A merge
+  of `main` that
   conflicts only in CLAUDE.md, `docs/this-repository.md` or
   `docs/lessons-evidence.md` is resolved by the pull request's session
   keeping both sides, in a commit that touches only those files, whose
@@ -950,7 +961,8 @@ Three things stop two pull requests from simply running side by side:
   themselves, as GitHub's ruleset allows (ADR 0014), but that is out of
   the norm: an exception the workflow doesn't plan for, not a second way
   to merge (the maintainer, 2026-12-10; F32). Before every attempt to
-  merge a pull request, it takes the merge lock: a folder in the
+  merge a pull request (one worked under R1's exception takes none,
+  R1), it takes the merge lock: a folder in the
   state root (R4) made with `mkdir`, which succeeds for one taker only,
   holding the pull request's number and the time it was taken, from
   `date`. Under the lock it fetches `origin/main` and, only when the
@@ -1505,8 +1517,9 @@ does the same after its reset, and its force-push comes from the reset.
   that makes it and the one that moves the shared files and the memory
   folder), `scripts/setup-claude-memory.py` and
   `scripts/check-claude-setup.py` (the `autoMemoryDirectory` they write
-  and check) and their tests, `scripts/fragments.py` (if it reads shared
-  state) and `scripts/progress.py` and their tests; CLAUDE.md's "Keeping
+  and check) and their tests, and `scripts/progress.py` and its tests
+  (`scripts/fragments.py` reads no shared state, and doesn't change);
+  CLAUDE.md's "Keeping
   state on local disk", "A weakness that isn't fixed" and "A spec about
   a weakness that isn't fixed" (the details file), and the rules that
   name `.claude/state/pull-requests.tsv`, the state folder, the memory
@@ -1529,9 +1542,12 @@ found from a worktree, from the main checkout and from a folder below
 the top, a missing state root refused with nothing made, the command
 that makes it with `pull-requests.tsv`'s header, a state root with no
 `pull-requests.tsv` listing nothing, the command that moves the shared
-files and the memory folder, and its refusals while a pull request is
-open or the lock is
-held, the memory scripts' state root (a memory folder outside every
+files, the memory folder and the details files (a target
+`pull-requests.tsv` holding only the header accepted), and its
+refusals, each moving nothing: a target with rows, a counter, a
+`memory/` or `specs/` with content, a source it can't read, a pull
+request open, and the lock held, the memory scripts' state root (a
+memory folder outside every
 checkout accepted without `git check-ignore`, a missing state root
 refused with nothing made, and at most `memory/` made), the watcher
 with no state root, and its deletion of the stale
@@ -1587,16 +1603,16 @@ assembled on an open branch would then be assembled by hand.
 The amendment of 2026-12-11 (T184) is rolled out so that nothing has to
 read state from two places at once. Until its build has merged and the
 state has moved, every pull request, that build included, is worked in
-the main checkout, one at a time (R1's exception). After the build's
-squash merge, in this order: the coordinating session releases the
-build's merge lock with `main`'s old copy of the script, before
-fast-forwarding `main`; removes the build's line from the old
-`pull-requests.tsv` with that copy (it has no worktree to remove);
-fast-forwards `main`; makes the state root with the new command; moves
-the shared files, the memory folder and the details files with the
-move command, which reads the old `pull-requests.tsv` and the old
-lock's place and refuses unless both say nothing is open and nothing
-held; runs `scripts/setup-claude-memory.py`, so `autoMemoryDirectory`
+the main checkout, one at a time (R1's exception), with no line in
+`pull-requests.tsv` and no merge lock. The build is merged that way;
+its squash merge, run in the main checkout, also fast-forwards `main`
+(CLAUDE.md's lesson on `gh pr merge --delete-branch`). Then, with no
+pull request open and no lock held, in this order: the coordinating
+session makes the state root with the new command; moves the shared
+files, the memory folder and the details files with the move command,
+which reads the old `pull-requests.tsv` and the old lock's place and
+refuses unless both say nothing is open and nothing held; runs
+`scripts/setup-claude-memory.py`, so `autoMemoryDirectory`
 names the state root's `memory/`; and restarts every running session,
 so none keeps writing the old memory folder. Worktrees are used from
 the next pull request started after that. Rolled back by moving the
