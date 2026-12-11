@@ -1277,14 +1277,14 @@ trigger.
   own** (Apple Git 2.54.0, 2026-12-10, in throwaway repositories). A
   squash-merged branch is never part of `main`, so `-d` deletes it only
   while its upstream, the remote-tracking ref it is set to follow, still
-  contains its head (points at it, or at a later commit): then it exits 0, warning "merged to
-  'refs/remotes/origin/<branch>', but not yet merged to HEAD". A ref of
-  the same name that isn't its upstream (a branch pushed without `-u`)
-  doesn't count: `-d` exits 1. Once that ref is gone (`git fetch --prune`, or `git
-  push --delete`, which removes it as it deletes the remote branch),
-  `-d` exits 1, "not fully merged", and only `-D` removes the branch.
-  Check the branch's head against the commit that was merged, then use
-  `-D`.
+  contains its head (points at it, or at a later commit): then it exits
+  0, warning "merged to 'refs/remotes/origin/<branch>', but not yet
+  merged to HEAD". A ref of the same name that isn't its upstream (a
+  branch pushed without `-u`) doesn't count: `-d` exits 1. Once that ref
+  is gone (`git fetch --prune`, or `git push --delete`, which removes it
+  as it deletes the remote branch), `-d` exits 1, "not fully merged",
+  and only `-D` removes the branch. Check the branch's head against the
+  commit that was merged, then use `-D`.
 - **`git branch -m` onto a name that exists fails the same way whatever
   holds it** (Apple Git 2.54.0, 2026-12-10): exit 128, "a branch named
   '<name>' already exists", whether that branch is checked out in
