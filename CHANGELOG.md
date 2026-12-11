@@ -27,7 +27,7 @@ Work from before this file started is in the git history.
   with nothing to cancel (F31), clears every such refusal with its
   `drop` command, verifies that no fragment is tracked at merge, and
   shows whether an approval still stands after a merge of `main`. Their
-  168 tests pass, as do all 435 in the seven test modules, and Semgrep
+  169 tests pass, as do all 436 in the seven test modules, and Semgrep
   and Bandit read them clean, with 17 audit findings recorded in
   `semgrep-allowed.txt`. CLAUDE.md,
   `docs/this-repository.md`, `docs/08-making-changes.md`, the pull
