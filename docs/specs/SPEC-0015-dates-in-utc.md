@@ -80,6 +80,13 @@
       keeps a user's configuration from changing what git prints, and
       matches `.md` in any case by pathspec magic (F7, What it relies
       on).
+    - From review round 2: R4's time pattern takes a one- or two-digit
+      hour, and its tests add the forms the Problem names (a bare
+      `05:39Z`, `02:17:03 UTC`, `3:27 Central`, `11 Dec 2026`); a merge
+      of `main` under the merge lock needs no new run of the check when
+      the approval check passes (R1, R4); and R2's search adds a time
+      followed by a zone's bare name, each pattern shown on any tracked
+      file that holds it (R2).
     - The rules that name the maintainer's own time zone for a committed
       record are brought into line (R2), and the spec and ADR templates'
       date placeholders say the date is the UTC date (R3).
@@ -217,9 +224,12 @@ one, and changes its offset twice a year.
   - a pull request that adds lines to tracked Markdown files runs the
     check `docs/this-repository.md` names (R4) on the head its final
     check of facts reads and approval is asked for, and again after any
-    later push; its description records the commit the check read, and
-    names each line the check lists that is outside the rule, with the
-    reason.
+    later push of its own; its description records the commit the check
+    read, and names each line the check lists that is outside the rule,
+    with the reason. A merge of `main` made under the merge lock, after
+    approval, doesn't need it again when the fragments script's approval
+    check passes, since that check shows the lines the pull request adds
+    are unchanged (CLAUDE.md, "Merging").
 
   The rule says why, in a line: a date and time in UTC reads the same
   to everyone and orders against any other, where a local one depends
@@ -257,8 +267,8 @@ one, and changes its offset twice a year.
     third-party copies, `src/` and `lambda/`, finds no rule that dates a
     committed record by a local zone, outside notes of the retired
     practice and quotations; each pattern is first shown to match a
-    line known to hold one (CLAUDE.md as it stands at this spec's
-    merge). Its table, before and after, is in the build's description.
+    line known to hold one, in any tracked file (for the time with a
+    zone's name, CLAUDE.md's "03:27 Central"). Its table, before and after, is in the build's description.
     Seen in the repository as the pull request that builds it leaves
     it.
 - **R3. The templates.** `docs/specs/TEMPLATE.md`'s "Asked for by"
@@ -273,8 +283,10 @@ one, and changes its offset twice a year.
   since its merge base with that commit, outside `.claude/skills/`,
   `vendor/claude/` and `src/`, and lists, with file and line, each added
   line that holds:
-  - a time of day (`hh:mm`, with or without seconds) that isn't part of
-    an ISO 8601 date and time ending in `Z`;
+  - a time of day (`hh:mm`, the hour one or two digits, with or without
+    seconds) that isn't part of an ISO 8601 date and time ending in `Z`:
+    a bare `05:39Z` with no date, `02:17:03 UTC` and `3:27 Central` are
+    each listed;
   - an ISO 8601 date and time with a numeric offset (`-06:00`);
   - a zone other than UTC: one of `Eastern`, `Central`, `Mountain`,
     `Pacific`, `Alaska`, `Hawaii` or `Atlantic` followed by ` time` or `
@@ -304,8 +316,9 @@ one, and changes its offset twice a year.
   - *Check:* its tests, each seen to fail first for the reason it
     tests, show it listing an added line of each form it must catch (a
     time with "Central", a bare `13:05`, an offset `-06:00`, a `12-09`,
-    a `12/9/2026`, a `December 11`, a `CDT`, a `Central time`), in a
-    `.md` file and in a `.MD` file; not listing an added line that
+    a `12/9/2026`, a `December 11`, an `11 Dec 2026`, a `CDT`, a
+    `Central time`, a one-digit `3:27 Central`, a bare `05:39Z` with no
+    date, a `02:17:03 UTC`), in a `.md` file and in a `.MD` file; not listing an added line that
     follows R1 (`2026-12-11T22:41Z`, `2026-12-11T22:41:05Z`,
     `2026-12-08`), or prose that only names a direction or a place
     (`central Texas`, `the Pacific`); not listing a line of any form
@@ -458,8 +471,10 @@ choice is a convention within one rule, which nothing else depends on
 - R1, R2, R3: read the built text against each point; the build's check
   of facts confirms each. For R2, the build first searches every
   tracked text file outside the third-party copies, `src/` and
-  `lambda/`, lines joined, for `time zone`, `own time`, `local time`
-  and the zone names R4 lists, reads each place, and records the
+  `lambda/`, lines joined, for `time zone`, `own time`, `local time`,
+  the zone names R4 lists, and a time followed by a zone's bare name
+  (`[0-9]{1,2}:[0-9]{2} (Eastern|Central|Mountain|Pacific)\b`), reads
+  each place, and records the
   searches and what each found in its description, as a table with the
   columns "Writing one" sets for a spec's search; it runs them again
   after the build (R2's check).
