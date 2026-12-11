@@ -279,7 +279,9 @@ worktree, one session and one state folder per pull request.
 Spec 0013, TODO.md's T173 and T119. It adds to ADR 0007 (forks do the
 work: each pull request's session still forks its work) and ADR 0015
 (review rounds: the hold is per worktree), and to ADR 0014 (squash merges
-through pull requests: an approval can stand across a merge of `main`).
+through pull requests). It narrows ADR 0014's rule that the maintainer
+approves a pull request "after its last push": an approval can stand
+across a later push that merges `main`, as spec 0013's R14 says.
 Look at it again if a second
 contributor's computer starts working the repository (the counter), or
 if the desktop app's worktrees change how they are made or cleaned up.

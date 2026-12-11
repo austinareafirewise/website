@@ -78,7 +78,8 @@
     2026-12-10; open to review).
   - TODO.md's prose (its opening and notes) and corrections to earlier
     CHANGELOG.md entries are still edited in the files themselves, being
-    rare; a conflict there stops as F5 says. An entry goes at the top of
+    rare; the assembly carries them across with a three-way merge (R6),
+    and a conflict there stops as F5 says. An entry goes at the top of
     its own date's list, even when that date is older than `main`'s
     newest (Claude, 2026-12-10; open to review).
   - `.github/scripts/scanner-pins.py` keeps reading TODO.md alone: a
@@ -131,6 +132,17 @@
     are worked in worktrees, which R1 makes always; and the build
     changes CLAUDE.md's ground rule "Record every lesson learned" where
     it says a lesson waiting under a hold is noted in `session.md`.
+  - From review round 2 (Claude, 2026-12-10; open to review): the
+    assembly carries the branch's own edits to CHANGELOG.md and TODO.md
+    across with a three-way merge of each file (base: the merge base's
+    copy; ours: the branch's copy before the assembly; theirs: `main`'s
+    copy), then applies the fragments, and a conflict in that merge
+    stops as F5 says (R6, F26). R14 compares, for every file the pull
+    request changes, CHANGELOG.md and TODO.md included, the lines it
+    adds and the lines it removes against `main`, each as a sorted list
+    without line numbers or context, at the approved head and at the
+    new head; other pull requests' entries and rows are `main`'s on both
+    sides, so they don't show.
 
 ## Problem
 
@@ -184,9 +196,9 @@ Three things stop two pull requests from simply running side by side:
 
 ## Non-goals
 
-- Changing who approves or merges, or what a merge checks (CLAUDE.md,
-  Merging; ADR 0014). Each pull request is still approved by number,
-  after its last push.
+- Changing who approves or merges (CLAUDE.md, Merging; ADR 0014). When
+  an approval stands across a merge of `main` is R14's, and the merge
+  check gains `verify` (R6).
 - Running two pull requests that change the same file, other than
   through the fragments: such work is still done one after the other
   (R9).
@@ -295,7 +307,11 @@ Three things stop two pull requests from simply running side by side:
   found it and as it is to be, a removed row by its ID. TODO.md's prose
   and corrections to earlier changelog entries are still edited in the
   files themselves. A tracked, tested script assembles the fragments:
-  it applies them to CHANGELOG.md and TODO.md as `main` has them, the
+  it first carries the branch's own edits to CHANGELOG.md and TODO.md
+  onto `main`'s copies with a three-way merge of each file (base: the
+  merge base's copy; ours: the branch's copy before the assembly;
+  theirs: `main`'s copy), stopping as F5 says on a conflict there
+  (F26), then applies the fragments to the result, the
   entry at the top of its own date's list (CLAUDE.md, "When an item is
   done"), and TODO.md's table sorted again by its stated order, and
   removes the folder, in a commit that touches only those files and
@@ -311,7 +327,9 @@ Three things stop two pull requests from simply running side by side:
   commit, a later fragment for the same entry or row taking the place
   of an earlier one. After a merge of `main` that conflicts only in
   CHANGELOG.md and TODO.md, running the script again resolves them by
-  taking `main`'s copies and applying those fragments again. It
+  taking `main`'s copies, carrying the branch's own edits across as
+  above (its copy before its first assembly being "ours"), and applying
+  those fragments again. It
   refuses, with what to do, a fragment it can't apply (F7). There is no
   `changes/` folder
   on `main`: the script's `verify` command fails when git tracks any
@@ -331,7 +349,10 @@ Three things stop two pull requests from simply running side by side:
     no hand edit; a changed row whose base differs from `main`'s is
     refused; an added row is sorted into place; a fact-check fix written
     as a fragment and assembled after the first assembly, then a merge
-    of `main`, keeps the fix (F25); `verify` fails on a head
+    of `main`, keeps the fix (F25); a direct edit to TODO.md's prose
+    is kept across a merge of `main` that doesn't touch it, and one
+    that `main` also changed stops the assembly (F26); `verify` fails
+    on a head
     with a tracked file under `changes/` and passes without. Seen as
     R4's.
 - **R7. TODO.md IDs from one counter.** A new TODO.md item takes its ID
@@ -463,16 +484,22 @@ Three things stop two pull requests from simply running side by side:
   that merge conflicted nowhere but CHANGELOG.md, TODO.md and the lesson
   files, CI passes again on the new head, and a tracked script confirms
   that the pull request's own changes against `main` are what they were
-  at the approved commit: its diff from the merge base, outside
-  CHANGELOG.md and TODO.md, is the same, and the entry and rows in
-  CHANGELOG.md and TODO.md at the new head are the same as those at the
-  approved head (read from the two files, not from the fragments). The
-  session tells the maintainer, before
+  at the approved commit: for every file the pull request changes,
+  CHANGELOG.md and TODO.md included, the lines it adds and the lines it
+  removes against `main` (`git diff <merge base> <head>`), each taken as
+  a sorted list without line numbers or context, are the same at the
+  new head as at the approved head. The entry, rows and direct edits
+  are read from the two files, not from the fragments; other pull
+  requests' entries and rows are `main`'s on both sides, so they don't
+  show. The session tells the maintainer, before
   merging, which commit was approved, which merged `main`, and that the
   script passed. Otherwise the pull request is approved again.
   - *Check:* CLAUDE.md's Merging says so; the script's tests: a merge of
-    `main` that changes nothing of the pull request's own passes; one
-    that changes a line of it, or an entry or row as assembled, fails.
+    `main` that changes nothing of the pull request's own passes, as
+    does one that changes another part of a file the pull request also
+    changes; one that changes a line of it, an entry or row as
+    assembled, or loses a direct edit to CHANGELOG.md or TODO.md,
+    fails.
     Seen as R4's.
 
 ## Failure cases
@@ -602,6 +629,13 @@ Three things stop two pull requests from simply running side by side:
   merge of `main` applies it with the earlier fragments; under R14: the
   script compares the entry and rows as assembled at the approved head
   and at the new head, so a fix the merge lost fails it.
+  - *Check:* R6's and R14's checks cover it.
+- **F26.** A branch edits TODO.md's prose or corrects an earlier
+  CHANGELOG.md entry in the file itself, and the assembly starts from
+  `main`'s copy. Under R6: the three-way merge carries the edit across;
+  when `main` changed the same lines, it stops as F5 says; under R14: a
+  lost edit changes the lines the pull request removes and adds, so
+  the script fails.
   - *Check:* R6's and R14's checks cover it.
 
 ## Threat model
@@ -774,12 +808,15 @@ worktree and from a folder below the top; R5's two writers at once and
 a line of the wrong shape; R6's two branches merged one after the other,
 a changed row whose base differs, an added row sorted into place, the
 re-run after a conflicting merge of `main`, a fix assembled after the
-first assembly kept across a merge of `main`, and `verify`; R7's two
+first assembly kept across a merge of `main`, a direct prose edit kept
+and a conflicting one stopped, and `verify`; R7's two
 requests at once and the counter behind `main`; R5's line added and
 removed; R10's refusals and its pass, and its squash-merged branch;
 R11's two pull requests, the one with nothing running, the missing
 folder, and the second watcher refused; R14's unchanged and changed
-cases. A test that needs worktrees makes them in a throwaway clone, run
+cases, a change on `main` elsewhere in a file the pull request changes,
+and a lost direct edit. A test that needs worktrees makes them in a
+throwaway clone, run
 once from outside the checkout (CLAUDE.md, "A test can pass only because
 of where it runs"). The rules (R1 to R3, R8, R9, R12, R13) are checked by
 reading CLAUDE.md, `docs/this-repository.md`, the pull request template
