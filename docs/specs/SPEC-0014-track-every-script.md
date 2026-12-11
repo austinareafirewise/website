@@ -1,6 +1,6 @@
 # Spec 0014: Track every script the work runs, with tests, and keep only data and one computer's settings local
 
-- **Status:** draft
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-11, during #54 (TODO.md,
   T189); with the items taken on below
 - **Decisions** (each with who made it and when):
