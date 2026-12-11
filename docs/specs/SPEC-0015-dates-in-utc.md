@@ -65,7 +65,21 @@
       which git writes with the committer's offset, aren't text we write
       (R1).
     - A passage moved from one file to another, or within one, keeps its
-      dates as written: moving isn't writing (R1, F2).
+      dates as written: moving isn't writing (R1, F2). So does other
+      text kept from what was written before (lines re-wrapped, the
+      untouched part of an edited line, a fragment's `found:` line),
+      from review round 1 (R1, F2).
+    - From review round 1: the rule forbids a local zone for a date or
+      time that records when something happened, was written, decided
+      or run; text outside `src/` that describes the site's own times
+      (its design documents' "Central time", texts' quiet hours) or
+      names a zone without a date or time is outside it, since the
+      maintainer kept the site's times in US Central (R1). The check
+      runs on the head approval is asked for, and again after any later
+      push, and prints the commit it read (R1, R4). Its git command
+      keeps a user's configuration from changing what git prints, and
+      matches `.md` in any case by pathspec magic (F7, What it relies
+      on).
     - The rules that name the maintainer's own time zone for a committed
       record are brought into line (R2), and the spec and ADR templates'
       date placeholders say the date is the UTC date (R3).
@@ -179,25 +193,33 @@ one, and changes its offset twice a year.
     time falls on in UTC;
   - a time of day, where one is given, is in ISO 8601 form with its date
     and `Z` (`2026-12-11T22:41Z`, or with seconds,
-    `2026-12-11T22:41:05Z`); no local time, offset or zone name goes
-    into committed text;
+    `2026-12-11T22:41:05Z`); a date or time that records when something
+    happened, was written, decided or run is never given in a local
+    zone, with a local offset, or with a zone's name;
   - outside the rule are text quoted from a tool, a page or a person (in
     quotation marks or a code span), kept as given; an elapsed time (a
     time so far, `1:13`); a version number; a relative date whose date
     is given beside it ("the evening before"); git's own author and
-    committer dates; third-party text kept exactly as published; and the
+    committer dates; third-party text kept exactly as published; the
     website's own pages and data under `src/` and `lambda/`, which stay
     in US Central for now (the maintainer, 2026-12-11; TODO.md, T197);
+    and text elsewhere that describes the site's own times rather than
+    recording a date (a design document's "Times are entered in Central
+    time", or texts' quiet hours of "8am–9pm Central"), or that names a
+    zone without giving a date or time;
   - short-lived local files outside the repository (progress tables,
     dashboards, watcher lines and the like) may give a plain local
     `hh:mm` or `hh:mm:ss`;
   - it applies to text written from its build on: what was written
-    before stays as it is, and a passage moved keeps its dates as
-    written;
+    before stays as it is, and so does text kept from it, as written: a
+    passage moved, lines re-wrapped, the untouched part of an edited
+    line, or a TODO.md row repeated as a fragment's `found:` line;
   - a pull request that adds lines to tracked Markdown files runs the
-    check `docs/this-repository.md` names (R4) before approval is asked,
-    and its description names each line the check lists that is outside
-    the rule, with the reason.
+    check `docs/this-repository.md` names (R4) on the head its final
+    check of facts reads and approval is asked for, and again after any
+    later push; its description records the commit the check read, and
+    names each line the check lists that is outside the rule, with the
+    reason.
 
   The rule says why, in a line: a date and time in UTC reads the same
   to everyone and orders against any other, where a local one depends
@@ -265,7 +287,9 @@ one, and changes its offset twice a year.
 
   It exits 0 when it has read the added lines (none added is a pass,
   saying so), 1 when it lists anything, and 2 when it couldn't look.
-  Uncommitted changes aren't read; when there are any, it says so.
+  Uncommitted changes aren't read; when there are any, it says so. It
+  prints the commit it read as its head, so a result can be matched to
+  the head approval is asked for.
   It reads nothing but added lines, so text already in the files never
   makes it fail. It can't tell a quotation, a code span or an elapsed
   time from a time of day by form alone, so a listed line outside the
@@ -288,7 +312,8 @@ one, and changes its offset twice a year.
     already in the base, or one added under `.claude/skills/`,
     `vendor/claude/` or `src/`, or in a file that isn't Markdown, or
     left uncommitted (which it reports as not read); exiting 0, saying
-    so, when nothing is added; and F1's, F3's and F5's cases exiting 2. Run on the build's
+    so, when nothing is added; F7's case still listing the added line;
+    and F1's, F3's and F5's cases exiting 2. Run on the build's
     own branch, it exits 0 or lists only lines the build's description
     names. Seen in the repository as the pull request that builds it
     leaves it; that the rule is followed, only after the merge, in the
@@ -303,11 +328,14 @@ one, and changes its offset twice a year.
   R4.
   - *Check:* a test gives it a base that doesn't exist, and one with no
     common history, and sees exit 2.
-- **F2.** A passage is moved, to another file or within one, so its old
-  dates show as added lines. The script lists them as it lists any
-  added line; the pull request's description names each as moved,
-  keeping its dates as written, and the check of facts confirms the
-  lines were in the base. Under R1 and R4.
+- **F2.** Text already written comes back as added lines: a passage
+  moved, to another file or within one; lines re-wrapped because a word
+  was added above; an edited line whose old date is untouched; or a
+  TODO.md row repeated as a fragment's `found:` line. The script lists
+  them as it lists any added line; the pull request's description names
+  each as kept from text already written, keeping its dates as written,
+  and the check of facts confirms the text was in the base. Under R1
+  and R4.
   - *Check:* R4's check covers the listing; the description's naming is
     confirmed by the check of facts, from its brief.
 - **F3.** git fails while the script reads the diff, or a file it must
@@ -333,6 +361,15 @@ one, and changes its offset twice a year.
   moved later (R2). Under R1 and R2.
   - *Check:* read R2's rule as built: it says the date is the one the
     entry was written on, in UTC, and isn't moved.
+- **F7.** A user's git configuration changes what `git diff` prints:
+  `diff.external` replaces the patch with another tool's output (exit 0),
+  and `diff.noprefix` drops the `a/` and `b/` from its headers. The
+  script passes the options "What it relies on" gives, so it reads the
+  patch whatever the configuration, rather than finding no added lines
+  and passing. Under R4.
+  - *Check:* a test sets `diff.external` to a command that prints
+    something else, and `diff.noprefix=true`, and sees the added line
+    still listed, with its file.
 
 ## Threat model
 
@@ -358,7 +395,10 @@ branch names and spec dates already use its calendar date form, and its
 `Z` form is the only one that reads the same everywhere and sorts as
 text. R4's script reads `git diff --unified=0` against the merge base,
 with the options CLAUDE.md's git lessons ask of a script that parses
-git's output (colour off, names unquoted, renames off). No ADR: the
+git's output (colour off, names unquoted, renames off), and with the
+options that keep a user's configuration from changing what git prints
+(no external diff, no text conversion, prefixes named), as "What it
+relies on" gives them (F7). No ADR: the
 choice is a convention within one rule, which nothing else depends on
 (CLAUDE.md, "Recording decisions", When one is needed).
 
@@ -371,12 +411,21 @@ choice is a convention within one rule, which nothing else depends on
   8601's extended forms, accepts `2026-12-10T05:39Z` as a time with an
   offset of zero (a run, Python 3.15.2).
 - **git's diff of added lines.** That `git -c color.ui=never -c
-  core.quotePath=false diff --no-color --unified=0 --no-renames
-  <base>...<head> -- '*.md'` gives each added line with a `+` and the
-  file it is in, and nothing of unchanged lines. Relied on by R4.
-  Evidence, 2026-12-11: in a throwaway repository, a commit changing
-  `b` to `b 13:05` and adding `c` gave the hunk `@@ -2 +2,2 @@` with
-  `-b`, `+b 13:05` and `+c`, exit 0 (Apple Git 2.54.0).
+  core.quotePath=false diff --no-ext-diff --no-textconv
+  --src-prefix=a/ --dst-prefix=b/ --no-color --unified=0 --no-renames
+  <base>...<head> -- ':(glob,icase)**/*.md'` gives each added line with
+  a `+`, under a `+++ b/<file>` header, for Markdown files whatever the
+  case of `.md`, and nothing of unchanged lines, whatever the user's
+  `diff.external` and `diff.noprefix` say. Relied on by R4 and F7.
+  Evidence, 2026-12-11, in throwaway repositories (Apple Git 2.54.0): a
+  commit changing `b` to `b 13:05` and adding `c` gave the hunk `@@ -2
+  +2,2 @@` with `-b`, `+b 13:05` and `+c`, exit 0; with `-c
+  diff.external=<a script printing EXT>` the command without
+  `--no-ext-diff` printed only `EXT`, exit 0, and with `-c
+  diff.noprefix=true` its header read `+++ x.md`; the pathspec `'*.md'`
+  left out an added `Y.MD` even with `core.ignorecase=true`; and the
+  command as given here, with both settings, listed `+++ b/Y.MD`, `+c`,
+  `+++ b/x.md` and `+b 13:05`.
 
 ## Files and documents affected
 
@@ -414,7 +463,7 @@ choice is a convention within one rule, which nothing else depends on
   searches and what each found in its description, as a table with the
   columns "Writing one" sets for a spec's search; it runs them again
   after the build (R2's check).
-- R4, F1, F3, F5: the script's tests, as R4's check lists, each seen to
+- R4, F1, F3, F5, F7: the script's tests, as R4's check lists, each seen to
   fail first for the reason it tests. Then the script run on the
   build's own branch against its base.
 - F2, F4: confirmed by the check of facts on the first pull request
