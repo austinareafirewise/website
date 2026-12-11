@@ -42,5 +42,5 @@
   run only on the newest Python; Python 3.15's exit 120). The local
   merge check, backup tool and dashboard helper are deleted after this
   merge, once the new merge script has made a merge (spec 0014,
-  Rollout). Adds T198 (making Script tests required). Closes T189, T14, T19, T150, T157, T188, T191, T192, T193
+  Rollout). Adds T198 (making Script tests required) and T199 (a rule against switching off the git hooks). Closes T189, T14, T19, T150, T157, T188, T191, T192, T193
   and T137; T55 and T93 keep what remains.
