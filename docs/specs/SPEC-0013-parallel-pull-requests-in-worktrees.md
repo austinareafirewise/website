@@ -210,12 +210,21 @@
     its changes against its first parent, and a commit with more than
     one parent that carries either subject is refused (F30); the whole
     subject, as `git log --format=%s` gives it, must equal the fixed
-    text, and a revert of an assembly or a take-out, whose subject
-    begins `Revert "`, is refused as F30 says; the assembly, the
-    take-out and the approval check apply F30, while `verify`, which
-    reads only the head, doesn't; and F30's file check is the whole of
-    its guard, an assembly edited within those files being caught by
-    the take-out's own refusal.
+    text; the assembly and the take-out apply F30, as they walk the
+    branch's first-parent history, while the approval check (R14),
+    which compares two heads' own changes, and `verify`, which reads
+    only the head, walk no history and don't, a commit given a subject
+    after the last assembly being refused by the next assembly or
+    take-out; and F30's file check is the whole of its guard, an
+    assembly edited within those files being caught by the take-out's
+    own refusal.
+  - From review round 1 of that amendment, narrowing the decision above
+    for reverts: F30 doesn't look for reverts by their subject, which
+    git doesn't always write as `Revert "…"`; a revert of an assembly is
+    caught by the take-out's refusal of an entry not as the assembly
+    left it, whatever its subject, and that refusal is cleared by
+    dropping the revert commit (force-pushing with the maintainer's OK)
+    and writing the undo as fragments (the maintainer, 2026-12-10).
 
 ## Problem
 
@@ -410,7 +419,10 @@ Three things stop two pull requests from simply running side by side:
   sorts TODO.md's table again by its stated order, since a row an
   assembly added or changed can move rows no fragment names; it
   refuses, with what it found, when one isn't as that assembly left
-  it. The last take-out is the latest commit, on the branch's
+  it; where an assembly was reverted, the refusal says that dropping
+  the revert commit (force-pushing with the maintainer's OK) and
+  writing the undo as fragments clears it. The last take-out is the
+  latest commit, on the branch's
   first-parent history since it left `main`, that is either an assembly
   commit (each holds its own run's take-out) or a take-out committed
   alone, which the script makes with the fixed subject "Take-out of
@@ -486,11 +498,12 @@ Three things stop two pull requests from simply running side by side:
     applied by the next assembly; a commit with the assembly's subject
     that touches a file other than CHANGELOG.md, TODO.md and `changes/`
     is refused, naming it, and so is one with the take-out's subject
-    that touches a file other than CHANGELOG.md and TODO.md, a merge
-    given either subject, and a revert of an assembly; rewriting the
-    refused commit as the refusal says clears it (F30); an
-    added row that moves another row by
-    the sort, then a take-out, leaves TODO.md byte for byte as `main`
+    that touches a file other than CHANGELOG.md and TODO.md, and a
+    merge given either subject; for each of these, rewriting the
+    refused commit as the refusal says clears it (F30); a revert of an
+    assembly is refused by the take-out, and dropping the revert commit
+    clears it; an added row that moves another row by the sort, then a
+    take-out, leaves TODO.md byte for byte as `main`
     has it when the branch made no direct edit; `verify` fails on a head
     with a tracked file under `changes/` and passes without. Seen as
     R4's.
@@ -868,20 +881,22 @@ Three things stop two pull requests from simply running side by side:
   around, and nothing after the archive runs.
   - *Check:* CLAUDE.md's procedure says so (R13).
 - **F30.** A commit on the branch is given the assembly's subject,
-  "Assembly of fragments", by hand, an assembly commit is amended to
-  touch more files, or one is reverted. Under R6: the script reads a
+  "Assembly of fragments", by hand, or an assembly commit is amended to
+  touch more files. Under R6: the script reads a
   commit as an assembly only when its whole subject is that text, it
   has one parent, and its changes against that parent touch
   CHANGELOG.md, TODO.md and `changes/` alone; a commit with the
   take-out's subject, "Take-out of assembled fragments", likewise only
   when it has one parent and touches CHANGELOG.md and TODO.md alone.
-  Any other commit with either subject, a merge among them, and any
-  commit whose subject begins `Revert "` followed by either, is
+  Any other commit with either subject, a merge among them, is
   refused, naming it and saying to rewrite that one commit (drop the
   files it shouldn't touch, or give it another subject) and force-push
-  with the maintainer's OK, then run the script again. The assembly,
-  the take-out and the approval check (R14) refuse; `verify` reads only
-  the head and doesn't. This is a check of the files only: an assembly
+  with the maintainer's OK, then run the script again. The assembly
+  and the take-out refuse, as they walk the branch's first-parent
+  history; the approval check (R14) compares two heads' own changes
+  and `verify` reads only the head, so neither does. A revert of an
+  assembly isn't found by its subject: the take-out refuses it (R6).
+  This is a check of the files only: an assembly
   edited within those files is caught by the take-out's own refusal.
   - *Check:* R6's check covers it.
 
@@ -1098,9 +1113,10 @@ conflicting direct edit stopped, the refusals on a branch behind
 added and taken out again, a take-out alone followed by a merge of
 `main` and two assemblies, a row moved by the sort and put back by the
 take-out, a fragment deleted by hand not applied again, a commit given
-the assembly's or the take-out's subject that touches another file, a
-merge given either subject and a revert of an assembly refused, and the
-refused commit rewritten as the refusal says then passing (F30), and
+the assembly's or the take-out's subject that touches another file and
+a merge given either subject refused, and each refused commit
+rewritten as the refusal says then passing (F30), a revert of an
+assembly refused by the take-out and passing once dropped, and
 `verify`; R7's two requests at once and the counter behind
 `main`; R5's line added and removed; R10's refusals, a leftover
 `.claude/state/` copy among them, and its pass, its squash-merged branch
