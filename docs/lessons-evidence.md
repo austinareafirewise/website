@@ -205,7 +205,7 @@ are owed only for CLAUDE.md's general lessons and rules: the lessons in
 | A test that something didn't happen must also show the run worked | #24, review round 5 | Found in #24's round 5 |
 | Say in a spec when an acceptance check can only be seen after the merge | Spec 0003's R5; spec 0001's R3 | Spec 0003's R5 asks for a Markdown-only push that shows each check skipping; the spec template asks this since spec 0001's R3 |
 | A negative test passes only if it fails for the reason it tests | #8 (2026-11-01) | Recorded in #8 (fa774dd), which ran the security scanners on every push |
-| Fill each round's brief from its template | #17 | Round 3's brief in #17 was copied from round 2's |
+| Fill each round's brief from its template | #17 | Round 3's brief in #17 was copied from round 2's; the filling script: #54's round 1, whose script was adapted from #52's, carrying #52's bar and threat model (the maintainer, 2026-12-11) |
 | Define an exception by what it covers, not by what it leaves out | #20 | The exception for a correction (spec 0001, R4), in #20's rounds 1 to 5 |
 | Point to a rule where it is set; don't restate it | #26 | The spec in #26 restated CLAUDE.md's review rules |
 | Test a search against what it must let pass, not only what it must catch | #28 (2026-12-08) | Recorded in #28 (64d06a7), spec 0005's pull request, whose rename check covered spec files taking the name `SPEC-NNNN-<slug>` |

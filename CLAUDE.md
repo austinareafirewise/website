@@ -2216,7 +2216,12 @@ trigger.
   repository included. Check the failure message, and run the clean case.
 - **Fill each round's brief from its template**, never by editing the
   previous round's brief. A brief copied from round 2 missed text the
-  template had gained since, and round 3 ran without it.
+  template had gained since, and round 3 ran without it. The same holds
+  for a script that fills a brief: it is made fresh from the template
+  for the work at hand, then suited to it, and not copied from earlier
+  work, whose fill-in text (a bar, a threat model, facts given) was
+  written for another pull request (the maintainer, 2026-12-11, after
+  a filling script was carried over from one pull request to the next).
 - **Define an exception by what it covers, not by what it leaves out.**
   An exception for "a correction of a document", resting on a broad
   definition of a document, drew findings in each of its first two
