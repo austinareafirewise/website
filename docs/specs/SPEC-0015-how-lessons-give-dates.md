@@ -4,7 +4,35 @@
 - **Asked for by:** the maintainer, 2026-12-11, during #53 (TODO.md,
   T185)
 - **Decisions** (each with who made it and when):
-  - None yet: see Open questions.
+  - This spec covers T185 alone. T155, which asks for CLAUDE.md's
+    "Clear items together" to be brought into line with ADR 0021, needs
+    no spec of its own: spec 0005's amended R1 already sets its rule,
+    as the maintainer decided on 2026-12-09, and it is built against
+    that requirement in an implementation pull request (the maintainer,
+    2026-12-11, choosing Claude's recommendation).
+  - Claude's calls, 2026-12-11, from the builder check (open to review):
+    - A time kept in UTC with `Z` keeps its UTC date inside it, since
+      the offset makes it unambiguous; a date given on its own beside
+      it (a lesson's "(tool, date)") follows R1's first point and is
+      converted (R1, F2).
+    - R3's check is a tracked script with tests, as CLAUDE.md's "No
+      code in documents" and spec 0014 ask of every check the work
+      runs; it lists every candidate it finds, with file and line, and
+      the build's description names each candidate left with the reason
+      it is outside the rule (R3).
+    - Where a time's zone isn't stated, "its evidence" is the lesson's
+      own text, its row in `docs/lessons-evidence.md` and the commit
+      that added it (its timestamp carries an offset); transcripts
+      aren't searched (R3, F1).
+    - A relative date ("the evening before") is outside R1 when the date
+      it hangs on is given beside it, and is otherwise listed under F1
+      (R1, F1).
+    - Where a lesson's text shows a date belongs to UTC (a cutoff's
+      date), R3 adds "UTC" after it, and a short UTC date (`12-09 in
+      UTC`) becomes a full one with the label (R3).
+    - R1's rule, set in "Lessons learned"'s introduction, goes into the
+      introduction's existing evidence row, "Lessons learned (its
+      introduction)", rather than a new one (Files affected).
 
 ## Problem
 
@@ -71,13 +99,17 @@ defined by the UTC date").
     (the date that defines a cutoff, or the only date a source gives,
     in UTC, with no time to convert) is written `YYYY-MM-DD` followed
     by "UTC", saying so;
-  - text quoted from a tool, a page or a person, an elapsed time (a time
-    so far, `1:13`) and a version number are outside the rule.
+  - a time given in UTC with `Z` keeps its UTC date inside it, while a
+    date given on its own beside it follows the first point;
+  - text quoted from a tool, a page or a person (in quotation marks or
+    a code span), an elapsed time (a time so far, `1:13`), a version
+    number, and a relative date whose date is given beside it ("the
+    evening before") are outside the rule.
 
   The rule is general, so it names no zone; `docs/this-repository.md`
   names the maintainer's zone (R2).
   - *Check:* read CLAUDE.md's "Lessons learned": it states each of the
-    four points above, and the bullet on general lessons points to it.
+    five points above, and the bullet on general lessons points to it.
     Seen in the repository as the pull request that builds it leaves
     it.
 - **R2. The maintainer's zone, named once.** `docs/this-repository.md`
@@ -93,42 +125,67 @@ defined by the UTC date").
   and rules of CLAUDE.md and `docs/this-repository.md`, and in the rows
   of `docs/lessons-evidence.md`, that doesn't follow R1, keeping what it
   says: a time with a zone in words becomes ISO 8601 with its offset; a
-  time with no zone is given the zone it was read in, where the lesson
-  or its evidence shows which, and otherwise is reported to the
-  maintainer rather than guessed (F1); a short date (`12-09`) becomes a
-  full one; a UTC time keeps UTC. A record of an earlier date is
-  rewritten only in its form, never in what it says. Each such rewrite
-  is in the build's own commit, not a lesson commit, since it records
-  nothing new.
-  - *Check:* a search of the three files for times of day not in ISO
-    8601 form with an offset or `Z`, and for short dates, run from a
-    tracked script or the build's plan, lists nothing outside quotations
-    and elapsed times; its pattern is first shown to match a sample of
-    each form it must catch (a time with "Central", a bare `13:05`, a
-    `12-09`). The build's description lists each rewrite, as before and
-    after. Seen in the repository as the pull request that builds it
-    leaves it.
+  time with no zone is given the zone it was read in, where the lesson's
+  own text, its evidence row or the commit that added it shows which,
+  and otherwise is reported to the maintainer rather than guessed (F1);
+  a short date (`12-09`) becomes a full one; a UTC time keeps UTC; a
+  date the lesson's text shows to belong to UTC gains "UTC"; and a
+  plain date that the lesson's own text (a time or a quotation beside
+  it) shows was taken from a UTC time is converted (F2). Plain dates
+  whose text shows nothing of their origin are left as they are: the
+  build doesn't trace each one through the history. A record of an
+  earlier date is rewritten only in its form, never in what it says.
+  Each such rewrite is in the build's own commit, not a lesson commit,
+  since it records nothing new.
+  - *Check:* a tracked script with tests, `scripts/check-lesson-dates.py`,
+    reads the three files and lists, with file and line, every time of
+    day not in ISO 8601 form with an offset or `Z` and every short
+    date; it exits 0 when it has read all three, 1 when it lists
+    anything, and 2 when it couldn't look (a file missing or
+    unreadable). Its tests show it listing a sample of each form it
+    must catch (a time with "Central", a bare `13:05`, a `12-09`) and
+    not listing a sample that follows R1 (`2026-12-11T03:27-06:00`,
+    `2026-12-10T05:39Z`, `2026-12-08`). It can't tell a quotation, a
+    code span or an elapsed time from a time of day by form alone, so
+    after the rewrite each line it still lists is named in the build's
+    description with the reason it is outside the rule, and the check of
+    facts confirms each; a pass is that every listed line is so named
+    and nothing else is listed. The build's description also lists each
+    rewrite, as before and after. Seen in the repository as the pull
+    request that builds it leaves it.
 
 ## Failure cases
 
 - **F1.** A time of day in an existing lesson has no zone, and neither
-  the lesson nor its evidence shows which zone it was read in. The
+  the lesson's own text, its evidence row nor the commit that added it
+  shows which zone it was read in; or a relative date hangs on no date
+  given beside it. The
   build doesn't guess: it lists the time for the maintainer, who
   decides, and the time stays as it is until then. Under R3.
   - *Check:* the build's description lists every such time and the
     maintainer's answer for each.
-- **F2.** A date in an existing lesson was taken from a UTC timestamp
-  and falls on the next day by the maintainer's clock (a UTC time from
-  00:00 to 05:59, or to 04:59 in summer). The build gives the date the
-  time falls on in the maintainer's zone, and says so in its
-  description, since the lesson's date then changes. Under R1 and R3.
-  - *Check:* R3's list of rewrites shows each such date with its UTC
-    time and the converted date.
+- **F2.** A plain date in an existing lesson was taken from a UTC time,
+  as the lesson's own text shows (a time or a quotation beside it), and
+  falls on the next day by the maintainer's clock (a UTC time from
+  00:00 to 05:59, or to 04:59 in summer): the npm lessons dated
+  "2026-12-10", whose quoted cutoff puts the run at 19:27 Central on
+  2026-12-09, are one. The build gives the date that time falls on in
+  the maintainer's zone, and says so in its description, since the
+  lesson's date then changes. A time kept with `Z` keeps its own UTC
+  date. Under R1 and R3.
+  - *Check:* R3's list of rewrites shows each such date with the time
+    or quotation that shows its origin, and the converted date.
 - **F3.** A lesson quotes a tool's output that holds a date or time in
   another form (npm's "12/2/2026, 7:27:11 PM"). It is left as quoted;
   the lesson's own text around it follows R1. Under R1.
-  - *Check:* R3's search treats quoted text as outside the rule, and the
-    sample quotation is seen not to be listed.
+  - *Check:* if R3's script lists the quotation's line, the build's
+    description names it as a quotation, and the check of facts
+    confirms it.
+- **F4.** R3's script can't read one of the three files (missing,
+  unreadable, not UTF-8). It exits 2, naming the file and the error's
+  type, and lists nothing as clean. Under R3.
+  - *Check:* a test runs it with each file missing, and with one
+    unreadable, and sees exit 2 and the file named.
 
 ## Threat model
 
@@ -176,9 +233,12 @@ convention within one rule, which nothing else depends on (CLAUDE.md,
   lessons and rules (R3).
 - `docs/this-repository.md`: "Lessons learned" (R2), and the dates and
   times in its lessons (R3).
-- `docs/lessons-evidence.md`: the rows' dates and times (R3), and a row
-  for R1's rule (CLAUDE.md, "Record every lesson learned", *How it goes
-  in*: a rule a spec sets adds its row).
+- `docs/lessons-evidence.md`: the rows' dates and times (R3), and spec
+  0015 added to the row "Lessons learned (its introduction)" for R1's
+  rule (CLAUDE.md, "Record every lesson learned", *How it goes in*: a
+  rule a spec sets has its row).
+- `scripts/check-lesson-dates.py`, new, and its tests in
+  `scripts/tests/` (R3, F4).
 - `docs/specs/README.md`: this spec's row.
 - TODO.md and CHANGELOG.md, as fragments: T185's row removed by the
   build, and each pull request's entry.
@@ -187,18 +247,19 @@ convention within one rule, which nothing else depends on (CLAUDE.md,
 
 - R1, R2: read the built text against each point; the build's check of
   facts confirms each.
-- R3: the search R3 names, its pattern shown first to match one sample
-  of each form it must catch (a time with "Central", a bare time, a
-  short date) and not to match a sample that follows R1
-  (`2026-12-11T03:27-06:00`, `2026-12-10T05:39Z`, `2026-12-08`), a
-  quotation or an elapsed time (`1:13`); then run over the three files
-  before the rewrite, listing what it finds, and after, listing nothing
-  outside F1's list.
+- R3: the script's tests, each seen to fail first for the reason it
+  tests: one sample of each form it must catch listed, each sample that
+  follows R1 not listed, and F4's cases exiting 2. Then the script run
+  over the three files before the rewrite, listing what it finds, and
+  after, listing only lines the description names as outside the rule
+  or under F1.
 
 ## Rollout and rollback
 
-Publishes nothing, needs no AWS access or setting. The build waits only
-for this spec's approval. Undone by reverting the build's commits; the
+Publishes nothing, needs no AWS access or setting. The build waits for
+this spec's approval and for spec 0014's build, whose one runner for the
+scripts' tests its new script's tests join, and which changes files in
+`scripts/` the build would otherwise work beside. Undone by reverting the build's commits; the
 rewritten dates say the same as before, so nothing is lost.
 
 ## Open questions
@@ -207,7 +268,11 @@ rewritten dates say the same as before, so nothing is lost.
    evidence file's rows, as R3 assumes, or only CLAUDE.md's general
    lessons, as T185's row says ("a lesson")?
 2. Should R3 rewrite the existing lessons now, in the build, or should
-   the rule apply only to dates and times written from now on?
+   the rule apply only to dates and times written from now on? And if
+   now, is it enough to convert only the plain dates whose own text
+   shows they came from a UTC time (as drafted), leaving the others
+   untraced, or should the build trace every plain date's origin
+   through the history (about 390 dated lines)?
 3. For a time a source gives in UTC, should R1 allow keeping it in UTC
    (`2026-12-10T05:39Z`), as drafted, or require the maintainer's zone
    (`2026-12-09T23:39-06:00`) everywhere but a cutoff?
