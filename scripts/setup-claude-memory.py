@@ -117,18 +117,31 @@ def state_root(checkout: Path) -> Path:
         ) from error
     if not stat.S_ISDIR(mode):
         raise SetupError(f"couldn't look: the state root {shown(root)} isn't a folder")
+    try:
+        os.listdir(root)
+    except OSError as error:
+        raise SetupError(
+            f"couldn't look at the state root {shown(root)}: {type(error).__name__}"
+        ) from error
     return root
 
 
 def check_outside_checkouts(folder: Path) -> None:
     """Refuse unless `folder` is outside every git work tree."""
-    result = subprocess.run(
-        ["git", "rev-parse", "--is-inside-work-tree"],
-        cwd=folder,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "--is-inside-work-tree"],
+            cwd=folder,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError as error:
+        # A folder that is there but can't be entered raises here, before
+        # git runs (CLAUDE.md's lesson on a process's folder).
+        raise SetupError(
+            f"couldn't look at the state root {shown(folder)}: {type(error).__name__}"
+        ) from error
     if result.returncode == 0:
         raise SetupError(
             f"the state root {shown(folder)} is inside a git checkout, so the "
@@ -183,7 +196,12 @@ def setup(start: Path) -> str:
     settings = read_settings(settings_path)
     wanted = str(memory)
 
-    memory.mkdir(exist_ok=True)
+    try:
+        memory.mkdir(exist_ok=True)
+    except OSError as error:
+        raise SetupError(
+            f"couldn't look: can't make {shown(memory)}: {type(error).__name__}"
+        ) from error
     if settings.get(KEY) == wanted:
         return f"already set: {KEY} is {shown(memory)}"
     settings[KEY] = wanted

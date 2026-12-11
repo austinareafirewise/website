@@ -56,6 +56,10 @@ class SetupClaudeMemoryTest(unittest.TestCase):
         self.memory = self.state_root / "memory"
 
     def tearDown(self) -> None:
+        # Give a locked state root its mode back before the folder is
+        # removed (CLAUDE.md: addCleanup runs after tearDown).
+        if self.state_root.is_dir() or self.state_root.exists():
+            self.state_root.chmod(0o700)
         self.temporary.cleanup()
 
     def git(self, *args: str, cwd: Path | None = None) -> None:
@@ -141,6 +145,28 @@ class SetupClaudeMemoryTest(unittest.TestCase):
         result = self.setup_memory()
         self.assertEqual(result.returncode, 2)
         self.assertIn("couldn't look", result.stderr)
+        self.assertFalse(self.settings.exists())
+
+    def test_a_state_root_that_cant_be_entered_is_couldnt_look(self) -> None:
+        self.state_root.chmod(0o000)
+        result = self.setup_memory()
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("couldn't look", result.stderr)
+        self.assertIn("~/src/repo-state", result.stderr)
+        self.assertIn("PermissionError", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertNotIn(str(self.home), result.stderr)
+        self.assertFalse(self.settings.exists())
+
+    def test_a_state_root_that_cant_be_written_is_couldnt_look(self) -> None:
+        self.state_root.chmod(0o500)
+        result = self.setup_memory()
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("couldn't look", result.stderr)
+        self.assertIn("~/src/repo-state", result.stderr)
+        self.assertIn("PermissionError", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertNotIn(str(self.home), result.stderr)
         self.assertFalse(self.settings.exists())
 
     def test_makes_only_memory_inside_an_existing_state_root(self) -> None:

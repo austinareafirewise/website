@@ -143,6 +143,10 @@ def root_problem(ctx: Context) -> str | None:
         return f"can't use the state root {name} ({type(error).__name__})"
     if not stat.S_ISDIR(mode):
         return f"the state root {name} isn't a folder"
+    try:
+        os.listdir(ctx.root)
+    except OSError as error:
+        return f"can't use the state root {name} ({type(error).__name__})"
     return None
 
 
@@ -158,8 +162,19 @@ def folder_for(ctx: Context, work: str | None, *, must_exist: bool = True) -> Pa
     if problem:
         raise CantLook(problem)
     folder = ctx.root / work
-    if must_exist and not folder.is_dir():
-        raise Refused(f"--dir {work}: there is no folder {ctx.main.name}-state/{work}")
+    if must_exist:
+        # Decided by `os.stat` and its exception, not `is_dir()`, which
+        # reads a folder it can't look at as not there (CLAUDE.md's lesson).
+        try:
+            is_folder = stat.S_ISDIR(os.stat(folder).st_mode)
+        except (FileNotFoundError, NotADirectoryError):
+            is_folder = False
+        except OSError as error:
+            raise CantLook(
+                f"can't use {ctx.main.name}-state/{work} ({type(error).__name__})"
+            ) from None
+        if not is_folder:
+            raise Refused(f"--dir {work}: there is no folder {ctx.main.name}-state/{work}")
     return folder
 
 

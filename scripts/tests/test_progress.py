@@ -410,6 +410,21 @@ class DirTests(Base):
         self.assertFalse(self.repo.root_state.exists())
         self.assertFalse((self.repo.state / "w").exists())
 
+    def test_dir_with_a_state_root_it_cant_enter_cant_look(self) -> None:  # spec 0013, F33
+        (self.repo.root_state / "w").mkdir(exist_ok=True)
+        self.repo.root_state.chmod(0o000)
+        try:
+            for args in (("add", "x"), ("watch", "command", "x")):
+                result = self.repo.cli("--dir", "w", *args)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn("couldn't look", result.stderr)
+                self.assertIn("PermissionError", result.stderr)
+                self.assertNotIn("there is no folder", result.stderr)
+                self.assertNotIn("/Users/", result.stderr)
+        finally:
+            # Its mode back before tearDown removes the folder.
+            self.repo.root_state.chmod(0o755)
+
     def test_the_coordinating_table_needs_no_state_root(self) -> None:  # spec 0013, R4
         shutil.rmtree(self.repo.root_state)
         self.start("coordinating")
