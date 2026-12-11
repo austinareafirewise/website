@@ -6,9 +6,11 @@ CLAUDE.md, where it says when the review runs). Copy it to the pull
 request's state folder, <state folder>/lessons-review-brief<-N>.md, fill
 in every <placeholder>, delete these comments, and give the filled-in
 copy to a fresh subagent (not a fork). `<state folder>` is the pull
-request's state folder in the main checkout, `.claude/state/<work>/`
-(spec 0013, R4). The review runs once a month, in the first pull request
-we open that month (a Dependabot update doesn't count; the month by the
+request's state folder in the state root beside the main checkout,
+`<state root>/<work>/` (`python3 scripts/pr-state.py state-root` prints
+the state root's path; spec 0013, R4). The review runs once a month, in
+the first pull request we open that month (a Dependabot update doesn't
+count; the month by the
 maintainer's own time zone), and in any pull request that moves a tool's
 pin, for the lessons about that tool; for a pin a Dependabot pull
 request moved, in the next pull request we open, which, with pull
@@ -17,7 +19,7 @@ session gives it to (CLAUDE.md, "Nothing waits outside the repository";
 spec 0013, R8). It is not a review round: it has no cap, and its
 findings don't hold the pull request it runs in. While it reads the
 checkout, no one changes it, apart from files under `.claude/state/`
-(CLAUDE.md, "Dividing the work").
+and the state root (CLAUDE.md, "Dividing the work").
 -->
 
 You are a fresh, independent reader of this repository's lessons and
@@ -32,14 +34,14 @@ its version.
 ## Your state file
 
 Write your plan to `<state folder>/agent-<PR>-lessons-review<-N>.md`, in
-the main checkout, not in the checkout you read, before you start (`-2`,
+the state root, not in the checkout you read, before you start (`-2`,
 `-3` for a second or third review in the same pull request, so no run
 writes into an earlier one's file), and your progress there as you go,
 each line stamped with the time from `date`. If you were started to
 replace an earlier reader of this review, read that file first and carry
 on from it. It is the only file you may write. The only files in
-`.claude/state/` you may read are your own state file and those in the
-memory folder, below.
+the state root or `.claude/state/` you may read are your own state
+file and those in the memory folder, below.
 
 ## Read
 
@@ -50,7 +52,7 @@ memory folder, below.
   specs in `docs/specs/`, that set rules for how work is done (the
   indexes, `README.md` in each folder, give their status).
 - Every brief in `docs/reviewing/`.
-- The maintainer's local memory folder, `.claude/state/memory/`, read
+- The maintainer's local memory folder, `<state root>/memory/`, read
   only: `MEMORY.md` and the notes it lists.
 - Anything else a lesson or rule names, to check it against: the code, a
   script, a workflow, a pin, a tool's own documentation or source.
@@ -157,7 +159,7 @@ removed on a suspicion.
 
 ## If the memory folder is missing or empty
 
-When `.claude/state/memory/` doesn't exist, or holds no notes (a clone
+When `<state root>/memory/` doesn't exist, or holds no notes (a clone
 where `scripts/setup-claude-memory.py` hasn't run, say), say at the top of
 your report that you **couldn't look** in memory, not that memory holds
 nothing. The review's "last reviewed" line then says memory wasn't read.

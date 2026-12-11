@@ -2,7 +2,8 @@
 
 The templates for the briefs a fresh reviewer is given, so any maintainer on
 any computer starts from the same text (spec 0001, R11). Each round's
-filled-in copy stays in `.claude/state/`, which git ignores, so it is never
+filled-in copy stays in the pull request's state folder, outside the
+checkout (or in `.claude/state/`, which git ignores), so it is never
 pushed to GitHub. How review works is CLAUDE.md's "Reviewing a pull request".
 
 | Template | For |
@@ -26,7 +27,11 @@ unread by anyone who would build it, and the rounds of #35 found, a few at a
 time, gaps a builder would have asked about at once (spec 0008, Problem).
 Each brief names what it reads by commits (a base and a head, or a
 range), and puts the agent's state file in the pull request's state
-folder in the main checkout (spec 0013, R3 and R4). Until spec 0013 was
+folder in the state root beside the main checkout (spec 0013, R3 and
+R4). Until 2026-12-11 that folder was in the main checkout's
+`.claude/state/`, which the desktop app refuses a worktree session's
+Edit and Write tools, so the state moved out of every checkout (spec
+0013's amendment of that day). Until spec 0013 was
 built (2026-12-10), a brief named the diff with `gh pr diff <PR>`, which
 compares with `main` as it is when read, and kept the state file at the
 top of `.claude/state/` in the one checkout; with several pull requests

@@ -10,8 +10,9 @@ named by the spec it checks, fill in every <placeholder>, delete these
 comments, and give the filled-in copy to a fresh subagent (not a fork).
 `<base-sha>` is the commit of `origin/main` the pull request is compared
 with, fetched when the brief is filled in, and `<state folder>` is the
-pull request's state folder in the main checkout,
-`.claude/state/<work>/` (spec 0013, R3 and R4).
+pull request's state folder in the state root beside the main
+checkout, `<state root>/<work>/` (`python3 scripts/pr-state.py
+state-root` prints the state root's path; spec 0013, R3 and R4).
 
 Nothing of the author's goes in it: not the work's other state files, not
 the conversation, not notes on why the draft says what it says, not the
@@ -44,15 +45,14 @@ built.
 ## Your state file
 
 Write your plan to `<state folder>/agent-<work>-builder-check-<NNNN>.md`,
-in the main checkout, not in the checkout you read, before you start,
+in the state root, not in the checkout you read, before you start,
 and your progress there as you go. If you were started to replace an
 earlier builder check, read that file first and carry on from it. It is
-the only file you may write, and the only file under `.claude/state/`
-you may read, apart from the samples the draft names in its "What it
-relies on" section (under `<state folder>/samples/`)<, and the details
-file
-`.claude/state/specs/SPEC-NNNN-details.md`, which holds what the spec
-keeps out of public text (spec 0001, R5)>.
+the only file you may write, and the only file in the state root or
+`.claude/state/` you may read, apart from the samples the draft names in
+its "What it relies on" section (under `<state folder>/samples/`)<, and
+the details file `<state root>/specs/SPEC-NNNN-details.md`, which holds
+what the spec keeps out of public text (spec 0001, R5)>.
 
 ## Read first
 

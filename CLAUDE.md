@@ -65,9 +65,13 @@ stops. Neither lowers the other.
 - **Branch names** follow the pattern `docs/this-repository.md` sets.
   Keep the description neutral: it is public the moment it is pushed.
 - **Merging** is the maintainer's decision. Claude merges only once the
-  maintainer has approved, and a maintainer can also merge on GitHub
-  themselves. `docs/this-repository.md` gives the merge method, the
-  checks that must pass, how the message is checked, and the command.
+  maintainer has approved. A maintainer can also merge on GitHub
+  themselves, but that is out of the norm: every merge is expected to
+  be made by Claude Code, through the process below, and the workflow
+  doesn't plan for one made by hand (the maintainer, 2026-12-10).
+  `docs/this-repository.md` gives the merge method, the checks that
+  must pass, how the message is checked, and the command. Until
+  2026-12-11 this rule named a merge on GitHub as an equal alternative.
   - *Approved* means the maintainer says in the conversation that this pull
     request, by number, is approved, after the last push to it. A comment on
     GitHub, or an approval given before later pushes, doesn't count. If
@@ -109,8 +113,10 @@ stops. Neither lowers the other.
     request's worktree) and the check of what GitHub recorded, and
     releases it then. When its own attempt stops for a reason it knows
     (CI fails, the approval check below fails, the check of facts finds
-    a claim false or unsettled, or the merge of `main` conflicts outside
-    the lesson files), it releases the lock itself, says why, and the
+    a claim false or unsettled, the merge of `main` conflicts outside
+    the lesson files, or the merge command refuses because the branch
+    is behind `main`, as when a merge was made by hand meanwhile), it
+    releases the lock itself, says why, and the
     pull request goes back to the step that reason calls for. Another
     pull request that finds the lock held waits. A lock found held when
     no attempt of this session's is under way is never removed by a
@@ -276,14 +282,25 @@ work is written down locally as it happens.
   list beside it, `.claude/state/watching.txt`, are state files too:
   [Dividing the work](#dividing-the-work) says how they are kept.
 - **With several pull requests at once** ([Several pull requests at
-  once](#several-pull-requests-at-once)), all state lives in the main
-  checkout. Each pull request's state folder, `.claude/state/<work>/`,
+  once](#several-pull-requests-at-once)), the state that more than one
+  session writes lives in one folder outside every checkout, the *state
+  root*, beside the main checkout (`docs/this-repository.md` names it).
+  The main checkout is found from a worktree as the folder above `git
+  rev-parse --path-format=absolute --git-common-dir` (without the
+  option, the main checkout gets a relative path), and the state root
+  beside it. Each pull request's state folder, `<state root>/<work>/`,
   holds its work file, its agents' state files, its progress table and
-  watch list, its logs and its drafts, and is found from a worktree as
-  the folder above `git rev-parse --path-format=absolute
-  --git-common-dir` (without the option, the main checkout gets a
-  relative path); so it survives the worktree's removal and is in the
-  backup. The local tools are run from the main checkout's
+  watch list, its logs and its drafts; so it survives the worktree's
+  removal and is in the backup. The main checkout's `.claude/state/`
+  keeps only the coordinating session's own files (`session.md`, its
+  progress table and watch list, the dashboard, its logs). The desktop
+  app refuses a worktree session's Edit and Write tools in the main
+  checkout's `.claude/` (**The desktop app refuses a worktree
+  session's Edit and Write on the main checkout's `.claude/` folder**,
+  in [Lessons learned](#lessons-learned)), and a write it refuses is
+  never made by another route, Bash included. No script makes the state
+  root as a side effect: one that needs it and doesn't find it stops
+  with "couldn't look". The local tools are run from the main checkout's
   `.claude/tools/` by that path. A worktree's own `.claude/` holds
   nothing needed: git ignores it, and removing the worktree deletes it
   without a word. The desktop app copies the main checkout's
@@ -291,16 +308,20 @@ work is written down locally as it happens.
   is a stale snapshot, which no session reads or writes, and the pull
   request's session deletes it before any other work, through the
   pull-request state script, which refuses outside a linked worktree.
-  Files more than one session writes, `.claude/state/pull-requests.tsv`
-  (a line per open pull request: its branch, worktree, state folder,
-  number, session and stage) and the TODO.md ID counter, are changed
+  Files more than one session writes, the state root's
+  `pull-requests.tsv` (a line per open pull request: its branch,
+  worktree, state folder, number, session and stage) and the TODO.md ID
+  counter, are changed
   only through that script, which holds a lock across its read, write
   and move into place (**Two writers lose rows unless they take a
   lock**, in [Lessons learned](#lessons-learned)). Until 2026-12-10 one
   checkout held one pull request's work at a time, and its state lived
   beside it; a worktree has no `.claude/state/` of its own worth
   keeping, so the state stays where every session can find it and the
-  backup copies it.
+  backup copies it. Until 2026-12-11 that place was the main checkout's
+  `.claude/state/`; it moved to the state root when the desktop app
+  was found to refuse a worktree session's writes there, memory
+  included.
 - **Before a compaction, check nothing needed is only in the
   conversation**: a decision, a reason, a file in a temporary folder.
 - **After a compaction or crash**, read `session.md` and the files it points
@@ -461,7 +482,8 @@ Claude Code session's. CHANGELOG.md records what was done.
   naming the area that needs work, not what is wrong or how it could be
   used — or not at all. Its details go to the maintainer in the
   conversation, and into the changelog once it is fixed. A spec about one
-  keeps its details in `.claude/state/specs/` until it is fixed ([Specifying
+  keeps its details in the state root's `specs/` folder (outside every
+  checkout, so they can't be committed) until it is fixed ([Specifying
   a change](#specifying-a-change)), and no ADR describes one until then
   ([Recording decisions](#recording-decisions)). These are the rules for
   such findings; the other sections point here.
@@ -671,7 +693,9 @@ gives every review round a settled yardstick.
 - **A spec about a weakness that isn't fixed** names the area that needs
   work in general terms only, as TODO.md does, and its requirements and
   checks are written so they don't describe the weakness. The details live in
-  `.claude/state/specs/SPEC-NNNN-details.md` (named `NNNN-details.md` until
+  `<state root>/specs/SPEC-NNNN-details.md` (in `.claude/state/specs/`
+  until 2026-12-11, when they moved with the rest of the shared state;
+  named `NNNN-details.md` until
   2026-12-08, when spec files took the `SPEC-` prefix) until the fix
   merges, and its reviewers read them there (their brief names the file).
   Once the fix merges, the details are added to the spec in a pull request
@@ -838,7 +862,8 @@ this repository's rules come first:
   outside the repository that the setup record doesn't record says so,
   and it is recorded ([Nothing waits outside the
   repository](#tracking-work-todomd-and-changelogmd)).
-- The auto-memory folder (`.claude/state/memory/`) is a working aid, not a
+- The auto-memory folder (`<state root>/memory/`,
+  `.claude/state/memory/` until 2026-12-11) is a working aid, not a
   record: what should last goes into this file or
   `docs/this-repository.md`, TODO.md or `.claude/state/`.
 
@@ -872,11 +897,12 @@ How a session shares its work with agents:
   the checkout (a review round, a check of facts, a builder check, or
   the review of lessons), no one changes it: no commit, no edit to a
   tracked file, and none of those git commands; files under
-  `.claude/state/`, which git ignores, are outside this. A lesson or
-  TODO.md item found meanwhile is noted in `.claude/state/session.md`
-  and committed once that reading ends, as under a fork's hold. Until
-  2026-12-08 this part said nothing of a reviewer, and a lesson
-  committed during a review round changed the file under the reviewer.
+  `.claude/state/`, which git ignores, and in the state root, are
+  outside this. A lesson or TODO.md item found meanwhile is noted in
+  `.claude/state/session.md` and committed once that reading ends, as
+  under a fork's hold. Until 2026-12-08 this part said nothing of a
+  reviewer, and a lesson committed during a review round changed the
+  file under the reviewer.
   With several pull requests at once ([Several pull requests at
   once](#several-pull-requests-at-once)), each pull request's session is
   its main session and "the checkout" is its worktree: a hold covers
@@ -1004,14 +1030,24 @@ done as possible, still approving each (2026-12-10).
   the name the app gave it, and its first push sets the branch's
   upstream (`git push -u origin HEAD`), which deleting the branch with
   `git branch -d` relies on. The main checkout stays on `main` and
-  holds no pull request's work.
+  holds no pull request's work. The one exception was the move of the
+  shared state out of the main checkout (2026-12-11): until the build
+  that moved it had merged and the state had moved, every pull request,
+  that build included, was worked in the main checkout, one at a time,
+  as before 2026-12-10, with no line in `pull-requests.tsv`, no merge
+  lock, no fragments and no counter, and merged with the merge check
+  and a pinned squash merge.
 - **A coordinating session**, in the main checkout, starts each pull
   request's session (a session of its own in the desktop app, with a
   worktree, and a brief from the template `docs/this-repository.md`
   names, giving the branch name to take, the state folder and the
   carry-over), adds that pull request's line to
-  `.claude/state/pull-requests.tsv` through the pull-request state
+  the state root's `pull-requests.tsv` through the pull-request state
   script as it starts the session, and keeps that file and `session.md`.
+  It starts each session in its own permission mode, the mode in which
+  a worktree session was seen to write the state root; a session that
+  is asked before, or refused, a write there stops and tells the
+  coordinating session, and writes the state nowhere else.
   It holds the list of what waits outside the repository and runs the
   start-of-pull-request checks ([Tracking
   work](#tracking-work-todomd-and-changelogmd)), hands out TODO.md IDs,

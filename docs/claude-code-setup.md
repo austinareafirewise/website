@@ -580,13 +580,19 @@ only 2.1.341.
 
 ## The maintainer's own settings
 
-- **Auto-memory** is kept in the checkout, in `.claude/state/memory/`,
-  which git ignores. Run `python3 scripts/setup-claude-memory.py` once in
-  each clone: it writes that folder's absolute path into the main
-  checkout's untracked `.claude/settings.local.json`, since Claude Code
-  takes only an absolute path there. From Claude Code v2.1.211 every
-  worktree reads the main checkout's local settings, so one run covers them
-  all; an older Claude Code reads each worktree's own file, and a worktree
+- **Auto-memory** is kept in the state root beside the main checkout,
+  in `<state root>/memory/`, outside every checkout (spec 0013, R4).
+  Run `python3 scripts/setup-claude-memory.py` once in each clone, after
+  the state root is made: it writes that folder's absolute path into
+  the main checkout's untracked `.claude/settings.local.json`, since
+  Claude Code takes only an absolute path there; it stops, making
+  nothing, when the state root is missing. Until 2026-12-11 the folder
+  was in the checkout, `.claude/state/memory/`, which git ignores; it
+  moved because the desktop app refuses a worktree session's writes
+  there, memory included (CLAUDE.md's lesson on it). From Claude Code
+  v2.1.211 every worktree reads the main checkout's local settings, so
+  one run covers them all; an older Claude Code reads each worktree's
+  own file, and a worktree
   there keeps Claude Code's default memory folder. The memory folder is a
   working aid, not a record: what should last goes into CLAUDE.md or
   `docs/this-repository.md`, TODO.md or `.claude/state/`.

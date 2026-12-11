@@ -7,8 +7,10 @@ Template for a code review round (spec 0001, R9 and R11; CLAUDE.md,
 delete these comments, and give the filled-in copy to a fresh subagent
 (not a fork). `<base-sha>` is the commit of `origin/main` the pull
 request is compared with, fetched when the brief is filled in, and
-`<state folder>` is the pull request's state folder in the main
-checkout, `.claude/state/<work>/` (spec 0013, R3 and R4). Each round
+`<state folder>` is the pull request's state folder in the state
+root beside the main checkout, `<state root>/<work>/` (`python3
+scripts/pr-state.py state-root` prints the state root's path; spec
+0013, R3 and R4). Each round
 gets a fresh copy: nothing from earlier rounds goes in it — not their
 findings, not the review log, not what was fixed.
 -->
@@ -23,12 +25,13 @@ checkout's `HEAD` is no longer `<sha>`, say so in your report.
 ## Your state file
 
 Write your plan to `<state folder>/agent-<PR>-review-<N>.md`, in the
-main checkout, not in the checkout you review, before you start, and
+state root, not in the checkout you review, before you start, and
 your progress there as you go. If you were started to replace an
 earlier reviewer of this round, read that file first and carry on from
-it. It is the only file you may write, and the only file under
-`.claude/state/` you may read, apart from the samples the spec names in
-its "What it relies on" section (under `<state folder>/samples/`, spec
+it. It is the only file you may write, and the only file in the state
+root or `.claude/state/` you may read, apart from the samples the spec
+names in its "What it relies on" section (under `<state
+folder>/samples/`, spec
 0008, R2)<, and the details file named under "What it builds">.
 
 ## Read first
@@ -55,7 +58,7 @@ them is in this brief.
   plan, described in a line (spec 0008, R4); or "none">, and the accepted
   ADRs it names: <ADR numbers>. The spec's requirements and failure cases, and their
   acceptance checks, are your yardstick." Name any details file R5 holds
-  back, as readable: `.claude/state/specs/SPEC-NNNN-details.md`.
+  back, as readable: `<state root>/specs/SPEC-NNNN-details.md`.
 - or, for a pull request without a spec that has review rounds (spec
   0001, R4), its scope and threat model, pasted here in full. A
   correction has no rounds: use fact-check.md.>

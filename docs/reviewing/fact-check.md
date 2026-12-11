@@ -15,7 +15,9 @@ delete these comments, and give it to a fresh subagent (not a fork). Unlike
 a review round, a check of facts has no cap. `<from-sha>` and `<to-sha>`
 are commits, never `main` or a branch's name, which can move while the
 checker reads, and `<state folder>` is the pull request's state folder
-in the main checkout, `.claude/state/<work>/` (spec 0013, R3 and R4).
+in the state root beside the main checkout, `<state root>/<work>/`
+(`python3 scripts/pr-state.py state-root` prints the state root's
+path; spec 0013, R3 and R4).
 The counts the checker reports go in the review log's table of checks
 of facts (CLAUDE.md, "One round", step 7).
 -->
@@ -77,13 +79,14 @@ commits record; don't re-derive them. Or "Nothing.">
 ## Your state file
 
 Write your plan to `<state folder>/agent-<PR>-factcheck<-N>.md`, in the
-main checkout, not in the checkout you check, before you start, and your
+state root, not in the checkout you check, before you start, and your
 progress there as you go. If you were started to replace an earlier
 checker, read that file first. It is the only file you may write, and
-the only file under `.claude/state/` you may read, apart from the
+the only file in the state root or `.claude/state/` you may read,
+apart from the
 samples a spec names in its "What it relies on" section (under
 `<state folder>/samples/`, spec 0008, R2)<, and
-the details file `.claude/state/specs/SPEC-NNNN-details.md`, which holds
+the details file `<state root>/specs/SPEC-NNNN-details.md`, which holds
 what a spec keeps out of public text>. Read CLAUDE.md, with
 `docs/this-repository.md`, which it imports, for the repository's rules;
 the lessons in both apply to how you check.

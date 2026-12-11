@@ -43,7 +43,13 @@ approve it in its conversation. Each pull request's session does that
 pull request's work in its worktree. `CLAUDE.md`, "Dividing the work",
 and `docs/this-repository.md` say how. Until spec 0013 was built
 (2026-12-10), one session worked one pull request at a time in this
-folder, so the next waited until the last had merged.
+folder, so the next waited until the last had merged. The sessions
+keep their state (the list of what is open, each pull request's notes)
+in one folder beside this one, `<name>-state/`, outside every checkout,
+because the desktop app refuses a worktree session's writes inside this
+folder's `.claude/` (spec 0013, R4, since 2026-12-11). Until the build
+of that change merged and the state moved there, pull requests were
+again worked one at a time in this folder (spec 0013, R1's exception).
 
 A session loads more than this repository provides: plugins installed
 through your Claude account, and what the desktop app and Claude Code bring
@@ -295,7 +301,12 @@ commit, and the pull request's title when it has more; the message is every
 commit's message. Neither the title nor anything typed into the merge box is
 checked until it is already on `main`, so make sure they name no one.
 
-Before merging it yourself, on GitHub or with `gh pr merge`, run
+Merges are made by the coordinating session, as
+`docs/this-repository.md` says under "Merging"; a merge made by hand on
+GitHub is out of the norm, an exception the workflow doesn't plan for
+(the maintainer, 2026-12-10; spec 0013). Until 2026-12-11 this passage
+read as if either way were usual.
+If you do merge it yourself, on GitHub or with `gh pr merge`, first run
 `python3 scripts/fragments.py verify <sha>` in the checkout, with the
 head's SHA (below). It passes, exit 0, when git tracks no file under
 `changes/` at that commit. Exit 1 means a fragment is still tracked,
