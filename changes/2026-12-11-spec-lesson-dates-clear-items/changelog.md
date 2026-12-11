@@ -10,7 +10,9 @@
   rules that date CHANGELOG.md's entries and the monthly review of
   lessons by the maintainer's own time zone change to UTC; and a
   tracked script checks the lines each pull request adds to Markdown.
-  Spec 0012's R6 points to it. Notes the spec on T185's row, and
-  records on T155's row that it needs no spec of its own, being built
-  against spec 0005's amended R1 after spec 0014's build; closes none,
-  since the spec's build closes T185.
+  The website's own dates stay in US Central for now. Spec 0012's R6
+  points to spec 0015. Adds T197 to TODO.md, for perhaps letting a
+  visitor choose their own time zone and format later; notes the spec
+  on T185's row; and records on T155's row that it needs no spec of its
+  own, being built against spec 0005's amended R1 after spec 0014's
+  build. Closes none, since the spec's build closes T185.

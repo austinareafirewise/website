@@ -28,8 +28,18 @@
     the rule covers rules' dated notes ("Until 2026-12-08 …", "(the
     maintainer, 2026-12-09)"), and nothing already written is rewritten,
     so the check reads only lines a pull request adds.
+  - The website's own dates stay in US Central for now: the rule covers
+    dates and times we record as text, not what the site shows its
+    visitors or the data its code reads and writes (the maintainer,
+    2026-12-11T22:45Z, answering this draft's open question: "For now, I
+    think the website can stay in US/Central, but we should allow for
+    the possibility in the future that a user might want to choose their
+    own timezone and their own date/time format. We're not doing that
+    yet, but we might in the future."). That possibility is TODO.md,
+    T197.
   - Claude's calls, 2026-12-11, open to review (the maintainer raised no
-    objection to the first two):
+    objection to the first two, nor to the boundaries for third-party
+    copies, quotations and git's own dates):
     - R4's check is a tracked script with tests, as CLAUDE.md's "No code
       in documents" and spec 0014 ask of every check the work runs. It
       reads only the lines a pull request adds, compared with its base,
@@ -60,9 +70,45 @@
       record are brought into line (R2), and the spec and ADR templates'
       date placeholders say the date is the UTC date (R3).
     - The rule goes in CLAUDE.md's "Keeping the documents right", as a
-      fourth rule beside the three it has, since it applies to every
-      document and comment those rules cover, and "Lessons learned"'s
-      "tool version and date that show it" points to it (R1).
+      fourth rule beside the three it has, titled **Dates and times in
+      UTC**, since it applies to every document and comment those rules
+      cover, and "Lessons learned"'s "tool version and date that show
+      it" points to it (R1).
+  - Claude's calls, 2026-12-11, from the second builder check, run on
+    the draft as widened (open to review):
+    - The check of facts can't read a pull request's description, so
+      the session copies the script's output, and the reason it gives
+      for each listed line, into the check of facts' brief:
+      `docs/reviewing/fact-check.md` gains a placeholder for them, as
+      round briefs carry the search table (R4).
+    - `.github/pull_request_template.md` gains a short section for the
+      script's result and the lines named, so the step shows where
+      every description starts (R1, R4).
+    - The board's training pages under `src/admin/training/` are part of
+      the site, whose dates the maintainer kept in US Central, so the
+      rule and the check leave `src/` out (R1, R4).
+    - The date in a branch name is the UTC date the branch is started
+      on: it is committed, for a while, as the name of the pull request's
+      `changes/<branch description>/` folder. `docs/this-repository.md`'s
+      **Branch names** says so (R2).
+    - The session passes `origin/main`, fetched just before, as the
+      base, and the script reads the committed `HEAD`; uncommitted
+      changes aren't read, and it says so when there are any (R4).
+    - R2's check is the build's own search, recorded as a table in its
+      description, as "Writing one" asks of a spec's search, and run
+      with lines joined over every tracked text file outside the
+      third-party copies; it is a one-off record, not a lasting check,
+      so it needs no script of its own (R2).
+    - The zone names R4 lists are set out in R4: a North American zone's
+      name followed by "time", or a zone abbreviation as a whole word,
+      matched case-sensitively, so that "central" or "Pacific" in prose
+      isn't listed (R4).
+    - `docs/lessons-evidence.md` gains rows for the two rules that have
+      none ("Dates and times in UTC", and "When an item is done"), and
+      spec 0015 is added to the rows for "Review the lessons and rules
+      regularly" and "Lessons learned (its introduction)" (Files
+      affected).
+    - Markdown files are matched whatever the case of `.md` (R4).
 
 ## Problem
 
@@ -115,6 +161,10 @@ one, and changes its offset twice a year.
   their own logs and state files.
 - Checking code comments and commit messages by script (Claude's call
   above): the rule covers them; the check doesn't read them.
+- The website's own dates: what the pages show visitors, the board's
+  training pages, and the data the site's code reads and writes stay in
+  US Central for now (the maintainer, 2026-12-11). Letting a visitor
+  choose their own zone and format is TODO.md, T197.
 
 ## Requirements
 
@@ -135,7 +185,9 @@ one, and changes its offset twice a year.
     quotation marks or a code span), kept as given; an elapsed time (a
     time so far, `1:13`); a version number; a relative date whose date
     is given beside it ("the evening before"); git's own author and
-    committer dates; and third-party text kept exactly as published;
+    committer dates; third-party text kept exactly as published; and the
+    website's own pages and data under `src/` and `lambda/`, which stay
+    in US Central for now (the maintainer, 2026-12-11; TODO.md, T197);
   - short-lived local files outside the repository (progress tables,
     dashboards, watcher lines and the like) may give a plain local
     `hh:mm` or `hh:mm:ss`;
@@ -169,6 +221,8 @@ one, and changes its offset twice a year.
     and `docs/reviewing/lessons-review.md`: the month is the UTC month;
   - CHANGELOG.md's opening, which says entries are ordered "by the date
     each entry was written", says it is the UTC date;
+  - `docs/this-repository.md`'s **Branch names**: the date in a branch
+    name is the UTC date the branch is started on;
   - any other rule the build's search finds (Test plan) that names the
     maintainer's own time zone, a local time, or a zone name for a
     committed record.
@@ -176,51 +230,65 @@ one, and changes its offset twice a year.
   Spec 0012's R6, which sets the review's month by the maintainer's own
   time zone, points to this spec, in this pull request (CLAUDE.md,
   "Writing one").
-  - *Check:* `git grep -n -i -E "time zone|own time|local time"` over
-    the tracked files, run after the build with lines joined, finds no
-    rule that dates a committed record by a local zone, outside notes of
-    the retired practice, quotations and third-party copies; the
-    pattern is first shown to match a line known to hold one (CLAUDE.md
-    as it stands at this spec's merge). Seen in the repository as the
-    pull request that builds it leaves it.
+  - *Check:* the build's search (Test plan), run again after the
+    build, with lines joined, over every tracked text file outside the
+    third-party copies, `src/` and `lambda/`, finds no rule that dates a
+    committed record by a local zone, outside notes of the retired
+    practice and quotations; each pattern is first shown to match a
+    line known to hold one (CLAUDE.md as it stands at this spec's
+    merge). Its table, before and after, is in the build's description.
+    Seen in the repository as the pull request that builds it leaves
+    it.
 - **R3. The templates.** `docs/specs/TEMPLATE.md`'s "Asked for by"
   placeholder and `docs/decisions/TEMPLATE.md`'s `date:` field say the
   date is the UTC date.
   - *Check:* read both templates. Seen in the repository as the pull
     request that builds it leaves it.
 - **R4. A check of the dates a pull request adds.** A tracked script
-  with tests, `scripts/check-dates.py`, given a base commit, reads the
-  lines the branch adds to tracked Markdown files (`*.md`) since its
-  merge base with that commit, outside `.claude/skills/` and
-  `vendor/claude/`, and lists, with file and line, each added line that
-  holds:
+  with tests, `scripts/check-dates.py`, given a base commit (the session
+  passes `origin/main`, fetched just before), reads the lines the
+  committed `HEAD` adds to tracked Markdown files (`.md` in any case)
+  since its merge base with that commit, outside `.claude/skills/`,
+  `vendor/claude/` and `src/`, and lists, with file and line, each added
+  line that holds:
   - a time of day (`hh:mm`, with or without seconds) that isn't part of
     an ISO 8601 date and time ending in `Z`;
   - an ISO 8601 date and time with a numeric offset (`-06:00`);
-  - a zone name or abbreviation other than UTC (`Central`, `CST`, `CDT`,
-    and the other North American zones' names and abbreviations);
+  - a zone other than UTC: one of `Eastern`, `Central`, `Mountain`,
+    `Pacific`, `Alaska`, `Hawaii` or `Atlantic` followed by ` time` or `
+    Time`, or one of `EST`, `EDT`, `CST`, `CDT`, `MST`, `MDT`, `PST`,
+    `PDT`, `AKST`, `AKDT`, `HST`, `AST`, `ADT` or `GMT` as a whole
+    word, matched case-sensitively;
   - a date not in `YYYY-MM-DD` form: a short date (`12-09`), a date
     with slashes (`12/9/2026`), or a month's name with a day
     (`December 11`, `11 Dec 2026`).
 
   It exits 0 when it has read the added lines (none added is a pass,
   saying so), 1 when it lists anything, and 2 when it couldn't look.
+  Uncommitted changes aren't read; when there are any, it says so.
   It reads nothing but added lines, so text already in the files never
   makes it fail. It can't tell a quotation, a code span or an elapsed
   time from a time of day by form alone, so a listed line outside the
-  rule is named in the pull request's description, with the reason, and
-  the check of facts confirms each. `docs/this-repository.md` names it
-  in its "Keeping the documents right" section, with when to run it and
-  what a pass means.
+  rule is named in the pull request's description, with the reason, in
+  the section `.github/pull_request_template.md` gains for the script's
+  result; the session copies that output and those reasons into the
+  check of facts' brief, for which `docs/reviewing/fact-check.md` gains a
+  placeholder, since a checker doesn't read the description; and the
+  check of facts confirms each. `docs/this-repository.md` names the
+  script in its "Keeping the documents right" section, with when to run
+  it and what a pass means.
   - *Check:* its tests, each seen to fail first for the reason it
     tests, show it listing an added line of each form it must catch (a
     time with "Central", a bare `13:05`, an offset `-06:00`, a `12-09`,
-    a `12/9/2026`, a `December 11`); not listing an added line that
+    a `12/9/2026`, a `December 11`, a `CDT`, a `Central time`), in a
+    `.md` file and in a `.MD` file; not listing an added line that
     follows R1 (`2026-12-11T22:41Z`, `2026-12-11T22:41:05Z`,
-    `2026-12-08`); not listing a line of any form already in the base,
-    or one added under `.claude/skills/` or `vendor/claude/`, or in a
-    file that isn't Markdown; exiting 0, saying so, when nothing is
-    added; and F1's, F3's and F5's cases exiting 2. Run on the build's
+    `2026-12-08`), or prose that only names a direction or a place
+    (`central Texas`, `the Pacific`); not listing a line of any form
+    already in the base, or one added under `.claude/skills/`,
+    `vendor/claude/` or `src/`, or in a file that isn't Markdown, or
+    left uncommitted (which it reports as not read); exiting 0, saying
+    so, when nothing is added; and F1's, F3's and F5's cases exiting 2. Run on the build's
     own branch, it exits 0 or lists only lines the build's description
     names. Seen in the repository as the pull request that builds it
     leaves it; that the rule is followed, only after the merge, in the
@@ -241,7 +309,7 @@ one, and changes its offset twice a year.
   keeping its dates as written, and the check of facts confirms the
   lines were in the base. Under R1 and R4.
   - *Check:* R4's check covers the listing; the description's naming is
-    confirmed by the check of facts.
+    confirmed by the check of facts, from its brief.
 - **F3.** git fails while the script reads the diff, or a file it must
   read is missing at the head. It exits 2, naming the command or file
   and the error's type, and lists nothing as clean. Under R4.
@@ -316,13 +384,20 @@ choice is a convention within one rule, which nothing else depends on
   bullet (R1), "Tracking work" (R2), the ground rule "Review the lessons
   and rules regularly" (R2).
 - `docs/this-repository.md`: "Keeping the documents right", naming the
-  check (R4).
-- `docs/reviewing/lessons-review.md` (R2).
+  check (R4), and **Branch names** (R2).
+- `docs/reviewing/lessons-review.md` (R2), and
+  `docs/reviewing/fact-check.md`, a placeholder for the script's output
+  and the reasons given (R4).
+- `.github/pull_request_template.md`: a section for the script's result
+  and the lines named (R1, R4).
 - `CHANGELOG.md`'s opening (R2).
 - `docs/specs/TEMPLATE.md` and `docs/decisions/TEMPLATE.md` (R3).
-- `docs/lessons-evidence.md`: a row for R1's rule, and spec 0015 added
-  to the rows of the rules R2 changes (CLAUDE.md, "Record every lesson
-  learned", *How it goes in*).
+- `docs/lessons-evidence.md`: rows for "Keeping the documents right,
+  Dates and times in UTC" (R1) and "Tracking work, When an item is done"
+  (R2), and spec 0015 added to the rows "Ground rules, Review the
+  lessons and rules regularly" (R2) and "Lessons learned (its
+  introduction)" (R1) (CLAUDE.md, "Record every lesson learned", *How it
+  goes in*).
 - `scripts/check-dates.py`, new, and its tests in `scripts/tests/` (R4).
 - In this pull request: `docs/specs/README.md` (this spec's row) and
   spec 0012's R6 (a pointer, R2).
@@ -333,9 +408,12 @@ choice is a convention within one rule, which nothing else depends on
 
 - R1, R2, R3: read the built text against each point; the build's check
   of facts confirms each. For R2, the build first searches every
-  tracked file, lines joined, for `time zone`, `own time`, `local time`
+  tracked text file outside the third-party copies, `src/` and
+  `lambda/`, lines joined, for `time zone`, `own time`, `local time`
   and the zone names R4 lists, reads each place, and records the
-  searches and what each found in its description.
+  searches and what each found in its description, as a table with the
+  columns "Writing one" sets for a spec's search; it runs them again
+  after the build (R2's check).
 - R4, F1, F3, F5: the script's tests, as R4's check lists, each seen to
   fail first for the reason it tests. Then the script run on the
   build's own branch against its base.
@@ -353,15 +431,9 @@ already written changes, so nothing is lost.
 
 ## Open questions
 
-1. Does the rule reach the website's own pages and data: the dates and
-   times the pages show visitors, formatted in `America/Chicago` by
-   `src/js/content.js`, `src/admin/admin.js` and
-   `src/admin/admin-data.js`; the Lambdas' Central-day logic in
-   `lambda/firedanger/` and `lambda/comms/`; and the dates in the
-   content the board edits through the admin pages? Drafted as not:
-   the rule covers dates and times we record as text, not what the site
-   shows visitors or the data its code reads and writes.
+None.
 
 ## Follow-ups
 
-None.
+- T197: perhaps, later, let a visitor choose their own time zone and
+  date and time format on the site.
