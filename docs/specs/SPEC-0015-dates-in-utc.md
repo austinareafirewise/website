@@ -1,6 +1,6 @@
 # Spec 0015: Write every date and time the repository records in UTC, in ISO 8601
 
-- **Status:** draft
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-11, during #53 (TODO.md,
   T185), and widened by the maintainer on 2026-12-11
 - **Decisions** (each with who made it and when):
