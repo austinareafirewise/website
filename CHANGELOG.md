@@ -26,7 +26,7 @@ Work from before this file started is in the git history.
   which R10's `git branch -d` relies on. The same amendment corrects the
   note on `git branch -d` after a squash merge in "What it relies on",
   which T175 tracks on the build's branch, where its row is removed.
-  T177 added. Lessons: `git diff-tree --name-only` shows nothing for a
+  T177 and T178 added. Lessons: `git diff-tree --name-only` shows nothing for a
   merge, `%s` is the whole first paragraph of a message, and a revert's
   subject isn't always `Revert "…"`.
 - **Spec 0013 and ADR 0023: several pull requests at once, in
