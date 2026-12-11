@@ -494,9 +494,12 @@ Three things stop two pull requests from simply running side by side:
   a worktree session was seen to write the state root ("What it relies
   on"); a session in another mode that is asked before, or refused, a
   write to the state root stops and tells the coordinating session,
-  rather than writing elsewhere (Claude's call, 2026-12-11; open to
-  review).
-  - *Check:* CLAUDE.md's "Dividing the work" says so. Seen as R1's.
+  rather than writing elsewhere (F36; Claude's call, 2026-12-11; open
+  to review).
+  - *Check:* CLAUDE.md's "Dividing the work" says so; for the
+    permission mode and the stop on a write asked or refused (F36),
+    `docs/sessions/pull-request-session.md` and CLAUDE.md's "Several
+    pull requests at once" say so. Seen as R1's.
 - **R3. Each pull request's session is its main session.** Wherever
   CLAUDE.md says "the main session", it means, for a pull request, the
   session working that pull request in its worktree: its commits,
@@ -1254,14 +1257,26 @@ Three things stop two pull requests from simply running side by side:
 - **F35.** The build's own pull request, worked in the main checkout
   before the state root exists, runs the setup check or the backup,
   and its new copies meet the missing state root (F33). Under Rollout
-  and rollback: until the build merges, both are run as `main` has
-  them, and after the merge the state root is made first, before any
-  backup or setup check (amendment, 2026-12-11; T184).
+  and rollback: until the build merges, both are run as they stood
+  before the build: the setup check as `main` has it, and the backup
+  tool, which git ignores and so has no copy on `main`, from a copy
+  the build takes before it first edits the tool. After the merge the
+  state root, and the backup's new destination, are made first,
+  before any backup or setup check (amendment, 2026-12-11; T184).
   - *Check:* the build's pull request records each setup check and
-    backup it ran, with the copy it ran (`origin/main`'s, by commit)
-    and a pass; after the merge, the coordinating session's log shows
-    the state root made before the first backup. Seen during and after
-    the build, recorded in its changelog entry.
+    backup it ran, with the copy it ran and a pass: the setup check
+    by `origin/main`'s commit, the backup tool's copy by its SHA-256;
+    after the merge, the coordinating session's log shows the state
+    root and the backup's new destination made before the first
+    backup. Seen during and after the build, recorded in its changelog
+    entry.
+- **F36.** A pull request's session, in a permission mode other than
+  the coordinating session's, is asked before, or refused, a write to
+  the state root (R2). It stops, tells the coordinating session, and
+  writes the state nowhere else: not in its worktree, and not by
+  another tool or route (amendment, 2026-12-11; T184).
+  - *Check:* `docs/sessions/pull-request-session.md` and CLAUDE.md's
+    "Several pull requests at once" say so. Read in the build.
 
 ## Threat model
 
@@ -1556,11 +1571,12 @@ does the same after its reset, and its force-push comes from the reset.
   as the exception R15 makes it, and `docs/lessons-evidence.md`'s row
   for that rule, which names R15.
 - Amendment, 2026-12-11 (T184): this spec (R2, R4, R5, R7, R15, F9, F23,
-  F33, F34, the Design and "What it relies on"), pointers to R4's state
-  root in spec 0004 (R5's hold, and "What it relies on") and spec 0011
-  (a decision, R5, R6, F27 and its files), spec 0002 (R4 and R5: the
-  memory folder's place), spec 0012 (R6: the memory folder the review
-  reads), spec 0001 (R5) and spec 0005 (R3) (the details file's place),
+  F33 to F36, the Design and "What it relies on"), pointers to R4's
+  state root in spec 0004 (R5's hold, and "What it relies on") and
+  spec 0011 (a decision, R5, R6, F27 and its files), spec 0002 (R4
+  and R5: the memory folder's place), spec 0012 (R6: the memory folder
+  the review reads), spec 0001 (R5) and spec 0005 (R3) (the details
+  file's place),
   and `docs/specs/TEMPLATE.md` (the samples' and the details file's
   places); its build
   changes `scripts/pr-state.py` (finding the state root, the command
@@ -1575,6 +1591,9 @@ does the same after its reset, and its force-push comes from the reset.
   name `.claude/state/pull-requests.tsv`, the state folder, the memory
   folder or the merge lock's place; `docs/this-repository.md`'s
   "Keeping state on local disk", Merging and the local backup;
+  CLAUDE.md's "Several pull requests at once" and
+  `docs/sessions/pull-request-session.md` (R2's permission mode, and
+  F36's stop on a write to the state root asked or refused);
   `docs/sessions/pull-request-session.md`, the briefs in
   `docs/reviewing/` and `docs/08-making-changes.md`, which name a pull
   request's state folder in the main checkout, and the four briefs that
@@ -1584,8 +1603,13 @@ does the same after its reset, and its force-push comes from the reset.
   `docs/lessons-evidence.md` (the row "Keeping state on local disk,
   With several pull requests at once", which names R4's state in the
   main checkout, and rows for the rules F33 and F34 bring); and the
-  local backup in `.claude/tools/`, which git ignores. The merge check
-  doesn't change.
+  local backup in `.claude/tools/`, which git ignores: it copies the
+  state root to its sibling destination, and, since the build changes
+  it, two flaws found in review are fixed with it: its `rsync | grep
+  || true` under `pipefail` hides an rsync failure, and its check that
+  the checkout is clean must force untracked files to show (CLAUDE.md's
+  lesson on `status.showUntrackedFiles`). The merge check doesn't
+  change.
 
 ## Test plan
 
@@ -1665,11 +1689,18 @@ is worked, before it merges, the build's pull request runs the setup
 check and the backup as `main` has them, not its own new copies, which
 would stop at the missing state root (F35): the setup check from a copy
 of `origin/main`'s `scripts/check-claude-setup.py` taken with `git
-show` into the pull request's state folder and run from there, and the
-backup tool as it stood before the build changed it. Then, with no
-pull request open and no lock held, in this order: the coordinating
-session's first step is to make the state root with the new command,
-before any backup or setup check; it then moves the shared
+show` into the pull request's state folder and run from there; and the
+backup tool, which git ignores, so `main` has no copy of it, from a
+copy the build takes into its state folder
+(`.claude/state/<work>/backup-to-icloud.before.sh`) before it first
+edits `.claude/tools/backup-to-icloud.sh`, run until the merge, with
+the copy's SHA-256 recorded at each run. Then, with no pull request
+open and no lock held, in this order: the coordinating session's first
+step is to make the state root with the new command, and the backup's
+new destination beside its website copy
+(`…/Austin Area Firewise Alliance/website-state/`), before any backup
+or setup check, since the new tool refuses a missing destination as the
+old one does; it then moves the shared
 files, the memory folder and the details files with the move command,
 which reads the old `pull-requests.tsv` and the old lock's place and
 refuses unless both say nothing is open and nothing held; runs
