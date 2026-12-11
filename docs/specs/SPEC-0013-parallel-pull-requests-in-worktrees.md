@@ -1,6 +1,6 @@
 # Spec 0013: Work on several pull requests at once, each in a worktree of its own, and watch them all in one place
 
-- **Status:** implemented
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-10 (TODO.md, T173); and
   2026-12-08, during #29 (TODO.md, T119)
 - **Decisions** (each with who made it and when):
