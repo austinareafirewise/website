@@ -445,11 +445,23 @@ Three things stop two pull requests from simply running side by side:
   has moved to the state root (Rollout and rollback), every pull
   request, that build included, is worked in the main checkout, one at
   a time, on its branch there, as before this spec (the maintainer,
-  2026-12-11). Such a pull request has no line in `pull-requests.tsv`,
-  takes no merge lock (R15) and is merged as before this spec, with
-  the merge check and a squash merge pinned to the checked commit
-  (`docs/this-repository.md`, Merging); R10's removal and R4's deletion
-  of the app's stale copy don't apply to it, as it has no worktree.
+  2026-12-11). Such a pull request is worked in full as one was before
+  this spec: it has no line in `pull-requests.tsv` and takes no merge
+  lock (R15); it edits CHANGELOG.md and TODO.md directly, with no
+  fragments (R6 doesn't apply); it takes each new TODO.md ID as the next
+  unused one in TODO.md (R7's counter doesn't apply); what waits outside
+  the repository goes in as its own first commit (R8's routing doesn't
+  apply); and its progress table is the main checkout's
+  `.claude/state/progress.md`, kept without `--dir` (R11's folder for
+  each pull request doesn't apply). It is merged by CLAUDE.md's ground
+  rule "Merging" as it stood before this spec: every required check
+  passed on the head commit; the subject and message checked by the
+  merge check against that commit; a squash merge pinned to it; and the
+  message GitHub recorded compared with the one checked. R10's removal
+  and R4's deletion of the app's stale copy don't apply to it, as it
+  has no worktree. Until the build changes CLAUDE.md and
+  `docs/this-repository.md`, which then carry it, this exception is
+  recorded only here and in T184's row in TODO.md.
   - *Check:* `docs/this-repository.md` and CLAUDE.md say so, the push
     with `-u` among it. Seen in the
     repository as the pull request that builds this leaves it; that it is
@@ -477,7 +489,13 @@ Three things stop two pull requests from simply running side by side:
   outside the repository"), and puts what they find in that session's
   brief as carry-over, with the list R8 keeps; the pull request's
   session doesn't run them again. When one can't look, it stops and
-  tells the maintainer before starting the session.
+  tells the maintainer before starting the session. It starts each
+  pull request's session in its own permission mode, the mode in which
+  a worktree session was seen to write the state root ("What it relies
+  on"); a session in another mode that is asked before, or refused, a
+  write to the state root stops and tells the coordinating session,
+  rather than writing elsewhere (Claude's call, 2026-12-11; open to
+  review).
   - *Check:* CLAUDE.md's "Dividing the work" says so. Seen as R1's.
 - **R3. Each pull request's session is its main session.** Wherever
   CLAUDE.md says "the main session", it means, for a pull request, the
@@ -1248,6 +1266,14 @@ renamed by hand, or its subject given by hand to a commit that touches
 only the files it may touch, is out of scope beyond what F30 and R6's
 refusals catch.
 
+The amendment of 2026-12-11 (T184, T180) adds, within the same honest
+mistakes on one computer: a session writing state where another can't
+see it, or where the app's hook refuses it (F34); the state root
+missing, or replaced by an empty one (F33); the backup leaving the
+state root out; a merge lock left behind by the move (Rollout and
+rollback); and a maintainer's merge on GitHub treated as the normal
+path (F32).
+
 ## Principles and rules touched
 
 None of the website's principles: nothing under `src/` changes. Rules
@@ -1259,7 +1285,15 @@ pull request", One round, step 1 (R3: the hold is per worktree);
 `docs/this-repository.md`'s Branch names, Merging, the local backup,
 "At the start of every pull request" and Keeping state (R1, R2, R4,
 R10, R14, R15); the pull request template's "Before approval" note (R6);
-spec 0004's R7 (R11) and spec 0011's R5 and R6 (R11).
+spec 0004's R7 (R11) and spec 0011's R5 and R6 (R11). The amendment
+of 2026-12-11 (T184, T180) also touches CLAUDE.md's "A weakness that
+isn't fixed" and "A spec about a weakness that isn't fixed" (the
+details file's place, R4), "Claude Code sessions" (the auto-memory
+folder's place, R4, and not working around a hook, F34) and the ground
+rule "Merging" (a merge on GitHub as the exception, R15, F32); spec
+0001's R5, spec 0002's R4 and R5, spec 0005's R3 and spec 0012's R6
+(their pointers to R4); and `docs/specs/TEMPLATE.md` (a sample's
+place, R4).
 
 ## Design
 
@@ -1365,7 +1399,12 @@ does the same after its reset, and its force-push comes from the reset.
   through shell commands without being refused; a second probe
   session's Write of a memory note to the main checkout's
   `.claude/state/memory/`, its `autoMemoryDirectory`, was refused by
-  the same hook (2026-12-11).
+  the same hook (2026-12-11). Every one of these sessions ran in auto
+  mode, the mode the coordinating session ran in, which a session it
+  starts takes by default (the app's session list gave each one's
+  `permissionMode` as `auto`); so the write to the state root with no
+  question asked is shown for auto mode only, and R2 starts each pull
+  request's session in the coordinating session's mode.
 - **The app's file pane opens files in a session's folders.** It opens
   only files inside a session's folders: its working directory and any
   folder added to the session. So a pull request's progress table in
@@ -1529,9 +1568,10 @@ does the same after its reset, and its force-push comes from the reset.
   `docs/reviewing/` and `docs/08-making-changes.md`, which name a pull
   request's state folder in the main checkout, and the four briefs that
   name the details file (code review, spec review, builder check, check
-  of facts) (R13); and the local
-  backup in `.claude/tools/`, which git ignores. The merge check doesn't
-  change.
+  of facts) (R13); `docs/claude-code-setup.md`'s "The maintainer's own
+  settings" (its auto-memory bullet, which names the folder's place);
+  and the local backup in `.claude/tools/`, which git ignores. The
+  merge check doesn't change.
 
 ## Test plan
 
