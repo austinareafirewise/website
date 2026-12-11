@@ -2441,6 +2441,16 @@ trigger.
   runs of that test beside the ones it was looking for. A search of
   transcripts for evidence leaves out its own session's transcript, or
   names the run it expects by session.
+- **A worktree session's transcripts are in a project folder of their
+  own.** Claude Code names each project folder under
+  `~/.claude/projects/` from the path the session runs in, so a session
+  in a git worktree writes to a folder named from the worktree's path
+  (`…-website--claude-worktrees-<name>`), not to the main checkout's
+  (Claude Code 2.1.345, 2026-12-11). A search of one checkout's folder
+  misses them; a search that starts from `git worktree list` finds a
+  worktree's folder only once its session has run, and loses it when
+  the worktree is removed. Before saying what a count of the
+  transcripts missed, check which folders it read, and when.
 - **Find typed commands in a transcript by the entry, not the tag.**
   A command typed in a session (`/model`) is stored as a user entry
   whose `message.content` is a string holding the command's name in a
