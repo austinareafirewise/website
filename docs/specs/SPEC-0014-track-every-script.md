@@ -45,7 +45,11 @@
     branch column keeps only what follows the last `/` (the maintainer,
     2026-12-11, 15:04), and the view leaves out the session column, its
     columns being the branch, the pull request, the stage, the work
-    running and the last row (the maintainer, 2026-12-11, 15:10). A
+    running and the last row (the maintainer, 2026-12-11, 15:10); the
+    branch is shown without its leading date, and an agent's name in the
+    work running without the branch's description it repeats (the
+    maintainer, 2026-12-11, 15:13), cut only in the view, the names
+    themselves unchanged (Claude, 2026-12-11; open to review). A
     fork's diff is shown again (T193; the maintainer, 2026-12-11, 14:50);
     T193 is an ordinary bug, not a weakness to keep out of the
     repository (the maintainer, 2026-12-11, about 15:08).
@@ -101,6 +105,15 @@
     coordinating session renames the folder with the line (Claude,
     2026-12-11; open to review).
   - This spec creates ADR 0024 (Claude, 2026-12-11; open to review).
+  - From review round 1 (Claude, 2026-12-11; open to review): only the
+    tick copies a pull request's rows into the coordinating table, since
+    a pull request's session writes nothing in the main checkout's
+    `.claude/` (spec 0013, F34); the merge script's `check` runs from any
+    checkout without the lock, `merge` from the main checkout under it;
+    **Script tests** is defined in `check-reads.sh` as reading every
+    tracked file, as spec 0003's R1 asks; R1's and R14's searches are
+    narrowed to what they must find; and an old-form dashboard is
+    rewritten once in the new form.
   - From the builder check (Claude, 2026-12-11; open to review), each a
     call a builder could make without changing what gets built:
     R9 fails a module whose `Ran <n> tests` line gives 0 whatever its
@@ -133,8 +146,8 @@
     in the folder's `progress.step`; a row copied to the coordinating
     table doesn't count as that table's own row for the tick's 50
     seconds; a new `prs rename` replaces a line's branch and renames its
-    state folder together; a session's `add` or `step` whose copy is
-    refused keeps its own row and exits 1 saying so; the view shows
+    state folder together; a refused copy leaves the pull request's own
+    rows (since review round 1, only the tick copies them); the view shows
     "couldn't look" when it can't read the pull request list, and is
     checked before it is rewritten; a step waiting on someone, or done,
     isn't flagged as stalled; `prs add` checks the folder's name exactly;
@@ -260,9 +273,11 @@ themselves are commands written in `docs/this-repository.md` (T55).
   place says what was done before and why it changed.
   - *Check:* CLAUDE.md and `docs/this-repository.md` say so, and no
     rule, brief or template in the repository names a script under
-    `.claude/` or the state root as one to run
-    (`git grep -n -E '\.claude/(tools|state)/[^ ]*\.(sh|py)'` lists
-    only history notes and lessons' evidence). Seen in the repository
+    `.claude/` or the state root as one to run: `git grep -n -E
+    '\.claude/(tools|state)/[A-Za-z0-9_./-]+\.(sh|py)'` lists only
+    history notes, lessons' evidence, records of earlier dates, and the
+    setup record's table of temporary helpers (R12), each read and named
+    in the building pull request's description. Seen in the repository
     as the building pull request leaves it.
 
 - **R2. What is there now is moved, replaced or deleted.** The build
@@ -313,11 +328,15 @@ themselves are commands written in `docs/this-repository.md` (T55).
   check|merge --pr <n> --sha <sha> --worktree <path> --subject-file
   <file> --message-file <file>`, the two files in the pull request's
   state folder (the subject without its ` (#<n>)`, which the script
-  adds). Before anything else it refuses unless it runs in the main
-  checkout, on `main`, at the commit `origin/main` names after a fetch,
-  and unless `scripts/pr-state.py lock status` names this pull request
-  as the lock's holder; and the worktree must be the one
-  `pull-requests.tsv` names for the pull request. Its steps, each
+  adds). `merge`, before anything else, refuses unless it runs in the
+  main checkout, on `main`, at the commit `origin/main` names after a
+  fetch, and unless `scripts/pr-state.py lock status` names this pull
+  request as the lock's holder; and the worktree must be the one
+  `pull-requests.tsv` names for the pull request. `check` needs neither
+  the lock nor the main checkout's copy, since it changes nothing and
+  `merge` runs its steps again from the main checkout's copy: a pull
+  request's session runs it from its own worktree before it asks for
+  approval. Its steps, each
   refusing, with a message and exit 1, when it fails, and stopping with
   exit 2 when it can't look:
   1. *The checks.* From `gh pr view <n> --json
@@ -361,7 +380,8 @@ themselves are commands written in `docs/this-repository.md` (T55).
     name, a head other than the one given, a short or unknown SHA, the
     lock free or held for another pull request, a run outside the main
     checkout, off `main`, or behind `origin/main`, and a worktree other
-    than the line's; no merge command run when step 1 or 2 fails; the
+    than the line's, each for `merge`; `check` passing in a worktree
+    without the lock; no merge command run when step 1 or 2 fails; the
     three outcomes after a failed merge command; a difference in what
     was recorded reported with exit 1. Seen in the repository as the
     building pull request leaves it; the first real merge through it is
@@ -526,17 +546,20 @@ themselves are commands written in `docs/this-repository.md` (T55).
   workflows (actions pinned by commit SHA, `permissions: contents:
   read`, `persist-credentials: false`, a timeout). It installs the
   pinned gitleaks the way **Check for secrets** does, for R5's tests.
-  It runs on every push, never skipping: its tests read files across
-  the repository (the templates, the workflows, the secrets rules, the
-  scan configuration), so it has no definition in
-  `.github/scripts/check-reads.sh` and, as spec 0003 says of a check
-  without one, scans every time. Once the maintainer has made it
+  Its tests read files across the repository (the templates, the
+  workflows, the secrets rules, the scan configuration), so
+  `.github/scripts/check-reads.sh` defines it, as spec 0003's R1 asks of
+  a check added later before it is required, as reading every tracked
+  file: it scans on every push that brings a change, and in full once a
+  week on `main`, as the other checks that can skip do. Once the
+  maintainer has made it
   required in the ruleset (Rollout), it is added to the list of checks
   that must pass at a merge in `docs/this-repository.md`, to R4's list,
   and to `docs/08-making-changes.md` §2.4's list of required checks
   (spec 0010, R4).
   - *Check:* the workflow passes actionlint, zizmor and the other
-    scans; its run on the building pull request's head shows each
+    scans; `scan-needed.sh`'s self-test shows the check scanning for a
+    change to any tracked file; its run on the building pull request's head shows each
     module's status and the marker, and fails on a branch made to break
     one test (shown in a throwaway branch, its run's link in the pull
     request's description). Seen in the repository and its CI runs as
@@ -642,25 +665,31 @@ themselves are commands written in `docs/this-repository.md` (T55).
   `.claude/`, and the specs the search of other specs and ADRs listed.
   Each retired practice says what was done, what is done now, and why.
   - *Check:* `git grep -n -i -E 'merge-check\.sh|backup-to-icloud|fill
-    in every|\.claude/tools'` over the pull request's head finds only
-    history notes and records of earlier dates; the fact check reads
-    each change against this spec. Seen in the repository as the
+    in every'` over the pull request's head finds only history notes and
+    records of earlier dates (the rules about the stale copy of
+    `.claude/tools/` the app puts in a worktree stay, as this spec keeps
+    them); each place it lists is read and named in the building pull
+    request's description; the fact check reads each change against this
+    spec. Seen in the repository as the
     building pull request leaves it.
 
 - **R15. One table to watch, and one view of the open pull requests
-  (T191).** Every row the tick or a session adds to a pull request's
-  `progress.md` (spec 0011's R5 and R6; R16's steps included) is also
-  added, by the same operation and under the coordinating table's lock,
-  to the coordinating session's `progress.md` in the main checkout, its
-  `Work` cell starting with the pull request (`#55`), or before it has
-  one with its branch's description (the part after the branch's last
-  `/`), and a colon. A copied row doesn't change the coordinating
-  folder's `progress.last`, so the tick still gives the coordinating
-  session's own work its row when none of its own was added for 50
-  seconds. When the copy is refused (F18), the pull request's own row
-  stays; the tick prints the refusal and goes on, and a session's `add`
-  or `step` prints it and exits 1, saying its own row was added (the
-  one exception to spec 0011's "no file changed" on exit 1). A session's
+  (T191).** The tick, which the coordinating session runs from the main
+  checkout, copies into the coordinating session's `progress.md` in the
+  main checkout every row added to a pull request's `progress.md`
+  (spec 0011's R5 and R6; R16's steps included), at the pass after it
+  is added, its `Work` cell starting with the pull request (`#55`), or
+  before it has one with its branch's description, and a colon. Only
+  the tick writes the coordinating table for a pull request: a pull
+  request's session never writes anything in the main checkout's
+  `.claude/` (spec 0013, F34). The tick records, in each pull request's
+  folder, under that folder's lock, the last row it copied
+  (`progress.copied`), so a restarted tick copies each row once. A
+  copied row doesn't change the coordinating folder's `progress.last`,
+  so the tick still gives the coordinating session's own work its row
+  when none of its own was added for 50 seconds. When the copy is
+  refused (F18), the pull request's own rows stay, the tick prints the
+  refusal, tries again at its next pass, and goes on. A session's
   rows start when the coordinating session launches it: as it adds the
   session's line to `pull-requests.tsv`, it starts the session's table
   in its state folder with a first step, "launched" (R16), which reaches
@@ -670,14 +699,20 @@ themselves are commands written in `docs/this-repository.md` (T55).
   0011's R6) becomes the one view of the open pull requests: its header
   row `| Branch | PR | Stage | Work running | Last row |`, a row for each
   line of `pull-requests.tsv` in its order, the branch cut to what
-  follows its last `/`, the number (or `-`) and stage as they are, the
-  work running and the last row's time as the dashboard gives them
-  today, and the coordinating session's row as today. With no line, a
+  follows its last `/` and then without a leading `YYYY-MM-DD-` date
+  (`spec-tracked-helpers`), the number (or `-`) and stage as they are,
+  the work running as the dashboard gives it today but with each name
+  shown without the branch's description and the `-` after it where
+  the name starts with them (`builder-check-0014-2`; the names
+  themselves, in watch lines and state files, are unchanged), the last
+  row's time as today, and the coordinating session's row as today. With no line, a
   row saying no pull request is open; when the state root or the list
   can't be read, one row saying "couldn't look" and why; a line that
-  can't be read, a row naming its number. Its title line and the check
-  of its lines 1, 3 and 4 before a rewrite stay as spec 0011's R6 sets
-  them. `pull-requests.tsv` itself is unchanged. The temporary
+  can't be read, a row naming its number. Its title line stays as spec
+  0011's R6 sets it, and the check of its lines 1, 3 and 4 before a
+  rewrite compares line 3 with the new header; a file whose lines 1, 3
+  and 4 are exactly spec 0011's old form is rewritten in the new form,
+  once, rather than refused (F19). `pull-requests.tsv` itself is unchanged. The temporary
   `.claude/state/pull-requests-view.md` goes with its helper (R2).
 
   Each pull request's state folder is named for its branch's
@@ -693,15 +728,18 @@ themselves are commands written in `docs/this-repository.md` (T55).
   folder back if writing the line fails. The brief template in
   `docs/sessions/` and `docs/this-repository.md` name it in place of
   "`prs remove`, then `prs add`".
-  - *Check:* `test_progress.py` shows a pull request's row added to
-    both tables with its prefix (the number, or the branch description
-    without one), the coordinating `progress.last` unchanged by a copy,
-    a table started at launch with its first step, a refused copy (a
-    broken coordinating header) keeping the pull request's row, the
-    tick going on, and `add` exiting 1; and the dashboard rewritten with
-    the five columns and the cut branch from a sample
-    `pull-requests.tsv`, its "couldn't look" and unreadable-line rows,
-    and the tsv unchanged. `test_pr_state.py` shows `prs add` refusing a
+  - *Check:* `test_progress.py` shows a pull request's rows copied by
+    the tick to the coordinating table with their prefix (the number, or
+    the branch description without one), each once across a restarted
+    tick, `add` and `step` in a pull request's folder writing nothing in
+    the main checkout, the coordinating `progress.last` unchanged by a
+    copy, a table started at launch with its first step, a refused copy
+    (a broken coordinating header) keeping the pull request's rows and
+    tried again; and the dashboard rewritten with the five columns, the
+    branch without its date and the names without the branch's
+    description, from a sample `pull-requests.tsv`, its "couldn't look"
+    and unreadable-line rows, an old-form dashboard rewritten and another
+    form refused, and the tsv unchanged. `test_pr_state.py` shows `prs add` refusing a
     folder named otherwise and one holding another branch's work file,
     and `prs rename` renaming folder and line, refusing a name taken or
     a folder with work listed, and putting the folder back when the
@@ -839,11 +877,15 @@ themselves are commands written in `docs/this-repository.md` (T55).
   - *Check:* R15's check, a line with `-` for its number.
 - **F18.** The coordinating table is missing or not in spec 0011's form
   when a pull request's row is added: the pull request's own table gets
-  its row, and the copy is refused as R15 says (the tick prints it and
-  goes on; a session's `add` or `step` exits 1 saying its own row was
-  added; spec 0011, F5). A time-out on the coordinating table's lock is
-  handled the same way. Under R15.
-  - *Check:* a test with the coordinating table's header broken.
+  its row, and the tick's copy is refused as R15 says (it prints the
+  refusal, tries again at its next pass, and goes on; spec 0011, F5). A
+  time-out on the coordinating table's lock is handled the same way.
+  Under R15.
+  - *Check:* R15's check, the coordinating table's header broken.
+- **F19.** The dashboard on disk is in spec 0011's old form when the
+  build first runs: the tick rewrites it in the new form, once, as R15
+  says; a dashboard in any other form is refused, as today. Under R15.
+  - *Check:* R15's check, an old-form dashboard.
 
 ## Threat model
 
@@ -970,8 +1012,9 @@ runner passes in the checkout and with `--copy` on the newest Python
 installed, and R10's run passes on its head, on the lowest version
 (which needn't be installed locally).
 `text-check.py` is shown to fail on a real-looking token made at random
-(R5), and the merge script runs `check` on the building pull request
-itself before it is merged by the old merge check (Rollout).
+(R5), and the building pull request's session runs the merge script's
+`check` on it from its own worktree, as R4 allows, before it is merged
+by the old merge check (Rollout).
 
 ## Rollout and rollback
 
