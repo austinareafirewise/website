@@ -1,0 +1,87 @@
+name: Script tests
+
+# The scripts' tests (scripts/tests/), run by scripts/run-tests.py, the one
+# way they are run locally too, on the lowest Python version the scripts
+# need, which run-tests.py states and checks (spec 0014, R9 and R10; TODO.md,
+# T93, T150 and T157). The job fails when the runner exits other than 0.
+#
+# The job runs on every push, but tests only when the push brings a change
+# to a tracked file (spec 0003): the tests read files across the repository
+# (the templates, the workflows, the secrets rules, the scan
+# configuration), so check-reads.sh counts every tracked file as one they
+# read, and scan-needed.sh decides first, ending the job early, saying why,
+# when the push changes no file. The whole run also happens once a week on
+# main, and when started by hand.
+#
+# gitleaks is installed, at its pin, as Check for secrets installs it,
+# because scripts/text-check.py's tests run the real tool (spec 0014, R5).
+#
+# Push only, no pull_request trigger, as in the other checks: every change
+# arrives as a branch here, and both would run every check twice.
+
+on:
+  push:
+    branches: ["**"]
+  schedule:
+    - cron: "53 7 * * 1"   # Mondays: every test, on main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  script-tests:
+    name: script-tests
+    # A fixed image, like every other pin here: ubuntu-latest moves.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # On a branch, each run compares the whole branch with main, so a newer
+    # push's run covers an older one's and may cancel it. On main, each run
+    # reads only what its own push brought, so every run has a group of its
+    # own and nothing cancels or replaces it (spec 0003, R7).
+    concurrency:
+      group: script-tests-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.run_id || 'branch' }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history and main: the decision compares the push with main.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Before anything is installed. Only an explicit skip=true skips the
+      # steps below, so a missing or misspelled answer means a run. If the
+      # decision fails (its self-test, or it can't run), the tests still
+      # run and the last step fails the job.
+      - name: Decide whether there is anything new to test
+        id: decide
+        continue-on-error: true
+        run: .github/scripts/scan-needed.sh script-tests
+
+      - name: Set up Python
+        if: steps.decide.outputs.skip != 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install gitleaks
+        if: steps.decide.outputs.skip != 'true'
+        uses: ./.github/actions/install-gitleaks
+
+      # git's own identity for the commits the tests make in throwaway
+      # repositories, none of which is pushed.
+      - name: Run the tests
+        if: steps.decide.outputs.skip != 'true'
+        env:
+          GIT_AUTHOR_NAME: script-tests
+          GIT_AUTHOR_EMAIL: script-tests@example.invalid
+          GIT_COMMITTER_NAME: script-tests
+          GIT_COMMITTER_EMAIL: script-tests@example.invalid
+        run: python3 scripts/run-tests.py
+
+      - name: Fail if the decision failed
+        if: steps.decide.outcome == 'failure'
+        run: |
+          echo "::error::scan-needed.sh failed: its self-test, or it couldn't run (see its step). The tests ran in full"
+          exit 1

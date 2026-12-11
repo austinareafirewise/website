@@ -29,7 +29,7 @@ COPIED = [
 ]
 SCANNERS = ["actionlint", "shellcheck", "trufflehog", "cfn-lint", "checkov",
             "bandit", "zizmor", "semgrep", "exiftool"]
-CHECKS = SCANNERS + ["gitleaks", "accessibility"]
+CHECKS = SCANNERS + ["gitleaks", "accessibility", "script-tests"]
 TEMPLATE = 'AWSTemplateFormatVersion: "2010-09-09"\nResources:\n  B:\n    Type: AWS::S3::Bucket\n'
 GIT_ENV = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
            "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid",
@@ -142,6 +142,9 @@ class Repo:
 
 
 SECRETS = ("trufflehog", "gitleaks")
+# Reads every tracked file, but, unlike the secrets checks, not a commit
+# that changes none (spec 0014, R10).
+READS_EVERY_FILE = ("script-tests",)
 
 
 def why_for(check: str, why: str) -> str:
@@ -178,7 +181,7 @@ class DecisionTest(unittest.TestCase):
 
     # --- a change only to files a check doesn't read ---
 
-    def test_markdown_outside_src_skips_every_check_but_the_secrets_checks(self):
+    def test_markdown_outside_src_skips_every_check_but_the_secrets_checks_and_script_tests(self):
         r = self.repo()
         r.branch()
         r.commit({"docs/guide.md": "changed\n"})
@@ -186,6 +189,8 @@ class DecisionTest(unittest.TestCase):
             with self.subTest(check=check):
                 if check in SECRETS:
                     self.assertScans(r.run(check), "reads every one")
+                elif check in READS_EVERY_FILE:
+                    self.assertScans(r.run(check), "docs/guide.md changed")
                 else:
                     self.assertSkips(r.run(check))
 
@@ -232,6 +237,7 @@ class DecisionTest(unittest.TestCase):
             "accessibility": "src/index.html",
             "trufflehog": "README.md",
             "gitleaks": "README.md",
+            "script-tests": "README.md",
         }
         for check, path in reads.items():
             with self.subTest(check=check, path=path):
@@ -257,6 +263,17 @@ class DecisionTest(unittest.TestCase):
                 r.branch()
                 r.commit({path: action.replace("name: x", "name: x2")})
                 self.assertScans(r.run("actionlint"), f"{path} changed")
+
+    def test_script_tests_reads_every_tracked_file(self):
+        for path in ("docs/guide.md", "pic.jpg", "src/site.css", "lib/common",
+                     ".gitleaks.toml", "new/file.txt"):
+            with self.subTest(path=path):
+                tmp = self.tmp / path.replace("/", "_")
+                tmp.mkdir()
+                r = Repo(tmp)
+                r.branch()
+                r.commit({path: "changed\n"})
+                self.assertScans(r.run("script-tests"), path + " changed")
 
     def test_the_accessibility_check_reads_all_of_src(self):
         for path in ("src/site.css", "src/admin/training/lesson.md"):
@@ -297,7 +314,8 @@ class DecisionTest(unittest.TestCase):
 
     def test_a_checks_own_file_scans(self):
         own = {**{c: ".github/scan/tools.env" for c in SCANNERS},
-               "accessibility": ".github/a11y/check.mjs", "gitleaks": ".gitleaks.toml"}
+               "accessibility": ".github/a11y/check.mjs", "gitleaks": ".gitleaks.toml",
+               "script-tests": ".github/workflows/script-tests.yml"}
         for check, path in own.items():
             with self.subTest(check=check):
                 tmp = self.tmp / check
@@ -396,6 +414,7 @@ class DecisionTest(unittest.TestCase):
         "accessibility": "src/Señor café.css",
         "trufflehog": "Señor café.txt",
         "gitleaks": "Señor café.txt",
+        "script-tests": "docs/Señor café.md",
     }
 
     def test_a_file_added_and_removed_within_the_branch_scans(self):
@@ -567,7 +586,7 @@ class PartialFailureTest(unittest.TestCase):
 class WiringTest(unittest.TestCase):
     """Each job skips its steps only on an explicit skip=true (spec 0003, R5, R9)."""
 
-    WORKFLOWS = ["security-scan.yml", "accessibility.yml", "secrets-scan.yml"]
+    WORKFLOWS = ["security-scan.yml", "accessibility.yml", "secrets-scan.yml", "script-tests.yml"]
 
     def steps(self, name: str):
         text = (REPO / ".github/workflows" / name).read_text()
