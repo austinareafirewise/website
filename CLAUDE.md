@@ -1690,6 +1690,16 @@ trigger.
   output of commands that scripts parse. Force it off with
   `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_n` / `GIT_CONFIG_VALUE_n`.
 - `--numstat` shows `-` and `-` (separated by a tab) for a binary file.
+- **macOS's rsync fails a copy when a file vanishes during it.**
+  `/usr/bin/rsync` on macOS is openrsync (protocol 29); when another
+  process replaced a file by writing a temporary file and renaming it
+  while rsync read the folder, rsync printed "open (2) ... No such file
+  or directory" for the temporary file and exited 23, not 24 as
+  GNU rsync does for a vanished file (2026-12-11; 4 runs of 6 in one
+  trial, 1 of 4 in another). A script that checks rsync's status, as
+  it should, fails now and then while other work writes the folder:
+  say so in its message, and retry, rather than read 23 as always a
+  real error.
 - **Keep a checkout out of folders a sync service manages**, such as
   Desktop and Documents when iCloud Drive's "Desktop & Documents Folders"
   is on. A checkout kept there (2026-11-02) gained copies of git objects
@@ -1929,6 +1939,10 @@ trigger.
   `FileNotFoundError` before the command runs (Python 3.15.2,
   2026-12-10). A command that doesn't need the folder runs from one
   that is sure to be there.
+  It raises `PermissionError` the same way for a folder that is there
+  but can't be entered (mode 000; Python 3.15.2, 2026-12-11), so a
+  check that runs a command in a folder catches `OSError`, not only
+  the folder being gone.
 - **Build a file's new text before opening it for writing.** Python's
   `open(path, 'w')` empties the file as it opens it, so a script written
   `open(p, 'w').write(s[:m.start()] + …)` emptied CLAUDE.md when its

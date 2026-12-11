@@ -117,6 +117,7 @@ are owed only for CLAUDE.md's general lessons and rules: the lessons in
 | With the default `core.quotePath`, a | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | `color.ui=always` (or `color.diff=always`) in a | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | `--numstat` shows `-` and `-` | #4 (2026-10-31) | Added to CLAUDE.md in #4 (0944c6a), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
+| macOS's rsync fails a copy when a file vanishes during it | #54's review round 2 (2026-12-11) | The reviewer's trial in a scratch folder: 4 of 6 runs exited 23 while a loop replaced a file by temp-and-rename; the main session's repeat: 1 of 4. |
 | Keep a checkout out of folders a sync service manages | #14 (2026-11-02) | This checkout, kept in a folder iCloud Drive synced, was damaged on 2026-11-02 and recovered by a fresh clone into `~/src/`; recorded in #14 (4c7b47b), whose changelog entry adds T84 (saying where to clone, after a checkout in an iCloud-synced folder was damaged) |
 | `:(attr:!binary)` and `git grep -I` | #8 (2026-11-01) | Added to CLAUDE.md in #8 (fa774dd), as `git log -S` on a phrase of its first line shows, first-parent on `main` |
 | `git grep -E` reads neither `\b` nor `\s` | 2026-12-09; #39, review round 2 | The word searched for with `\b` was a TODO.md ID, `T108` (`git grep -E '\bT108\b'`); the `\s` case was found in #39's round 2 |
@@ -157,7 +158,7 @@ are owed only for CLAUDE.md's general lessons and rules: the lessons in
 | `unittest` runs `addCleanup` functions after `tearDown` | #40, review round 3's fixes | Found in #40's round 3 fixes |
 | `python3 -I` leaves a script's own folder off the import path | The plan for spec 0013's build (2026-12-10) | Reported by the planning fork from Python's documentation, and reproduced by the main session: exit 0 without `-I`, exit 1 with `ModuleNotFoundError` with it |
 | `Path.read_text()` turns a lone carriage return into a line end | The build of spec 0011 (2026-12-10) | Found by a mutation test that still passed, and reproduced by the main session |
-| A process can't start in a folder that has gone | The build of spec 0011 (2026-12-10) | Found by a test of a removed worktree, and reproduced by the main session |
+| A process can't start in a folder that has gone | The build of spec 0011 (2026-12-10) | Found by a test of a removed worktree, and reproduced by the main session; a folder it can't enter: #54's review round 2, repeated by the main session (2026-12-11) |
 | Build a file's new text before opening it for writing | #36 (2026-12-09) | The emptied CLAUDE.md was committed in #36, caught before the push and undone |
 | `pathlib` reads "can't look" as "not there" in newer Pythons | #40, review round 3 | Found in #40's round 3; the file case found by review round 1 of #49 and reproduced |
 | `os.walk` skips a folder it can't list, and says nothing | #48 (2026-12-10) | Found by the builder check of spec 0002's amendment in #48, and reproduced before it was recorded; `rglob`'s skip found by review round 4 of #48 and reproduced; `glob`'s found by review round 3 of #47 and reproduced |
