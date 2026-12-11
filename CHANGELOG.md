@@ -37,7 +37,8 @@ Work from before this file started is in the git history.
   CLAUDE.md's "Merging" and docs/08, and a merge refused because the
   branch is behind `main` is a known reason to release the merge lock.
   Closes T180. T184 now holds only the move itself, made after this
-  merges.
+  merges. Lesson: watch a command of several steps by what its last
+  step writes.
 
 - **Spec 0013: state outside the checkout, merges outside Claude Code,
   wording** ([#53](https://github.com/austinareafirewise/website/pull/53)).
