@@ -2,6 +2,9 @@
 """Keep the state that several pull requests, each in a worktree of its own, share.
 
     python3 scripts/pr-state.py main-checkout
+    python3 scripts/pr-state.py state-root
+    python3 scripts/pr-state.py make-state-root
+    python3 scripts/pr-state.py move-state
     python3 scripts/pr-state.py delete-stale-copies
     python3 scripts/pr-state.py prs add --branch B --worktree PATH --state WORK
                                         [--pr N] [--session ID] [--stage STAGE]
@@ -18,18 +21,34 @@
     python3 scripts/pr-state.py merge-prepare --pr N --worktree PATH
 
 Spec 0013 sets what it does (R4, R5, R7, R10, R12, R15). Run from the main
-checkout or from any worktree of it: every file it keeps is under the main
-checkout's `.claude/state/`, found as the parent folder of `git rev-parse
---path-format=absolute --git-common-dir` (R4).
+checkout or from any worktree of it: every file it keeps is in the state
+root, `<parent>/<name>-state/` beside the main checkout, which is found as
+the parent folder of `git rev-parse --path-format=absolute
+--git-common-dir` (R4). The state root is outside every checkout, so a
+worktree session can write it (F34). Until 2026-12-11 these files were
+under the main checkout's `.claude/state/`, which the desktop app doesn't
+let a worktree session's Edit and Write tools change.
 
-- `main-checkout` prints the main checkout's absolute path, for the other
-  scripts and tools to find the state folder by.
+- `main-checkout` prints the main checkout's absolute path.
+- `state-root` prints the state root's absolute path, for the other
+  scripts, tools and sessions to find the state by.
+- `make-state-root` makes the state root, with `pull-requests.tsv`'s
+  header, and refuses one already there. No other command makes it: each
+  stops with "couldn't look" when it is missing or can't be used (F33).
+- `move-state` moves, once, what the state root takes from the main
+  checkout's `.claude/state/`: `pull-requests.tsv`, the ID counter,
+  `memory/` and `specs/`. It reads the old `pull-requests.tsv` and the old
+  locks' place to decide, and refuses, moving nothing, while a pull
+  request is open there or a lock is held there, on a source it can't
+  read, and on a target already in the state root other than the header
+  `make-state-root` wrote or an empty folder. The folders of finished
+  work stay where they are.
 - `delete-stale-copies` deletes the copies of `.claude/state/` and
   `.claude/tools/` that the desktop app puts in a new worktree. It refuses,
   deleting nothing, unless it runs in a linked worktree (`--git-dir` differs
   from `--git-common-dir`) and each folder is under that worktree's own top,
   never the main checkout's (F28).
-- `prs` keeps `.claude/state/pull-requests.tsv`: a header line, then one
+- `prs` keeps the state root's `pull-requests.tsv`: a header line, then one
   line per open pull request with six tab-separated fields (branch,
   worktree, state, pr, session, stage). Every change is made under a lock
   held across the read, the write and the move into place (R5). `list`
@@ -67,6 +86,7 @@ import datetime
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -135,13 +155,40 @@ def main_checkout(cwd: Path) -> Path:
     return path.parent
 
 
+def state_root_path(main: Path) -> Path:
+    """Where the state root is: beside the main checkout (R4). Whether it is there isn't asked."""
+    return main.parent / f"{main.name}-state"
+
+
 def state_dir(cwd: Path) -> Path:
-    path = main_checkout(cwd) / ".claude" / "state"
+    """The state root, which must be there and usable; never made here (F33)."""
+    path = state_root_path(main_checkout(cwd))
     try:
-        os.makedirs(path, exist_ok=True)
+        mode = os.stat(path).st_mode
+    except (FileNotFoundError, NotADirectoryError):
+        raise CantLook(f"no state root at {shown(path)}; the coordinating session makes it with "
+                       "python3 scripts/pr-state.py make-state-root") from None
     except OSError as error:
-        raise CantLook(f"can't use the state folder ({type(error).__name__})") from None
+        raise CantLook(f"can't use the state root {shown(path)} ({type(error).__name__})") from None
+    if not stat.S_ISDIR(mode):
+        raise CantLook(f"{shown(path)} isn't a folder")
+    try:
+        os.listdir(path)
+    except OSError as error:
+        raise CantLook(f"can't use the state root {shown(path)} ({type(error).__name__})") from None
     return path
+
+
+def make_state_root(cwd: Path) -> list[str]:
+    path = state_root_path(main_checkout(cwd))
+    try:
+        os.mkdir(path)
+    except FileExistsError:
+        raise Refused(f"refused: the state root {shown(path)} is already there; nothing changed") from None
+    except OSError as error:
+        raise CantLook(f"can't make the state root {shown(path)} ({type(error).__name__})") from None
+    write_table(path / "pull-requests.tsv", [])
+    return [f"made the state root {shown(path)}, with pull-requests.tsv's header"]
 
 
 def delete_stale_copies(cwd: Path) -> list[str]:
@@ -563,14 +610,14 @@ def removal_check(cwd: Path, branch: str) -> tuple[str, list[str]]:
         except OSError as error:
             raise CantLook(f"can't look at {shown(copy)} ({type(error).__name__})") from None
         raise Refused(f"refused: a copy of .claude/{name}/ is still in the worktree; move what it "
-                      "holds to the main checkout's state folder first (F23)")
+                      "holds to the state root first (F23)")
     ignored = [entry[3:] for entry in status_entries(worktree, "--ignored=matching")
                if entry.startswith("!! ")]
     others = [path for path in ignored if not ignored_allowed(path)]
     if others:
         raise Refused("refused: the worktree holds ignored paths not on the list: "
                       + ", ".join(others[:5]))
-    notes = unsent_notes(main / ".claude" / "state" / state / "work.md")
+    notes = unsent_notes(state_dir(cwd) / state / "work.md")
     if notes:
         raise Refused(f"refused: the work file has {len(notes)} carry-over note(s) not marked sent")
     lines.append(f"clean: delete the branch with git branch {flag}")
@@ -715,14 +762,111 @@ def merge_prepare(cwd: Path, number: str, worktree_arg: str) -> list[str]:
     return lines
 
 
+# --- the one-time move into the state root (R4, Rollout) ------------------------------------
+
+MOVED = ("pull-requests.tsv", "todo-id-next", "memory", "specs")
+OLD_LOCKS = ("pull-requests.lock", "todo-id.lock")
+
+
+def nothing_moved(message: str) -> Refused:
+    return Refused(f"refused: {message}; nothing moved")
+
+
+def read_all(name: str, path: Path) -> bool:
+    """Whether the old `name` is there; refuse unless every file in it can be read."""
+    def unreadable(error: OSError) -> Refused:
+        return nothing_moved(f"can't read the old {name} ({type(error).__name__})")
+
+    try:
+        mode = os.lstat(path).st_mode
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    except OSError as error:
+        raise unreadable(error) from None
+
+    def fail(error: OSError) -> None:
+        raise unreadable(error)
+
+    try:
+        if stat.S_ISDIR(mode):
+            for top, _, files in os.walk(path, onerror=fail):
+                for file in files:
+                    with open(os.path.join(top, file), "rb") as stream:
+                        stream.read(1)
+        else:
+            with open(path, "rb") as stream:
+                stream.read(1)
+    except OSError as error:
+        raise unreadable(error) from None
+    return True
+
+
+def target_free(name: str, target: Path) -> None:
+    """Refuse unless the state root's `name` is absent, the bare header, or an empty folder."""
+    try:
+        mode = os.lstat(target).st_mode
+    except (FileNotFoundError, NotADirectoryError):
+        return
+    except OSError as error:
+        raise CantLook(f"can't look at the state root's {name} ({type(error).__name__})") from None
+    try:
+        if name == "pull-requests.tsv" and stat.S_ISREG(mode):
+            if target.read_text(encoding="utf-8") == "\t".join(HEADER) + "\n":
+                return
+        elif name in ("memory", "specs") and stat.S_ISDIR(mode) and not os.listdir(target):
+            return
+    except (OSError, UnicodeDecodeError) as error:
+        raise CantLook(f"can't look at the state root's {name} ({type(error).__name__})") from None
+    raise nothing_moved(f"{name} is already in the state root, with something in it")
+
+
+def move_state(cwd: Path) -> list[str]:
+    root = state_dir(cwd)
+    old = main_checkout(cwd) / ".claude" / "state"
+    present = {name: read_all(name, old / name) for name in MOVED}
+    if present["pull-requests.tsv"]:
+        rows, problems = read_table(old / "pull-requests.tsv")
+        if problems:
+            raise nothing_moved("the old pull-requests.tsv has lines that aren't valid: "
+                                + "; ".join(problems))
+        if rows:
+            raise nothing_moved(f"a pull request is open in the old pull-requests.tsv "
+                                f"({len(rows)} line(s))")
+    holder = lock_holder(old / "merge.lock")
+    if holder is not None:
+        raise nothing_moved(f"the merge lock is held by #{holder[0]} since {holder[1]} in the old place")
+    for name in OLD_LOCKS:
+        if os.path.lexists(old / name):
+            raise nothing_moved(f"{name} is held in the old place")
+    for name in MOVED:
+        if present[name]:
+            target_free(name, root / name)
+    lines = []
+    for name in MOVED:
+        if not present[name]:
+            lines.append(f"no {name} to move")
+            continue
+        target = root / name
+        try:
+            if os.path.isdir(target) and not os.path.islink(target):
+                os.rmdir(target)  # an empty folder, as target_free found it
+            os.replace(old / name, target)
+        except OSError as error:
+            raise CantLook(f"can't move {name} ({type(error).__name__}); moved so far: "
+                           + (", ".join(lines) or "nothing")) from None
+        lines.append(f"moved {name} to the state root")
+    return lines
+
+
 # --- the command line -----------------------------------------------------------------
 
 
 def parser() -> argparse.ArgumentParser:
     top = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = top.add_subparsers(dest="command", required=True)
-    commands.add_parser("main-checkout")
-    commands.add_parser("delete-stale-copies")
+    for name in ("main-checkout", "state-root", "make-state-root", "move-state",
+                 "delete-stale-copies"):
+        commands.add_parser(name)
     prs = commands.add_parser("prs").add_subparsers(dest="action", required=True)
     add = prs.add_parser("add")
     add.add_argument("--branch", required=True)
@@ -758,6 +902,12 @@ def run(a: argparse.Namespace, cwd: Path) -> tuple[list[str], list[str]]:
     """Standard output lines and standard error lines."""
     if a.command == "main-checkout":
         return [str(main_checkout(cwd))], []
+    if a.command == "state-root":
+        return [str(state_dir(cwd))], []
+    if a.command == "make-state-root":
+        return make_state_root(cwd), []
+    if a.command == "move-state":
+        return move_state(cwd), []
     if a.command == "delete-stale-copies":
         return delete_stale_copies(cwd), []
     if a.command == "prs":
