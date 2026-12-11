@@ -114,6 +114,12 @@
     tracked file, as spec 0003's R1 asks; R1's and R14's searches are
     narrowed to what they must find; and an old-form dashboard is
     rewritten once in the new form.
+  - From review round 2 (Claude, 2026-12-11; open to review): step 3 of
+    Rollout waits for the new merge script's first merge, and a revert
+    after it checks merges with the reverted commit's scripts; R9 runs
+    the tests with its own interpreter; R12 skips `samples/` folders;
+    R5's `pr` use gets tests of its own, and a failed fetch is F20; and
+    the coordinating session checks a flagged own step.
   - From the builder check (Claude, 2026-12-11; open to review), each a
     call a builder could make without changing what gets built:
     R9 fails a module whose `Ran <n> tests` line gives 0 whatever its
@@ -124,7 +130,8 @@
     out, keeps the real state in each row with the flag added after it,
     and counts only the tick's rows for a line; **Script tests** joins
     R4's list only once it is required; R10's check reads everything
-    (it never skips), since its tests read files across the repository;
+    (as reading every tracked file, since review round 1), since its
+    tests read files across the repository;
     R4 checks its list of required checks against each merge's rollup
     from both sides rather than by parsing the workflows' YAML; R8
     keeps an optional part's text in the template, as a block kept or
@@ -423,7 +430,11 @@ themselves are commands written in `docs/this-repository.md` (T55).
     marker in the text; a `.gitleaksignore` in the folder it is run
     from; a baseline file (`-b`); `--exit-code 0` (the script refuses to
     be given options for gitleaks); and a text holding a sample token,
-    which fails with the rule and line but not the token. The tests run
+    which fails with the rule and line but not the token. For `pr`,
+    tests show the rules read at `origin/main` (a rule changed only on
+    the branch isn't used), a token in the title caught (the title and
+    description read as one text), and a failed fetch stopping it with
+    exit 2 before it reads anything. The tests run
     the pinned gitleaks itself (a stub couldn't show a rule catching its
     sample), and fail, never skip, where it isn't installed. Each test
     checks the exit status and the output. A clean text passes. Seen in
@@ -467,7 +478,8 @@ themselves are commands written in `docs/this-repository.md` (T55).
   number, and the wrapper exits with that. When the terminal has gone,
   the marker still goes to the log. The marker is written only by R7's
   wrapper, R9's runner and R11's scans, each once, as the last line of
-  the whole job; no step of a job writes a line beginning `WORK
+  the whole job, and by an agent as the last line of its own state file
+  (R13); no step of a job writes a line beginning `WORK
   COMPLETE:`, and R9's and R11's scripts are never run through the
   wrapper.
   - *Check:* tests show the marker as the log's last line for a command
@@ -513,7 +525,9 @@ themselves are commands written in `docs/this-repository.md` (T55).
 
 - **R9. One way to run the scripts' tests.** `scripts/run-tests.py`
   runs every module `scripts/tests/test_*.py`, one at a time, each with
-  `python3 -m unittest scripts.tests.<module>`, from the top of the
+  the interpreter that runs the runner itself (`sys.executable -m
+  unittest scripts.tests.<module>`), never the `python3` first on
+  `PATH`, so the version it checks is the version the tests run on, from the top of the
   checkout, or, with `--copy`, from a copy of the files git tracks at
   the commit given (or, without one, in the working tree), made under a
   temporary folder outside any checkout (CLAUDE.md's lesson "A test can
@@ -534,7 +548,9 @@ themselves are commands written in `docs/this-repository.md` (T55).
   repository's other script tests are" mean through it from then on.
   - *Check:* tests (with stubbed test modules in a throwaway checkout)
     show exit 0 for passing modules, 1 for a failing one and for one
-    that ran no tests (whether it exits 0 or 5), 2 for no modules and for an older Python
+    that ran no tests (whether it exits 0 or 5), the modules run by the
+    runner's own interpreter and not by a stub `python3` put first on
+    `PATH`, 2 for no modules and for an older Python
     (stubbed version), the marker last in every case, and a copy run
     from outside any checkout. Seen in the repository as the building
     pull request leaves it.
@@ -592,8 +608,9 @@ themselves are commands written in `docs/this-repository.md` (T55).
   doesn't list as a difference, "local script not recorded", handled as
   the record's "Keeping this record right" says (removed, or moved into
   the repository by a pull request). It doesn't look in `.claude/skills/`
-  (tracked, and checked already) or `.claude/worktrees/` (checkouts),
-  and it reads
+  (tracked, and checked already), `.claude/worktrees/` (checkouts), or a
+  folder named `samples/` (the evidence spec 0008's R2 keeps, which is
+  data, R1, even when it holds a sample of a script), and it reads
   each folder or stops with its "couldn't look" status, never skipping
   one it can't list (CLAUDE.md's lessons on `os.walk` and `pathlib`).
   The table holds only temporary helpers (R1), each row naming the
@@ -603,7 +620,8 @@ themselves are commands written in `docs/this-repository.md` (T55).
   is empty once R2's deletion is done.
   - *Check:* tests in a throwaway tree show a script by name and by `#!`
     reported, a listed one not, a listed one whose TODO.md item is gone
-    reported, the skipped folders skipped, a folder it
+    reported, the skipped folders skipped (a shell sample under a
+    `samples/` folder not reported), a folder it
     can't list giving exit 2, and a file that isn't a script ignored.
     Seen in the repository as the building pull request leaves it; the
     empty result, only after the merge (R2).
@@ -638,7 +656,12 @@ themselves are commands written in `docs/this-repository.md` (T55).
   command's process gone and its Terminal tab at the prompt; the
   agent's report arrived; the checks' results read) and only then runs
   `unwatch`; for "no change in 3 rows", it checks that the work is
-  still running and says so in its next report. Spec 0011's R5, R6 and
+  still running and says so in its next report. A flag on a session's
+  own step (R16) is checked by the coordinating session, which sees it
+  in its own table (R15): it asks the app's session tools whether that
+  session is still working; if it is, the flag stands until the step
+  changes and nothing more is done; if it has stopped or failed, the
+  coordinating session tells the maintainer. Spec 0011's R5, R6 and
   F13 point here.
   - *Check:* `scripts/tests/test_progress.py` shows each state from a
     log, a state file and stubbed `gh` output, the marker recognised
@@ -886,6 +909,10 @@ themselves are commands written in `docs/this-repository.md` (T55).
   build first runs: the tick rewrites it in the new form, once, as R15
   says; a dashboard in any other form is refused, as today. Under R15.
   - *Check:* R15's check, an old-form dashboard.
+- **F20.** The fetch of `origin/main` that `pr` needs fails (no
+  network, a credential prompt refused): it stops with exit 2, saying
+  it couldn't fetch, and the text isn't posted. Under R5.
+  - *Check:* R5's check.
 
 ## Threat model
 
@@ -1036,9 +1063,14 @@ Nothing is published with the site, and nothing needs AWS. In order:
 
 Rollback: revert the building pull request; the local merge check and
 backup are kept, unchanged, until step 3, so a revert before then needs
-nothing more. After step 3, they are in the iCloud backup's history
-only if that copy is versioned; otherwise a revert restores the tracked
-scripts' last state, which does the same jobs.
+nothing more. Step 3 waits until the new merge script has made at least
+one merge. After step 3, a revert removes the tracked scripts and puts
+back documents naming local tools that are gone, so no merge check is
+left: the revert's own merge, and each merge until the scripts come
+back, is checked by running the reverted commit's `scripts/merge.py`
+and `scripts/text-check.py` from a copy taken with `git show`, from the
+main checkout, as R4 and R5 describe; and the scripts come back in the
+next pull request.
 
 ## Open questions
 

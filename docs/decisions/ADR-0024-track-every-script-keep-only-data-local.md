@@ -38,8 +38,8 @@ stay local?
 - Track every script the work runs in `scripts/`, with tests; keep only
   data, and one file of per-computer settings, locally
 - Keep the local tools, and only document and back them up
-- Track the process's own tools (the merge check, the backup), and leave
-  each pull request's helpers local
+- Track the process's own tools, and leave each pull request's helpers
+  local
 
 ## Decision Outcome
 
@@ -76,7 +76,7 @@ and no rule or brief names one to run.
 
 ## Pros and Cons of the Options
 
-### Track every script the work runs, with tests; keep only data locally
+### Track every script the work runs in `scripts/`, with tests; keep only data, and one file of per-computer settings, locally
 
 - Good, because every script is reviewed and tested.
 - Good, because a second computer or maintainer has the same tools.
