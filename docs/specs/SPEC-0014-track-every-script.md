@@ -120,6 +120,20 @@
     the tests with its own interpreter; R12 skips `samples/` folders;
     R5's `pr` use gets tests of its own, and a failed fetch is F20; and
     the coordinating session checks a flagged own step.
+  - From review round 3 (Claude, 2026-12-11; open to review): `merge`
+    checks its own file's path, not the current folder; after Rollout's
+    step 3 a fault is fixed forward rather than reverted; R8 takes in
+    another template's section by an include line; `prs add` compares
+    the work file's `Branch: ` line; R4's reads of GitHub after a merge
+    are named, with samples; the gitleaks pin is read from its one
+    place; and **Script tests** runs on `push` only.
+  - The scripts already tracked in `scripts/`, among them
+    `scripts/fire-danger-signs.py` and `scripts/clean-hoa-export.ps1`,
+    are the repository's own tools, kept, and given tests where they
+    have none (TODO.md, T195 and T196), not local helpers to move or
+    delete: `fire-danger-signs.py` stays and needs tests (the
+    maintainer, 2026-12-11, 15:27), and so does `clean-hoa-export.ps1`
+    (the maintainer, 2026-12-11, 15:30).
   - From the builder check (Claude, 2026-12-11; open to review), each a
     call a builder could make without changing what gets built:
     R9 fails a module whose `Ran <n> tests` line gives 0 whatever its
@@ -335,9 +349,11 @@ themselves are commands written in `docs/this-repository.md` (T55).
   check|merge --pr <n> --sha <sha> --worktree <path> --subject-file
   <file> --message-file <file>`, the two files in the pull request's
   state folder (the subject without its ` (#<n>)`, which the script
-  adds). `merge`, before anything else, refuses unless it runs in the
-  main checkout, on `main`, at the commit `origin/main` names after a
-  fetch, and unless `scripts/pr-state.py lock status` names this pull
+  adds). `merge`, before anything else, refuses unless the script's own
+  file, its path resolved, is `scripts/merge.py` in the main checkout
+  (found as spec 0013's R4 finds it, whatever the current folder), and
+  the main checkout is on `main`, at the commit `origin/main` names
+  after a fetch, and unless `scripts/pr-state.py lock status` names this pull
   request as the lock's holder; and the worktree must be the one
   `pull-requests.tsv` names for the pull request. `check` needs neither
   the lock nor the main checkout's copy, since it changes nothing and
@@ -371,7 +387,9 @@ themselves are commands written in `docs/this-repository.md` (T55).
      the merge command's message; if it can't tell, it exits 2 saying it
      couldn't tell whether the pull request merged.
   4. *What GitHub recorded.* The merged commit's subject and message,
-     read back from GitHub, compared with what step 2 checked, trailing
+     read back from GitHub (`gh api repos/<owner>/<repo>/commits/<oid>
+  --jq .commit.message`, the commit `gh pr view <n> --json mergeCommit`
+  names), compared with what step 2 checked, trailing
      newlines stripped (CLAUDE.md's lesson on squash merges); any
      difference, a `Co-authored-by:` line GitHub added included, is
      printed and exits 1, after the merge, for the coordinating session
@@ -496,7 +514,14 @@ themselves are commands written in `docs/this-repository.md` (T55).
   such template, every placeholder is written `{{<name>}}`, `<name>`
   being lower-case letters, digits and `-`, and the template's leading
   comment lists each name once with what it is to hold, the guidance
-  the placeholders carry today moving there. An optional part of
+  the placeholders carry today moving there. A template may take in a
+  section of another template in the same folder with a line
+  `{{> <file> <heading>}}`, which the script replaces with the body of
+  that file's `## <heading>` section (up to its next `## ` heading),
+  before it fills any value; so `spec-review.md` takes in
+  `adr-review.md`'s "What to check in an ADR" inside a block kept for a
+  pull request that holds ADRs, and the two templates' comments say so
+  in place of today's "paste the section". An optional part of
   today's templates (written `<, and …>`) keeps its text in the
   template, as a block between `{{#<name>}}` and `{{/<name>}}`, kept
   when the script is given `--keep <name>` and dropped otherwise; a
@@ -510,14 +535,16 @@ themselves are commands written in `docs/this-repository.md` (T55).
   only when given as `--value <name>=`); a name given twice; a value
   file missing or unreadable; an output that exists already (each round
   gets a fresh brief); an output outside the state root and the main
-  checkout's `.claude/state/`; a `--keep` naming no block; a template
+  checkout's `.claude/state/`; a `--keep` naming no block; a `{{>` line
+  naming a file or heading that isn't there; a template
   outside `docs/reviewing/` and `docs/sessions/` of the checkout the
   session works in (its worktree, or the main checkout), or without its
   leading comment. Each pull request's own text (a
   yardstick, the facts given) is written fresh in its state folder and
   given with `--value-file`.
-  - *Check:* tests show each refusal, a block kept and one dropped, and
-    a filled brief; a test fills every template in `docs/reviewing/` and `docs/sessions/` with a
+  - *Check:* tests show each refusal, a block kept and one dropped, a
+    spec review's brief with its ADR section taken in whole and one
+    without it, and a filled brief; a test fills every template in `docs/reviewing/` and `docs/sessions/` with a
     value for each of its names and finds no `{{` left that the values
     didn't bring, and the leading comment of each names exactly the
     placeholders its body holds. Seen in the repository as the building
@@ -556,8 +583,8 @@ themselves are commands written in `docs/this-repository.md` (T55).
     pull request leaves it.
 
 - **R10. The tests run in CI.** A workflow, **Script tests**, runs R9's
-  runner on every push and pull request event the other checks run on
-  (ADR 0013), on the lowest Python version R9 states, failing the check
+  runner on `push`, as the other checks do (ADR 0013; a `pull_request`
+  trigger as well would run it twice, CLAUDE.md's lesson), on the lowest Python version R9 states, failing the check
   when the runner exits other than 0. It follows the rules for
   workflows (actions pinned by commit SHA, `permissions: contents:
   read`, `persist-credentials: false`, a timeout). It installs the
@@ -741,8 +768,10 @@ themselves are commands written in `docs/this-repository.md` (T55).
   Each pull request's state folder is named for its branch's
   description, exactly the part after the branch's last `/` (the whole
   name when it has none): `prs add` refuses a line whose state folder
-  isn't, and one whose folder is there already holding a work file
-  that names another branch. After a failed rename (spec 0013, F3), the
+  isn't, and one whose folder is there already holding a `work.md`
+  whose `Branch: ` line (the line the coordinating session writes in
+  every work file it makes, `Branch: <branch>`, as it does today) is
+  missing or names another branch, compared exactly. After a failed rename (spec 0013, F3), the
   coordinating session runs a new command, `prs rename --branch <old>
   --to <new>`, which, holding `pull-requests.lock`, renames the state
   folder to the new branch's description and then rewrites the line's
@@ -763,7 +792,8 @@ themselves are commands written in `docs/this-repository.md` (T55).
     description, from a sample `pull-requests.tsv`, its "couldn't look"
     and unreadable-line rows, an old-form dashboard rewritten and another
     form refused, and the tsv unchanged. `test_pr_state.py` shows `prs add` refusing a
-    folder named otherwise and one holding another branch's work file,
+    folder named otherwise, one whose work file names another branch,
+    and one whose work file has no `Branch: ` line,
     and `prs rename` renaming folder and line, refusing a name taken or
     a folder with work listed, and putting the folder back when the
     line can't be written. Seen in the repository as the building pull
@@ -838,8 +868,13 @@ themselves are commands written in `docs/this-repository.md` (T55).
   compares by hand before releasing the lock. Under R4.
   - *Check:* a test with the read-back stubbed to fail.
 - **F4.** gitleaks isn't installed or isn't the pinned version: the text
-  check stops with exit 2 before reading the text. Under R5.
-  - *Check:* a test with gitleaks missing from `PATH`.
+  check stops with exit 2 before reading the text. The pin is read from
+  `GITLEAKS_VERSION` in `.github/actions/install-gitleaks/action.yml`,
+  the one place it is set, at the commit whose rule files are read (the
+  head for `squash`, `origin/main` for `pr`); when it can't be read, the
+  check stops with exit 2 too. Under R5.
+  - *Check:* tests with gitleaks missing from `PATH`, a stub reporting
+    another version, and an `action.yml` without the value.
 - **F5.** A rule file at the commit given is the secrets rules of an
   older shape that no longer catches the sample: the check fails, as
   any rule file that catches nothing must. Under R5.
@@ -989,6 +1024,15 @@ with `scripts/pr-state.py`.
 - **GitHub's squash merge recording the given subject and message.**
   Relied on by R4's step 4, which reports any difference rather than
   assuming none. Evidence: CLAUDE.md's lesson on squash merges.
+- **gh 2.103.3's `gh pr view <n> --json state,mergeCommit`.** It gives
+  `state` (`MERGED` once merged) and `mergeCommit.oid`. Relied on by R4's
+  step 3, after a failed merge command, and step 4, which reads the
+  merged commit's message with `gh api
+  repos/<owner>/<repo>/commits/<oid> --jq .commit.message`. Evidence,
+  2026-12-11: `<work>/samples/gh-pr-view-54-state.json` (`{"mergeCommit":
+  {"oid":"e1ed34bd…"},"state":"MERGED"}`, exit 0) and
+  `<work>/samples/gh-api-commit-message-54.txt` (#54's recorded subject
+  and message, exit 0).
 - **Python's `unittest` output.** A module prints `Ran <n> tests`, and
   exits 0 when they pass; one that runs no tests prints `Ran 0 tests`,
   and exits 5 with "NO TESTS RAN" in Python 3.13 and later but 0 with
@@ -1064,13 +1108,13 @@ Nothing is published with the site, and nothing needs AWS. In order:
 Rollback: revert the building pull request; the local merge check and
 backup are kept, unchanged, until step 3, so a revert before then needs
 nothing more. Step 3 waits until the new merge script has made at least
-one merge. After step 3, a revert removes the tracked scripts and puts
-back documents naming local tools that are gone, so no merge check is
-left: the revert's own merge, and each merge until the scripts come
-back, is checked by running the reverted commit's `scripts/merge.py`
-and `scripts/text-check.py` from a copy taken with `git show`, from the
-main checkout, as R4 and R5 describe; and the scripts come back in the
-next pull request.
+one merge. After step 3 the building pull request isn't reverted whole,
+since a revert would remove the merge check with nothing to take its
+place: a fault in the new scripts is fixed forward, in a pull request
+merged by the merge script as it is, or, when it can't run, merged by
+the maintainer on GitHub, the exception the ground rule "Merging" keeps
+for a merge made by hand, with the subject and message checked by hand
+to the same standard first.
 
 ## Open questions
 
