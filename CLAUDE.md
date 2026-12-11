@@ -1527,6 +1527,20 @@ trigger.
   `--redact` its `Match` and `Secret` read `REDACTED` (8.30.1,
   2026-12-11). A check that must say which rule and line, without the
   secret, reads the JSON report.
+- With a JSON report sent to standard output (`-r - -f json`),
+  `gitleaks stdin` writes the report there and its own lines
+  ("scanned ~N bytes", "no leaks found" or "leaks found: N") to standard
+  error (8.30.1, 2026-12-11). A check that reads both captures the two
+  streams apart.
+- **`gitleaks stdin` without `-c` uses the current folder's
+  `.gitleaks.toml`.** Its help gives the order: `-c`, then
+  `GITLEAKS_CONFIG`, then `GITLEAKS_CONFIG_TOML`, then "(target
+  path)/.gitleaks.toml", and only then its default rules; for `stdin`
+  the target is the folder it runs in. Run at the top of a checkout
+  whose `.gitleaks.toml` holds only its own rules, it read a GitHub
+  token made of random characters and printed "no leaks found", exit 0,
+  where run from another folder it found the token, exit 3 (8.30.1,
+  2026-12-11). Name the rules with `-c` every time.
 - `gitleaks dir` scans only one path: given several (a file list through
   `xargs`, say), it scans the current directory instead.
 - Go RE2 regexes are case-sensitive unless they start with `(?i)`, and
