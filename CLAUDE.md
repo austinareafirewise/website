@@ -2094,8 +2094,11 @@ trigger.
 - **The desktop app names a session's worktree branch itself.** Its
   tool for starting a session takes `branch_name` as "a short slug" to
   which "the app adds the user's branch prefix and a suffix", and cuts
-  the worktree only from an existing local branch (`source_branch`), not
-  from a remote one (the tool's own description, read 2026-12-10). A
+  the worktree from an existing local branch (`source_branch`), never a
+  remote one; only on an SSH host, in a project folder that is itself a
+  worktree or submodule, or where the default branch is unknown, does it
+  take the folder's current commit instead (the tool's own description,
+  read 2026-12-10). A
   branch that must follow a naming pattern, or start from the remote's
   latest commit, is renamed or reset inside the worktree before its
   first push.
