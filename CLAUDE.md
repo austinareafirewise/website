@@ -2008,6 +2008,21 @@ trigger.
   with no error, so a walk whose `onerror` catches folders it can't list
   still drops such files when it checks each name with `pathlib`
   (3.15.2, 2026-12-10).
+- **A test suite run only on the newest Python can pass while its
+  rule is broken.** A module's tests checked that a folder it can't
+  enter is reported as "couldn't look"; under Python 3.15.2 they passed
+  (172 tests, exit 0), because 3.15 quietly reads such a folder as "not
+  there", while under 3.13.18 the same tests had 2 errors, exit 1
+  (2026-12-11). Run a suite on the lowest Python it supports, as well as
+  the newest.
+- **Python 3.15 exits 120 when its output's reader has gone, even after
+  the script caught the error.** A script that printed 100,000
+  characters into `| head -c1` and caught `BrokenPipeError` exited 120,
+  printing "Exception ignored while flushing sys.stdout", under Python
+  3.15.2; under 3.13.18 the same script exited 0 (2026-12-11). Output
+  still buffered at exit is flushed again then; a script whose exit
+  status matters points standard output at `/dev/null` (`os.dup2`) once
+  a write fails.
 - **`os.walk` skips a folder it can't list, and says nothing.** Without
   an `onerror`, Python 3.15.2's `os.walk` left a subfolder at mode 000
   out of what it listed, and for a top folder at mode 000 listed nothing
