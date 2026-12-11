@@ -149,6 +149,14 @@
     again to CHANGELOG.md and TODO.md as the branch has them. `main`'s
     entries and the branch's own direct edits reach those files through
     git's own merge; there is no hand-built merge (R6, F26).
+  - Merges happen one at a time: only the coordinating session merges,
+    holding a merge lock from the final merge of `main` into the pull
+    request until GitHub's record of the merge is checked; a lock left
+    behind is the maintainer's to clear (the maintainer, 2026-12-10,
+    after review round 3; R15, F27).
+  - So the maintainer approves a pull request in the coordinating
+    session's conversation, since a message from another session isn't
+    the maintainer's approval (Claude, 2026-12-10; open to review; R15).
 
 ## Problem
 
@@ -202,8 +210,9 @@ Three things stop two pull requests from simply running side by side:
 
 ## Non-goals
 
-- Changing who approves or merges (CLAUDE.md, Merging; ADR 0014). When
-  an approval stands across a merge of `main` is R14's, and the merge
+- Changing who approves (CLAUDE.md, Merging; ADR 0014). Which session
+  merges, and that merges happen one at a time, is R15's; when an
+  approval stands across a merge of `main` is R14's; and the merge
   check gains `verify` (R6).
 - Running two pull requests that change the same file, other than
   through the fragments: such work is still done one after the other
@@ -255,7 +264,8 @@ Three things stop two pull requests from simply running side by side:
 - **R3. Each pull request's session is its main session.** Wherever
   CLAUDE.md says "the main session", it means, for a pull request, the
   session working that pull request in its worktree: its commits,
-  pushes, forks, reviewers, checks of facts and merge stay with it, and
+  pushes, forks, reviewers and checks of facts stay with it (its merge
+  is the coordinating session's, R15), and
   "the checkout" in a rule about one pull request means its worktree.
   "One agent each" and "while a fresh reviewer reads the checkout, no
   one changes it" hold within each worktree; another pull request's
@@ -498,12 +508,13 @@ Three things stop two pull requests from simply running side by side:
   session writes its stage (building, review round N, check of facts,
   waiting for approval, merging, done; written `building`, `round-<N>`,
   `fact-check`, `approval`, `merging`, `done`) to `pull-requests.tsv`
-  through R5's script, at each change, and nowhere else; the watcher
+  through R5's script, at each change, and nowhere else (the
+  coordinating session writes `merging` and `done`, R15); the watcher
   shows it.
   - *Check:* CLAUDE.md says so; R11's tests read it. Seen as R4's.
 - **R13. The documents follow.** CLAUDE.md, `docs/this-repository.md`,
   `docs/08-making-changes.md`, `.github/pull_request_template.md`, spec
-  0004's R7 and spec 0011's R5 and R6 say what R1 to R14 set, and nothing
+  0004's R7 and spec 0011's R5 and R6 say what R1 to R15 set, and nothing
   else in the repository still describes one checkout as the only way of
   working without saying it was the practice until this spec was built,
   and why it changed.
@@ -512,7 +523,8 @@ Three things stop two pull requests from simply running side by side:
     each place found is changed or said to need none. Seen as R1's.
 - **R14. An approval stands across a merge of `main`.** When `main`
   moves after the maintainer approved a pull request, its session runs
-  the take-out, merges `main` and runs the assembly again (R6). The
+  the take-out, merges `main` and runs the assembly again (R6), under
+  R15's lock when it is the merge before the pull request's own. The
   approval still stands when that merge conflicted nowhere but the
   lesson files, CI passes again on the new head, and a tracked script
   confirms that the pull request's own changes against `main` are what
@@ -523,7 +535,8 @@ Three things stop two pull requests from simply running side by side:
   at the new head as at the approved head. The entry, rows and direct
   edits are read from the two files, not from the fragments; other pull
   requests' entries and rows are `main`'s on both sides, so they don't
-  show. The session tells the maintainer, before merging, which commit
+  show. The coordinating session tells the maintainer, before merging,
+  which commit
   was approved, which merged `main`, and that the script passed.
   Otherwise the pull request is approved again.
   - *Check:* CLAUDE.md's Merging says so; the script's tests: a merge of
@@ -533,6 +546,30 @@ Three things stop two pull requests from simply running side by side:
     assembled, or loses a direct edit to CHANGELOG.md or TODO.md,
     fails.
     Seen as R4's.
+- **R15. Merges happen one at a time.** Only the coordinating session
+  merges a pull request, once the maintainer has approved it in that
+  session's conversation (CLAUDE.md, Merging); an approval reported by
+  another session isn't the maintainer's. Before the final merge of
+  `main` into the pull request (R14, F6), it takes the merge lock: a
+  folder under `.claude/state/` made with `mkdir`, which succeeds for one
+  taker only, holding the pull request's number and the time it was
+  taken, from `date`. It holds the lock through that merge of `main` and
+  the assembly, CI on the new head, the merge check, `gh pr merge
+  --match-head-commit`, run in the pull request's worktree, and the
+  check of what GitHub recorded, and releases it only then. Another pull
+  request that finds the lock held waits for its release. A lock found
+  held when no merge of this session's is under way (one left by a run
+  that stopped) is never removed by a script or a session on its own:
+  the session stops and tells the maintainer its holder and time, and
+  the maintainer decides. A tracked, tested script takes, reports and
+  releases the lock.
+  - *Check:* CLAUDE.md's Merging and `docs/this-repository.md`'s Merging
+    say so; the script's tests: a second take while the lock is held
+    fails, naming its holder; release by the holder succeeds and by
+    another pull request is refused; a lock left behind stops with a
+    message naming its holder and time, and is still there afterwards;
+    while the lock is held, the merge step of a second pull request
+    doesn't start. Seen as R4's.
 
 ## Failure cases
 
@@ -673,6 +710,12 @@ Three things stop two pull requests from simply running side by side:
   and stops as F5 says; under R14: a lost edit changes the lines the
   pull request adds and removes, so the script fails.
   - *Check:* R6's and R14's checks cover it.
+- **F27.** Two pull requests are approved at about the same time, or a
+  merge stops part-way and leaves the merge lock behind. Under R15: the
+  second waits for the lock, then merges `main` and is checked again
+  (R14); a lock left behind stops the next merge, and the maintainer
+  is told its holder and time.
+  - *Check:* R15's check covers it.
 
 ## Threat model
 
@@ -689,12 +732,12 @@ already has is the guard that reaches past one computer.
 None of the website's principles: nothing under `src/` changes. Rules
 touched: CLAUDE.md's "Keeping state on local disk" (R4, R5), "Tracking
 work" (R6, R7, R8), "Dividing the work" (R2, R3, R9, R11, R12), the
-ground rules "Merging" (R6, R14, F6), "Let the maintainer watch anything
+ground rules "Merging" (R6, R14, R15, F6), "Let the maintainer watch anything
 long" (R11) and "Record every lesson learned" (R9's lesson conflicts), and "Reviewing a
 pull request", One round, step 1 (R3: the hold is per worktree);
 `docs/this-repository.md`'s Branch names, Merging, the local backup,
 "At the start of every pull request" and Keeping state (R1, R2, R4,
-R10, R14); the pull request template's "Before approval" note (R6);
+R10, R14, R15); the pull request template's "Before approval" note (R6);
 spec 0004's R7 (R11) and spec 0011's R5 and R6 (R11).
 
 ## Design
@@ -781,6 +824,10 @@ rounds), 0021 (related items together). It creates ADR 0023.
   branch, with a warning, and goes on. Relied on by R10, F13. Evidence,
   2026-12-10: `pkg/cmd/pr/merge/merge.go` at v2.103.3, lines 398 to 490,
   read as source, not run.
+- **`mkdir` makes a folder for one caller only.** Of two processes
+  making the same folder, one succeeds and the other fails, so a folder
+  serves as a lock. Relied on by R5, R15. Evidence: CLAUDE.md's lesson
+  "Two writers lose rows unless they take a lock" (2026-12-09).
 - **GitHub's ruleset for `main`.** Required checks are strict: a branch
   must be up to date with `main` to merge. Relied on by R6, F6.
   Evidence, 2026-12-10: `gh api repos/<owner>/<repo>/rulesets/28977416`,
@@ -815,7 +862,8 @@ rounds), 0021 (related items together). It creates ADR 0023.
   watchers that name one ticker.
 - `docs/this-repository.md`: Branch names (the rename in the worktree),
   Merging (the assembly before approval, R14, `verify` in the merge
-  check, the merge command run in the worktree), the local backup (its
+  check, the merge command run in the worktree by the coordinating
+  session, under the merge lock, R15), the local backup (its
   exclusion of `.claude/worktrees/`), "At the start of every pull
   request", Keeping state.
 - `.github/pull_request_template.md`: its "Before approval" note, which
@@ -828,7 +876,8 @@ rounds), 0021 (related items together). It creates ADR 0023.
 - `docs/lessons-evidence.md`: rows for any rule CLAUDE.md gains.
 - TODO.md: T173 and T119 removed when built; T147 widened to build R11.
 - New in the build: the fragment script (assembly, `verify`, IDs, shared
-  state files, the approval check, the removal check) and its tests in
+  state files, the approval check, the removal check, the merge lock)
+  and its tests in
   `scripts/`. No `changes/` folder is added to `main`.
 - `.github/scripts/scanner-pins.py`: unchanged (R6 accepts a hold that
   shows stale until the assembly).
@@ -854,8 +903,9 @@ removed; R10's refusals and its pass, and its squash-merged branch;
 R11's two pull requests, the one with nothing running, the missing
 folder, and the second watcher refused; R14's unchanged and changed
 cases, a change on `main` elsewhere in a file the pull request changes,
-and a lost direct edit. A test that needs worktrees makes them in a
-throwaway clone, run
+and a lost direct edit; R15's second take, release by the holder and by
+another, the lock left behind, and a second merge held back. A test
+that needs worktrees makes them in a throwaway clone, run
 once from outside the checkout (CLAUDE.md, "A test can pass only because
 of where it runs"). The rules (R1 to R3, R8, R9, R12, R13) are checked by
 reading CLAUDE.md, `docs/this-repository.md`, the pull request template

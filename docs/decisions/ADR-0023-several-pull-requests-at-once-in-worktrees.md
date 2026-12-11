@@ -282,6 +282,9 @@ work: each pull request's session still forks its work) and ADR 0015
 through pull requests). It narrows ADR 0014's rule that the maintainer
 approves a pull request "after its last push": an approval can stand
 across a later push that merges `main`, as spec 0013's R14 says.
+Its "a Claude Code session merges" becomes the coordinating session,
+one merge at a time under a lock, with the maintainer's approval given
+in that session's conversation (spec 0013, R15).
 Look at it again if a second
 contributor's computer starts working the repository (the counter), or
 if the desktop app's worktrees change how they are made or cleaned up.
