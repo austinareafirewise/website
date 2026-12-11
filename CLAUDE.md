@@ -1734,7 +1734,10 @@ trigger.
   subfolder's files, exit 0; with `top` added (`':(top,glob,icase)**/*.md'`)
   it listed the whole checkout's (Apple Git 2.54.0, 2026-12-11). A
   script that must read every file names its paths with `top`, or runs
-  git from the top of the checkout.
+  git from the top of the checkout. A user's `diff.relative=true`
+  overrides even `top`: from a subfolder the diff still showed only that
+  subfolder, with paths relative to it (`+++ b/z.md`), exit 0, until
+  `--no-relative` was given (same version and date).
 - `color.ui=always` (or `color.diff=always`) in a user's config changes the
   output of commands that scripts parse. Force it off with
   `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_n` / `GIT_CONFIG_VALUE_n`.
