@@ -37,6 +37,13 @@
     own timezone and their own date/time format. We're not doing that
     yet, but we might in the future."). That possibility is TODO.md,
     T197.
+  - After review round 3, the rounds' stop rule was hit (the count of
+    verified findings didn't fall: 3, then 3). The maintainer chose, on
+    2026-12-11, to have R4 name the forms the check catches and lets
+    pass by example, leaving the exact patterns to the build, whose
+    tests settle their edges, and to run round 4 on the shorter spec, as
+    the lessons "Don't decide by parsing a language you can only guess
+    at" and "Point to a rule where it is set" advise.
   - Claude's calls, 2026-12-11, open to review (the maintainer raised no
     objection to the first two, nor to the boundaries for third-party
     copies, quotations and git's own dates):
@@ -126,9 +133,8 @@
       with lines joined over every tracked text file outside the
       third-party copies; it is a one-off record, not a lasting check,
       so it needs no script of its own (R2).
-    - The zone names R4 lists are set out in R4: a North American zone's
-      name followed by "time", or a zone abbreviation as a whole word,
-      matched case-sensitively, so that "central" or "Pacific" in prose
+    - A zone is caught when it is named as a zone ("Central time",
+      "CDT") or follows a time, so that "central" or "Pacific" in prose
       isn't listed (R4).
     - `docs/lessons-evidence.md` gains rows for the two rules that have
       none ("Dates and times in UTC", and "When an item is done"), and
@@ -294,61 +300,53 @@ one, and changes its offset twice a year.
   committed `HEAD` adds to tracked Markdown files (`.md` in any case)
   since its merge base with that commit, from the top of the checkout
   wherever it is run from, outside `.claude/skills/`, `vendor/claude/`
-  and `src/`, and lists, with file and line, each added
-  line that holds:
-  - a time of day that isn't part of an ISO 8601 date and time ending in
-    `Z`: `hh:mm`, the hour one or two digits, with or without seconds,
-    and an hour, with or without minutes, followed by `am` or `pm` in
-    any case, with or without a space or dots (`6pm`, `9 PM`, `8am`,
-    `7:27:11 PM`); a bare `05:39Z` with no date, `02:17:03 UTC`,
-    `3:27 Central` and `6pm Central` are each listed;
-  - an ISO 8601 date and time with a numeric offset (`-06:00`);
-  - a zone other than UTC: one of `Eastern`, `Central`, `Mountain`,
-    `Pacific`, `Alaska`, `Hawaii` or `Atlantic` followed by ` time` or `
-    Time`, or one of `EST`, `EDT`, `CST`, `CDT`, `MST`, `MDT`, `PST`,
-    `PDT`, `AKST`, `AKDT`, `HST`, `AST`, `ADT` or `GMT` as a whole
-    word, matched case-sensitively;
-  - a date not in `YYYY-MM-DD` form: a short date (`12-09`), a date
-    with slashes (`12/9/2026`), or a month's name with a day
-    (`December 11`, `11 Dec 2026`).
+  and `src/`, and lists, with file and line, each added line that holds
+  a date or time not written as R1 asks. The exact patterns are the
+  build's, settled by its tests (the maintainer, 2026-12-11); the forms
+  are these, by example:
+  - *caught:* a bare time of day (`13:05`, `05:39Z` with no date,
+    `02:17:03 UTC`); a time with a one-digit hour (`3:27`); a time
+    with `am` or `pm`, with or without minutes, a space or dots (`6pm`,
+    `9 PM`, `8 a.m.`, `7:27:11 PM`); a time with a zone's bare name
+    (`3:27 Central`, `6pm Central`); a zone named as a zone (`Central
+    time`, `CDT`, `CST`); an ISO 8601 date and time with a numeric
+    offset (`2026-12-11T16:41-06:00`); and a date not in `YYYY-MM-DD`
+    form: short (`12-09`), with slashes (`12/9/2026`), or written out
+    (`December 11`, `11 Dec 2026`);
+  - *let pass:* an ISO 8601 date (`2026-12-08`), and an ISO 8601 date
+    and time ending in `Z` (`2026-12-11T22:41Z`,
+    `2026-12-11T22:41:05Z`); and prose that only names a direction or a
+    place (`central Texas`, `the Pacific`).
 
   It exits 0 when it has read the added lines (none added is a pass,
   saying so), 1 when it lists anything, and 2 when it couldn't look.
   Uncommitted changes aren't read; when there are any, it says so. It
   prints the commit it read as its head, so a result can be matched to
-  the head approval is asked for.
-  It reads nothing but added lines, so text already in the files never
-  makes it fail. It can't tell a quotation, a code span or an elapsed
-  time from a time of day by form alone, so a listed line outside the
-  rule is named in the pull request's description, with the reason, in
-  the section `.github/pull_request_template.md` gains for the script's
-  result; the session copies that output and those reasons into the
-  check of facts' brief, for which `docs/reviewing/fact-check.md` gains a
-  placeholder, since a checker doesn't read the description; and the
-  check of facts confirms each. `docs/this-repository.md` names the
-  script in its "Keeping the documents right" section, with when to run
-  it and what a pass means.
-  - *Check:* its tests, each seen to fail first for the reason it
-    tests, show it listing an added line of each form it must catch (a
-    time with "Central", a bare `13:05`, an offset `-06:00`, a `12-09`,
-    a `12/9/2026`, a `December 11`, an `11 Dec 2026`, a `CDT`, a
-    `Central time`, a one-digit `3:27 Central`, a bare `05:39Z` with no
-    date, a `02:17:03 UTC`, a `6pm Central`, a `9 PM`), in a `.md` file
-    and in a `.MD` file; not listing an added line that
-    follows R1 (`2026-12-11T22:41Z`, `2026-12-11T22:41:05Z`,
-    `2026-12-08`), or prose that only names a direction or a place
-    (`central Texas`, `the Pacific`); not listing a line of any form
-    already in the base, or one added under `.claude/skills/`,
-    `vendor/claude/` or `src/`, or in a file that isn't Markdown, or
-    left uncommitted (which it reports as not read); exiting 0, saying
-    so, when nothing is added; F7's case still listing the added line;
-    F8's case listing a top-level file's added line;
-    and F1's, F3's and F5's cases exiting 2. Run on the build's
-    own branch, it exits 0 or lists only lines the build's description
-    names. Seen in the repository as the pull request that builds it
-    leaves it; that the rule is followed, only after the merge, in the
-    next pull request that adds Markdown, whose description records the
-    script's result.
+  the head approval is asked for. It reads nothing but added lines, so
+  text already in the files never makes it fail. It can't tell a
+  quotation, a code span or an elapsed time from a time of day by form
+  alone, so a listed line outside the rule is named in the pull
+  request's description, with the reason, in the section
+  `.github/pull_request_template.md` gains for the script's result; the
+  session copies that output and those reasons into the check of facts'
+  brief, for which `docs/reviewing/fact-check.md` gains a placeholder,
+  since a checker doesn't read the description; and the check of facts
+  confirms each. `docs/this-repository.md` names the script in its
+  "Keeping the documents right" section, with when to run it and what a
+  pass means.
+  - *Check:* the build's tests include a sample of each form named
+    above, each caught or let pass as listed, and each seen to fail
+    first for the reason it tests; caught in a `.md` and in a `.MD`
+    file; and not listed when it is already in the base, added under
+    `.claude/skills/`, `vendor/claude/` or `src/`, added to a file that
+    isn't Markdown, or left uncommitted (which it reports as not read).
+    They also show it exiting 0, saying so, when nothing is added; F7's
+    and F8's cases still listing the added line; and F1's, F3's and
+    F5's cases exiting 2. Run on the build's own branch, it exits 0 or
+    lists only lines the build's description names. Seen in the
+    repository as the pull request that builds it leaves it; that the
+    rule is followed, only after the merge, in the next pull request
+    that adds Markdown, whose description records the script's result.
 
 ## Failure cases
 
@@ -501,9 +499,8 @@ choice is a convention within one rule, which nothing else depends on
   of facts confirms each. For R2, the build first searches every
   tracked text file outside the third-party copies, `src/` and
   `lambda/`, lines joined, for `time zone`, `own time`, `local time`,
-  the zone names R4 lists, and a time followed by a zone's bare name
-  (`[0-9]{1,2}(:[0-9]{2})? ?([aApP]\.?[mM]\.?)? (Eastern|Central|Mountain|Pacific)\b`),
-  reads each place, and records the
+  a zone named as a zone, and a time with a zone's bare name (the forms
+  R4 names), reads each place, and records the
   searches and what each found in its description, as a table with the
   columns "Writing one" sets for a spec's search; it runs them again
   after the build (R2's check).
