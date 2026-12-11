@@ -1,14 +1,22 @@
 #!/usr/bin/env python3
-"""Point Claude Code's auto-memory at this repository's ignored state folder.
+"""Point Claude Code's auto-memory at the memory folder in the state root.
 
     python3 scripts/setup-claude-memory.py
 
 Run it once in each clone, from the main checkout or any of its worktrees
-(spec 0002, R4). It finds the main checkout -- the folder holding the git
-directory every worktree shares -- and writes the absolute path of that
-checkout's `.claude/state/memory/` into the main checkout's
-`.claude/settings.local.json` as `autoMemoryDirectory`, creating the folder
+(spec 0002, R4; spec 0013, R4). It finds the main checkout -- the folder
+holding the git directory every worktree shares -- and the state root
+beside it, `<parent>/<name>-state/`, and writes the absolute path of the
+state root's `memory/` into the main checkout's
+`.claude/settings.local.json` as `autoMemoryDirectory`, creating `memory/`
 if it isn't there. Every other key in the settings file is kept as it is.
+
+It never makes the state root itself (`python3 scripts/pr-state.py
+make-state-root` does, once): a missing state root is "couldn't look", so a
+moved or lost one is never replaced by an empty one without a word (spec
+0013, F33). Until 2026-12-11 the memory folder was the main checkout's
+`.claude/state/memory/`; the desktop app refuses a worktree session's
+writes there, so it moved to the state root, outside every checkout.
 
 Why a script: Claude Code takes only an absolute path, or one starting
 `~/`, for `autoMemoryDirectory`, so a tracked settings file can't name a
@@ -17,18 +25,22 @@ worktree reads its local settings from the main checkout's file, so one run
 covers every worktree; an older Claude Code reads each worktree's own file,
 and a worktree there keeps Claude Code's default memory folder.
 
-Both the settings file and the memory folder must be ignored by git, so
-nothing personal can be committed by mistake; the script refuses to write
-otherwise.
+The settings file must be ignored by git, and the memory folder must be
+outside every git checkout, so nothing personal can be committed by
+mistake; the script refuses to write otherwise. Being outside is checked by
+asking git whether the state root is in a work tree: `git check-ignore`
+can't judge a path outside the repository (it exits 128).
 
 Exit status: 0 when the setting is in place (written now, or already
 right); 2 when it can't be set (not in a git checkout, a layout it doesn't
-recognise, a settings file that isn't a JSON object, or a path git doesn't
-ignore), with a message saying which.
+recognise, a state root that is missing or can't be looked at, a state root
+inside a git checkout, a settings file that isn't a JSON object, or a path
+git doesn't ignore), with a message saying which.
 """
 
 import json
 import os
+import stat
 import subprocess
 import sys
 import tempfile
@@ -84,6 +96,46 @@ def check_ignored(checkout: Path, relative: str) -> None:
         raise SetupError(result.stderr.strip() or "git check-ignore failed")
 
 
+def state_root(checkout: Path) -> Path:
+    """Return the state root beside `checkout`, refusing one that isn't there.
+
+    Decided by `os.stat` and the exception it raises, not `pathlib`'s
+    checks, which read a folder that can't be looked at as not there
+    (CLAUDE.md's lesson). Nothing is made here.
+    """
+    root = checkout.parent / f"{checkout.name}-state"
+    try:
+        mode = os.stat(root).st_mode
+    except (FileNotFoundError, NotADirectoryError) as error:
+        raise SetupError(
+            f"couldn't look: the state root {shown(root)} isn't there; make it with "
+            "python3 scripts/pr-state.py make-state-root"
+        ) from error
+    except OSError as error:
+        raise SetupError(
+            f"couldn't look at the state root {shown(root)}: {type(error).__name__}"
+        ) from error
+    if not stat.S_ISDIR(mode):
+        raise SetupError(f"couldn't look: the state root {shown(root)} isn't a folder")
+    return root
+
+
+def check_outside_checkouts(folder: Path) -> None:
+    """Refuse unless `folder` is outside every git work tree."""
+    result = subprocess.run(
+        ["git", "rev-parse", "--is-inside-work-tree"],
+        cwd=folder,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode == 0:
+        raise SetupError(
+            f"the state root {shown(folder)} is inside a git checkout, so the "
+            "memory folder could be committed"
+        )
+
+
 def read_settings(path: Path) -> dict:
     """Return the settings file's JSON object, or an empty one if it's absent."""
     if not path.exists():
@@ -123,17 +175,21 @@ def setup(start: Path) -> str:
     """Put the setting in place; return what was done, for the user."""
     checkout = main_checkout(start)
     check_ignored(checkout, ".claude/settings.local.json")
-    check_ignored(checkout, ".claude/state/memory/note.md")
+    root = state_root(checkout)
+    check_outside_checkouts(root)
 
-    memory = checkout / ".claude" / "state" / "memory"
+    memory = root / "memory"
     settings_path = checkout / ".claude" / "settings.local.json"
     settings = read_settings(settings_path)
     wanted = str(memory)
 
-    memory.mkdir(parents=True, exist_ok=True)
+    memory.mkdir(exist_ok=True)
     if settings.get(KEY) == wanted:
         return f"already set: {KEY} is {shown(memory)}"
     settings[KEY] = wanted
+    # The checkout's own `.claude/` (ignored, checked above); until
+    # 2026-12-11 making the memory folder inside it made it too.
+    settings_path.parent.mkdir(exist_ok=True)
     write_settings(settings_path, settings)
     return f"set {KEY} to {shown(memory)} in {shown(settings_path)}"
 
