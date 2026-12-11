@@ -629,6 +629,7 @@ class MergeLockTest(Fixture):
 
     def test_up_to_date_takes_the_lock_and_merges_no_main(self) -> None:
         worktree = self.worktree()
+        self.add_line("feat", worktree)
         self.commit(worktree)
         head = self.git("rev-parse", "HEAD", cwd=worktree)
         result = self.script("merge-prepare", "--pr", "12", "--worktree", str(worktree))
@@ -639,6 +640,7 @@ class MergeLockTest(Fixture):
 
     def test_behind_says_merge_main(self) -> None:
         worktree = self.worktree()
+        self.add_line("feat", worktree)
         self.commit(worktree)
         self.commit(self.main, "m.txt")
         self.git("push", "-q", "origin", "main")
@@ -649,6 +651,7 @@ class MergeLockTest(Fixture):
 
     def test_a_failed_attempt_releases_the_lock(self) -> None:
         worktree = self.worktree()
+        self.add_line("feat", worktree)
         self.git("remote", "set-url", "origin", str(self.root / "gone.git"))
         result = self.script("merge-prepare", "--pr", "12", "--worktree", str(worktree))
         self.assertEqual(result.returncode, 2)
@@ -661,20 +664,57 @@ class MergeLockTest(Fixture):
     def test_a_known_reason_to_stop_releases_the_lock(self) -> None:
         # The attempt stops (CI fails on the new head, say): the session releases its lock.
         worktree = self.worktree()
+        self.add_line("feat", worktree)
+        other = self.worktree("other", "wt2")
+        self.add_line("other", other, pr="13", state="w2")
         self.assertEqual(self.script("merge-prepare", "--pr", "12", "--worktree",
                                      str(worktree)).returncode, 0)
         self.assertEqual(self.script("lock", "release", "--pr", "12").returncode, 0)
         self.assertEqual(self.script("merge-prepare", "--pr", "13", "--worktree",
-                                     str(worktree)).returncode, 0)
+                                     str(other)).returncode, 0)
 
     def test_while_held_a_second_merge_doesnt_start(self) -> None:
         worktree = self.worktree()
+        self.add_line("feat", worktree)
         self.assertEqual(self.script("merge-prepare", "--pr", "12", "--worktree",
                                      str(worktree)).returncode, 0)
         second = self.script("merge-prepare", "--pr", "13", "--worktree", str(worktree))
         self.assertEqual(second.returncode, 1)
         self.assertNotIn("up-to-date", second.stdout + second.stderr)
         self.assertIn("held by #12", self.script("lock", "status").stdout)
+
+
+    def assert_wrong_worktree_refused(self, worktree: Path, message: str) -> None:
+        result = self.script("merge-prepare", "--pr", "12", "--worktree", str(worktree))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(message, result.stderr)
+        self.assertNotIn("up-to-date", result.stdout)
+        self.assertNotIn(str(self.home), result.stderr)
+        self.assertEqual(self.script("lock", "status").stdout, "merge lock free\n")
+
+    def test_the_main_checkout_given_as_the_worktree_is_refused(self) -> None:
+        worktree = self.worktree()
+        self.add_line("feat", worktree)
+        self.commit(self.main, "m.txt")
+        self.git("push", "-q", "origin", "main")
+        self.assert_wrong_worktree_refused(self.main, "isn't #12's worktree")
+
+    def test_another_pull_requests_worktree_is_refused(self) -> None:
+        worktree = self.worktree()
+        self.add_line("feat", worktree)
+        other = self.worktree("other", "wt2")
+        self.add_line("other", other, pr="13", state="w2")
+        self.assert_wrong_worktree_refused(other, "isn't #12's worktree")
+
+    def test_a_pull_request_with_no_line_is_refused(self) -> None:
+        worktree = self.worktree()
+        self.assert_wrong_worktree_refused(worktree, "#12 has no line in pull-requests.tsv")
+
+    def test_its_worktree_on_another_branch_is_refused(self) -> None:
+        worktree = self.worktree()
+        self.add_line("feat", worktree)
+        self.git("checkout", "-q", "-b", "elsewhere", cwd=worktree)
+        self.assert_wrong_worktree_refused(worktree, "doesn't have feat checked out")
 
 
 class UnexpectedErrorTest(unittest.TestCase):

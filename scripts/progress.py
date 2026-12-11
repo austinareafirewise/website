@@ -67,9 +67,12 @@ PASS_EVERY = 10.0        # seconds between the tick's passes
 LOOK_TIMEOUT = 10.0      # seconds a look at GitHub (or git) may take
 CELL_MAX = 140           # characters in a cell built from a file or output
 # Git's output is parsed, so a user's colour settings must not reach it
-# (CLAUDE.md, git: `color.ui=always`).
-GIT_ENV = {"GIT_CONFIG_COUNT": "2", "GIT_CONFIG_KEY_0": "color.ui", "GIT_CONFIG_VALUE_0": "never",
-           "GIT_CONFIG_KEY_1": "core.quotePath", "GIT_CONFIG_VALUE_1": "false"}
+# (CLAUDE.md, git: `color.ui=always`), and a reviewer's "checkout changed"
+# must see untracked files whatever the user's `status.showUntrackedFiles`
+# (CLAUDE.md, git).
+GIT_ENV = {"GIT_CONFIG_COUNT": "3", "GIT_CONFIG_KEY_0": "color.ui", "GIT_CONFIG_VALUE_0": "never",
+           "GIT_CONFIG_KEY_1": "core.quotePath", "GIT_CONFIG_VALUE_1": "false",
+           "GIT_CONFIG_KEY_2": "status.showUntrackedFiles", "GIT_CONFIG_VALUE_2": "normal"}
 
 
 class Refused(Exception):

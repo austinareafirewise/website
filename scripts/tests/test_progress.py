@@ -550,6 +550,20 @@ class TickTests(TickBase):
         self.assertIn("scratch 2 file(s)", state)
         self.assertIn("checkout changed", state)
 
+    def test_a_reviewer_row_sees_untracked_files_whatever_the_users_config(self) -> None:
+        self.start()
+        (self.repo.state / "agent-r.md").write_text("x\n")
+        head = git("rev-parse", "HEAD", cwd=self.repo.main).strip()
+        self.watchline(f"reviewer {int(self.clock[0])} .claude/state/agent-r.md scratch {head}")
+        config = self.tmp / "user.gitconfig"
+        config.write_text("[status]\n\tshowUntrackedFiles = no\n")
+        (self.repo.main / "untracked.txt").write_text("u\n")
+        with mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": str(config)}):
+            self.tick(1)
+        state = self.state_cells()[0][3]
+        self.assertIn("checkout changed", state)
+        self.assertNotIn("couldn't look at the checkout", state)
+
     def test_a_reviewer_row_says_whether_the_branch_on_github_moved(self) -> None:
         self.start()
         origin = self.tmp / "origin.git"

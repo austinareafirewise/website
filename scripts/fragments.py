@@ -16,8 +16,10 @@ its TODO.md rows as fragments in `changes/<branch description>/`:
 - `todo.md`: one line for each row, each a whole TODO.md table row after
   a word saying what to do with it: `add: | T<n> | ... |` for a new row;
   `found: | T<n> | ... |` followed by `to: | T<n> | ... |` for a changed
-  row, as the branch found it and as it is to be; and
-  `remove: | T<n> | ... |` for a removed row, as the branch found it;
+  row, as `main` has it and as it is to be; and
+  `remove: | T<n> | ... |` for a removed row, as `main` has it (never
+  as an earlier assembly left it: a row an earlier fragment added is
+  changed by another `add:` line);
   and `withdraw: T<n>` to cancel every earlier fragment on the branch
   for that ID. Blank lines are allowed; nothing else is.
 
@@ -267,6 +269,7 @@ class Fragments:
     rows: dict[int, tuple[str, str, str]] = field(default_factory=dict)  # number -> (kind, found, to)
     where: dict[int, str] = field(default_factory=dict)  # number -> the fragment file it came from
     named: set[int] = field(default_factory=set)  # every ID a fragment so far has named
+    earlier_to: dict[int, set[str]] = field(default_factory=dict)  # number -> rows earlier fragments gave as `to`
 
     def update(self, later: Fragments, assembled: bool) -> None:
         """A later fragment takes an earlier one's place; a withdrawn row
@@ -282,6 +285,8 @@ class Fragments:
                 self.rows.pop(number, None)
                 self.where.pop(number, None)
             else:
+                if number in self.rows and self.rows[number][2]:
+                    self.earlier_to.setdefault(number, set()).add(self.rows[number][2])
                 self.rows[number] = (kind, found, to)
                 self.where[number] = ("assembled" if assembled else "changes") + ":" + later.where[number]
             self.named.add(number)
@@ -498,6 +503,11 @@ def apply(changelog: str, todo: str, wanted: Fragments, main_ids: set[int]) -> t
                 raise Refused(f"refused: T{number} is already in TODO.md, though main doesn't use it "
                               "(a hand change, such as a take-out reverted); " + drop_hint())
             table.rows.append(to)
+        elif (index is None or table.rows[index] != found) and found in wanted.earlier_to.get(number, set()):
+            raise Refused(f"refused: {wanted.where[number].partition(':')[2]} gives as found the row an earlier "
+                          f"assembly left for T{number}; found: and remove: give the row as main has it, and a "
+                          "row an earlier fragment added is changed by another add: line; fix the fragment, "
+                          "in a commit touching only it")
         elif index is None or table.rows[index] != found:
             raise Refused(f"refused: T{number}'s row in TODO.md isn't the one the fragment found (another pull "
                           "request changed or removed it since); fix the fragment, in a commit touching only it")

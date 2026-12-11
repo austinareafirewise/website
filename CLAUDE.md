@@ -359,11 +359,12 @@ Claude Code session's. CHANGELOG.md records what was done.
   a pull request writes its changelog entry and its TODO.md rows
   (added, changed or removed) as files in a tracked folder of its own,
   `changes/<branch description>/`, not in the two files: its entry with
-  the date it was written; a changed row both as the branch found it
-  and as it is to be; a removed row by its ID and as the branch found
-  it; and a withdrawn row, which cancels the branch's earlier fragments
-  for that ID, by its ID alone. TODO.md's prose, and corrections to
-  earlier changelog entries, are still edited in the files themselves.
+  the date it was written; a changed row both as `main` has it and as
+  it is to be; a removed row by its ID and as `main` has it (never, for
+  either, as an earlier assembly left it); and a withdrawn row, which
+  cancels the branch's earlier fragments for that ID, by its ID alone.
+  TODO.md's prose, and corrections to earlier changelog entries, are
+  still edited in the files themselves.
   The fragments script (`docs/this-repository.md` names it, and the
   form of each line) assembles them into the two
   files, only on a branch up to date with `origin/main`, first taking

@@ -672,12 +672,29 @@ def lock_status(cwd: Path) -> list[str]:
     return [f"merge lock held by #{holder[0]} since {holder[1]}"]
 
 
+def check_worktree_is_the_prs(cwd: Path, number: str, worktree: Path) -> None:
+    """Refuse unless the worktree is the one pull-requests.tsv gives the pull request, on its branch."""
+    rows, problems = read_table(state_dir(cwd) / "pull-requests.tsv")
+    if problems:
+        raise Refused("refused: pull-requests.tsv has lines that aren't valid\n" + "\n".join(problems))
+    matches = [row for row in rows if row[3] == number]
+    if not matches:
+        raise Refused(f"refused: #{number} has no line in pull-requests.tsv")
+    branch, recorded = matches[0][0], Path(matches[0][1])
+    if recorded.resolve() != worktree.resolve():
+        raise Refused(f"refused: {shown(worktree)} isn't #{number}'s worktree, "
+                      f"{shown(recorded)} (pull-requests.tsv)")
+    if worktrees(main_checkout(cwd)).get(str(worktree.resolve())) != branch:
+        raise Refused(f"refused: {shown(worktree)} doesn't have {branch} checked out")
+
+
 def merge_prepare(cwd: Path, number: str, worktree_arg: str) -> list[str]:
     lines = lock_take(cwd, number)
     try:
         worktree = Path(worktree_arg)
         if not worktree.is_absolute() or not os.path.isdir(worktree):
             raise Refused(f"refused: no worktree at {shown(worktree)}")
+        check_worktree_is_the_prs(cwd, number, worktree)
         fetch = git("fetch", "--quiet", "origin", "+refs/heads/main:refs/remotes/origin/main",
                     cwd=worktree)
         if fetch.returncode != 0:

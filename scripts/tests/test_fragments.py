@@ -244,6 +244,20 @@ class FragmentsTest(unittest.TestCase):
         self.assertNotIn("Wrong text", todo)
         self.assertEqual(self.table(self.work).count("T8"), 1)
 
+    def test_a_row_changed_again_gives_found_as_main_has_it(self) -> None:  # F25
+        self.repo.fragments(self.work, todo=f"found: {row(5, 'Medium a')}\nto: {row(5, 'First fix')}\n")
+        self.ok(self.work, "assemble")
+        self.repo.fragments(self.work, todo=f"found: {row(5, 'First fix')}\nto: {row(5, 'Second fix')}\n")
+        message = self.refused(self.work, "assemble")
+        self.assertIn("gives as found the row an earlier assembly left", message)
+        self.assertIn("as main has it", message)
+        self.assertNotIn("another pull request", message)
+        self.repo.fragments(self.work, todo=f"found: {row(5, 'Medium a')}\nto: {row(5, 'Second fix')}\n")
+        self.ok(self.work, "assemble")
+        todo = self.repo.read(self.work, "TODO.md")
+        self.assertIn(row(5, "Second fix"), todo)
+        self.assertNotIn("First fix", todo)
+
     def test_main_gains_and_direct_edits_survive_take_out_merge_and_rerun(self) -> None:  # F26
         self.repo.commit(self.work, "Direct edit before",
                          **{"TODO.md": TODO.replace("Intro prose line.", "Intro prose line, edited.")})
