@@ -55,6 +55,14 @@
     comparison names the commit that first added the entry's fragment,
     by its UTC author date, an assembly on a later day being no
     mismatch.
+  - After review round 6, two stop rules applied (five rounds had run,
+    and the count of verified findings rose from 2 to 3). The maintainer
+    chose, on 2026-12-11, to make round 6's three fixes and go to the
+    check of facts without a seventh round. The fixes: CLAUDE.md states
+    the rule in general terms, and `docs/this-repository.md` names the
+    site's exception (R1); R4 catches an ISO date and time with no zone,
+    with a space for the `T`, or with ` UTC` for `Z`; and R4 adds F9's
+    comparison to `docs/reviewing/fact-check.md` (R4, F9).
   - Claude's calls, 2026-12-11, open to review (the maintainer raised no
     objection to the first two, nor to the boundaries for third-party
     copies, quotations and git's own dates):
@@ -235,13 +243,12 @@ one, and changes its offset twice a year.
     quotation marks or a code span), kept as given; an elapsed time (a
     time so far, `1:13`); a version number; a relative date whose date
     is given beside it ("the evening before"); git's own author and
-    committer dates; third-party text kept exactly as published; the
-    website's own pages and data under `src/` and `lambda/`, which stay
-    in US Central for now (the maintainer, 2026-12-11; TODO.md, T197);
-    and text elsewhere that describes the site's own times rather than
-    recording a date (a design document's "Times are entered in Central
-    time", or texts' quiet hours of "8am–9pm Central"), or that names a
-    zone without giving a date or time;
+    committer dates; third-party text kept exactly as published; a
+    product's own displayed times and the data its code reads and
+    writes, where `docs/this-repository.md` names them; text that
+    describes a product's own times rather than recording a date (the
+    zone a form is filled in, a quiet hour); and text that names a zone
+    without giving a date or time;
   - short-lived local files outside the repository (progress tables,
     dashboards, watcher lines and the like) may give a plain local
     `hh:mm` or `hh:mm:ss`;
@@ -259,6 +266,17 @@ one, and changes its offset twice a year.
     check passes, since that check shows the lines the pull request adds
     are unchanged (CLAUDE.md, "Merging").
 
+  CLAUDE.md states the rule in general terms, without this repository's
+  paths, zone or TODO.md numbers, as its ground rule "Record every
+  lesson learned" asks (*Which file*). `docs/this-repository.md`'s
+  "Keeping the documents right" names the particulars: the website's
+  pages and data under `src/` and `lambda/`, the board's training pages
+  under `src/admin/training/` among them, stay in US Central for now
+  (the maintainer, 2026-12-11; TODO.md, T197), as do its design
+  documents' descriptions of the site's times (`docs/06-cms-design.md`'s
+  "Times are entered in Central time", `docs/07-members-and-communications-design.md`'s
+  quiet hours).
+
   The rule says why, in a line: a date and time in UTC reads the same
   to everyone and orders against any other, where a local one depends
   on whose zone and the time of year. As "When a practice is retired"
@@ -267,14 +285,16 @@ one, and changes its offset twice a year.
   that show it") points to the rule rather than restating it.
   - *Check:* read CLAUDE.md's "Keeping the documents right": it states
     each of the six points above, which texts the rule covers, why, and
-    the retired practice; its opening says it has four rules, and that
-    the date rule leaves out the site's pages and data under `src/` and
-    `lambda/` as well as third-party text; "No code in documents"'s
-    sentence on comments names the rules that apply to a comment, the
-    date rule among them; `docs/this-repository.md`'s "Keeping the
-    documents right" counts four rules and says the date rule doesn't
-    reach the board's training pages under `src/admin/training/`; and
-    "Lessons learned"'s bullet points to it. Seen in the repository as
+    the retired practice, in general terms, naming none of this
+    repository's paths, zone or TODO.md numbers; its opening says it has
+    four rules, and that the date rule leaves out what
+    `docs/this-repository.md` names as well as third-party text; "No code
+    in documents"'s sentence on comments names the rules that apply to a
+    comment, the date rule among them; `docs/this-repository.md`'s
+    "Keeping the documents right" counts four rules and names `src/`,
+    `lambda/`, the training pages, the design documents' descriptions,
+    US Central and T197, as above; and "Lessons learned"'s bullet points
+    to it. Seen in the repository as
     the pull request that builds it leaves it.
 - **R2. The rules that name a local zone.** Every rule that dates a
   committed record by the maintainer's own time zone is changed to the
@@ -329,7 +349,10 @@ one, and changes its offset twice a year.
     `9 PM`, `8 a.m.`, `7:27:11 PM`); a time with a zone's bare name
     (`3:27 Central`, `6pm Central`); a zone named as a zone (`Central
     time`, `CDT`, `CST`); an ISO 8601 date and time with a numeric
-    offset (`2026-12-11T16:41-06:00`); and a date not in `YYYY-MM-DD`
+    offset (`2026-12-11T16:41-06:00`); an ISO 8601 date and time with
+    no zone designator (`2026-12-11T16:41`); a date and time with a space
+    for the `T` (`2026-12-11 22:41Z`); a date and time followed by ` UTC`
+    instead of `Z` (`2026-12-11T22:41 UTC`); and a date not in `YYYY-MM-DD`
     form: short (`12-09`), with slashes (`12/9/2026`), or written out
     (`December 11`, `11 Dec 2026`);
   - *let pass:* an ISO 8601 date (`2026-12-08`), and an ISO 8601 date
@@ -350,9 +373,13 @@ one, and changes its offset twice a year.
   session copies that output and those reasons into the check of facts'
   brief, for which `docs/reviewing/fact-check.md` gains a placeholder,
   since a checker doesn't read the description; and the check of facts
-  confirms each. `docs/this-repository.md` names the script in its
-  "Keeping the documents right" section, with when to run it and what a
-  pass means.
+  confirms each. `docs/reviewing/fact-check.md` also gains F9's step:
+  the checker compares each CHANGELOG.md entry's date with the UTC
+  author date of the commit that first added the entry's fragment under
+  `changes/` (or last changed the fragment's date), an assembly commit on
+  a later UTC day being no mismatch (F6). `docs/this-repository.md` names
+  the script in its "Keeping the documents right" section, with when to
+  run it and what a pass means.
   - *Check:* the build's tests include a sample of each form named
     above, each caught or let pass as listed, and each seen to fail
     first for the reason it tests; caught in a `.md` and in a `.MD`
@@ -440,8 +467,11 @@ one, and changes its offset twice a year.
   keeps the date it was written (F6). Under R1
   and R4.
   - *Check:* read R1's rule as built: it says to take the date from the
-    UTC clock; and R4's description of the script says what it can't
-    tell apart.
+    UTC clock; R4's description of the script says what it can't tell
+    apart; and `docs/reviewing/fact-check.md` as built has the checker
+    compare each CHANGELOG.md entry's date with the UTC author date of
+    the commit that first added its fragment, with F6's exception for an
+    assembly on a later UTC day.
 
 ## Threat model
 
@@ -511,13 +541,16 @@ choice is a convention within one rule, which nothing else depends on
   bullet (R1), "Tracking work" (R2), the ground rule "Review the lessons
   and rules regularly" (R2).
 - `docs/this-repository.md`: "Keeping the documents right", naming the
-  check (R4), counting four rules and leaving the training pages out of
-  the date rule (R1), and **Branch names** (R2).
+  check (R4), counting four rules, and naming what the date rule leaves
+  out here: `src/`, `lambda/`, the training pages, the design documents'
+  descriptions of the site's times, US Central and T197 (R1); and
+  **Branch names** (R2).
 - `docs/08-making-changes.md`: its passage on naming a branch (R2).
 - `docs/reviewing/lessons-review.md` (R2, and its two "last reviewed"
   placeholders, R3), and
   `docs/reviewing/fact-check.md`, a placeholder for the script's output
-  and the reasons given (R4).
+  and the reasons given, and F9's comparison of each CHANGELOG.md
+  entry's date with the commit that first added its fragment (R4, F9).
 - `.github/pull_request_template.md`: a section for the script's result
   and the lines named (R1, R4).
 - `CHANGELOG.md`'s opening (R2).
