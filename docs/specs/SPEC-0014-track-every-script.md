@@ -141,15 +141,23 @@
     before the check of facts (the maintainer, 2026-12-11, about 15:52).
     The account's usage is shown under the dashboard, refreshed by the
     coordinating session at each update on any pull request, and marked
-    stale when old (the maintainer, 2026-12-11, 15:46 and 15:49); the
-    command that writes it and the 60 minutes are Claude's calls (open
-    to review).
+    stale when old (the maintainer, 2026-12-11, 15:46 and 15:49); it is
+    also read again whenever the snapshot is 5 minutes old, and every 5
+    minutes after, and marked stale past 5 minutes (the maintainer,
+    2026-12-11, 15:56); the command that writes it is Claude's call
+    (open to review).
   - From review round 5 (Claude, 2026-12-11; open to review): open pull
     requests' scripts are listed under them in R12's table until they
     are done; `progress.copied` holds the title and the newest row
     copied, and a mismatch copies the table once (F22); the list of
     specs this pull request changes is corrected; ADR 0024 records the
     temporary-helper exception.
+  - From review round 6 (Claude, 2026-12-11; open to review): the
+    record of copied rows keys on the newest row alone, so a retitle
+    copies nothing again; R14's search joins lines; `pr-view.py` is
+    kept until Rollout's step 3; the coordinating session may start its
+    table when there is none, which clears F18, and retitles it at
+    Rollout's step 2.
   - The scripts already tracked in `scripts/`, among them
     `scripts/fire-danger-signs.py` and `scripts/clean-hoa-export.ps1`,
     are the repository's own tools, kept, and given tests where they
@@ -334,7 +342,8 @@ themselves are commands written in `docs/this-repository.md` (T55).
   R9; scan runs, R11; a long command watched, R7), or deleted, the
   scripts of finished work among them (the maintainer's decision
   above); `.claude/tools/pr-view.py`, the temporary helper R15 replaces,
-  is deleted with them once the build has merged. Its pull request's description gives the counts by kind.
+  is kept with the merge check and the backup until Rollout's step 3,
+  and deleted with them then. Its pull request's description gives the counts by kind.
   The local copies are deleted only after the building pull request
   merges and `main` is fast-forwarded, by the coordinating session, so
   a merge before then still has the old merge check (Rollout).
@@ -760,9 +769,15 @@ themselves are commands written in `docs/this-repository.md` (T55).
   `docs/reviewing/` and `docs/sessions/`, `.gitignore`'s comment on
   `.claude/`, and the specs the search of other specs and ADRs listed.
   Each retired practice says what was done, what is done now, and why.
-  - *Check:* `git grep -n -i -E 'merge-check\.sh|backup-to-icloud|fill
-    in every'` over the pull request's head finds only history notes and
-    records of earlier dates (the rules about the stale copy of
+  - *Check:* a search of the pull request's head, with each file's lines
+    joined (CLAUDE.md's lesson "A search for a phrase in Markdown misses
+    it wherever a line wraps"), for `merge-check.sh`, `backup-to-icloud`,
+    `fill in every` and `<placeholder>`, finds only history notes and
+    records of earlier dates, and none in any template of
+    `docs/reviewing/` or `docs/sessions/` (among them
+    `docs/reviewing/lessons-review.md` and
+    `docs/sessions/pull-request-session.md`, where today the phrase
+    wraps) (the rules about the stale copy of
     `.claude/tools/` the app puts in a worktree stay, as this spec keeps
     them); each place it lists is read and named in the building pull
     request's description; the fact check reads each change against this
@@ -779,10 +794,11 @@ themselves are commands written in `docs/this-repository.md` (T55).
   the tick writes the coordinating table for a pull request: a pull
   request's session never writes anything in the main checkout's
   `.claude/` (spec 0013, F34). The tick records, in each pull request's
-  folder, under that folder's lock, in `progress.copied`, the table's
-  title line and the text of the newest row it copied, so a restarted
-  tick copies each row once: at each pass it copies the rows above that
-  row. When the title line differs, or that row is no longer in the
+  folder, under that folder's lock, in `progress.copied`, the text of
+  the newest row it copied, so a restarted tick copies each row once:
+  at each pass it copies the rows above that row. A change to the
+  title line alone (the retitle when the pull request is opened, spec
+  0011's F10) copies nothing again. When that row is no longer in the
   table (the table was started afresh, or edited by hand), the tick
   copies every row of the table as it now is, once, and records it
   again (F22). A
@@ -800,7 +816,10 @@ themselves are commands written in `docs/this-repository.md` (T55).
   table of its own, started afresh under its title with the previous
   file kept, holds for each pull request's own table; the coordinating
   session starts its own afresh (keeping the old one as
-  `progress-<YYYY-MM-DD>.md`) only when no pull request is open.
+  `progress-<YYYY-MM-DD>.md`) only when no pull request is open, or when
+  it has no table at all (nothing is lost then), which clears F18's
+  missing table; a table there in another form is cleared by moving it
+  aside and starting one, at any time.
 
   The dashboard the tick rewrites (`.claude/state/dashboard.md`, spec
   0011's R6) becomes the one view of the open pull requests: its header
@@ -832,10 +851,13 @@ themselves are commands written in `docs/this-repository.md` (T55).
   refuses a line not in that form, and writes `.claude/state/usage.md`
   whole, stamped with the time from the clock, under the dashboard's
   lock. The coordinating session refreshes it each time it has an
-  update on any pull request: a session's report, a stage change, a
-  merge (the maintainer's decision above). The tick copies that table
+  update on any pull request (a session's report, a stage change, a
+  merge), and whenever it hasn't been rewritten for 5 minutes, reading
+  the usage again even when no pull request has changed, and again
+  every 5 minutes after that (the maintainer's decisions above); how it
+  is woken for that is the build's choice. The tick copies that table
   under the dashboard's, with "read <HH:MM>, <m> min ago", and adds
-  "stale" once it is more than 60 minutes old; with no `usage.md`, a
+  "stale" once it is more than 5 minutes old; with no `usage.md`, a
   line saying the usage hasn't been read yet.
 
   Each pull request's state folder is named for its branch's
@@ -856,18 +878,20 @@ themselves are commands written in `docs/this-repository.md` (T55).
   - *Check:* `test_progress.py` shows a pull request's rows copied by
     the tick to the coordinating table with their prefix (the number, or
     the branch description without one), each once across a restarted
-    tick and across a pull request's table started afresh, `add` and `step` in a pull request's folder writing nothing in
+    tick and across a pull request's table started afresh, none copied
+    again by a retitle, `add` and `step` in a pull request's folder writing nothing in
     the main checkout, the coordinating `progress.last` unchanged by a
     copy, a table started at launch with its first step, a refused copy
     (a broken coordinating header) keeping the pull request's rows and
     tried again; `start` in the coordinating folder refused while
-    `pull-requests.tsv` lists a pull request; and the dashboard rewritten with the five columns, the
+    `pull-requests.tsv` lists a pull request and its table is there, and
+    allowed when it isn't; and the dashboard rewritten with the five columns, the
     branch without its date and the names without the branch's
     description, from a sample `pull-requests.tsv`, its "couldn't look"
     and unreadable-line rows, an old-form dashboard rewritten and another
     form refused, and the tsv unchanged; `usage` writing `usage.md` from
     three lines and refusing a line of another form, the dashboard
-    showing the usage with its age, "stale" past 60 minutes, and the
+    showing the usage with its age, "stale" past 5 minutes, and the
     line for no `usage.md`. `test_pr_state.py` shows `prs add` refusing a
     folder named otherwise, one whose work file names another branch,
     and one whose work file has no `Branch: ` line,
@@ -1015,7 +1039,9 @@ themselves are commands written in `docs/this-repository.md` (T55).
   its row, and the tick's copy is refused as R15 says (it prints the
   refusal, tries again at its next pass, and goes on; spec 0011, F5). A
   time-out on the coordinating table's lock is handled the same way.
-  Under R15.
+  What clears it: for a missing table, the coordinating session's
+  `start`, allowed then (R15); for one in another form, moving it aside
+  and `start`; a time-out clears itself. Under R15.
   - *Check:* R15's check, the coordinating table's header broken.
 - **F19.** The dashboard on disk is in spec 0011's old form when the
   build first runs: the tick rewrites it in the new form, once, as R15
@@ -1041,9 +1067,9 @@ themselves are commands written in `docs/this-repository.md` (T55).
   - *Check:* R15's check, a table started afresh after a copy.
 - **F23.** The coordinating session doesn't refresh the usage (it is
   busy, or `get_usage` fails): the dashboard keeps the last snapshot
-  with its age, marked stale past 60 minutes, so an old one is plain.
-  Under R15.
-  - *Check:* R15's check, a snapshot 61 minutes old.
+  with its age, marked stale past 5 minutes, so an old one is plain,
+  and the coordinating session tries again every 5 minutes. Under R15.
+  - *Check:* R15's check, a snapshot 6 minutes old.
 
 ## Threat model
 
@@ -1201,7 +1227,8 @@ Nothing is published with the site, and nothing needs AWS. In order:
 2. The maintainer makes `<state root>/local-settings.json` from the
    example, with the backup's two folders, and the coordinating session
    runs the new backup once, and deletes the scripts of finished work
-   and the old scanner cache (R2), keeping the three local tools R12's
+   and the old scanner cache (R2), retitles its own table `all
+   sessions` (`progress.py retitle`), keeping the three local tools R12's
    table lists until step 3; the scripts in the state folders of pull
    requests still open are listed in that table under their pull
    request, and deleted when it is done.
