@@ -107,9 +107,14 @@ def state_root(checkout: Path) -> Path:
     try:
         mode = os.stat(root).st_mode
     except (FileNotFoundError, NotADirectoryError) as error:
+        # Making one is advice only for the first set-up: a state root gone
+        # missing later is reported, never replaced by an empty one (F33).
         raise SetupError(
-            f"couldn't look: the state root {shown(root)} isn't there; make it with "
-            "python3 scripts/pr-state.py make-state-root"
+            f"couldn't look: the state root {shown(root)} isn't there: if this is the "
+            "first set-up after T184's build, the coordinating session makes it with "
+            "python3 scripts/pr-state.py make-state-root; otherwise the checkout or the "
+            "state root has moved, or this is another clone: stop and tell the "
+            "maintainer; don't make a new one"
         ) from error
     except OSError as error:
         raise SetupError(
@@ -146,6 +151,14 @@ def check_outside_checkouts(folder: Path) -> None:
         raise SetupError(
             f"the state root {shown(folder)} is inside a git checkout, so the "
             "memory folder could be committed"
+        )
+    # Only git's own answer means outside every checkout; any other failure
+    # is the tool failing, not a finding (CLAUDE.md, "Tell a finding apart
+    # from the tool failing").
+    if result.returncode != 128 or "not a git repository" not in result.stderr:
+        raise SetupError(
+            f"couldn't look whether the state root {shown(folder)} is inside a git "
+            f"checkout: git exited {result.returncode}"
         )
 
 

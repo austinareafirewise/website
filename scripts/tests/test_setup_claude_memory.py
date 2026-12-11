@@ -9,6 +9,7 @@ would, checking both its exit status and what it printed or wrote.
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -135,6 +136,9 @@ class SetupClaudeMemoryTest(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("couldn't look", result.stderr)
         self.assertIn("~/src/repo-state", result.stderr)
+        # Making one is advice only for the first set-up (F33).
+        self.assertIn("if this is the first set-up after T184's build", result.stderr)
+        self.assertIn("stop and tell the maintainer; don't make a new one", result.stderr)
         self.assertNotIn(str(self.home), result.stderr)
         self.assertFalse(self.state_root.exists())
         self.assertFalse(self.settings.exists())
@@ -182,6 +186,31 @@ class SetupClaudeMemoryTest(unittest.TestCase):
         result = self.setup_memory()
         self.assertEqual(result.returncode, 2)
         self.assertIn("is inside a git checkout", result.stderr)
+        self.assertFalse(self.memory.exists())
+        self.assertFalse(self.settings.exists())
+
+    def test_a_git_failure_is_couldnt_look_not_outside(self) -> None:
+        # Only git's own "not a git repository" means outside every
+        # checkout; any other failure is couldn't look (CLAUDE.md, "Tell a
+        # finding apart from the tool failing").
+        stub = self.root / "bin"
+        stub.mkdir()
+        real = shutil.which("git", path=self.env.get("PATH"))
+        (stub / "git").write_text(
+            "#!/bin/sh\n"
+            'if [ "$1 $2" = "rev-parse --is-inside-work-tree" ]; then\n'
+            '  echo "fatal: something else" >&2; exit 1\n'
+            "fi\n"
+            f'exec "{real}" "$@"\n'
+        )
+        (stub / "git").chmod(0o755)
+        env = {**self.env, "PATH": f"{stub}{os.pathsep}{self.env.get('PATH', '')}"}
+        result = run_script(cwd=self.repo, env=env)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("couldn't look", result.stderr)
+        self.assertIn("~/src/repo-state", result.stderr)
+        self.assertNotIn(str(self.home), result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
         self.assertFalse(self.memory.exists())
         self.assertFalse(self.settings.exists())
 

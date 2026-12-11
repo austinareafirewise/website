@@ -235,8 +235,12 @@ class StateRootTest(Fixture):
             with self.subTest(args):
                 result = self.script(*args)
                 self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
-                self.assertIn("can't look: no state root at ~/src/repo-state; the coordinating "
-                              "session makes it with python3 scripts/pr-state.py make-state-root",
+                # Making one is advice only for the first set-up: a state root
+                # gone missing later (a moved checkout, another clone) is
+                # reported, never replaced by an empty one (F33).
+                self.assertIn("can't look: no state root at ~/src/repo-state", result.stderr)
+                self.assertIn("if this is the first set-up after T184's build", result.stderr)
+                self.assertIn("stop and tell the maintainer; don't make a new one",
                               result.stderr)
                 self.assertFalse(self.state.exists())
                 self.assertFalse(self.old.exists())
@@ -719,6 +723,22 @@ class RemovalTest(Fixture):
                 (copy / "x.md").write_text("x\n")
                 self.assert_refused(f"a copy of .claude/{name}/ is still in the worktree")
                 shutil.rmtree(copy)
+
+    def test_a_leftover_copy_says_what_clears_it(self) -> None:  # F23
+        # The state copy's own files go to the pull request's folder in the
+        # state root, not the root itself; the tools copy is only deleted.
+        copy = self.wt / ".claude" / "state"
+        copy.mkdir(parents=True)
+        (copy / "x.md").write_text("x\n")
+        self.assert_refused("move any of this pull request's own files into ~/src/repo-state/w/, "
+                            "then delete the copy with python3 scripts/pr-state.py "
+                            "delete-stale-copies (F23)")
+        shutil.rmtree(copy)
+        copy = self.wt / ".claude" / "tools"
+        copy.mkdir(parents=True)
+        (copy / "x.sh").write_text("x\n")
+        self.assert_refused("delete the stale copy with python3 scripts/pr-state.py "
+                            "delete-stale-copies (F23)")
 
     def test_an_unsent_carry_over_note_is_refused(self) -> None:  # R8
         work = self.state / "w" / "work.md"

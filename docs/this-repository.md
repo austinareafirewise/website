@@ -286,8 +286,11 @@ checkout's `.claude/`, so the shared state can't live there, and a
 write the app refuses is never made by another route (CLAUDE.md's
 lesson on it; spec 0013, F34). No script makes the state root as a side
 effect: every one that needs it stops with "couldn't look" when it is
-missing (spec 0013, F33), and the maintainer adds it to the
-coordinating session's folders so the file pane can open its tables.
+missing (spec 0013, F33); the session tells the coordinating session,
+which tells the maintainer, and no session makes a new one except at
+the first set-up below, since an empty one would hide the real state.
+The maintainer adds it to the coordinating session's folders so the
+file pane can open its tables.
 
 The state is moved there once, after T184's build merges and `main` is
 fast-forwarded, in this order, with nothing open and no lock held (spec

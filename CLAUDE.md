@@ -308,7 +308,11 @@ work is written down locally as it happens.
   in [Lessons learned](#lessons-learned)), and a write it refuses is
   never made by another route, Bash included. No script makes the state
   root as a side effect: one that needs it and doesn't find it stops
-  with "couldn't look". The local tools are run from the main checkout's
+  with "couldn't look", and the session tells the coordinating session,
+  which tells the maintainer. No session makes a new state root except
+  at the first set-up: one gone missing later (a moved checkout, another
+  clone) is never replaced by an empty one, which would hide the real
+  state. The local tools are run from the main checkout's
   `.claude/tools/` by that path. A worktree's own `.claude/` holds
   nothing needed: git ignores it, and removing the worktree deletes it
   without a word. The desktop app copies the main checkout's

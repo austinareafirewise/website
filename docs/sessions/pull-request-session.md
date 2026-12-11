@@ -63,6 +63,9 @@ wherever CLAUDE.md says so, and "the checkout" is your worktree (spec
   and never in the main checkout's `.claude/`, which the desktop app
   refuses a worktree session's Edit and Write tools (spec 0013, R4 and
   F34; CLAUDE.md, "Keeping state on local disk").
+- If a script says the state root is missing, stop and tell the
+  coordinating session, which tells the maintainer; never make one
+  (spec 0013, F33).
 - A write there that you are asked to approve, or that is refused,
   stops you: tell the coordinating session, and write the state
   nowhere else (spec 0013, R2 and F36). A refused write is never made

@@ -166,8 +166,13 @@ def state_dir(cwd: Path) -> Path:
     try:
         mode = os.stat(path).st_mode
     except (FileNotFoundError, NotADirectoryError):
-        raise CantLook(f"no state root at {shown(path)}; the coordinating session makes it with "
-                       "python3 scripts/pr-state.py make-state-root") from None
+        # Making one is advice only for the first set-up: a state root gone
+        # missing later is reported, never replaced by an empty one (F33).
+        raise CantLook(f"no state root at {shown(path)}: if this is the first set-up after "
+                       "T184's build, the coordinating session makes it with python3 "
+                       "scripts/pr-state.py make-state-root; otherwise the checkout or the "
+                       "state root has moved, or this is another clone: stop and tell the "
+                       "maintainer; don't make a new one") from None
     except OSError as error:
         raise CantLook(f"can't use the state root {shown(path)} ({type(error).__name__})") from None
     if not stat.S_ISDIR(mode):
@@ -609,8 +614,13 @@ def removal_check(cwd: Path, branch: str) -> tuple[str, list[str]]:
             continue
         except OSError as error:
             raise CantLook(f"can't look at {shown(copy)} ({type(error).__name__})") from None
-        raise Refused(f"refused: a copy of .claude/{name}/ is still in the worktree; move what it "
-                      "holds to the state root first (F23)")
+        if name == "state":
+            clear = (f"move any of this pull request's own files into "
+                     f"{shown(state_dir(cwd) / state)}/, then delete the copy with python3 "
+                     "scripts/pr-state.py delete-stale-copies (F23)")
+        else:
+            clear = "delete the stale copy with python3 scripts/pr-state.py delete-stale-copies (F23)"
+        raise Refused(f"refused: a copy of .claude/{name}/ is still in the worktree; {clear}")
     ignored = [entry[3:] for entry in status_entries(worktree, "--ignored=matching")
                if entry.startswith("!! ")]
     others = [path for path in ignored if not ignored_allowed(path)]
