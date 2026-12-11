@@ -305,6 +305,10 @@
     request or a TODO.md item (R6); and R6's review is a fresh reviewer
     for "Dividing the work", which adds it to what fresh subagents keep,
     the hold and the watching, adding to ADR 0007 (R6, F9).
+  - 2026-12-11, in the pull request of spec 0015: R6 points to spec
+    0015, whose R2 changes the review's month from the maintainer's own
+    time zone's to the UTC month. No requirement here is added, removed
+    or altered, so the status stays *implemented*.
 
 ## Problem
 
@@ -675,7 +679,7 @@ in every session though no session needs it to act.
   (F12, F17). It
   runs once a month, in the first pull request we open that month (a
   Dependabot update doesn't count), the month by the maintainer's own
-  time zone, and
+  time zone (spec 0015, R2, changes it to the UTC month), and
   also in any pull request that moves a tool's pin, for the lessons
   about that tool (as CLAUDE.md's Semgrep lesson already asks); for a
   pin a Dependabot pull request moved, that tool's review runs in the
