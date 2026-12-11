@@ -1690,6 +1690,13 @@ trigger.
   untracked-files arguments", exit 128. A check that must see untracked
   files passes `--untracked-files=all`, and doesn't count on `git
   worktree remove` to refuse them.
+- **`git check-ignore` can't judge a path outside the repository.**
+  Given one, relative or absolute, with or without `--no-index`, it
+  stops with "fatal: ... is outside repository at ..." and exits 128,
+  rather than answering "not ignored" (Apple Git 2.54.0, 2026-12-11, in
+  a throwaway repository). A check that a folder is safe because git
+  ignores it can't be pointed at a folder outside the checkout; such a
+  folder needs a check of its own (that it is outside every checkout).
 - **`git rev-parse --git-common-dir` gives a relative path in the main
   checkout and an absolute one in a linked worktree** (Apple Git
   2.54.0, 2026-12-10): `.git` at the top of the main checkout, `../.git`
@@ -1955,6 +1962,11 @@ trigger.
   when it is run in the linked worktree that holds the branch: there it
   warns, skips the local delete, and still merges (gh 2.103.3's
   `pkg/cmd/pr/merge/merge.go`, read as source, not run, 2026-12-10).
+  Run in the main checkout with the branch checked out there, it
+  switches to the base branch and pulls it, so the local `main` is
+  fast-forwarded by the merge command itself: merging a pull request
+  so on 2026-12-11 printed "Updating ... Fast-forward" and left the
+  checkout on `main` (gh 2.103.3).
 - A GitHub release's files don't share its date: each has its own
   `created_at` and `updated_at`. shellcheck v0.11.0 was published
   2025-08-04, and its `.tar.gz` files were added on 2026-01-05; even in an
@@ -2343,6 +2355,14 @@ trigger.
   `delete`. So what a check counts from the transcripts (tools used, the
   newest Claude Code version) is only what the sessions still there
   show; record what must last when it is seen.
+- **A search of the transcripts finds the searching session's own.**
+  A session's transcript, and a subagent's (under its parent's
+  `<session>/subagents/`), is written to the same project folder as the
+  ones it searches, as it runs: on 2026-12-11 a checker's search of a
+  checkout's transcripts for a lesson's error text matched its own
+  runs of that test beside the ones it was looking for. A search of
+  transcripts for evidence leaves out its own session's transcript, or
+  names the run it expects by session.
 - **Find typed commands in a transcript by the entry, not the tag.**
   A command typed in a session (`/model`) is stored as a user entry
   whose `message.content` is a string holding the command's name in a
@@ -2575,6 +2595,22 @@ trigger.
   kept its branch; `git worktree remove` and `git branch -d` removed
   them. So a session in a worktree has a stale copy of the state files
   beside it, and its clean-up is checked, not assumed.
+- **The desktop app refuses a worktree session's Edit and Write on the
+  main checkout's `.claude/` folder.** A probe session in a worktree
+  the app made, Claude Code 2.1.341, 2026-12-11, had its Write tool stopped by
+  a `PreToolUse:Write` hook of the app's: the file "is in the base
+  repo's shared .claude/ directory. Edit the worktree's own .claude/
+  instead, or run that change from a non-worktree session". In the same
+  session, Write worked in the worktree's own `.claude/` and in a folder
+  outside any checkout, with no refusal. Another probe had a memory
+  refused the same way: its auto-memory folder was set to the main
+  checkout's `.claude/state/memory/`, so a worktree session can't save
+  a memory there. A worktree session working a pull request had
+  written to the main checkout's `.claude/` through Bash without being
+  stopped, so the hook acts on those tools, not on the path, and a
+  write by another route works around it, which isn't done. A plan that
+  has worktree sessions keep files in the main checkout's `.claude/`
+  can't be carried out as written.
 - **The desktop app's Claude Code isn't on the shell's path, and running
   it installs another.** The app keeps its own copy under
   `~/Library/Application Support/Claude/claude-code/<version>/`, so

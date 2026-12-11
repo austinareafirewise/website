@@ -10,8 +10,10 @@ Every section stays. One that doesn't apply says "None." Delete these
 comments before the first review round.
 
 A spec about a weakness that isn't fixed names the area in general terms
-only, and keeps its details in .claude/state/specs/SPEC-NNNN-details.md until
-the fix merges (spec 0001, R5).
+only, and keeps its details in SPEC-NNNN-details.md until the fix merges
+(spec 0001, R5): in the main checkout's .claude/state/specs/, or, once
+spec 0013's amendment of 2026-12-11 is built, in the state root's specs/
+(spec 0013, R4).
 
 Until 2026-12-08 this template didn't ask when each acceptance check can be
 seen, and a check that could only be seen after the merge was found only
@@ -95,14 +97,18 @@ service, Claude Code, GitHub, AWS) that a requirement relies on (spec
 
 - **<The thing, and its version.>** <What the requirement relies on it
   doing.> Relied on by R<n>. Evidence, <YYYY-MM-DD>: <a sample (its file
-  under `.claude/state/<work>/samples/`); its source read at a named
+  under the work's state folder, `<work>/samples/`); its source read at
+  a named
   version (file and version or commit); or a run (the command, the
   version, and its result)>.
 
 <Or "None.", with the reason nothing is relied on. A sample is masked of
 all personal data (names, email addresses, account ids, home paths and the
-like) before it is kept, and is kept under `.claude/state/<work>/samples/`,
-which git ignores, so it is never pushed. A reliance without evidence, or
+like) before it is kept, and is kept under the work's state folder,
+`<work>/samples/`: in the main checkout's `.claude/state/`, which git
+ignores, or, for a pull request worked in a worktree, in the state root
+beside the main checkout (spec 0013, R4), outside any checkout, so it is
+never pushed. A reliance without evidence, or
 whose sample can't be masked without losing what it shows, is an open
 question for the maintainer before the first review round, not a
 requirement.>
