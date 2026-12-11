@@ -80,6 +80,11 @@ class CantLook(Exception):
     """Something the script must read couldn't be read: exit 2."""
 
 
+def print_line(line: str) -> None:
+    """Print one line of output at once, so a watcher sees it as it comes."""
+    print(line, flush=True)
+
+
 @dataclasses.dataclass
 class Context:
     """Where the files are, and what the tick uses for time and output."""
@@ -88,7 +93,7 @@ class Context:
     pr_state: Path                               # scripts/pr-state.py
     clock: Callable[[], float] = time.time
     sleep: Callable[[float], None] = time.sleep
-    out: Callable[[str], None] = lambda line: print(line, flush=True)
+    out: Callable[[str], None] = dataclasses.field(default=print_line)
     look_timeout: float = LOOK_TIMEOUT
 
     @property
@@ -479,8 +484,9 @@ def reviewer_state(item: Watched, base: Path, ctx: Context, now: float) -> str:
     except OSError:
         return "couldn't look at its state file"
     newlines = data.count(b"\n")
-    parts = [f"running; state file {newlines} lines, {len(data)} bytes, "
-             f"last written {mmss(now - written)} ago"]
+    first = (f"running; state file {newlines} lines, {len(data)} bytes, "
+             f"last written {mmss(now - written)} ago")
+    parts = [first]
     if not scratch.exists():
         parts.append("no scratch folder yet")
     else:

@@ -298,11 +298,11 @@ class LockTests(Base):
     def test_an_operation_refuses_while_the_lock_is_held_past_five_seconds(self) -> None:
         self.start()
         before = (self.repo.state / "progress.md").read_text()
-        holder = subprocess.Popen([sys.executable, "-c",
-                                   "import fcntl, os, sys, time\n"
-                                   "h = os.open(sys.argv[1], os.O_RDWR | os.O_CREAT)\n"
-                                   "fcntl.flock(h, fcntl.LOCK_EX)\nprint('held', flush=True)\ntime.sleep(8)\n",
-                                   str(self.repo.state / "progress.lock")], stdout=subprocess.PIPE, text=True)
+        hold = ("import fcntl, os, sys, time\n"
+                "h = os.open(sys.argv[1], os.O_RDWR | os.O_CREAT)\n"
+                "fcntl.flock(h, fcntl.LOCK_EX)\nprint('held', flush=True)\ntime.sleep(8)\n")
+        holder = subprocess.Popen([sys.executable, "-c", hold, str(self.repo.state / "progress.lock")],
+                                  stdout=subprocess.PIPE, text=True)
         try:
             self.assertEqual(holder.stdout.readline().strip(), "held")
             began = time.monotonic()
@@ -320,7 +320,7 @@ class WatchTests(Base):
 
     def test_watch_adds_each_form_and_unwatch_removes_it(self) -> None:
         for args in (["fork", ".claude/state/agent-a.md", "scripts/x.py"],
-                     ["reviewer", ".claude/state/agent-r.md", "/tmp/scratch", "abc1234"],
+                     ["reviewer", ".claude/state/agent-r.md", "scratch-r", "abc1234"],
                      ["command", ".claude/state/logs/t.log"], ["ci", "50"]):
             self.ok(self.repo.cli("watch", *args))
         lines = (self.repo.state / "watching.txt").read_text().splitlines()
