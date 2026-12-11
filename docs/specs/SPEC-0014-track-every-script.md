@@ -126,7 +126,15 @@
     another template's section by an include line; `prs add` compares
     the work file's `Branch: ` line; R4's reads of GitHub after a merge
     are named, with samples; the gitleaks pin is read from its one
-    place; and **Script tests** runs on `push` only.
+    place; and **Script tests** runs on `push`, with a weekly `schedule:`,
+    and no `pull_request` trigger.
+  - From review round 4 (Claude, 2026-12-11; open to review): the tick
+    may test a reviewer's last line for the end marker, never showing
+    its text; R12's table keeps the three local tools Rollback needs
+    until its step 3, and the scripts of finished work go at step 2;
+    the coordinating table is titled once and never started afresh for
+    a pull request; **Script tests** is added to `is_known_check`; and
+    the Problem's count of modules that fail under 3.9.6 is corrected.
   - The scripts already tracked in `scripts/`, among them
     `scripts/fire-danger-signs.py` and `scripts/clean-hoa-export.ps1`,
     are the repository's own tools, kept, and given tests where they
@@ -207,8 +215,8 @@ whatever its steps did until it was fixed by hand in #54, and its log's
 still running (CLAUDE.md's lesson "Watch a command of several steps by
 what its last step writes"). Nothing runs the scripts' tests in CI
 (T93), no document says how to run them (T157), and nothing states the
-lowest Python version they need (T150), while one test module fails to
-import under macOS's own Python 3.9.6.
+lowest Python version they need (T150), while four of the seven test
+modules fail to import under macOS's own Python 3.9.6.
 
 The progress tables don't show what the maintainer needs to see. With
 two pull requests running on 2026-12-11, the coordinating session's
@@ -592,9 +600,11 @@ themselves are commands written in `docs/this-repository.md` (T55).
   Its tests read files across the repository (the templates, the
   workflows, the secrets rules, the scan configuration), so
   `.github/scripts/check-reads.sh` defines it, as spec 0003's R1 asks of
-  a check added later before it is required, as reading every tracked
-  file: it scans on every push that brings a change, and in full once a
-  week on `main`, as the other checks that can skip do. Once the
+  a check added later before it is required: `script-tests` is added
+  to `is_known_check`, reading every tracked file, so it scans on every
+  push that brings a change; and its workflow has a weekly `schedule:`
+  on `main` for a full run, as **Security scan** and **Accessibility
+  check** do, and no `pull_request` trigger. Once the
   maintainer has made it
   required in the ruleset (Rollout), it is added to the list of checks
   that must pass at a merge in `docs/this-repository.md`, to R4's list,
@@ -641,10 +651,14 @@ themselves are commands written in `docs/this-repository.md` (T55).
   each folder or stops with its "couldn't look" status, never skipping
   one it can't list (CLAUDE.md's lessons on `os.walk` and `pathlib`).
   The table holds only temporary helpers (R1), each row naming the
-  helper's path and the TODO.md item for the tracked script that
-  replaces it; a row whose item is no longer in TODO.md is reported as a
-  difference too, since its helper should have gone with that build. It
-  is empty once R2's deletion is done.
+  helper's path and either the TODO.md item for the tracked script that
+  replaces it, or, for the three local tools Rollback keeps until its
+  step 3 (`.claude/tools/merge-check.sh`, `.claude/tools/backup-to-icloud.sh`
+  and `.claude/tools/pr-view.py`), "spec 0014, Rollout step 3"; a row
+  whose item is no longer in TODO.md is reported as a difference too,
+  since its helper should have gone with that build. The building pull
+  request adds those three rows; the coordinating session removes them
+  with step 3, after which the table is empty.
   - *Check:* tests in a throwaway tree show a script by name and by `#!`
     reported, a listed one not, a listed one whose TODO.md item is gone
     reported, the skipped folders skipped (a shell sample under a
@@ -659,7 +673,13 @@ themselves are commands written in `docs/this-repository.md` (T55).
     marker gets the state `ended (exit <status>): check it has stopped`;
   - a `fork` or `reviewer` line whose state file's last line that isn't
     blank begins `WORK COMPLETE:` gets the state `ended: check its
-    report is in`; every brief template in `docs/reviewing/` asks its
+    report is in`. For a reviewer (a review round, a check of facts, a
+    builder check, the review of lessons) this is the one exception to
+    the rule that its row shows "never what its state file says"
+    (CLAUDE.md's "Watching and reporting", spec 0004's R7, spec 0011's
+    R6): the tick tests only whether that last line begins with the
+    marker, and never shows or keeps any other text of the file, so
+    nothing of the review's content reaches the author; every brief template in `docs/reviewing/` asks its
     agent to write that line, `WORK COMPLETE: <its state file's name>
     exit 0`, as the last thing it does, and CLAUDE.md's "Dividing the
     work" asks the same of every fork's brief;
@@ -707,8 +727,11 @@ themselves are commands written in `docs/this-repository.md` (T55).
   the settings particular to one computer is brought into line in
   the building pull request ("Change one, check them all"): among them
   CLAUDE.md ("Keeping state on local disk", "Let the maintainer watch
-  anything long", "Dividing the work", the lesson "Fill each round's
-  brief from its template"), `docs/this-repository.md` (Merging, the
+  anything long", "Dividing the work" with its sentences that a
+  reviewer's row shows "never what its state file says" (R13's
+  exception) and that each piece of work has a table of its own (R15's
+  coordinating table), the lesson "Fill each round's brief from its
+  template"), `docs/this-repository.md` (Merging, the
   local backup, "Keeping state on local disk", the start of every pull
   request), `docs/claude-code-setup.md`, every template in
   `docs/reviewing/` and `docs/sessions/`, `.gitignore`'s comment on
@@ -743,7 +766,13 @@ themselves are commands written in `docs/this-repository.md` (T55).
   rows start when the coordinating session launches it: as it adds the
   session's line to `pull-requests.tsv`, it starts the session's table
   in its state folder with a first step, "launched" (R16), which reaches
-  the coordinating table too.
+  the coordinating table too. The coordinating table's title is
+  `# Progress: all sessions`, and it is never started afresh for a pull
+  request or a launch: CLAUDE.md's rule that each piece of work has a
+  table of its own, started afresh under its title with the previous
+  file kept, holds for each pull request's own table; the coordinating
+  session starts its own afresh (keeping the old one as
+  `progress-<YYYY-MM-DD>.md`) only when no pull request is open.
 
   The dashboard the tick rewrites (`.claude/state/dashboard.md`, spec
   0011's R6) becomes the one view of the open pull requests: its header
@@ -787,7 +816,8 @@ themselves are commands written in `docs/this-repository.md` (T55).
     the main checkout, the coordinating `progress.last` unchanged by a
     copy, a table started at launch with its first step, a refused copy
     (a broken coordinating header) keeping the pull request's rows and
-    tried again; and the dashboard rewritten with the five columns, the
+    tried again; `start` in the coordinating folder refused while
+    `pull-requests.tsv` lists a pull request; and the dashboard rewritten with the five columns, the
     branch without its date and the names without the branch's
     description, from a sample `pull-requests.tsv`, its "couldn't look"
     and unreadable-line rows, an old-form dashboard rewritten and another
@@ -948,6 +978,12 @@ themselves are commands written in `docs/this-repository.md` (T55).
   network, a credential prompt refused): it stops with exit 2, saying
   it couldn't fetch, and the text isn't posted. Under R5.
   - *Check:* R5's check.
+- **F21.** The setup check runs between the building pull request's
+  merge and Rollout's step 3: the three local tools Rollback keeps are
+  listed in R12's table as R12 says, so they aren't reported; the
+  scripts of finished work are deleted at step 2, right after the
+  merge, so none is left to report. Under R12 and Rollout.
+  - *Check:* R12's check, a row naming "spec 0014, Rollout step 3".
 
 ## Threat model
 
@@ -1060,7 +1096,8 @@ with `scripts/pr-state.py`.
   state folder names); `scripts/check-claude-setup.py` and its tests (R12);
   `.github/scripts/scan-locally.sh` (R11);
   `.github/scripts/check-reads.sh` and `.github/scripts/scan-needed.sh`
-  (R10, which leaves them unchanged unless the build finds a reason);
+  (R10: `script-tests` added to `is_known_check`, reading every tracked
+  file, and `scan-needed.sh`'s self-test covering it);
   every template in `docs/reviewing/` and `docs/sessions/` (R8, R13,
   R16); CLAUDE.md; `docs/this-repository.md`; `docs/claude-code-setup.md`;
   `docs/lessons-evidence.md` (rows of the rules and lessons changed);
@@ -1095,9 +1132,12 @@ Nothing is published with the site, and nothing needs AWS. In order:
    today, since the new script isn't on `main` until it has merged.
 2. The maintainer makes `<state root>/local-settings.json` from the
    example, with the backup's two folders, and the coordinating session
-   runs the new backup once.
-3. The coordinating session deletes the local scripts R2 lists (and
-   the scripts of finished work, and the temporary `pr-view.py`), then runs
+   runs the new backup once, and deletes the scripts of finished work
+   and the old scanner cache (R2), keeping the three local tools R12's
+   table lists until step 3.
+3. Once the new merge script has made a merge, the coordinating
+   session deletes the three local tools and removes their rows from
+   R12's table, in the next pull request's first commit, then runs
    R12's check, and records both in the next pull request's changelog
    entry.
 4. Once **Script tests** has passed on `main` and on each pull request

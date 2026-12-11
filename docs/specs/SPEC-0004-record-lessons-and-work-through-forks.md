@@ -244,7 +244,9 @@ working aids, not records.
     state file's length in lines and bytes and how long since it last
     wrote, how many scratch files it has made, whether the checkout has
     changed, and whether the pull request's head has moved; never what
-    its state file says ("Keeping state on local disk"); spec 0008's
+    its state file says ("Keeping state on local disk"; spec 0014's R13
+    lets the watcher test its last line for the end marker, showing
+    nothing of it; added 2026-12-11); spec 0008's
     builder check is watched the same way (its R1), and so is spec
     0012's regular review of lessons (its R6);
   - a command: the last lines of its log;

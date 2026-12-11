@@ -289,8 +289,9 @@ check: how a reviewer tells it is met, and when it can be seen.
   the same state three rows running, and that the tick never takes a
   line off the watch list itself, are set by spec 0014's R13; that the
   coordinating session's table also carries every pull request's rows,
-  from a session's launch, by its R15; and that every session adds a
-  row for each step of its own, by its R16 (added 2026-12-11).
+  from a session's launch, under a title of its own that is never
+  started afresh for a pull request, by its R15; and that every session
+  adds a row for each step of its own, by its R16 (added 2026-12-11).
   "Keeping state on local disk" names the file among the state files.
 
   When pull requests are worked in worktrees (spec 0013, which makes
@@ -364,7 +365,9 @@ check: how a reviewer tells it is met, and when it can be seen.
     that branch, run with `GIT_SSH_COMMAND` set to `ssh -o BatchMode=yes
     -o ConnectTimeout=5`, so it never stops to ask for a key, and
     stopped after 10 seconds; "couldn't tell" when it fails or is
-    stopped); never what its state file says;
+    stopped); never what its state file says (spec 0014's R13 lets the
+    tick test its last line for the end marker, showing nothing of it;
+    added 2026-12-11);
   - a command: the last three lines of its log that aren't blank,
     joined with "; " (R5), a line ending at a line feed, a carriage
     return or both, so a progress bar's carriage returns never reach a
