@@ -8,10 +8,17 @@
     python3 -I scripts/progress.py [--dir <work>] unwatch <file or number>
     python3 -I scripts/progress.py tick
 
-Spec 0011, R5 and R6 (as amended for spec 0013), and spec 0013, R11. Each
-table is `progress.md` in a state folder of the main checkout: its own
-`.claude/state/` without `--dir`, or `.claude/state/<work>/`, a pull
-request's folder, with it. The main checkout is the parent folder of
+Spec 0011, R5 and R6 (as amended for spec 0013), and spec 0013, R4 and
+R11. Each table is `progress.md` in a state folder: without `--dir`, the
+coordinating session's, the main checkout's own `.claude/state/`; with
+it, a pull request's, `<work>/` in the state root beside the main
+checkout, `<parent>/<name>-state/`, where `pull-requests.tsv` is too
+(spec 0013, R4). Nothing here makes the state root: one missing is
+"couldn't look" for `--dir`, and the tick prints that for it each minute
+and goes on over `.claude/state/` (spec 0013, F33). Until 2026-12-11 a
+pull request's folder was `.claude/state/<work>/`, which a worktree
+session can't write with its Edit and Write tools (spec 0013, F34). The
+main checkout is the parent folder of
 `git rev-parse --path-format=absolute --git-common-dir`, never
 `--show-toplevel`, which in a worktree gives the worktree, whose own
 `.claude/state/` is a stale copy the desktop app made (spec 0013, R4).
@@ -28,8 +35,8 @@ line whenever a piece of work's state changes, and rewrites
 
 Exit status: 0 done; 1 refused, with a message naming what is wrong, and
 no file changed; 2 couldn't look (not in a git checkout, no state
-folder, `pull-requests.tsv` unreadable), naming only what it couldn't
-read, or the error's type for anything unexpected. The tick runs until
+folder or state root, `pull-requests.tsv` unreadable), naming only what
+it couldn't read, or the error's type for anything unexpected. The tick runs until
 stopped and exits 0 then.
 """
 
@@ -44,6 +51,7 @@ import fcntl
 import os
 import re
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -103,6 +111,11 @@ class Context:
     def state(self) -> Path:
         return self.main / ".claude" / "state"
 
+    @property
+    def root(self) -> Path:
+        """The state root beside the main checkout (spec 0013, R4)."""
+        return self.main.parent / (self.main.name + "-state")
+
 
 # --- finding the files ----------------------------------------------------
 
@@ -119,23 +132,57 @@ def main_checkout(cwd: Path) -> Path:
     return Path(result.stdout.strip()).parent
 
 
+def root_problem(ctx: Context) -> str | None:
+    """Why the state root can't be used, or None; nothing is made (spec 0013, R4 and F33)."""
+    name = f"{ctx.main.name}-state"
+    try:
+        mode = os.stat(ctx.root).st_mode
+    except (FileNotFoundError, NotADirectoryError):
+        return f"no state root {name} beside the main checkout"
+    except OSError as error:
+        return f"can't use the state root {name} ({type(error).__name__})"
+    if not stat.S_ISDIR(mode):
+        return f"the state root {name} isn't a folder"
+    try:
+        os.listdir(ctx.root)
+    except OSError as error:
+        return f"can't use the state root {name} ({type(error).__name__})"
+    return None
+
+
 def folder_for(ctx: Context, work: str | None, *, must_exist: bool = True) -> Path:
-    """The state folder an operation writes: `.claude/state/` or a pull request's below it."""
-    if not ctx.state.is_dir():
-        raise CantLook("the main checkout has no .claude/state folder")
+    """The state folder an operation writes: `.claude/state/`, or a pull request's in the state root."""
     if work is None:
+        if not ctx.state.is_dir():
+            raise CantLook("the main checkout has no .claude/state folder")
         return ctx.state
     if not NAME.fullmatch(work):
         raise Refused(f"--dir {work!r}: a folder name is letters, digits, '.', '_' and '-', not starting with '.'")
-    folder = ctx.state / work
-    if must_exist and not folder.is_dir():
-        raise Refused(f"--dir {work}: there is no folder .claude/state/{work}")
+    problem = root_problem(ctx)
+    if problem:
+        raise CantLook(problem)
+    folder = ctx.root / work
+    if must_exist:
+        # Decided by `os.stat` and its exception, not `is_dir()`, which
+        # reads a folder it can't look at as not there (CLAUDE.md's lesson).
+        try:
+            is_folder = stat.S_ISDIR(os.stat(folder).st_mode)
+        except (FileNotFoundError, NotADirectoryError):
+            is_folder = False
+        except OSError as error:
+            raise CantLook(
+                f"can't use {ctx.main.name}-state/{work} ({type(error).__name__})"
+            ) from None
+        if not is_folder:
+            raise Refused(f"--dir {work}: there is no folder {ctx.main.name}-state/{work}")
     return folder
 
 
 def label(ctx: Context, folder: Path) -> str:
-    """A folder's name as messages give it, relative to the main checkout."""
-    return str(folder.relative_to(ctx.main))
+    """A folder's name as messages give it: below the main checkout, or below its parent."""
+    if folder.is_relative_to(ctx.main):
+        return str(folder.relative_to(ctx.main))
+    return str(folder.relative_to(ctx.main.parent))
 
 
 # --- the lock and writing a file whole -----------------------------------
@@ -330,7 +377,7 @@ def read_watching(folder: Path) -> list[str]:
 
 def watch(ctx: Context, folder: Path, kind: str, fields: list[str], listed: bool) -> str:
     if not listed:
-        raise Refused(f"{label(ctx, folder)} isn't listed in .claude/state/pull-requests.tsv")
+        raise Refused(f"{label(ctx, folder)} isn't listed in pull-requests.tsv")
     for field in fields:
         if not field or any(ch.isspace() for ch in field):
             raise Refused(f"a field holds a space or a line break, or is empty: {field!r}")
@@ -600,19 +647,24 @@ class Folder:
 def gather(ctx: Context) -> list[Folder]:
     """Every folder the tick goes over this pass, with what it found wrong."""
     folders = []
-    try:
-        prs, problems = pull_requests(ctx)
-    except CantLook as error:
-        ctx.out(f"{clock_cell(ctx.clock())} couldn't look: {error}")
+    missing = root_problem(ctx)
+    if missing:  # spec 0013, F33: its line each minute; the coordinating session's table goes on
+        folders.append(Folder(ctx.root, "state root", "-", ctx.main, False, problem=f"couldn't look: {missing}"))
         prs, problems = [], []
+    else:
+        try:
+            prs, problems = pull_requests(ctx)
+        except CantLook as error:
+            ctx.out(f"{clock_cell(ctx.clock())} couldn't look: {error}")
+            prs, problems = [], []
     for problem in problems:
         ctx.out(f"{clock_cell(ctx.clock())} pull-requests.tsv: {problem}; skipped")
         # Spec 0011, R6: "couldn't look" for that line in the dashboard too.
         # The path is the file itself, so no table is read or added to.
-        folders.append(Folder(ctx.state / "pull-requests.tsv", "pull-requests.tsv", "-", ctx.main, False,
+        folders.append(Folder(ctx.root / "pull-requests.tsv", "pull-requests.tsv", "-", ctx.main, False,
                               problem=f"couldn't look: {problem}"))
     for pr in prs:
-        folder = Folder(ctx.state / pr.work, pr.title, pr.stage, pr.worktree, not pr.worktree.is_dir())
+        folder = Folder(ctx.root / pr.work, pr.title, pr.stage, pr.worktree, not pr.worktree.is_dir())
         if not folder.path.is_dir():
             folder.problem = "couldn't look: its state folder is missing"
         elif not (folder.path / "progress.md").exists():
@@ -793,7 +845,7 @@ class Parser(argparse.ArgumentParser):
 
 def parser() -> Parser:
     top = Parser(prog="progress.py", description=__doc__.splitlines()[0])
-    top.add_argument("--dir", dest="work", help="a pull request's state folder below .claude/state")
+    top.add_argument("--dir", dest="work", help="a pull request's state folder in the state root")
     commands = top.add_subparsers(dest="command", required=True, parser_class=Parser)
     p = commands.add_parser("start")
     p.add_argument("--previous")

@@ -8,6 +8,45 @@ Work from before this file started is in the git history.
 
 ## 2026-12-11
 
+- **Build of spec 0013's state root and T180**
+  ([#54](https://github.com/austinareafirewise/website/pull/54)). Builds
+  spec 0013's amendment of 2026-12-11. `scripts/pr-state.py` keeps the
+  shared state (`pull-requests.tsv`, the TODO.md ID counter, the locks)
+  in the state root beside the main checkout, which no script makes as
+  a side effect: a missing one is "couldn't look" (F33). New commands
+  make the state root with the list's header (`make-state-root`), move
+  the old state into it once, refusing and moving nothing while
+  anything is open or held or a target is in the way (`move-state`), and
+  print its path (`state-root`); the removal check reads the work file
+  there. `scripts/setup-claude-memory.py` points the auto-memory folder
+  at the state root's `memory/`, refusing a state root inside a git
+  checkout in place of the ignore check, and
+  `scripts/check-claude-setup.py` expects that place.
+  `scripts/progress.py` keeps each pull request's table and watch list
+  in the state root, and its tick says "couldn't look" each minute while
+  the state root is missing and goes on over the coordinating session's
+  own files. The maintainer's local backup tool, which git ignores,
+  copies the state root to a folder beside its copy of the checkout, and
+  no longer hides an rsync failure or misses untracked files. CLAUDE.md,
+  `docs/this-repository.md`, `docs/08-making-changes.md`,
+  `docs/claude-code-setup.md`, the briefs
+  in `docs/reviewing/` and `docs/sessions/pull-request-session.md` say
+  where the state, the memory folder and the details files now live,
+  R1's exception while the state moves, R2's permission mode and F36's
+  stop. A merge made by hand on GitHub is marked as out of the norm in
+  CLAUDE.md's "Merging" and docs/08, and a merge refused because the
+  branch is behind `main` is a known reason to release the merge lock.
+  Closes T180. T184 now holds only the move itself, made after this
+  merges. While the state root didn't exist yet (F35), the build ran the
+  setup check at its start and again before approval, each from `main`
+  at dfbf359 (exit 0, no differences), ran no backup, and kept the backup tool as it stood
+  before the change (SHA-256 `7596e72e…`) to run until the merge. Spec
+  0013 is implemented. T186, T187, T188 and T189 added. Lessons:
+  watch a command of several steps by what its last step writes; and a
+  script that fills a brief is made fresh from the template too;
+  macOS's rsync exits 23 when a file vanishes during a copy; and a
+  process can't start in a folder it can't enter.
+
 - **Spec 0013: state outside the checkout, merges outside Claude Code,
   wording** ([#53](https://github.com/austinareafirewise/website/pull/53)).
   A pull request of specs and ADRs amending spec 0013. The desktop app's

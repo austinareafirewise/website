@@ -105,7 +105,13 @@ either way. *Falls short*: a gap, described in its row.
   session works (CLAUDE.md, "Dividing the work"). Until spec 0013 was
   built (2026-12-10), each pull request was worked on its branch in the
   one checkout, one at a time, so a second pull request waited for the
-  first to merge.
+  first to merge. The one exception (spec 0013, R1; the maintainer,
+  2026-12-11): until the state has moved to the state root (below;
+  TODO.md, T184), every pull request, the build that moves it included,
+  is worked in the main checkout, one at a time, as before spec 0013:
+  no line in `pull-requests.tsv`, no merge lock, CHANGELOG.md and
+  TODO.md edited directly, and merged with the merge check and a pinned
+  squash merge, as #52 was.
 - **Merging** here (CLAUDE.md's ground rule "Merging" sets the rule):
   - Squash merges only. Only the coordinating session does them, and
     only once the maintainer has approved in that session's
@@ -115,7 +121,7 @@ either way. *Falls short*: a gap, described in its row.
     every attempt to merge, the coordinating session runs `python3
     scripts/pr-state.py merge-prepare --pr <n> --worktree <path>`, which
     takes the lock (a
-    folder under `.claude/state/` that one taker alone can make, holding
+    folder in the state root that one taker alone can make, holding
     the pull request's number and the time), fetches `origin/main`, and
     says whether the branch is behind it or up to date, releasing the
     lock itself if anything it does fails. Only when the branch is
@@ -131,9 +137,11 @@ either way. *Falls short*: a gap, described in its row.
     attempt
     stops for a reason the coordinating session knows (CI fails, the
     approval check below fails, the check of facts finds a claim false
-    or unsettled, or the merge of `main` conflicts outside the lesson
-    files), it releases the lock itself and says why. A lock found held
-    when no attempt of its own is under way (`python3
+    or unsettled, the merge of `main` conflicts outside the lesson
+    files, or `gh pr merge` refuses because the branch is behind `main`,
+    as when someone merged another pull request on GitHub meanwhile,
+    spec 0013's F32), it releases the lock itself and says why. A lock
+    found held when no attempt of its own is under way (`python3
     scripts/pr-state.py lock status` names its holder and time) is never
     removed by a script or a session: the session stops and tells the
     maintainer, who decides.
@@ -228,12 +236,17 @@ either way. *Falls short*: a gap, described in its row.
   (after a merge, and `main` fast-forwarded), the coordinating session
   runs the maintainer's local backup tool
   (`.claude/tools/backup-to-icloud.sh`, which git ignores); it refuses
-  when anything is uncommitted or unpushed. It leaves out
+  when anything is uncommitted or unpushed, or when its destination is
+  missing, and fails when a copy fails. It leaves out
   `.claude/worktrees/`: a worktree's work is on GitHub once pushed, and
-  its state is in the main checkout's `.claude/state/` (spec 0013, R2
-  and R4). Until spec 0013 was built (2026-12-10), the backup ran after
-  each push of the one checkout. The backup copy is never read from or
-  worked in.
+  its state is in the state root, which the tool copies, in a run of its
+  own, to a sibling of its copy of the checkout,
+  `…/Austin Area Firewise Alliance/website-state/` (spec 0013, R4), so
+  neither copy's deletions reach the other. Until spec 0013 was built
+  (2026-12-10), the backup ran after each push of the one checkout;
+  until T184's build (2026-12-11), the state was in the main checkout's
+  `.claude/state/` and copied with it. The backup copy is never read
+  from or worked in.
 - **At the start of every pull request** (CLAUDE.md, "Nothing waits
   outside the repository"), on the maintainer's computer, the
   coordinating session runs `python3 scripts/check-claude-setup.py` in
@@ -257,16 +270,51 @@ worktrees under `.claude/worktrees/`, and `.claude/tools/`, which holds
 the maintainer's local tools (the merge check and the backup), are never
 pushed to GitHub.
 
+**The state root** (spec 0013, R4, since 2026-12-11) is the folder
+beside the main checkout named after it with `-state` added
+(`~/src/austinareafirewise/website-state/` on the maintainer's
+computer), outside every checkout. It holds what more than one session
+writes: `pull-requests.tsv`, the TODO.md ID counter, the merge lock and
+the locks beside them, each pull request's state folder (`<work>/`),
+the auto-memory folder (`memory/`) and the details files of specs about
+weaknesses not yet fixed (`specs/`). The main checkout's
+`.claude/state/` keeps only the coordinating session's own files:
+`session.md`, its
+progress table and watch list, the dashboard and its logs. The desktop
+app refuses a worktree session's Edit and Write tools in the main
+checkout's `.claude/`, so the shared state can't live there, and a
+write the app refuses is never made by another route (CLAUDE.md's
+lesson on it; spec 0013, F34). No script makes the state root as a side
+effect: every one that needs it stops with "couldn't look" when it is
+missing (spec 0013, F33); the session tells the coordinating session,
+which tells the maintainer, and no session makes a new one except at
+the first set-up below, since an empty one would hide the real state.
+The maintainer adds it to the coordinating session's folders so the
+file pane can open its tables.
+
+The state is moved there once, after T184's build merges and `main` is
+fast-forwarded, in this order, with nothing open and no lock held (spec
+0013, Rollout; TODO.md, T184): `python3 scripts/pr-state.py
+make-state-root` (which also writes the list's header) and the backup's
+new destination folder; `python3 scripts/pr-state.py move-state`, which
+moves the list, the counter, `memory/` and `specs/` and refuses, moving
+nothing, while anything is open or held or a target is in the way;
+`python3 scripts/setup-claude-memory.py`; and every running session
+restarted. Folders of finished work stay in `.claude/state/`.
+
 The scripts that keep the shared state are tracked, with tests in
 `scripts/tests/` (spec 0013, R4, R5, R7 and R11; spec 0011, R6). Each
-finds the main checkout from a worktree for itself, and exits 0 on a
-pass, 1 when it refuses or finds something (saying what), and 2 when it
-couldn't look:
+finds the main checkout, and from it the state root, for itself, and
+exits 0 on a pass, 1 when it refuses or finds something (saying what),
+and 2 when it couldn't look:
 
-- `scripts/pr-state.py`: finds the main checkout (`main-checkout`);
-  deletes the stale copy of `.claude/state/` and `.claude/tools/` the
-  app puts in a new worktree, refusing anywhere but a linked worktree
-  (`delete-stale-copies`); keeps `.claude/state/pull-requests.tsv`,
+- `scripts/pr-state.py`: finds the main checkout (`main-checkout`) and
+  the state root (`state-root`); makes the state root
+  (`make-state-root`) and moves the old state into it once
+  (`move-state`); deletes the stale copy of `.claude/state/` and
+  `.claude/tools/` the app puts in a new worktree, refusing anywhere but
+  a linked worktree (`delete-stale-copies`); keeps the state root's
+  `pull-requests.tsv`,
   the open pull requests with their worktrees, state folders and stages
   (`prs add`, `set`, `remove`, `list`, `count`); hands out TODO.md IDs
   (`next-id`); checks a worktree before its removal (`removal-check`)
@@ -336,8 +384,10 @@ decisions](../CLAUDE.md#recording-decisions)) covers are:
 ## Claude Code sessions
 
 The setup record is `docs/claude-code-setup.md` (spec 0002, ADR 0005).
-The auto-memory folder, `.claude/state/memory/`, is set up by
-`scripts/setup-claude-memory.py`.
+The auto-memory folder, `<state root>/memory/`, is set up by
+`scripts/setup-claude-memory.py`, after the state root is made (spec
+0013, R4); until 2026-12-11 it was `.claude/state/memory/`, which the
+desktop app refuses a worktree session's writes.
 
 The coordinating session starts each pull request's session from the
 brief `docs/sessions/pull-request-session.md`, filled in (spec 0013, R2

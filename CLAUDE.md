@@ -65,9 +65,13 @@ stops. Neither lowers the other.
 - **Branch names** follow the pattern `docs/this-repository.md` sets.
   Keep the description neutral: it is public the moment it is pushed.
 - **Merging** is the maintainer's decision. Claude merges only once the
-  maintainer has approved, and a maintainer can also merge on GitHub
-  themselves. `docs/this-repository.md` gives the merge method, the
-  checks that must pass, how the message is checked, and the command.
+  maintainer has approved. A maintainer can also merge on GitHub
+  themselves, but that is out of the norm: every merge is expected to
+  be made by Claude Code, through the process below, and the workflow
+  doesn't plan for one made by hand (the maintainer, 2026-12-10).
+  `docs/this-repository.md` gives the merge method, the checks that
+  must pass, how the message is checked, and the command. Until
+  2026-12-11 this rule named a merge on GitHub as an equal alternative.
   - *Approved* means the maintainer says in the conversation that this pull
     request, by number, is approved, after the last push to it. A comment on
     GitHub, or an approval given before later pushes, doesn't count. If
@@ -109,8 +113,10 @@ stops. Neither lowers the other.
     request's worktree) and the check of what GitHub recorded, and
     releases it then. When its own attempt stops for a reason it knows
     (CI fails, the approval check below fails, the check of facts finds
-    a claim false or unsettled, or the merge of `main` conflicts outside
-    the lesson files), it releases the lock itself, says why, and the
+    a claim false or unsettled, the merge of `main` conflicts outside
+    the lesson files, or the merge command refuses because the branch
+    is behind `main`, as when a merge was made by hand meanwhile), it
+    releases the lock itself, says why, and the
     pull request goes back to the step that reason calls for. Another
     pull request that finds the lock held waits. A lock found held when
     no attempt of this session's is under way is never removed by a
@@ -146,12 +152,15 @@ stops. Neither lowers the other.
 - **Let the maintainer watch anything long.** A local command likely to
   run for more than a minute or so (a test suite, a full scan, a browser
   check) runs where the maintainer can see it live — in the app's Terminal
-  panel — piped through `tee` into a log under `.claude/state/logs/`, which
-  is what Claude reads afterwards. Don't cut its output down (`| tail`)
-  before anyone has seen it. Name the tab for what it runs, and put a
-  command of more than one line in a script first, since the Terminal
-  panel runs one line (the maintainer, 2026-11-01). How often running
-  work is checked and reported is in [Dividing the
+  panel — piped through `tee` into a log under `.claude/state/logs/`
+  (with several pull requests at once, the pull request's state folder
+  in the state root: [Keeping state on local
+  disk](#keeping-state-on-local-disk)), which is what Claude reads
+  afterwards. Don't cut its output down
+  (`| tail`) before anyone has seen it. Name the tab for what it runs,
+  and put a command of more than one line in a script first, since the
+  Terminal panel runs one line (the maintainer, 2026-11-01). How often
+  running work is checked and reported is in [Dividing the
   work](#dividing-the-work).
 - **Force-pushing** a pull request branch needs the maintainer's explicit OK
   each time, and uses `--force-with-lease=<branch>:<expected-sha>`. Claude
@@ -248,8 +257,9 @@ work is written down locally as it happens.
 
 - **Write before each step**: what you are about to do, and then what
   happened. State files live in `.claude/state/` in the checkout (with
-  several pull requests at once, the main checkout: below), which is
-  gitignored, so they never reach GitHub — and not in a temporary folder,
+  several pull requests at once, a pull request's go in its state folder
+  in the state root beside the main checkout: below), which git never
+  sees, so they never reach GitHub — and not in a temporary folder,
   which doesn't survive a restart.
 - **`.claude/state/session.md` is the index**: the work in progress, the
   queue the maintainer has set, standing decisions, and a pointer to one file
@@ -258,7 +268,9 @@ work is written down locally as it happens.
   each decision and who made it, facts found (pins, versions, test results),
   the steps with what is done, and what is next.
 - **Agents do the same**, forks included. Each agent's brief or
-  directive names its own state file (`.claude/state/agent-<task>.md`). It writes its plan there before it
+  directive names its own state file (`.claude/state/agent-<task>.md`,
+  or, with several pull requests at once, in the pull request's state
+  folder in the state root: below). It writes its plan there before it
   starts and its progress as it goes; one started to replace it is told to
   read that file first. A reviewer's file is for a replacement reviewer only:
   the author doesn't read it, so review stays independent.
@@ -273,17 +285,34 @@ work is written down locally as it happens.
   temporary folder is only for what can be rebuilt, and `session.md` says
   how to rebuild it.
 - **The progress table**, `.claude/state/progress.md`, and the watch
-  list beside it, `.claude/state/watching.txt`, are state files too:
+  list beside it, `.claude/state/watching.txt`, are state files too
+  (with several pull requests at once, each pull request's are in its
+  state folder in the state root: below):
   [Dividing the work](#dividing-the-work) says how they are kept.
 - **With several pull requests at once** ([Several pull requests at
-  once](#several-pull-requests-at-once)), all state lives in the main
-  checkout. Each pull request's state folder, `.claude/state/<work>/`,
+  once](#several-pull-requests-at-once)), the state that more than one
+  session writes lives in one folder outside every checkout, the *state
+  root*, beside the main checkout (`docs/this-repository.md` names it).
+  The main checkout is found from a worktree as the folder above `git
+  rev-parse --path-format=absolute --git-common-dir` (without the
+  option, the main checkout gets a relative path), and the state root
+  beside it. Each pull request's state folder, `<state root>/<work>/`,
   holds its work file, its agents' state files, its progress table and
-  watch list, its logs and its drafts, and is found from a worktree as
-  the folder above `git rev-parse --path-format=absolute
-  --git-common-dir` (without the option, the main checkout gets a
-  relative path); so it survives the worktree's removal and is in the
-  backup. The local tools are run from the main checkout's
+  watch list, its logs and its drafts; so it survives the worktree's
+  removal and is in the backup. The main checkout's `.claude/state/`
+  keeps only the coordinating session's own files (`session.md`, its
+  progress table and watch list, the dashboard, its logs). The desktop
+  app refuses a worktree session's Edit and Write tools in the main
+  checkout's `.claude/` (**The desktop app refuses a worktree
+  session's Edit and Write on the main checkout's `.claude/` folder**,
+  in [Lessons learned](#lessons-learned)), and a write it refuses is
+  never made by another route, Bash included. No script makes the state
+  root as a side effect: one that needs it and doesn't find it stops
+  with "couldn't look", and the session tells the coordinating session,
+  which tells the maintainer. No session makes a new state root except
+  at the first set-up: one gone missing later (a moved checkout, another
+  clone) is never replaced by an empty one, which would hide the real
+  state. The local tools are run from the main checkout's
   `.claude/tools/` by that path. A worktree's own `.claude/` holds
   nothing needed: git ignores it, and removing the worktree deletes it
   without a word. The desktop app copies the main checkout's
@@ -291,16 +320,21 @@ work is written down locally as it happens.
   is a stale snapshot, which no session reads or writes, and the pull
   request's session deletes it before any other work, through the
   pull-request state script, which refuses outside a linked worktree.
-  Files more than one session writes, `.claude/state/pull-requests.tsv`
-  (a line per open pull request: its branch, worktree, state folder,
-  number, session and stage) and the TODO.md ID counter, are changed
+  Files more than one session writes, the state root's
+  `pull-requests.tsv` (a line per open pull request: its branch,
+  worktree, state folder, number, session and stage) and the TODO.md ID
+  counter, are changed
   only through that script, which holds a lock across its read, write
   and move into place (**Two writers lose rows unless they take a
   lock**, in [Lessons learned](#lessons-learned)). Until 2026-12-10 one
   checkout held one pull request's work at a time, and its state lived
   beside it; a worktree has no `.claude/state/` of its own worth
   keeping, so the state stays where every session can find it and the
-  backup copies it.
+  backup copies it. Until 2026-12-11 that place was the main checkout's
+  `.claude/state/`; the rule changed to the state root when the
+  desktop app was found to refuse a worktree session's writes there,
+  memory included, and the state moves there once T184's build has
+  merged (TODO.md, T184).
 - **Before a compaction, check nothing needed is only in the
   conversation**: a decision, a reason, a file in a temporary folder.
 - **After a compaction or crash**, read `session.md` and the files it points
@@ -461,7 +495,8 @@ Claude Code session's. CHANGELOG.md records what was done.
   naming the area that needs work, not what is wrong or how it could be
   used — or not at all. Its details go to the maintainer in the
   conversation, and into the changelog once it is fixed. A spec about one
-  keeps its details in `.claude/state/specs/` until it is fixed ([Specifying
+  keeps its details in the state root's `specs/` folder (outside every
+  checkout, so they can't be committed) until it is fixed ([Specifying
   a change](#specifying-a-change)), and no ADR describes one until then
   ([Recording decisions](#recording-decisions)). These are the rules for
   such findings; the other sections point here.
@@ -671,7 +706,9 @@ gives every review round a settled yardstick.
 - **A spec about a weakness that isn't fixed** names the area that needs
   work in general terms only, as TODO.md does, and its requirements and
   checks are written so they don't describe the weakness. The details live in
-  `.claude/state/specs/SPEC-NNNN-details.md` (named `NNNN-details.md` until
+  `<state root>/specs/SPEC-NNNN-details.md` (in `.claude/state/specs/`
+  until 2026-12-11, when they moved with the rest of the shared state;
+  named `NNNN-details.md` until
   2026-12-08, when spec files took the `SPEC-` prefix) until the fix
   merges, and its reviewers read them there (their brief names the file).
   Once the fix merges, the details are added to the spec in a pull request
@@ -838,7 +875,8 @@ this repository's rules come first:
   outside the repository that the setup record doesn't record says so,
   and it is recorded ([Nothing waits outside the
   repository](#tracking-work-todomd-and-changelogmd)).
-- The auto-memory folder (`.claude/state/memory/`) is a working aid, not a
+- The auto-memory folder (`<state root>/memory/`,
+  `.claude/state/memory/` until 2026-12-11) is a working aid, not a
   record: what should last goes into this file or
   `docs/this-repository.md`, TODO.md or `.claude/state/`.
 
@@ -872,11 +910,12 @@ How a session shares its work with agents:
   the checkout (a review round, a check of facts, a builder check, or
   the review of lessons), no one changes it: no commit, no edit to a
   tracked file, and none of those git commands; files under
-  `.claude/state/`, which git ignores, are outside this. A lesson or
-  TODO.md item found meanwhile is noted in `.claude/state/session.md`
-  and committed once that reading ends, as under a fork's hold. Until
-  2026-12-08 this part said nothing of a reviewer, and a lesson
-  committed during a review round changed the file under the reviewer.
+  `.claude/state/`, which git ignores, and in the state root, are
+  outside this. A lesson or TODO.md item found meanwhile is noted in
+  `.claude/state/session.md` and committed once that reading ends, as
+  under a fork's hold. Until 2026-12-08 this part said nothing of a
+  reviewer, and a lesson committed during a review round changed the
+  file under the reviewer.
   With several pull requests at once ([Several pull requests at
   once](#several-pull-requests-at-once)), each pull request's session is
   its main session and "the checkout" is its worktree: a hold covers
@@ -1004,14 +1043,24 @@ done as possible, still approving each (2026-12-10).
   the name the app gave it, and its first push sets the branch's
   upstream (`git push -u origin HEAD`), which deleting the branch with
   `git branch -d` relies on. The main checkout stays on `main` and
-  holds no pull request's work.
+  holds no pull request's work. The one exception is the move of the
+  shared state out of the main checkout (2026-12-11): until the state
+  has moved (TODO.md, T184), every pull request, the build that moves
+  it included, is worked in the main checkout, one at a time, as before
+  2026-12-10, with no line in `pull-requests.tsv`, no merge lock, no
+  fragments and no counter, and merged with the merge check and a
+  pinned squash merge.
 - **A coordinating session**, in the main checkout, starts each pull
   request's session (a session of its own in the desktop app, with a
   worktree, and a brief from the template `docs/this-repository.md`
   names, giving the branch name to take, the state folder and the
   carry-over), adds that pull request's line to
-  `.claude/state/pull-requests.tsv` through the pull-request state
+  the state root's `pull-requests.tsv` through the pull-request state
   script as it starts the session, and keeps that file and `session.md`.
+  It starts each session in its own permission mode, the mode in which
+  a worktree session was seen to write the state root; a session that
+  is asked before, or refused, a write there stops and tells the
+  coordinating session, and writes the state nowhere else.
   It holds the list of what waits outside the repository and runs the
   start-of-pull-request checks ([Tracking
   work](#tracking-work-todomd-and-changelogmd)), hands out TODO.md IDs,
@@ -1814,6 +1863,17 @@ trigger.
 
 ### Shell tools and Python
 
+- **macOS's rsync fails a copy when a file vanishes during it.**
+  `/usr/bin/rsync` on macOS is openrsync (protocol 29); when another
+  process replaced a file by writing a temporary file and renaming it
+  while rsync read the folder, rsync printed "open (2) ... No such file
+  or directory" for the temporary file and exited 23, not 24 as the
+  rsync from rsync.samba.org (Homebrew's `rsync`) does for a vanished
+  file (2026-12-11; 4 runs of 6 in one trial, 1 of 4 and 3 of 6 in
+  others). A script that checks rsync's status, as
+  it should, fails now and then while other work writes the folder:
+  say so in its message, and retry, rather than read 23 as always a
+  real error.
 - **A command Claude runs and a script it runs can use different
   greps.** In Claude Code's shell, `grep` is a shell function the app
   defines, which runs ugrep 7.8.4 from its own folder
@@ -1884,6 +1944,10 @@ trigger.
   `FileNotFoundError` before the command runs (Python 3.15.2,
   2026-12-10). A command that doesn't need the folder runs from one
   that is sure to be there.
+  It raises `PermissionError` the same way for a folder that is there
+  but can't be entered (mode 000; Python 3.15.2, 2026-12-11), so a
+  check that runs a command in a folder catches `OSError`, not only
+  the folder being gone.
 - **Build a file's new text before opening it for writing.** Python's
   `open(path, 'w')` empties the file as it opens it, so a script written
   `open(p, 'w').write(s[:m.start()] + …)` emptied CLAUDE.md when its
@@ -2180,7 +2244,12 @@ trigger.
   repository included. Check the failure message, and run the clean case.
 - **Fill each round's brief from its template**, never by editing the
   previous round's brief. A brief copied from round 2 missed text the
-  template had gained since, and round 3 ran without it.
+  template had gained since, and round 3 ran without it. The same holds
+  for a script that fills a brief: it is made fresh from the template
+  for the work at hand, then suited to it, and not copied from earlier
+  work, whose fill-in text (a bar, a threat model, facts given) was
+  written for another pull request (the maintainer, 2026-12-11, after
+  a filling script was carried over from one pull request to the next).
 - **Define an exception by what it covers, not by what it leaves out.**
   An exception for "a correction of a document", resting on a broad
   definition of a document, drew findings in each of its first two
@@ -2283,6 +2352,14 @@ trigger.
   seconds, so the passes fell at 1:59 and 2:16 and neither was in the
   window. Print the heartbeat when the minute differs from the last one
   printed.
+- **Watch a command of several steps by what its last step writes.**
+  A test run in place, a run from a copy and the scans ran as one line
+  in a Terminal tab, each writing a log of its own; the watch list named
+  only the first log, so for five minutes the progress table repeated
+  that log's last line ("== all exit 0") while the other two steps ran,
+  and the maintainer asked whether the work had crashed (2026-12-11).
+  Have such a command write one log, or watch each step's log as it
+  starts, and take the line off when the last step ends.
 - **Wait on what a command actually writes.** A background wait for a
   line its script never printed (an `EXIT` line, when the script ended
   on another) waited for ever, and showed as a task still running. Key a

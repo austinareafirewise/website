@@ -4,9 +4,10 @@
 
 Each test builds a throwaway repository with the script copied into its
 `scripts/` folder beside a stub of `pr-state.py` (which reads
-`.claude/state/pull-requests.tsv` the way `pr-state.py prs list` does:
-six tab-separated fields a line, problems on standard error, exit 2 when
-it can't read the file), and runs the script there, either as a process
+`pull-requests.tsv` in the state root beside the main checkout,
+`<parent>/<name>-state/` (spec 0013, R4), the way `pr-state.py prs list`
+does: six tab-separated fields a line, problems on standard error, exit 2
+when there is no state root or it can't read the file), and runs the script there, either as a process
 (`python3 -I`) or, for the tick, in this process with its clock, wait and
 output replaced.
 """
@@ -44,7 +45,12 @@ PR_STATE_STUB = textwrap.dedent("""\
     from pathlib import Path
     top = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
                          capture_output=True, text=True).stdout.strip()
-    path = Path(top).parent / ".claude" / "state" / "pull-requests.tsv"
+    main = Path(top).parent
+    root = main.parent / (main.name + "-state")
+    if not root.is_dir():
+        print("can't look: no state root", file=sys.stderr)
+        sys.exit(2)
+    path = root / "pull-requests.tsv"
     try:
         lines = path.read_text(encoding="utf-8").split("\\n")
     except FileNotFoundError:
@@ -84,6 +90,8 @@ class Repo:
         git("commit", "-q", "-m", "first", cwd=self.main)
         self.state = self.main / ".claude" / "state"
         self.state.mkdir(parents=True)
+        self.root_state = self.root / "main-state"  # the state root (spec 0013, R4)
+        self.root_state.mkdir()
         scripts = self.main / "scripts"
         scripts.mkdir()
         shutil.copy(SCRIPT, scripts / "progress.py")
@@ -104,8 +112,8 @@ class Repo:
         lines = ["branch\tworktree\tstate\tpr\tsession\tstage"]
         for branch, worktree, work, number, stage in rows:
             lines.append("\t".join([branch, str(worktree), work, number, "-", stage]))
-            (self.state / work).mkdir(exist_ok=True)
-        (self.state / "pull-requests.tsv").write_text("\n".join(lines) + "\n")
+            (self.root_state / work).mkdir(exist_ok=True)
+        (self.root_state / "pull-requests.tsv").write_text("\n".join(lines) + "\n")
 
     def ctx(self, clock: list[float], out: list[str], timeout: float = 2.0) -> object:
         return progress.Context(main=self.main, pr_state=self.main / "scripts" / "pr-state.py",
@@ -292,8 +300,8 @@ class LockTests(Base):
         writers = [subprocess.Popen([sys.executable, "-c", script, name], cwd=self.repo.main)
                    for name in ("one", "two")]
         self.assertEqual([w.wait(timeout=120) for w in writers], [0, 0])
-        self.assertEqual(len(self.repo.rows(self.repo.state / "one")), 20)
-        self.assertEqual(len(self.repo.rows(self.repo.state / "two")), 20)
+        self.assertEqual(len(self.repo.rows(self.repo.root_state / "one")), 20)
+        self.assertEqual(len(self.repo.rows(self.repo.root_state / "two")), 20)
 
     def test_an_operation_refuses_while_the_lock_is_held_past_five_seconds(self) -> None:
         self.start()
@@ -360,8 +368,9 @@ class DirTests(Base):
                      ["--dir", "feat", "retitle", "#3: branch feat"], ["--dir", "feat", "watch", "ci", "3"],
                      ["--dir", "feat", "unwatch", "3"]):
             self.ok(self.repo.cli(*args, cwd=wt))
-        self.assertEqual(self.repo.table(self.repo.state / "feat")[0], "# Progress: #3: branch feat")
+        self.assertEqual(self.repo.table(self.repo.root_state / "feat")[0], "# Progress: #3: branch feat")
         self.assertEqual(list(stale.iterdir()), [])
+        self.assertFalse((self.repo.state / "feat").exists())  # spec 0013, R4: not under .claude/state
 
     def test_two_folders_have_their_own_rows_and_record(self) -> None:
         wt1, wt2 = self.repo.worktree("one"), self.repo.worktree("two")
@@ -369,19 +378,19 @@ class DirTests(Base):
         self.start("one", "one")
         self.start("two", "two")
         self.ok(self.repo.cli("--dir", "one", "add", "w1", "0:01", "s", ""))
-        self.assertEqual(len(self.repo.rows(self.repo.state / "one")), 1)
-        self.assertEqual(self.repo.rows(self.repo.state / "two"), [])
-        self.assertTrue((self.repo.state / "one" / "progress.last").exists())
-        self.assertFalse((self.repo.state / "two" / "progress.last").exists())
+        self.assertEqual(len(self.repo.rows(self.repo.root_state / "one")), 1)
+        self.assertEqual(self.repo.rows(self.repo.root_state / "two"), [])
+        self.assertTrue((self.repo.root_state / "one" / "progress.last").exists())
+        self.assertFalse((self.repo.root_state / "two" / "progress.last").exists())
 
     def test_refusals_of_dir(self) -> None:
         self.refused(self.repo.cli("--dir", "../x", "start", "t"), "folder name")
         self.refused(self.repo.cli("--dir", ".x", "start", "t"), "folder name")
         self.refused(self.repo.cli("--dir", "nothere", "start", "t"), "no folder")
         self.refused(self.repo.cli("--dir", "x", "tick"), "no --dir")
-        (self.repo.state / "unlisted").mkdir()
+        (self.repo.root_state / "unlisted").mkdir()
         self.refused(self.repo.cli("--dir", "unlisted", "watch", "ci", "1"), "isn't listed")
-        self.assertFalse((self.repo.state / "unlisted" / "watching.txt").exists())
+        self.assertFalse((self.repo.root_state / "unlisted" / "watching.txt").exists())
 
     def test_outside_a_checkout_it_cannot_look(self) -> None:  # spec 0013, F10
         outside = self.tmp / "outside"
@@ -390,6 +399,37 @@ class DirTests(Base):
         self.assertEqual(result.returncode, 2)
         self.assertIn("couldn't look", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
+
+    def test_dir_without_a_state_root_cant_look_and_makes_nothing(self) -> None:  # spec 0013, F33
+        shutil.rmtree(self.repo.root_state)
+        result = self.repo.cli("--dir", "w", "start", "t")
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("couldn't look", result.stderr)
+        self.assertIn("no state root", result.stderr)
+        self.assertNotIn("/Users/", result.stderr)
+        self.assertFalse(self.repo.root_state.exists())
+        self.assertFalse((self.repo.state / "w").exists())
+
+    def test_dir_with_a_state_root_it_cant_enter_cant_look(self) -> None:  # spec 0013, F33
+        (self.repo.root_state / "w").mkdir(exist_ok=True)
+        self.repo.root_state.chmod(0o000)
+        try:
+            for args in (("add", "x"), ("watch", "command", "x")):
+                result = self.repo.cli("--dir", "w", *args)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn("couldn't look", result.stderr)
+                self.assertIn("PermissionError", result.stderr)
+                self.assertNotIn("there is no folder", result.stderr)
+                self.assertNotIn("/Users/", result.stderr)
+        finally:
+            # Its mode back before tearDown removes the folder.
+            self.repo.root_state.chmod(0o755)
+
+    def test_the_coordinating_table_needs_no_state_root(self) -> None:  # spec 0013, R4
+        shutil.rmtree(self.repo.root_state)
+        self.start("coordinating")
+        self.assertEqual(self.repo.table()[0], "# Progress: coordinating")
+        self.assertFalse(self.repo.root_state.exists())
 
     def test_without_a_state_folder_it_cannot_look(self) -> None:
         shutil.rmtree(self.repo.state)
@@ -697,7 +737,7 @@ class WorktreeTickTests(TickBase):
         super().setUp()
         self.wt1, self.wt2 = self.repo.worktree("one"), self.repo.worktree("two")
         self.repo.list_prs(("one", self.wt1, "one", "1", "round-2"), ("two", self.wt2, "two", "-", "building"))
-        self.one, self.two = self.repo.state / "one", self.repo.state / "two"
+        self.one, self.two = self.repo.root_state / "one", self.repo.root_state / "two"
         self.start("#1", "one")
         self.start("two", "two")
 
@@ -754,15 +794,28 @@ class WorktreeTickTests(TickBase):
         self.assertFalse((self.two / "progress.md").exists())
         self.assertTrue(any("two building: not started" in line for line in self.out))
 
+    def test_no_state_root_is_couldnt_look_each_pass_and_the_tick_goes_on(self) -> None:  # 0013 F33
+        shutil.rmtree(self.repo.root_state)
+        self.start("coordinating")
+        self.tick(1)
+        self.clock[0] += 60
+        self.tick(1)
+        missing = [line for line in self.out if "couldn't look" in line and "state root" in line]
+        self.assertEqual(len(missing), 2, self.out)
+        self.assertFalse(any("/Users/" in line for line in missing))
+        self.assertEqual(len(self.repo.rows()), 2)  # the coordinating session's rows go on
+        self.assertIn("state root", (self.repo.state / "dashboard.md").read_text())
+        self.assertFalse(self.repo.root_state.exists())
+
     def test_no_pull_requests_file_is_nothing_listed(self) -> None:
-        (self.repo.state / "pull-requests.tsv").unlink()
+        (self.repo.root_state / "pull-requests.tsv").unlink()
         self.start("coordinating")
         self.tick(1)
         self.assertEqual(len(self.repo.rows()), 1)
         self.assertFalse(any("couldn't look" in line for line in self.out))
 
     def test_a_bad_line_is_reported_and_skipped(self) -> None:
-        with (self.repo.state / "pull-requests.tsv").open("a") as stream:
+        with (self.repo.root_state / "pull-requests.tsv").open("a") as stream:
             stream.write("only\tthree\tfields\n")
         self.tick(1)
         self.assertTrue(any("pull-requests.tsv" in line and "skipped" in line for line in self.out))
@@ -787,11 +840,11 @@ class WorktreeTickTests(TickBase):
 
     def test_an_unreadable_pull_requests_file_is_reported_and_the_tick_goes_on(self) -> None:
         self.start("coordinating")
-        (self.repo.state / "pull-requests.tsv").chmod(0)
+        (self.repo.root_state / "pull-requests.tsv").chmod(0)
         try:
             self.tick(1)
         finally:  # before tearDown removes the folder (CLAUDE.md: addCleanup runs after it)
-            (self.repo.state / "pull-requests.tsv").chmod(0o644)
+            (self.repo.root_state / "pull-requests.tsv").chmod(0o644)
         self.assertTrue(any("couldn't look" in line and "pr-state.py" in line for line in self.out))
         self.assertEqual(len(self.repo.rows()), 1)
 
@@ -833,7 +886,7 @@ class SlowLookTests(TickBase):
         self.repo.list_prs(*rows)
         head = git("rev-parse", "HEAD", cwd=self.repo.main).strip()
         for name in ("a", "b", "c"):
-            folder = self.repo.state / name
+            folder = self.repo.root_state / name
             self.start(name, name)
             (folder / "agent-r.md").write_text("x\n")
             self.watchline(f"reviewer {int(self.clock[0])} {folder / 'agent-r.md'} s {head}", folder)
@@ -844,7 +897,7 @@ class SlowLookTests(TickBase):
             took = time.monotonic() - began
         self.assertLess(took, 50)
         for name in ("a", "b", "c"):
-            cells = self.state_cells(self.repo.state / name)
+            cells = self.state_cells(self.repo.root_state / name)
             self.assertIn("branch on GitHub: couldn't tell", cells[0][3])
             self.assertEqual(cells[1][3], "couldn't tell")
 

@@ -34,7 +34,9 @@ Run it at the start of every pull request, on the maintainer's computer
   sessions, from Claude Code's transcripts for this checkout and each of
   its worktrees, subagents' included, and the skills and commands a user
   started by typing their names;
-- `autoMemoryDirectory` in the main checkout's `.claude/settings.local.json`.
+- `autoMemoryDirectory` in the main checkout's `.claude/settings.local.json`,
+  which names the state root's `memory/` (spec 0013, R4); a state root that
+  isn't there is "can't look".
 
 Exit status: 0 when it has looked at all of the above and found no
 difference; 1 when it finds one; 2 when it can't look, with a message
@@ -1230,10 +1232,28 @@ def main_checkout(context: Context) -> Path:
     return common.parent
 
 
+def state_root(context: Context) -> Path:
+    """The state root beside the main checkout; "can't look" when it isn't a folder there.
+
+    The state root, `<parent>/<name>-state/`, holds the memory folder since
+    2026-12-11 (spec 0013, R4); until then it was the main checkout's
+    `.claude/state/memory/`. Nothing is made here: a missing state root
+    is "can't look" (spec 0013, F33).
+    """
+    main = main_checkout(context)
+    root = main.parent / f"{main.name}-state"
+    kind = kind_here(root, context)
+    if kind is None:
+        raise CantLook(f"the state root isn't there ({shown(root, context)})")
+    if kind != "folder":
+        raise CantLook(f"the state root isn't a folder ({shown(root, context)})")
+    return root
+
+
 def check_memory(context: Context, differences: list[str]) -> None:
     main = main_checkout(context)
     settings_path = main / ".claude" / "settings.local.json"
-    wanted = str(main / ".claude" / "state" / "memory")
+    wanted = str(state_root(context) / "memory")
     settings = load_json(settings_path, "the local settings", context) if settings_path.exists() else {}
     if not isinstance(settings, dict) or settings.get("autoMemoryDirectory") != wanted:
         differences.append(

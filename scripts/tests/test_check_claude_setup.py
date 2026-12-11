@@ -10,6 +10,7 @@ the exit status and the message (spec 0002, R5).
 
 import importlib.util
 import json
+import shutil
 import os
 import plistlib
 import subprocess
@@ -175,7 +176,10 @@ class Fixture:
               f"| `skills/pdf/SKILL.md` | `anthropic-skills/pdf/SKILL.md` | `{blob(pdf)}` |\n")
         git("add", "-A", cwd=self.checkout)
         git("commit", "-q", "-m", "start", cwd=self.checkout)
-        memory = self.checkout / ".claude" / "state" / "memory"
+        # The memory folder is in the state root beside the main checkout
+        # (spec 0013, R4).
+        memory = self.home / "src" / "repo-state" / "memory"
+        memory.mkdir(parents=True)
         write(self.checkout / ".claude" / "settings.local.json",
               json.dumps({"autoMemoryDirectory": str(memory)}))
         self.transcript(self.projects(self.checkout), "session.jsonl", [
@@ -1739,11 +1743,32 @@ class CheckClaudeSetupTest(unittest.TestCase):
         self.f.context.checkout = worktree
         status, output = self.run_check()
         self.assertEqual(status, 0, output)
+        (self.f.home / "src" / "repo-feature-state").mkdir()
         (self.f.checkout / ".claude" / "settings.local.json").write_text(
-            json.dumps({"autoMemoryDirectory": str(worktree / ".claude" / "state" / "memory")}))
+            json.dumps({"autoMemoryDirectory": str(self.f.home / "src" / "repo-feature-state" / "memory")}))
         status, output = self.run_check()
         self.assertEqual(status, 1, output)
         self.assertIn("memory setting missing or wrong", output)
+
+    def test_memory_in_the_old_place_is_a_difference(self) -> None:
+        # Until 2026-12-11 the memory folder was the main checkout's
+        # `.claude/state/memory/` (spec 0013, R4).
+        (self.f.checkout / ".claude" / "settings.local.json").write_text(
+            json.dumps({"autoMemoryDirectory": str(self.f.checkout / ".claude" / "state" / "memory")}))
+        self.assertDifference("memory setting missing or wrong")
+
+    def test_memory_with_no_state_root_is_cant_look(self) -> None:
+        shutil.rmtree(self.f.home / "src" / "repo-state")
+        status, output = self.run_check()
+        self.assertEqual(status, 2, output)
+        self.assertIn("the state root", output)
+        self.assertIn("~/src/repo-state", output)
+        self.assertNotIn(str(self.f.root), output)
+
+    def test_memory_with_a_state_root_that_is_not_a_folder_is_cant_look(self) -> None:
+        shutil.rmtree(self.f.home / "src" / "repo-state")
+        write(self.f.home / "src" / "repo-state", "not a folder\n")
+        self.assertCantLook("the state root")
 
     # -- not macOS
 

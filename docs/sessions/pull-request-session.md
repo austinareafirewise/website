@@ -5,17 +5,20 @@ Template for the brief the coordinating session gives each pull
 request's session as it starts it in the desktop app, a session of its
 own with a worktree (spec 0013, R2 and R4; ADR 0023; CLAUDE.md,
 "Dividing the work"). Copy it to the pull request's state folder,
-.claude/state/<work>/session-brief.md in the main checkout, fill in
+<state root>/<work>/session-brief.md in the state root beside the main
+checkout (spec 0013, R4), fill in
 every <placeholder>, delete these comments, and start the session with
 it. Before starting it, the coordinating session has run the
 start-of-pull-request checks in the main checkout and compared the
 files this work will change with those of the pull requests already
 open (spec 0013, R2 and R9). As it starts it, once the app has made
 the worktree and the session, it adds the pull request's line to
-.claude/state/pull-requests.tsv with `python3 scripts/pr-state.py prs
-add`: the branch name the session will take, the worktree's path as
+the state root's pull-requests.tsv with `python3 scripts/pr-state.py
+prs add`: the branch name the session will take, the worktree's path as
 `git worktree list` shows it, and the session's id (spec 0013, R2 and
-R5).
+R5). It starts the session in its own permission mode, the mode in
+which a worktree session was seen to write the state root (spec 0013,
+R2).
 
 This brief says what to do and points to where each rule is set; it
 doesn't restate the rules.
@@ -52,12 +55,21 @@ wherever CLAUDE.md says so, and "the checkout" is your worktree (spec
 
 ## Where things are
 
-- Your state folder is `<state folder>`, in the main checkout, found
-  from your worktree with `python3 scripts/pr-state.py main-checkout`.
-  Your work file, your agents' state files, your progress table and
-  watch list, your logs and your drafts all go there, never in your
-  worktree's own `.claude/` (spec 0013, R4; CLAUDE.md, "Keeping state on
-  local disk").
+- Your state folder is `<state folder>`, in the state root beside the
+  main checkout, outside every checkout; `python3 scripts/pr-state.py
+  state-root` prints the state root's path. Your work file, your
+  agents' state files, your progress table and watch list, your logs
+  and your drafts all go there, never in your worktree's own `.claude/`
+  and never in the main checkout's `.claude/`, which the desktop app
+  refuses a worktree session's Edit and Write tools (spec 0013, R4 and
+  F34; CLAUDE.md, "Keeping state on local disk").
+- If a script says the state root is missing, stop and tell the
+  coordinating session, which tells the maintainer; never make one
+  (spec 0013, F33).
+- A write there that you are asked to approve, or that is refused,
+  stops you: tell the coordinating session, and write the state
+  nowhere else (spec 0013, R2 and F36). A refused write is never made
+  by another route, Bash included (F34).
 - The local tools are run from the main checkout's `.claude/tools/`, by
   that path.
 

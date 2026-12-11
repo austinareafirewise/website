@@ -21,15 +21,17 @@ do was first reviewed at the same time as the code; agreeing it first means
 the code is reviewed against something already settled.
 
 1. Edit files under `src/`, on a branch of their own.
-2. Push the branch and open a pull request; merge it once it has been
-   through review (CLAUDE.md, "Reviewing a pull request"), **Check for
-   secrets**, **Security scan** and **Accessibility check** pass, and
-   you've read the changes. A Claude Code session merges it only once the
-   maintainer has said in the conversation that it is approved.
+2. Push the branch and open a pull request; it is merged once it has
+   been through review (CLAUDE.md, "Reviewing a pull request"), **Check
+   for secrets**, **Security scan** and **Accessibility check** pass, and
+   you've read the changes. A Claude Code session merges it, only once
+   the maintainer has said in the conversation that it is approved; a
+   merge made by hand on GitHub is out of the norm (CLAUDE.md,
+   "Merging").
 3. `.github/workflows/deploy.yml` checks `src/`, zips it and pushes it to AWS
    Amplify.
 
-That is the whole loop: merge on GitHub, the site updates. No local AWS
+That is the whole loop: once a change is merged, the site updates. No local AWS
 credentials are needed to publish — the workflow gets short-lived credentials
 from GitHub OIDC. To republish without a content change, run the **Deploy to
 Amplify** workflow from the Actions tab.

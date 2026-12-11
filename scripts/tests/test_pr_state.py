@@ -63,7 +63,11 @@ class Fixture(unittest.TestCase):
         self.git("add", ".")
         self.git("commit", "-q", "-m", "start")
         self.git("push", "-q", "-u", "origin", "main")
-        self.state = self.main / ".claude" / "state"
+        # The state root, beside the main checkout (R4); made as make-state-root would
+        # leave it, but empty, so each test writes what it needs.
+        self.state = self.home / "src" / "repo-state"
+        self.state.mkdir()
+        self.old = self.main / ".claude" / "state"  # where the state lived until the move
         self.tsv = self.state / "pull-requests.tsv"
         self.gh("MERGED", "0" * 40)
 
@@ -136,7 +140,7 @@ class MainCheckoutTest(Fixture):
         outside = self.root / "outside"
         outside.mkdir()
         for args in (["main-checkout"], ["prs", "list"], ["next-id"], ["lock", "status"],
-                     ["delete-stale-copies"]):
+                     ["delete-stale-copies"], ["state-root"], ["make-state-root"], ["move-state"]):
             result = self.script(*args, cwd=outside)
             self.assertEqual(result.returncode, 2, args)
             self.assertIn("can't look", result.stderr)
@@ -152,13 +156,14 @@ class MainCheckoutTest(Fixture):
         self.assertEqual(result.returncode, 2)
         self.assertIn("can't look: git couldn't find the main checkout", result.stderr)
 
-    def test_state_files_go_to_the_main_checkout_from_a_worktree(self) -> None:
+    def test_state_files_go_to_the_state_root_from_a_worktree(self) -> None:  # R4
         worktree = self.worktree()
         result = self.script("prs", "add", "--branch", "feat", "--worktree", str(worktree),
                              "--state", "w", cwd=worktree)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(self.tsv.is_file())
         self.assertFalse((worktree / ".claude" / "state").exists())
+        self.assertFalse(self.old.exists())
 
 
 class DeleteStaleCopiesTest(Fixture):
@@ -204,6 +209,223 @@ class DeleteStaleCopiesTest(Fixture):
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("nothing deleted", result.stderr)
         self.assertTrue((self.main / ".claude" / "state" / "sub" / "f.md").is_file())
+
+
+# R4 and F33: the state root, made once, and the move into it ------------------------------
+
+
+class StateRootTest(Fixture):
+    COMMANDS = (["prs", "list"], ["prs", "count"],
+                ["prs", "add", "--branch", "b", "--worktree", "/w", "--state", "s"],
+                ["prs", "set", "--branch", "b", "--stage", "done"], ["prs", "remove", "--branch", "b"],
+                ["next-id"], ["lock", "status"], ["lock", "take", "--pr", "12"],
+                ["lock", "release", "--pr", "12"], ["removal-check", "--branch", "b"],
+                ["merge-prepare", "--pr", "12", "--worktree", "/w"], ["state-root"], ["move-state"])
+
+    def test_found_the_same_from_main_top_subfolder_and_worktree(self) -> None:
+        worktree = self.worktree()
+        for where in (self.main, self.main / "docs", worktree, worktree / "docs"):
+            result = self.script("state-root", cwd=where)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), str(self.state))
+
+    def test_a_missing_state_root_cant_look_and_makes_nothing(self) -> None:  # F33
+        self.state.rmdir()
+        for args in self.COMMANDS:
+            with self.subTest(args):
+                result = self.script(*args)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                # Making one is advice only for the first set-up: a state root
+                # gone missing later (a moved checkout, another clone) is
+                # reported, never replaced by an empty one (F33).
+                self.assertIn("can't look: no state root at ~/src/repo-state", result.stderr)
+                self.assertIn("if this is the first set-up after T184's build", result.stderr)
+                self.assertIn("stop and tell the maintainer; don't make a new one",
+                              result.stderr)
+                self.assertFalse(self.state.exists())
+                self.assertFalse(self.old.exists())
+
+    def test_an_unreadable_state_root_cant_look(self) -> None:  # F33
+        self.state.chmod(0o000)
+        try:
+            result = self.script("prs", "list")
+        finally:
+            self.state.chmod(0o755)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("can't look: can't use the state root ~/src/repo-state (PermissionError)",
+                      result.stderr)
+
+    def test_a_file_in_the_state_roots_place_cant_look(self) -> None:  # F33
+        self.state.rmdir()
+        self.state.write_text("x\n")
+        result = self.script("prs", "list")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("can't look: ~/src/repo-state isn't a folder", result.stderr)
+
+    def test_make_writes_the_header_once(self) -> None:  # R4
+        self.state.rmdir()
+        made = self.script("make-state-root")
+        self.assertEqual(made.returncode, 0, made.stderr)
+        self.assertIn("made the state root ~/src/repo-state", made.stdout)
+        self.assertEqual(self.tsv.read_text(), HEADER)
+        self.assertEqual(sorted(p.name for p in self.state.iterdir()), ["pull-requests.tsv"])
+        again = self.script("make-state-root")
+        self.assertEqual(again.returncode, 1)
+        self.assertIn("refused: the state root ~/src/repo-state is already there; nothing changed",
+                      again.stderr)
+        self.assertEqual(self.tsv.read_text(), HEADER)
+
+    def test_make_from_a_worktree_makes_it_beside_the_main_checkout(self) -> None:
+        worktree = self.worktree()
+        self.state.rmdir()
+        made = self.script("make-state-root", cwd=worktree)
+        self.assertEqual(made.returncode, 0, made.stderr)
+        self.assertTrue(self.tsv.is_file())
+        self.assertFalse((worktree / ".claude" / "state").exists())
+
+    def test_no_pull_requests_file_lists_nothing(self) -> None:  # R4: nothing listed, as before
+        listed = self.script("prs", "list")
+        self.assertEqual((listed.returncode, listed.stdout, listed.stderr), (0, "", ""))
+        self.assertEqual(self.script("prs", "count").stdout, "0\n")
+
+
+class MoveStateTest(Fixture):
+    """The one-time move of the shared files, the memory folder and the details files."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.state.rmdir()
+        self.assertEqual(self.script("make-state-root").returncode, 0)
+        (self.old / "memory").mkdir(parents=True)
+        (self.old / "memory" / "MEMORY.md").write_text("- [a](a.md)\n")
+        (self.old / "specs").mkdir()
+        (self.old / "specs" / "SPEC-0099-details.md").write_text("details\n")
+        (self.old / "t47").mkdir()
+        (self.old / "t47" / "work.md").write_text("finished work\n")
+        (self.old / "session.md").write_text("index\n")
+        (self.old / "pull-requests.tsv").write_text(HEADER)
+        (self.old / "todo-id-next").write_text("186\n")
+
+    def tree(self, top: Path) -> dict[str, bytes]:
+        return {str(p.relative_to(top)): (p.read_bytes() if p.is_file() else b"/")
+                for p in sorted(top.rglob("*"))}
+
+    def assert_refused_unchanged(self, message: str) -> None:
+        before = (self.tree(self.old), self.tree(self.state))
+        result = self.script("move-state")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(message, result.stderr)
+        self.assertIn("nothing moved", result.stderr)
+        self.assertNotIn(str(self.home), result.stderr)
+        self.assertEqual((self.tree(self.old), self.tree(self.state)), before)
+
+    def test_moves_the_shared_files_memory_and_details_and_leaves_the_rest(self) -> None:
+        result = self.script("move-state")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.tsv.read_text(), HEADER)
+        self.assertEqual((self.state / "todo-id-next").read_text(), "186\n")
+        self.assertEqual((self.state / "memory" / "MEMORY.md").read_text(), "- [a](a.md)\n")
+        self.assertEqual((self.state / "specs" / "SPEC-0099-details.md").read_text(), "details\n")
+        for gone in ("pull-requests.tsv", "todo-id-next", "memory", "specs"):
+            self.assertFalse((self.old / gone).exists(), gone)
+        self.assertEqual((self.old / "t47" / "work.md").read_text(), "finished work\n")
+        self.assertEqual((self.old / "session.md").read_text(), "index\n")
+        for name in ("pull-requests.tsv", "todo-id-next", "memory", "specs"):
+            self.assertIn(f"moved {name}", result.stdout)
+        self.assertEqual(self.script("next-id").stdout, "T186\n")
+
+    def test_what_isnt_there_isnt_moved(self) -> None:
+        for name in ("todo-id-next", "pull-requests.tsv"):
+            (self.old / name).unlink()
+        shutil.rmtree(self.old / "specs")
+        result = self.script("move-state")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("no specs to move", result.stdout)
+        self.assertEqual(self.tsv.read_text(), HEADER)
+        self.assertTrue((self.state / "memory" / "MEMORY.md").is_file())
+
+    def test_an_open_pull_request_refuses(self) -> None:
+        (self.old / "pull-requests.tsv").write_text(HEADER + "a\t/w\ta\t12\t-\tround-1\n")
+        self.assert_refused_unchanged("refused: a pull request is open in the old pull-requests.tsv")
+
+    def test_an_old_file_that_isnt_valid_refuses(self) -> None:
+        (self.old / "pull-requests.tsv").write_text("not the header\n")
+        self.assert_refused_unchanged("the old pull-requests.tsv has lines that aren't valid")
+
+    def test_a_held_merge_lock_refuses(self) -> None:
+        (self.old / "merge.lock").mkdir()
+        (self.old / "merge.lock" / "holder").write_text("12\t2026-12-11 01:00:00 CST\n")
+        self.assert_refused_unchanged("refused: the merge lock is held by #12 since "
+                                      "2026-12-11 01:00:00 CST in the old place")
+
+    def test_a_held_file_lock_refuses(self) -> None:
+        for name in ("pull-requests.lock", "todo-id.lock"):
+            with self.subTest(name):
+                (self.old / name).mkdir()
+                self.assert_refused_unchanged(f"refused: {name} is held in the old place")
+                (self.old / name).rmdir()
+
+    def test_targets_already_there_refuse(self) -> None:
+        cases = {
+            "a pull-requests.tsv with rows": ("pull-requests.tsv", HEADER + "a\t/w\ta\t-\t-\tdone\n"),
+            "an ID counter": ("todo-id-next", "5\n"),
+            "a memory folder with something in it": ("memory/x.md", "x\n"),
+            "a specs folder with something in it": ("specs/x.md", "x\n"),
+        }
+        for name, (path, text) in cases.items():
+            with self.subTest(name):
+                target = self.state / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                before = self.tsv.read_text()
+                target.write_text(text)
+                self.assert_refused_unchanged(f"is already in the state root")
+                if path == "pull-requests.tsv":
+                    target.write_text(before)
+                else:
+                    target.unlink()
+                    if target.parent != self.state:
+                        target.parent.rmdir()
+
+    def test_empty_target_folders_are_accepted(self) -> None:
+        (self.state / "memory").mkdir()
+        (self.state / "specs").mkdir()
+        result = self.script("move-state")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.state / "memory" / "MEMORY.md").is_file())
+
+    def test_a_source_it_cant_read_refuses(self) -> None:
+        for path in ("memory", "specs", "todo-id-next"):
+            with self.subTest(path):
+                source = self.old / path
+                source.chmod(0o000)
+                try:
+                    before = self.tree(self.state)
+                    result = self.script("move-state")
+                finally:
+                    source.chmod(0o755 if source.is_dir() else 0o644)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"refused: can't read the old {path}", result.stderr)
+                self.assertIn("nothing moved", result.stderr)
+                self.assertTrue(source.exists())
+                self.assertEqual(self.tree(self.state), before)
+
+    def test_an_unreadable_file_below_a_source_folder_refuses(self) -> None:
+        inner = self.old / "memory" / "MEMORY.md"
+        inner.chmod(0o000)
+        try:
+            result = self.script("move-state")
+        finally:
+            inner.chmod(0o644)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("refused: can't read the old memory", result.stderr)
+        self.assertTrue(inner.exists())
+
+    def test_no_state_root_cant_look(self) -> None:  # F33
+        shutil.rmtree(self.state)
+        result = self.script("move-state")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("no state root at ~/src/repo-state", result.stderr)
+        self.assertTrue((self.old / "memory" / "MEMORY.md").is_file())
 
 
 # R5 and R12: pull-requests.tsv --------------------------------------------------------------
@@ -279,7 +501,6 @@ class PullRequestsTest(Fixture):
             "blank line": (HEADER + "\n" + good + "\n", "line 2: a blank line"),
             "bad stage": (HEADER + "b\t/w\tb\t-\t-\treview\n", "line 2: stage review"),
         }
-        self.state.mkdir(parents=True)
         for name, (text, message) in cases.items():
             with self.subTest(name):
                 self.tsv.write_text(text)
@@ -356,7 +577,6 @@ class NextIdTest(Fixture):
         self.assertEqual(self.script("next-id").stdout, "T176\n")
 
     def test_a_counter_behind_main_moves_past_it(self) -> None:
-        self.state.mkdir(parents=True)
         (self.state / "todo-id-next").write_text("10\n")
         clone = self.root / "other"
         self.run_git("clone", "-q", str(self.origin), str(clone), cwd=self.root)
@@ -387,7 +607,6 @@ class NextIdTest(Fixture):
         self.assertFalse((self.state / "todo-id-next").exists())
 
     def test_a_counter_that_isnt_a_number_is_refused(self) -> None:
-        self.state.mkdir(parents=True)
         (self.state / "todo-id-next").write_text("x\n")
         result = self.script("next-id")
         self.assertEqual(result.returncode, 1)
@@ -505,6 +724,22 @@ class RemovalTest(Fixture):
                 self.assert_refused(f"a copy of .claude/{name}/ is still in the worktree")
                 shutil.rmtree(copy)
 
+    def test_a_leftover_copy_says_what_clears_it(self) -> None:  # F23
+        # The state copy's own files go to the pull request's folder in the
+        # state root, not the root itself; the tools copy is only deleted.
+        copy = self.wt / ".claude" / "state"
+        copy.mkdir(parents=True)
+        (copy / "x.md").write_text("x\n")
+        self.assert_refused("move any of this pull request's own files into ~/src/repo-state/w/, "
+                            "then delete the copy with python3 scripts/pr-state.py "
+                            "delete-stale-copies (F23)")
+        shutil.rmtree(copy)
+        copy = self.wt / ".claude" / "tools"
+        copy.mkdir(parents=True)
+        (copy / "x.sh").write_text("x\n")
+        self.assert_refused("delete the stale copy with python3 scripts/pr-state.py "
+                            "delete-stale-copies (F23)")
+
     def test_an_unsent_carry_over_note_is_refused(self) -> None:  # R8
         work = self.state / "w" / "work.md"
         work.write_text("# w\n\n## Carry-over\n- [sent] T190 added\n- lesson about git\n\n## Next\n- x\n")
@@ -530,7 +765,7 @@ class RemovalTest(Fixture):
 
     def test_no_work_file_is_refused(self) -> None:
         (self.state / "w" / "work.md").unlink()
-        self.assert_refused("no work file at ~/src/repo/.claude/state/w/work.md")
+        self.assert_refused("no work file at ~/src/repo-state/w/work.md")
 
     def test_a_worktree_already_gone_is_reported(self) -> None:  # F17
         self.git("worktree", "remove", str(self.wt))
@@ -631,7 +866,6 @@ class MergeLockTest(Fixture):
         self.assertIn("isn't held", again.stderr)
 
     def test_a_lock_left_behind_stays(self) -> None:  # F27
-        self.state.mkdir(parents=True)
         lock = self.state / "merge.lock"
         lock.mkdir()
         (lock / "holder").write_text("9\t2026-12-10 01:02:03 CST\n")
