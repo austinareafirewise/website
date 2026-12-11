@@ -33,3 +33,4 @@ an accepted one is never rewritten, only superseded. A new ADR starts from
 | [0021](ADR-0021-take-on-related-items-even-if-split-out.md) | Take on every related TODO.md item a pull request can, even one that may have to be split back out | accepted |
 | [0022](ADR-0022-general-lessons-in-claude-md-repository-lessons-imported.md) | Keep general lessons and rules in CLAUDE.md, and this repository's own in a file CLAUDE.md imports | accepted |
 | [0023](ADR-0023-several-pull-requests-at-once-in-worktrees.md) | Work on several pull requests at once, each in a worktree and session of its own | accepted |
+| [0024](ADR-0024-track-every-script-keep-only-data-local.md) | Track every script the work runs, and keep only data and one computer's settings local | proposed |

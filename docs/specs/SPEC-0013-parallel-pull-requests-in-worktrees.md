@@ -574,7 +574,9 @@ Three things stop two pull requests from simply running side by side:
   the merge lock is held there; it runs in the order Rollout and
   rollback gives. The folders of finished work stay where they are.
   The local tools are run from the main checkout's `.claude/tools/` by
-  the main checkout's path. Until 2026-12-11 the state lived under the
+  the main checkout's path (until spec 0014 is built, which moves them
+  into `scripts/`, the merge script still run from the main checkout;
+  added 2026-12-11). Until 2026-12-11 the state lived under the
   main checkout's `.claude/state/`, which a worktree session's Edit and
   Write can't reach, so the first two pull requests worked in worktrees
   were stopped (T184). Nothing needed is kept in a worktree's own
