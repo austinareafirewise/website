@@ -1259,6 +1259,36 @@ trigger.
   known to git". A check that a file is tracked uses `--error-unmatch`,
   or treats empty output as "not tracked", never the plain command's
   exit status.
+- **`git worktree remove` deletes ignored files without a word, and
+  doesn't look for unpushed commits** (Apple Git 2.54.0, 2026-12-10, in
+  a throwaway repository). It refuses a worktree with modified or
+  untracked files (exit 128, "contains modified or untracked files, use
+  --force to delete it"), but one holding only files `.gitignore`
+  covers, such as a state folder, is removed with them, exit 0; so is
+  one whose branch has commits no other branch or remote has. Before
+  removing a worktree, check its ignored files and its unpushed commits
+  yourself.
+- **`git rev-parse --git-common-dir` gives a relative path in the main
+  checkout and an absolute one in a linked worktree** (Apple Git
+  2.54.0, 2026-12-10): `.git` at the top of the main checkout, `../.git`
+  from a folder below it, and the full path in a worktree. A script that
+  finds the main checkout from it passes `--path-format=absolute`.
+- **After a squash merge, `git branch -d` depends on a ref it doesn't
+  own** (Apple Git 2.54.0, 2026-12-10, in throwaway repositories). A
+  squash-merged branch is never part of `main`, so `-d` deletes it only
+  while its upstream, the remote-tracking ref it is set to follow, still
+  contains its head (points at it, or at a later commit): then it exits
+  0, warning "merged to 'refs/remotes/origin/<branch>', but not yet
+  merged to HEAD". A ref of the same name that isn't its upstream (a
+  branch pushed without `-u`) doesn't count: `-d` exits 1. Once that ref
+  is gone (`git fetch --prune`, or `git push --delete`, which removes it
+  as it deletes the remote branch), `-d` exits 1, "not fully merged",
+  and only `-D` removes the branch. Check the branch's head against the
+  commit that was merged, then use `-D`.
+- **`git branch -m` onto a name that exists fails the same way whatever
+  holds it** (Apple Git 2.54.0, 2026-12-10): exit 128, "a branch named
+  '<name>' already exists", whether that branch is checked out in
+  another worktree or not.
 
 ### Git hooks
 
@@ -1380,6 +1410,15 @@ trigger.
   (BSD grep 2.6.0, 2026-12-09), where the shell's grep and `perl`
   matched. Check a search's exit status as well as its output: 1 is "no
   match", 2 is an error.
+- **The shell's grep refuses a `\+` with nothing to repeat.** In Claude
+  Code's shell, `grep -n '\+b' <file>` stopped with ugrep's "error at
+  position 5 ... empty (sub)expression" and exit 2, and `grep -n
+  '^\+- \*\*\|zz' <file>` likewise with "invalid syntax", while the same
+  commands run by `bash -c`, under `/usr/bin/grep`, read `\+` as a
+  literal `+` and matched (ugrep 7.8.4 and BSD grep 2.6.0, 2026-12-10).
+  An alternation (`'other\|zz'`) and a `\+` after a character (`'a\+'`)
+  worked in both. Write a literal plus as `[+]`, and try a pattern as the
+  script will run it.
 - **A bounded repeat on a very long line is slow in `/usr/bin/grep`.**
   `grep -o '.\{0,200\}word.\{0,200\}'` on one 6 MB line took 18
   seconds, and `perl` with the same pattern 0.01 (BSD grep 2.6.0,
@@ -1474,7 +1513,10 @@ trigger.
   marks the folder safe only for its own step. Add it with `git config
   --global --add safe.directory "$GITHUB_WORKSPACE"` before anything runs
   git.
-- `gh pr merge --delete-branch` deletes the local branch too.
+- `gh pr merge --delete-branch` deletes the local branch too, except
+  when it is run in the linked worktree that holds the branch: there it
+  warns, skips the local delete, and still merges (gh 2.103.3's
+  `pkg/cmd/pr/merge/merge.go`, read as source, not run, 2026-12-10).
 - A GitHub release's files don't share its date: each has its own
   `created_at` and `updated_at`. shellcheck v0.11.0 was published
   2025-08-04, and its `.tar.gz` files were added on 2026-01-05; even in an
@@ -2060,6 +2102,30 @@ trigger.
   2026-12-09; the rest from its binary, read as text, not run,
   2026-12-10.) Splitting a file and importing the parts doesn't shrink
   what a session reads; only less text does.
+- **The desktop app names a session's worktree branch itself.** Its
+  tool for starting a session takes `branch_name` as "a short slug" to
+  which "the app adds the user's branch prefix and a suffix", and cuts
+  the worktree from an existing local branch (`source_branch`), never a
+  remote one; only on an SSH host, in a project folder that is itself a
+  worktree or submodule, or where the default branch is unknown, does it
+  take the folder's current commit instead (the tool's own description,
+  read 2026-12-10). A
+  branch that must follow a naming pattern, or start from the remote's
+  latest commit, is renamed or reset inside the worktree before its
+  first push.
+- **The desktop app copies a checkout's ignored `.claude/` folder into
+  a session's new worktree, and archiving the session doesn't remove
+  it.** A session started in a worktree on 2026-12-10 found, beside the
+  branch's own files, copies of `.claude/state/` (615 MB, 13,480 files,
+  `session.md` byte for byte), `.claude/tools/` and
+  `.claude/settings.local.json`, made when the worktree was, and no
+  other ignored file (`node_modules/`, `__pycache__/`); nothing in the
+  repository asks for it. Its memory folder was still the main
+  checkout's. Archiving the session, whose tool says it cleans up the
+  worktree by default, left the worktree with its head detached and
+  kept its branch; `git worktree remove` and `git branch -d` removed
+  them. So a session in a worktree has a stale copy of the state files
+  beside it, and its clean-up is checked, not assumed.
 - **The desktop app's Claude Code isn't on the shell's path, and running
   it installs another.** The app keeps its own copy under
   `~/Library/Application Support/Claude/claude-code/<version>/`, so

@@ -32,3 +32,4 @@ an accepted one is never rewritten, only superseded. A new ADR starts from
 | [0020](ADR-0020-fork-pull-requests-brought-in-by-a-maintainer.md) | A maintainer brings a fork's pull request into the repository, where every check runs | accepted |
 | [0021](ADR-0021-take-on-related-items-even-if-split-out.md) | Take on every related TODO.md item a pull request can, even one that may have to be split back out | accepted |
 | [0022](ADR-0022-general-lessons-in-claude-md-repository-lessons-imported.md) | Keep general lessons and rules in CLAUDE.md, and this repository's own in a file CLAUDE.md imports | accepted |
+| [0023](ADR-0023-several-pull-requests-at-once-in-worktrees.md) | Work on several pull requests at once, each in a worktree and session of its own | accepted |

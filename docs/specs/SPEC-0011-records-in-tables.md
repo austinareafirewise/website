@@ -115,6 +115,33 @@
     share the checkout, so a `fork` line names the paths the fork holds,
     and its row counts only changes under them; without that, two forks
     running at once would each show both forks' changes as their own.
+  - 2026-12-10, in the pull request of spec 0013 (ADR 0023; TODO.md,
+    T173 and T119), with review rounds, as spec 0001's R8 asks of a
+    change that alters requirements: R5 and R6 say what the table, the
+    watch list and the tick are when several pull requests are worked
+    at once, each in a worktree and session of its own: a table, watch
+    list and `progress.last` per pull request, in its state folder in
+    the main checkout; one tick for the computer, started by the
+    coordinating session, over every open pull request; every
+    operation's files found in the main checkout from a worktree too;
+    and paths in a watch line read in that pull request's worktree. The
+    "What it relies on" and "Failure cases" entries dated 2026-12-10
+    cover what it alters. The status stays *approved*: this spec isn't
+    built yet.
+  - From the builder check of that amendment (Claude, 2026-12-10; open
+    to review), each a call a builder could make without changing what
+    gets built: `pull-requests.tsv`'s form is the one spec 0013's R5
+    sets, and R6 points to it; the stage comes from that file only,
+    with no stage file of its own; the tick writes
+    `.claude/state/dashboard.md` under a lock of its own,
+    `.claude/state/dashboard.lock`, with the columns R6 names; the tick
+    prints spec 0013's R11 line for each open pull request every minute
+    and a line as soon as anything it watches changes; `tick --dir` is
+    refused, and so is `watch --dir` for a folder `pull-requests.tsv`
+    doesn't list; R6's text finds its files one way only; a pass runs
+    its looks at GitHub at the same time, so it stays within the row's
+    bound; and the missing inputs R6's **The tick** lists are handled
+    as it says.
 
 ## Problem
 
@@ -257,10 +284,26 @@ check: how a reviewer tells it is met, and when it can be seen.
   by hand or through the tick it started; a fork's progress reaches the
   table through the main session's check of its state file.
   "Keeping state on local disk" names the file among the state files.
+
+  When pull requests are worked in worktrees (spec 0013, which makes
+  it always; added 2026-12-10): each pull request has its own `progress.md` and
+  `watching.txt` in its own state folder, `.claude/state/<work>/` in the
+  main checkout (spec 0013's R4), written by that pull request's
+  session and by the one tick, under the folder's lock: only that
+  session adds rows and watch lines there, for its own work. One tick
+  runs on
+  the computer, started by the coordinating session in the main
+  checkout and stopped by it when no pull request has work running
+  (spec 0013's R11); it ticks the table of every pull request open in
+  `.claude/state/pull-requests.tsv`, and the coordinating session's own
+  table in `.claude/state/`. A pull request's session doesn't start a
+  tick of its own.
   - *Check:* both parts say so, with the five column names, the
     one-line `State`, the row at least once a minute, the watch list
     with each line's kind, start and file, and `watch` and `unwatch` as
-    the only way it changes. Seen in the
+    the only way it changes; and, since 2026-12-10, a table and watch
+    list per pull request, written by its own session, and one tick
+    for the computer. Seen in the
     repository as the pull request that builds this spec leaves it; that
     it is followed is seen only in `.claude/state/`, which git ignores,
     after the merge.
@@ -273,7 +316,7 @@ check: how a reviewer tells it is met, and when it can be seen.
   below the header, retitle the table (rewriting line 1 only, F10),
   `watch` and `unwatch` (below), and tick. The tick runs until stopped: every 10 seconds, when no row has
   been added for 50 seconds, it adds a row for each piece of work listed
-  in `.claude/state/watching.txt`. Only one tick runs at a time: it
+  in the folder's `watching.txt` (**Which files** below). Only one tick runs at a time: it
   records its process ID in `.claude/state/progress.tick` as it starts
   and removes it as it stops, and a tick that finds that file naming a
   process still running refuses to start (one naming a process that has
@@ -282,7 +325,7 @@ check: how a reviewer tells it is met, and when it can be seen.
   holds, files or folders), `reviewer <start> <state file> <scratch
   folder> <commit>` (the commit its brief pins it to), `command <start>
   <log>` or `ci <start> <pull request number>`, where `<start>` is seconds since the epoch and a path
-  is relative to the checkout's top level unless it starts with `/`.
+  is read as **Whose paths** below says unless it starts with `/`.
   `watch <kind> <fields>` adds such a line, its `<start>` the time it
   runs, and refuses a kind or a number of fields not in these forms;
   `unwatch <file or number>` removes the line naming it, and refuses
@@ -341,7 +384,7 @@ check: how a reviewer tells it is met, and when it can be seen.
   these forms, a row naming the line's number and saying it can't be
   read; and with nothing listed, one row saying no work is running.
   The tick keys on when a row was last added, which the script records
-  in `.claude/state/progress.last` each time it adds one by any
+  in the folder's `progress.last` each time it adds one by any
   operation, reading and writing it under the lock below, so a tick and
   another writer can't both find a row due, never on the table file's modification time, so a retitle
   or a hand edit neither holds back nor brings forward a row. A missing
@@ -352,9 +395,9 @@ check: how a reviewer tells it is met, and when it can be seen.
   refused (F5), it prints the refusal on its own output, where the
   maintainer watching it sees it, and tries again at the next pass
   rather than stopping; no missing or unreadable input stops it.
-  The file is `.claude/state/progress.md` under the checkout's top level,
-  found with `git rev-parse --show-toplevel`; there is no other path, and
-  its tests run it in a throwaway repository. Its layout: line 1
+  The file is `progress.md` in the table's folder, found as **Which
+  files** below says, under the main checkout; there is no other path,
+  and its tests run it in a throwaway repository. Its layout: line 1
   `# Progress: <title>`, line 2 blank, line 3 the header row
   `| Clock | Work | Time so far | State | Estimate |`, line 4
   `| --- | --- | --- | --- | --- |`, rows from line 5, newest first.
@@ -381,7 +424,7 @@ check: how a reviewer tells it is met, and when it can be seen.
   Markdown table's cell"); the script escapes every `|` in a cell that
   isn't already escaped. Every operation (start, add, retitle, watch,
   unwatch, and the tick's adding of rows) holds an exclusive lock, `fcntl.flock` on
-  `.claude/state/progress.lock`, from before it reads the table until
+  the folder's `progress.lock`, from before it reads the table until
   after the new one is in place, so that two writers, the main session
   and the tick it started, can't both read the old table and the later
   lose the earlier's row; an operation that can't take the lock within
@@ -395,6 +438,74 @@ check: how a reviewer tells it is met, and when it can be seen.
   `.claude/tools/progress-ticker.sh` and `.claude/tools/watch-work.sh`
   are retired: the session that builds this deletes them from its own
   checkout, and its notes in `.claude/state/` name the new script.
+
+  With several pull requests (spec 0013; added 2026-12-10):
+  - **Which files.** The files are found under the main checkout, the
+    parent folder of `git rev-parse --path-format=absolute
+    --git-common-dir`, not `--show-toplevel`, which in a worktree gives
+    the worktree, whose own `.claude/state/` is a stale copy (spec
+    0013's R4). Every operation takes `--dir <work>`, naming a pull
+    request's state folder below the main checkout's `.claude/state/`
+    (letters, digits, `.`, `_` and `-`, not starting with `.`); without
+    it, the files are those in `.claude/state/` itself, as above. In
+    that folder are its `progress.md`, `watching.txt`, `progress.last`
+    and `progress.lock`, and its kept `progress-<name>.md` files: the
+    lock and the record of the last row are per folder. `progress.tick`
+    stays one, in the main checkout's `.claude/state/`, since one tick
+    runs on the computer.
+  - **Whose paths.** A path in a pull request's watch lines is read
+    relative to that pull request's worktree, as `pull-requests.tsv`
+    names it, unless it starts with `/`; a fork's diff and a reviewer's
+    `git status`, `HEAD` and branch on GitHub are taken in that
+    worktree. In `.claude/state/`'s own watch list, paths are relative to
+    the main checkout. A path is resolved at each pass of the tick,
+    against the worktree `pull-requests.tsv` names then; `watch --dir
+    <work>` refuses a folder that file doesn't list.
+  - **The tick.** The tick takes no `--dir`. It goes over each folder
+    `.claude/state/pull-requests.tsv` lists, in the form spec 0013's R5
+    sets, each against its own `progress.last`, and adds rows to each
+    table as above, a pull request with nothing listed getting its "no
+    work running" row each minute; and over `.claude/state/` itself
+    only when its `progress.md` is there. Its looks at GitHub in one
+    pass run at the same time, each stopped after 10 seconds as above,
+    so that a pass over three pull requests ends within the row's bound
+    of a minute. What it meets:
+    - no `pull-requests.tsv`: nothing listed, not "couldn't look";
+    - a listed folder with no `progress.md` yet: its line says "not
+      started", and no row is added;
+    - a listed folder that is missing, a line not in spec 0013's R5
+      form, or a table it can't add to: "couldn't look" for that pull
+      request, on its output and in the dashboard, and the tick goes on
+      with the others;
+    - a listed worktree that is gone, its state folder still there:
+      "couldn't look" in its fork and reviewer rows only; its command
+      and CI rows, and the rest of its table, are added as usual.
+
+    Each minute, whether or not anything changed, it prints spec 0013's
+    R11 line for each open pull request, and one for the coordinating
+    session's own work when `.claude/state/`'s table lists any; and it
+    prints a line as soon as anything it watches changes (a row's
+    `State` other than in the last row added for it), as CLAUDE.md's
+    lesson "Watch running work more often than you report it, and print
+    each change" asks. Each pass it rewrites
+    `.claude/state/dashboard.md` whole, holding a lock of its own,
+    `fcntl.flock` on `.claude/state/dashboard.lock`, and moving a
+    temporary file into place as for the table: line 1 `# Dashboard`,
+    line 2 blank, line 3 the header row `| Pull request | Stage | Work
+    running | Last row |`, line 4 `| --- | --- | --- | --- |`, then a
+    row for each open pull request (its number, or its branch before
+    it has one; its stage from `pull-requests.tsv`; each piece of work
+    as `<kind> <name> <time so far>`, joined with "; ", or `—`; the
+    clock time of its table's last row) and one for the coordinating
+    session when its table lists work. Before rewriting it, it checks
+    lines 1, 3 and 4 as `progress.md`'s are checked, and with them not
+    as above it refuses that rewrite, printing why, and goes on.
+  - **More refusals.** It also refuses, changing nothing: a `--dir` name
+    not of the form above, or naming a folder that isn't there; `tick`
+    given `--dir`; `watch --dir` for a folder `pull-requests.tsv`
+    doesn't list; a `pull-requests.tsv` line not of the form spec
+    0013's R5 sets (that line is reported and skipped by the tick, which
+    goes on).
   - *Check:* the tests pass, exit 0, and include each refusal above (each
     seen to fail for its reason, with the file unchanged), a start that
     keeps the previous file, a start with no previous file, a row added
@@ -426,8 +537,25 @@ check: how a reviewer tells it is met, and when it can be seen.
     140 characters; a time of over an hour as h:mm:ss; a scratch folder
     with a subfolder, and none; an untracked file reported as a changed
     checkout; and each look at GitHub (`git ls-remote` and `gh pr
-    checks`) stopped after 10 seconds with "couldn't tell". Seen in the repository as the pull request that builds this spec
-    leaves it.
+    checks`) stopped after 10 seconds with "couldn't tell"; and, since
+    2026-12-10, in a throwaway clone with two worktrees: run from a
+    worktree, every operation writes under the main checkout's
+    `.claude/state/`, never the worktree's; two `--dir` folders each get
+    their own rows and `progress.last`; a fork line's path is read in its
+    own pull request's worktree; one tick adds rows to both folders and
+    to `.claude/state/`, and goes on past a folder that is missing; and
+    a bad `--dir` name is refused; `tick --dir` and `watch --dir` for an
+    unlisted folder refused; no `pull-requests.tsv` taken as nothing
+    listed; a listed folder with no `progress.md` shown "not started"
+    with no row; a removed worktree with its folder kept, "couldn't
+    look" in its fork and reviewer rows only, its CI row added; an idle
+    pull request's "no work running" row; R11's line printed for each
+    pull request and the coordinating session each minute, and a line
+    printed at the pass a fork's diff changes; the dashboard rewritten
+    with the columns above, its rewrite refused when its header is
+    changed; and a pass with three pull requests whose looks at GitHub
+    each take the full 10 seconds, ending within 50 seconds. Seen in the repository as the pull
+    request that builds this spec leaves it.
 - **R7. Why, and what came before.** Each rule R1 to R5 changes says
   what was done before and why it changed ("Keeping the documents
   right"): until the pull request that builds this spec, the forms
@@ -594,6 +722,33 @@ check: how a reviewer tells it is met, and when it can be seen.
   `fork` line names. Under R6.
   - *Check:* R6's tests, with two `fork` lines naming different files,
     both files changed: each row shows one file and its own lines.
+- **F27.** (Added 2026-12-10.) An operation run in a pull request's
+  worktree finds the worktree's own `.claude/state/`, a stale copy the
+  app made, and writes there, so the rows are lost with the worktree.
+  The files are found through `--git-common-dir`, never
+  `--show-toplevel`. Under R6.
+  - *Check:* R6's tests, run from a worktree.
+- **F28.** (Added 2026-12-10.) A pull request listed in
+  `pull-requests.tsv` has no state folder, or its table can't be added
+  to (its worktree removed, its folder moved): the tick reports it as
+  "couldn't look" and goes on with the others. Under R6.
+  - *Check:* R6's tests, with one of two listed folders missing.
+- **F29.** (Added 2026-12-10.) Two pull requests' sessions add rows at
+  the same moment: each holds its own folder's lock, and the tick holds
+  each folder's in turn, so no row is lost and neither waits on the
+  other. Under R6.
+  - *Check:* R6's tests, two writers in two folders at once.
+- **F30.** (Added 2026-12-10, from the builder check.) A pull request's
+  worktree is removed while its state folder and its line in
+  `pull-requests.tsv` remain: its fork and reviewer rows say "couldn't
+  look", and its other rows are added as usual. Under R6.
+  - *Check:* R6's tests, with a removed worktree.
+- **F31.** (Added 2026-12-10, from the builder check.) Looks at GitHub
+  are slow for several pull requests at once: run together, each
+  stopped after 10 seconds, a pass still ends within a minute. Under
+  R6.
+  - *Check:* R6's tests, three pull requests, each look taking 10
+    seconds.
 
 ## Threat model
 
@@ -688,6 +843,23 @@ a session runs live, with tests beside theirs; it writes only under
   fork, a fresh reviewer and a command, and the tick's rows show the
   same for each. Relied on by R5 and R6. Evidence: R7's text, read
   2026-12-09.
+- **`git rev-parse --path-format=absolute --git-common-dir`** (added
+  2026-12-10). In a linked worktree and anywhere in the main checkout,
+  it gives the main checkout's `.git` as an absolute path; without the
+  option the main checkout gets a relative one, and `--show-toplevel`
+  in a worktree gives the worktree. Relied on by R6 with several pull
+  requests. Evidence, 2026-12-10: run in the main checkout, in `docs/`
+  and in a throwaway worktree (Apple Git 2.54.0).
+- **The desktop app copies `.claude/state/` into a new worktree**
+  (added 2026-12-10). The copy is a snapshot, which R6 must never read
+  or write. Relied on by R6 and F27. Evidence: spec 0013's "What it
+  relies on", from a session the app started in a worktree on
+  2026-12-10.
+- **`fcntl.flock` between sessions** (added 2026-12-10). Locks taken by
+  separate processes on one file on one computer exclude each other,
+  whichever session started them; R6's tests already show two processes
+  at once. Relied on by R6 with several pull requests. Evidence: R6's
+  existing test of two writers, which runs two processes.
 
 ## Files and documents affected
 
@@ -720,7 +892,10 @@ By the pull request that builds this spec:
   deleted from the building session's checkout (R6);
   `.claude/state/watching.txt`, `.claude/state/progress.last`,
   `.claude/state/progress.lock` and `.claude/state/progress.tick`, the
-  tick's and the lock's local files (R5, R6).
+  tick's and the lock's local files, and, since 2026-12-10, the same
+  per pull request folder (`.claude/state/<work>/`),
+  `.claude/state/dashboard.md` and `.claude/state/dashboard.lock` (R5,
+  R6).
 
 ## Test plan
 
@@ -734,7 +909,8 @@ By the pull request that builds this spec:
   retitle, F2's `|`); the tick, run for a set number of passes with its
   clock and wait replaced (F13, F14, F16 to F18, F20, F21, F23 to F26); two
   writers at once, in separate processes (F15); a second tick (F19);
-  and the name and title refusals (F22).
+  and the name and title refusals (F22); since 2026-12-10, in a
+  throwaway clone with worktrees, F27 to F31.
 - R8: each search run with lines joined, and shown to find a known
   passage that wraps.
 - That the forms are followed is seen only after the build merges: in

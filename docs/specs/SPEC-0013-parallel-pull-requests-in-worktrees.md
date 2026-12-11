@@ -1,0 +1,1062 @@
+# Spec 0013: Work on several pull requests at once, each in a worktree of its own, and watch them all in one place
+
+- **Status:** approved
+- **Asked for by:** the maintainer, 2026-12-10 (TODO.md, T173); and
+  2026-12-08, during #29 (TODO.md, T119)
+- **Decisions** (each with who made it and when):
+  - Several pull requests are worked at once, each in a git worktree of
+    its own, with its own branch, state folder and review hold, and its
+    own Claude Code session (the maintainer, 2026-12-10).
+  - CHANGELOG.md and TODO.md changes are written per pull request, as
+    fragments, so that two pull requests never edit the same lines (the
+    maintainer, 2026-12-10).
+  - Each worktree is removed once its pull request is done (the
+    maintainer, 2026-12-10).
+  - Several pull requests can be watched at once, live, by the
+    maintainer as well as by Claude (the maintainer, 2026-12-10).
+  - T119 is taken on here, since its watcher and this spec's watcher of
+    several pull requests are one thing (Claude, 2026-12-10; ADR 0021;
+    open to review).
+  - CHANGELOG.md and TODO.md fragments are assembled on the branch, by a
+    script, before approval is asked, and applied again after a merge of
+    `main`; the two files stay one file each, as today (the maintainer,
+    2026-12-10; open question Q1).
+  - An approval stands across a push that only merges `main` and
+    assembles the fragments again, when nothing else conflicted, CI
+    passes again and a script confirms the pull request's own changes
+    are as they were at approval; the session says so before merging
+    (the maintainer, 2026-12-10; Q2).
+  - Worktrees are made where the app puts them by default,
+    `<repo>/.claude/worktrees`; the local backup leaves that folder out,
+    and keeps its rule of copying only a clean, pushed main checkout (the
+    maintainer, 2026-12-10; Q3).
+  - Lessons aren't written as fragments: a merge of `main` that
+    conflicts only in the lesson files is resolved by the pull request's
+    session keeping both sides, in a commit that touches only those
+    files, checked as facts like any lesson commit (the maintainer,
+    2026-12-10; Q4).
+  - Once R10's checks pass, the coordinating session removes the
+    worktree, deletes the local branch and archives the session without
+    asking each time, never with `--force`, and says it did (the
+    maintainer, 2026-12-10; Q5). "Without asking" means without asking
+    in the conversation: the app's own prompt to approve each archive
+    still applies outside auto and bypass permissions modes (Claude,
+    2026-12-10, after review round 4; open to review; F29).
+  - After a squash merge the local branch is deleted with `git branch
+    -D`, but only once R10's script has shown that its head is the pull
+    request's merged `headRefOid`; anything else stops the removal and
+    is reported. `--force` stays forbidden for `git worktree remove`
+    (the maintainer, 2026-12-10, after review round 1).
+  - At most three pull requests are worked at once (the maintainer,
+    2026-12-10; Q6).
+  - Shared auto-memory in a worktree session is checked now, in one
+    throwaway session started in a worktree, then archived and its
+    worktree removed (the maintainer, 2026-12-10; Q7). Done the same
+    day: see "What it relies on".
+  - T119 is taken on here, since its watcher and this spec's watcher of
+    several pull requests are one thing (Claude, 2026-12-10; ADR 0021;
+    open to review).
+  - Every pull request is worked in a worktree, even when it is the only
+    one open, so that there is one way of working, not two (Claude,
+    2026-12-10; open to review).
+  - The app names a worktree's branch itself (its prefix, a slug and a
+    suffix) and cuts it from a local branch, so the pull request's
+    session renames its branch to the repository's pattern with `git
+    branch -m`, and resets it onto `origin/main`, fetched first, before
+    any work or push (Claude, 2026-12-10; open to review).
+  - The coordinating session doesn't cut worktrees from a `main` it has
+    updated; after each merge it only fast-forwards the main checkout's
+    `main` to `origin/main`, so that the scripts and tools it runs from
+    there are current (Claude, 2026-12-10; open to review).
+  - The open pull requests are listed in a file of their own,
+    `.claude/state/pull-requests.tsv`, written only through R5's script
+    (one line each: branch, worktree, state folder, pull request number,
+    session, stage); `session.md` stays prose. A pull request's session
+    writes its own number and stage through the script (Claude,
+    2026-12-10; open to review).
+  - A TODO.md fragment gives each row it changes both as the branch
+    found it and as it is to be; the assembly refuses when `main`'s row
+    differs from the first (F7), and sorts the table again by TODO.md's
+    stated order rather than placing rows by an anchor (Claude,
+    2026-12-10; open to review).
+  - TODO.md's prose (its opening and notes) and corrections to earlier
+    CHANGELOG.md entries are still edited in the files themselves, being
+    rare; they reach `main`'s copies through git's own merges (R6), and
+    a conflict there stops as F5 says. An entry goes at the top of
+    its own date's list, even when that date is older than `main`'s
+    newest (Claude, 2026-12-10; open to review).
+  - `.github/scripts/scanner-pins.py` keeps reading TODO.md alone: a
+    pin hold that names an item still only in a fragment can show as
+    stale until the assembly, which comes before approval, when CI runs
+    on the assembled head (Claude, 2026-12-10; open to review).
+  - There is no `changes/` folder on `main`. The fragment script has a
+    `verify` command that fails when git tracks any file under
+    `changes/`; the merge check calls it, and no CI job does: a
+    maintainer merging on GitHub runs it first (Claude, 2026-12-10; open
+    to review).
+  - The app copies the main checkout's ignored `.claude/` content into a
+    new worktree; the pull request's session deletes the copies of
+    `.claude/state/` and `.claude/tools/` at its start, so nothing can
+    be written there by mistake and the space is freed (Claude,
+    2026-12-10; open to review).
+  - The ignored paths a worktree may still hold when it is removed are
+    `__pycache__/` folders, `.DS_Store` files,
+    `.github/a11y/node_modules/` and `.claude/settings.local.json`; any
+    other ignored path, a copy of `.claude/state/` or `.claude/tools/`
+    among them, stops the removal (Claude, 2026-12-10; open to review;
+    after review round 5, R10 no longer lets an untouched copy pass by
+    its files' times).
+  - R10's checks of git (merged, clean, pushed, ignored paths, and that
+    the worktree and branch are gone afterwards) are a
+    tracked script with tests; its check that nothing runs is a
+    procedure in CLAUDE.md using the app's session and Terminal tools,
+    which no script can see. "The commit merged" is the pull request's
+    `headRefOid` when it merged (Claude, 2026-12-10; open to review).
+  - `.claude/state/dashboard.md` is rewritten in place each minute by
+    spec 0011's tick, under a lock of its own, one row per open pull
+    request, with the columns spec 0011's R6 sets; the coordinating
+    session stops the watcher when no pull request has work running
+    (Claude, 2026-12-10; open to review).
+  - The ID counter starts from one more than the highest `T` followed
+    by digits anywhere in TODO.md and CHANGELOG.md on `origin/main`,
+    fetched first (Claude, 2026-12-10; open to review).
+  - From the builder checks of the amendments to specs 0004 and 0011
+    (Claude, 2026-12-10; open to review), each a call a builder could
+    make without changing what gets built: `pull-requests.tsv` has the
+    form R5 sets; a pull request's stage is kept only there, with no
+    stage file; the watcher prints a line as soon as anything it
+    watches changes, as well as its line each minute, and shows the
+    coordinating session's own work too; branch refs and the stash are
+    shared by every worktree, so every reviewer's, check of facts' and
+    builder check's brief pins its base and head as commits, never
+    `main`, and no session runs `git stash` while worktrees are in use;
+    a note a pull request's session can't commit is sent to the
+    coordinating session before the pull request is done, and R10
+    checks none is left; the worktree rules hold whenever pull requests
+    are worked in worktrees, which R1 makes always; and the build
+    changes CLAUDE.md's ground rule "Record every lesson learned" where
+    it says a lesson waiting under a hold is noted in `session.md`.
+  - From review round 2 (Claude, 2026-12-10; open to review): R14
+    compares, for every file the pull request changes, CHANGELOG.md and
+    TODO.md included, the lines it adds and the lines it removes against
+    `main`, each as a sorted list without line numbers or context, at
+    the approved head and at the new head; other pull requests' entries
+    and rows are `main`'s on both sides, so they don't show. Round 2
+    also had the assembly carry the branch's own edits across with a
+    three-way merge of each file; review round 3 found that merge lost
+    `main`'s new entries once the branch had merged `main`, and it was
+    replaced (next).
+  - After review round 3 (the maintainer, 2026-12-10, choosing a simpler
+    R6 over a third patch to it): the assembly runs only on a branch up
+    to date with `origin/main`; each run takes out what the branch's
+    earlier assemblies put in, then applies all the branch's fragments
+    again to CHANGELOG.md and TODO.md as the branch has them. `main`'s
+    entries and the branch's own direct edits reach those files through
+    git's own merge; there is no hand-built merge (R6, F26).
+  - Merges happen one at a time: only the coordinating session merges,
+    holding a merge lock from the final merge of `main` into the pull
+    request until GitHub's record of the merge is checked; a lock left
+    behind is the maintainer's to clear (the maintainer, 2026-12-10,
+    after review round 3; R15, F27).
+  - So the maintainer approves a pull request in the coordinating
+    session's conversation, since a message from another session isn't
+    the maintainer's approval (Claude, 2026-12-10; open to review; R15).
+  - From review round 4 (Claude, 2026-12-10; open to review): the
+    assembly adds a date's `## <date>` heading when CHANGELOG.md has
+    none and the take-out removes it, and R14 leaves headings and blank
+    lines out of its lists; a take-out committed alone has a fixed
+    subject the script finds it by, and each assembly holds its own
+    run's take-out (R6, R14); the stale copies are deleted by a script
+    that refuses outside a linked worktree (R4, F28); and an archive the
+    app refuses or the maintainer doesn't approve stops the removal
+    (R10, F29).
+  - From review round 5 (Claude, 2026-12-10; open to review; five rounds
+    had run, and the maintainer chose to fix these and run a sixth): the
+    coordinating session releases the merge lock itself when its own
+    attempt stops for a reason it knows, and only a lock with no attempt
+    behind it goes to the maintainer (R15, F27); the take-out sorts
+    TODO.md's table again (R6); open pull requests are counted below
+    `pull-requests.tsv`'s header (R9); R10 refuses a worktree still
+    holding a copy of `.claude/state/` or `.claude/tools/` rather than
+    judging the copy by its files' times (R10, F23); and the check of
+    facts on a lesson-conflict resolution runs under the merge lock and
+    is one of R14's conditions (R14, R15).
+  - From review round 6 (Claude, 2026-12-10; open to review; the
+    maintainer chose to fix these and go to the check of facts): the
+    commit that brings in what waited outside the repository, and a
+    correction's own commits, add and change TODO.md rows and the
+    changelog entry through fragments like any other commit, and only
+    corrections to earlier changelog entries stay direct (R6, R8); the
+    merge lock is taken before every merge attempt, and under it `main`
+    is merged first only when the branch is behind `origin/main` (R15);
+    a closed pull request's branch is deleted with `git branch -d`, and
+    left and reported when `-d` refuses (R10).
+
+## Problem
+
+Today one Claude Code session works one pull request at a time in the
+one checkout, `~/src/austinareafirewise/website`. CLAUDE.md's rules
+assume it: commits, pushes and git commands that change the checkout
+stay with "the main session"; while a fresh reviewer reads "the
+checkout", no one changes it; `.claude/state/session.md` indexes the
+work; "the next pull request we open" takes what waits outside the
+repository. A review round, a check of facts or the wait for the
+maintainer's approval holds the checkout, and every other TODO.md item
+waits behind it. The maintainer has asked to stop being the bottleneck
+and to have as many pull requests done as possible, still approving
+each.
+
+Three things stop two pull requests from simply running side by side:
+
+- **Shared files.** Every pull request adds an entry at the top of
+  CHANGELOG.md and most change TODO.md rows. Two branches that each
+  insert at the same place conflict when either merges `main`, and the
+  repository's ruleset requires a branch to be up to date with `main`
+  before it merges (ruleset 28977416, `strict_required_status_checks_policy:
+  true`, read with `gh api` on 2026-12-10), so every merge makes every
+  other open pull request merge `main` again. Two pull requests that
+  each add a TODO.md item would also each take the same next ID.
+- **What lives only in the checkout.** `.claude/state/` and
+  `.claude/tools/` are ignored by git, so a new worktree has neither (a
+  worktree made in a throwaway clone held only `.claude/skills/`,
+  2026-12-10). The progress scripts, the backup and the merge check find
+  their files from their own folder or a fixed path.
+- **Watching.** The progress table, its ticker and the watch list are
+  one per checkout; the maintainer has no view of several pull requests
+  at once. T119 adds that a watcher's lines reach the maintainer only
+  through the main session's replies, which stop while it is busy, and
+  that a watcher started and stopped per step leaves gaps between steps.
+
+## Goals
+
+- **G1.** Several pull requests whose work doesn't overlap move at the
+  same time, each with its own reviews, CI and approval, without one
+  waiting on another's review or approval.
+- **G2.** No two pull requests edit the same lines of CHANGELOG.md or
+  TODO.md, and no two take the same TODO.md ID.
+- **G3.** Nothing needed to resume or check a pull request's work is lost
+  when its worktree or session goes.
+- **G4.** The maintainer can follow every running piece of work, of
+  every open pull request, live, in one place, a line a minute even when
+  nothing changes (T119).
+- **G5.** Every rule that assumes one checkout says what it means when
+  there are several.
+
+## Non-goals
+
+- Changing who approves (CLAUDE.md, Merging; ADR 0014). Which session
+  merges, and that merges happen one at a time, is R15's; when an
+  approval stands across a merge of `main` is R14's; and the merge
+  check gains `verify` (R6).
+- Running two pull requests that change the same file, other than
+  through the fragments: such work is still done one after the other
+  (R9).
+- Working on more than one computer: the ID counter and the state
+  folders are on the maintainer's computer only (Threat model).
+- Building spec 0011's progress script, which T147 tracks; this spec
+  changes what that script is to do (R11) and its build takes both.
+- Moving the lessons in CLAUDE.md and `docs/this-repository.md` into
+  fragments (the maintainer decided against it, 2026-12-10).
+
+## Requirements
+
+- **R1. One worktree per pull request.** Every pull request is worked in
+  a git worktree of its own, made when its session starts, where the
+  app puts it by default (`<repo>/.claude/worktrees`). Before any work,
+  its session fetches `origin`, renames its branch to the repository's
+  pattern (`docs/this-repository.md`, Branch names) with `git branch -m`
+  and resets it onto `origin/main`, so the branch starts from `main` as
+  GitHub has it, whatever the app named it or cut it from. The main
+  checkout stays on `main` and holds no pull request's work.
+  - *Check:* `docs/this-repository.md` and CLAUDE.md say so. Seen in the
+    repository as the pull request that builds this leaves it; that it is
+    followed is seen after the merge, in `git worktree list` and the
+    branch names while two pull requests are open, recorded in the
+    build's changelog entry.
+- **R2. A coordinating session.** One Claude Code session, in the main
+  checkout, coordinates: it starts each pull request's session (in the
+  desktop app, a session of its own with a worktree, and a brief naming
+  the branch name to take, the state folder and any carry-over), adds
+  that pull request's line to `.claude/state/pull-requests.tsv` through
+  R5's script as it starts the session, keeps that file (R5) and
+  `.claude/state/session.md`,
+  holds the list of what waits outside the repository (R8), hands out
+  TODO.md IDs (R7), runs the one watcher (R11), runs the backup, and
+  removes each worktree when its pull request is done (R10). It changes
+  no tracked file itself: its own changes go through a pull request in a
+  worktree, like any other. Its one git change in the main checkout is
+  to fast-forward `main` to `origin/main` after each merge.
+  Before starting each pull request's session, it runs the
+  start-of-pull-request checks in the main checkout
+  (`docs/this-repository.md`, "At the start of every pull request", and
+  the check of which TODO.md items are done, CLAUDE.md, "Nothing waits
+  outside the repository"), and puts what they find in that session's
+  brief as carry-over, with the list R8 keeps; the pull request's
+  session doesn't run them again. When one can't look, it stops and
+  tells the maintainer before starting the session.
+  - *Check:* CLAUDE.md's "Dividing the work" says so. Seen as R1's.
+- **R3. Each pull request's session is its main session.** Wherever
+  CLAUDE.md says "the main session", it means, for a pull request, the
+  session working that pull request in its worktree: its commits,
+  pushes, forks, reviewers and checks of facts stay with it (its merge
+  is the coordinating session's, R15), and
+  "the checkout" in a rule about one pull request means its worktree.
+  "One agent each" and "while a fresh reviewer reads the checkout, no
+  one changes it" hold within each worktree; another pull request's
+  worktree, and the main checkout, are outside that hold. The hold
+  covers a worktree's files, index and `HEAD`; branch refs and the
+  stash are shared by every worktree and may move while it holds, so
+  every reviewer's, check of facts' and builder check's brief names its
+  base and head as commits, never as `main` or a branch; and no session
+  runs `git stash` while worktrees are in use, a commit of work in
+  progress taking its place.
+  - *Check:* CLAUDE.md says so where it names "the main session" and
+    "the checkout", and the briefs in `docs/reviewing/` ask for commits.
+    Seen as R1's.
+- **R4. State lives in the main checkout.** A pull request's state folder,
+  its work file, its agents' state files, its progress table, watch
+  list, its logs and its drafts are under the main
+  checkout's `.claude/state/<work>/`, found from a worktree as the
+  parent folder of `git rev-parse --path-format=absolute
+  --git-common-dir` (without the option, the main checkout gets a
+  relative path), so they survive the worktree's removal and are in the
+  backup. The local tools are run from the main checkout's
+  `.claude/tools/` by that path. Nothing needed is kept in a worktree's
+  own `.claude/`, which git ignores and `git worktree remove` deletes
+  without a word (F2). The app copies the main checkout's `.claude/state/`
+  and `.claude/tools/` into a new worktree when it makes it (about 615 MB
+  and 13,480 files on 2026-12-10); that copy is a stale snapshot, which
+  no session reads or writes, and the pull request's session deletes it
+  at its start, before any other work (F23), through a tracked script
+  that refuses unless it runs in a linked worktree (`git rev-parse
+  --git-dir` differs from `--git-common-dir`) and the folders it deletes
+  are under `git rev-parse --show-toplevel`, which isn't the main
+  checkout's top (F28).
+  - *Check:* CLAUDE.md's "Keeping state on local disk" says so; the
+    tracked scripts that find the state folder find the main checkout's
+    from a worktree and from a folder below the main checkout's top,
+    tested in a throwaway clone; the deletion script's tests: it deletes
+    a linked worktree's copies, and refuses, deleting nothing, in the
+    main checkout and from a folder below its top; the brief a pull
+    request's session is started with names the deletion of the copies.
+    Seen in the repository as the build leaves it; that the copies are
+    deleted is seen after the merge, in the first worktree, recorded in
+    the build's changelog entry.
+- **R5. Shared state files are written through a lock.** Files more than
+  one session writes (`.claude/state/pull-requests.tsv` and the ID
+  counter) are changed only through a tracked, tested script that holds
+  a lock across its read, write and move into place, as the progress
+  script does (CLAUDE.md, "Two writers lose rows unless they take a
+  lock"); `.claude/state/dashboard.md` is written only by spec 0011's
+  tick, under its own lock (spec 0011's R6). `pull-requests.tsv` is
+  UTF-8 text: line 1 the header `branch`, `worktree`, `state`, `pr`,
+  `session`, `stage`, separated by single tabs; then one line per open
+  pull request with those six fields, separated by single tabs: its
+  branch; its worktree, an absolute path; its state folder, the bare
+  `<work>` name that spec 0011's `--dir` takes; its pull request number,
+  or `-` before it has one; its session's id, or `-`; and its stage,
+  one of R12's. It holds no comments or blank lines. A line with other
+  than six fields, a field holding a tab or a line break, or a stage not
+  in R12's list is refused. A pull request's session writes its own
+  number and stage. A pull request's own files under its state folder
+  are written by its session and by the one tick (R11), under the
+  folder's lock.
+  - *Check:* the script's tests run two writers at once and keep every
+    change, add a line and remove it again, and refuse a line of each
+    wrong shape above. Seen as R4's.
+- **R6. CHANGELOG.md and TODO.md through fragments.** A pull request
+  writes its CHANGELOG.md entry and its TODO.md rows (added, changed or
+  removed) as files in a tracked folder of its own,
+  `changes/<branch description>/`, not in CHANGELOG.md or TODO.md: its
+  entry with the date it was written, a changed row both as the branch
+  found it and as it is to be, a removed row by its ID and as the branch
+  found it. TODO.md's prose and corrections to earlier changelog entries
+  are still edited in the files themselves, and reach `main`'s copies
+  through git's own merges. A tracked, tested script assembles the
+  fragments, only on a branch up to date with `origin/main`, fetched
+  first; on one behind it, it refuses, saying to merge `main` first.
+  Each run first takes out what the branch's earlier assemblies since
+  its last take-out put in (the *take-out*): it removes each entry and
+  row they added, and each `## <date>` heading they added, and puts
+  back each row they changed or removed as the branch found it, and
+  sorts TODO.md's table again by its stated order, since a row an
+  assembly added or changed can move rows no fragment names; it
+  refuses, with what it found, when one isn't as that assembly left
+  it. The last take-out is the latest commit, on the branch's
+  first-parent history since it left `main`, that is either an assembly
+  commit (each holds its own run's take-out) or a take-out committed
+  alone, which the script makes with the fixed subject "Take-out of
+  assembled fragments" and finds by that subject; with neither, there
+  is nothing to take out. It then applies all the branch's fragments to
+  CHANGELOG.md and TODO.md as the branch has them, the entry at the top
+  of its own date's list (CLAUDE.md, "When an item is done"), adding
+  that date's `## <date>` heading, in date order, when CHANGELOG.md has
+  none, and TODO.md's table sorted again by its stated order, and
+  removes the folder, in a commit that touches only those files and
+  `changes/`. The
+  branch's fragments are those in `changes/` and those of every assembly
+  commit on the branch, in branch order: the assembly commits are the
+  commits in `git rev-list --first-parent --reverse origin/main..HEAD`
+  that delete files under `changes/`, each one's fragments read from its
+  parent commit, a later fragment for the same entry or row taking the
+  place of an earlier one. The assembly is made before approval is
+  asked, so the check of facts reads the assembled entry and rows, and
+  the maintainer approves them. Any change to the entry or rows after an
+  assembly (a claim the check of facts finds false, say) is written as a
+  fragment in `changes/` again and assembled again, never as an edit to
+  CHANGELOG.md or TODO.md. Before merging `main` into a branch it has
+  assembled, the pull request's session runs the take-out alone, in a
+  commit that touches only CHANGELOG.md and TODO.md, with the subject
+  above, so that those files
+  differ from `main`'s only by the branch's own direct edits; it then
+  merges `main` with git, and assembles again. A conflict in those two
+  files in that merge is a direct edit that `main` also changed, and
+  stops as F5 says (F26). It refuses, with what to do, a fragment it
+  can't apply (F7). There is no `changes/` folder on `main`: the
+  script's `verify` command fails when git tracks any file under
+  `changes/`, and the merge check runs it. Wherever a rule
+  names a commit or a pull request that changes only TODO.md, or only
+  TODO.md and its changelog entry (a TODO.md-only commit, the exceptions
+  in CLAUDE.md's "Specifying a change" and "Reviewing a pull request"),
+  or lists TODO.md and CHANGELOG.md among the only files a commit or
+  pull request may touch (the commit that brings in what waited outside
+  the repository, CLAUDE.md's "Nothing waits outside the repository";
+  what a correction's pull request holds, CLAUDE.md's "Specifying a
+  change"), a change to the matching fragment counts as that change,
+  and the assembly commit counts as one too: the rows and the entry
+  such a commit adds or changes go in as fragments under `changes/`,
+  and only a correction to an earlier changelog entry is made in
+  CHANGELOG.md itself. A pin hold in `pin-holds.txt` that
+  names an item still only in a fragment may show as stale until the
+  assembly; that is accepted.
+  - *Check:* CLAUDE.md, `docs/this-repository.md` and
+    `.github/pull_request_template.md` say so where they name such
+    commits (the carry-over commit and a correction's commits among
+    them), the changelog entry before approval, and the merge; and the
+    script's tests: two branches that each add an entry and a row, merged
+    one after the other, give both entries and both rows in order with
+    no hand edit; a changed row whose base differs from `main`'s is
+    refused; an added row is sorted into place; a fact-check fix written
+    as a fragment and assembled after the first assembly, then a
+    take-out, a merge of `main` and a re-run, keeps the fix (F25);
+    across a take-out, a merge of `main` and a re-run, an entry and a
+    row `main` gained are kept, as are a direct edit to TODO.md's prose
+    and a direct edit made after the first assembly, and a direct edit
+    that `main` also changed stops the merge (F26); the assembly
+    refuses on a branch behind `origin/main`, and the take-out refuses
+    an assembled entry edited by hand; the first entry of a date adds
+    its heading, and the take-out removes it again, so that a merge of
+    `main` that brings the same date's heading doesn't conflict; a
+    take-out alone, a merge of `main`, an assembly, then a second
+    assembly, gives the same entry and rows as the first assembly and
+    no take-out refusal; an added row that moves another row by the
+    sort, then a take-out, leaves TODO.md byte for byte as `main` has
+    it when the branch made no direct edit; `verify` fails on a head
+    with a tracked file under `changes/` and passes without. Seen as
+    R4's.
+- **R7. TODO.md IDs from one counter.** A new TODO.md item takes its ID
+  from a counter the coordinating session keeps under the main
+  checkout's `.claude/state/`, through R5's script, which starts from
+  one more than the highest `T` followed by digits anywhere in TODO.md
+  and CHANGELOG.md on `origin/main`, fetched first, and never hands out
+  an ID twice. The assembly (R6) refuses an added row whose ID `main`
+  already has.
+  - *Check:* the script's tests: two requests at once get two IDs; a
+    counter behind `main` moves past `main`'s highest. Seen as R4's.
+- **R8. What waits outside the repository.** The coordinating session
+  keeps the list ("Nothing waits outside the repository") and gives it,
+  whole, to the next pull request session it starts, in its brief, as
+  that pull request's first commit; the list is then empty. The same
+  holds for the other work a rule gives to "the next pull request we
+  open" or "the first pull request we open each month" (the regular
+  review of lessons, and of one tool's lessons after a Dependabot
+  update): the coordinating session gives it to one pull request
+  session's brief. A pull request session that finds something for the
+  list sends it to the coordinating session, which notes it straight
+  away. It keeps each such note under a `## Carry-over` heading in its
+  work file too, marked `sent` once sent; before it reports its pull
+  request done, every note there is marked `sent`, and R10 checks it.
+  - *Check:* CLAUDE.md's "Nothing waits outside the repository" says so,
+    and says that the carry-over commit adds and changes TODO.md rows
+    and the changelog entry as fragments (R6). Seen as R1's.
+- **R9. Only work that doesn't overlap runs at once.** Before starting a
+  pull request beside others, the coordinating session compares the
+  files each will change (from its spec's "Files and documents
+  affected", or its scope statement) and starts it only while fewer than
+  three pull requests are open, counted as the lines below the header
+  of `pull-requests.tsv` (R5), a merged or closed pull request counting
+  until R10 removes its line, and only if none but the fragments and
+  the lesson files is shared; otherwise it waits. A merge of `main` that
+  conflicts only in CLAUDE.md, `docs/this-repository.md` or
+  `docs/lessons-evidence.md` is resolved by the pull request's session
+  keeping both sides, in a commit that touches only those files, whose
+  claims are checked as facts like a lesson commit's. A merge of `main`
+  that conflicts anywhere else stops that pull request's session, which
+  tells the maintainer (F5).
+  - *Check:* CLAUDE.md says so. Seen as R1's.
+- **R10. A worktree is removed once its pull request is done.** After its
+  pull request merges or closes, the coordinating session, before
+  removing its worktree, runs `scripts/check-claude-setup.py` (a removed
+  worktree's transcripts are no longer read, F11), and a tracked script
+  that checks, refusing with what it found: the pull request is merged
+  or closed; its branch's head is the pull request's `headRefOid` when
+  it merged, or for a closed one is on `origin`; `git status
+  --porcelain` in the worktree lists nothing; and `git status
+  --porcelain --ignored` lists no ignored path but `__pycache__/`
+  folders, `.DS_Store` files, `.github/a11y/node_modules/` and
+  `.claude/settings.local.json`, and no `.claude/state/` or
+  `.claude/tools/` at all, since R4's script deletes the app's copies
+  at the session's start, so one still there is reported (F2, F23);
+  and the pull request's work file holds no note under `## Carry-over`
+  not marked `sent` (R8).
+  It
+  then checks, as CLAUDE.md's procedure says, with the app's session and
+  Terminal tools, that nothing still runs there (the session idle, no
+  agent, Terminal tab or background command working in it). Then it
+  archives the session (an archive the app refuses or the maintainer
+  doesn't approve stops the removal, F29), and only then runs `git
+  worktree remove` without
+  `--force` and deletes the local branch itself: archiving isn't relied
+  on to remove either (F24). It deletes a branch that is part of `main`
+  with `git branch -d`; a squash-merged one, which `-d` refuses once its
+  remote-tracking ref is gone, with `git branch -D`, only once the
+  script has shown its head is the merged `headRefOid` (the maintainer,
+  2026-12-10); a closed pull request's branch, which `main` doesn't
+  hold, with `git branch -d`, and when `-d` refuses, the branch is left
+  and reported. It confirms that `git worktree list` and the list of
+  local branches no longer show them, and, as its last step, removes
+  the pull request's line from `pull-requests.tsv` through R5's script.
+  It tells the maintainer it did, as a standing approval allows.
+  Anything that fails
+  stops the removal and is reported.
+  A worktree whose session never opened a pull request (its branch
+  rename failed, F3, or its work was given up) is removed the same way,
+  except that in place of the first two checks the script checks that
+  every commit on its branch is on a remote-tracking branch of `origin`
+  (`git rev-list <branch> --not --remotes=origin` prints nothing), and
+  the local branch is deleted with `git branch -d`; when `-d` refuses,
+  the branch is left and reported.
+  - *Check:* CLAUDE.md says so; the script's tests refuse a worktree
+    with an untracked file, one with an ignored path not on the list,
+    one still holding a `.claude/state/` or `.claude/tools/` folder, one
+    whose work file has a note not sent, and
+    one whose branch has a commit not pushed, and pass one that is
+    clean; after a removal, neither the
+    worktree nor its branch is listed, and `pull-requests.tsv` has no
+    line for it; a squash-merged branch whose head is the merged
+    `headRefOid` is deleted, and one whose head differs is refused; a
+    closed pull request's branch is deleted with `-d` while its
+    upstream, the remote-tracking ref it follows, points at its head,
+    and left and reported once `-d` refuses, as it does for a branch
+    with no upstream; a
+    worktree with no pull request whose branch has no commit off
+    `origin` passes, and one with a commit on no remote is refused. Seen
+    as R4's; a real removal is seen after the merge,
+    recorded in the build's changelog entry.
+- **R11. One watcher for all the work (T119).** One watcher runs on the
+  computer, from the main checkout, started by the coordinating session
+  in the app's Terminal panel and stopped by it when no pull request has
+  work running. Every minute, whether or not anything changed, it prints
+  a line for each open pull request in `pull-requests.tsv` (number or
+  branch, stage, each piece of work running with its time so far and its
+  state as spec 0004's R7 lists it, and the time of its progress table's
+  last row), and one for the coordinating session's own work when it
+  has any; it prints a line as soon as anything it watches changes; and
+  it rewrites `.claude/state/dashboard.md`, which the maintainer can
+  open in the app's file pane, as spec 0011's R6 says. It reads each
+  pull request's stage from `pull-requests.tsv`, and its watch list and
+  progress table from its state folder (R4), and runs a fork's diff and a reviewer's checks of the
+  checkout in that pull request's worktree, as `pull-requests.tsv` names
+  it. Each pull request session keeps its watch list and progress table
+  as spec 0011's R5 and R6 say, in its own folder, and the watcher adds
+  a pull request's progress rows when none was added for 50 seconds, as
+  spec 0011's R6 tick does. Spec 0004's R7 and spec 0011's R5 and R6
+  are amended in this pull request to match.
+  - *Check:* specs 0004 and 0011 say so (this pull request's changes to
+    them); the watcher's tests: two pull requests' watch lists give two
+    rows each minute, a pull request with nothing running still gets its
+    line, a change is printed at the pass it is seen, a missing state
+    folder gives "couldn't look" for that pull request without stopping
+    the watcher (F15), and a second watcher is refused (spec 0011's R6
+    lists them all). Seen as R4's; that the maintainer can follow it is seen
+    after the merge.
+- **R12. Each pull request records its stage.** Each pull request
+  session writes its stage (building, review round N, check of facts,
+  waiting for approval, merging, done; written `building`, `round-<N>`,
+  `fact-check`, `approval`, `merging`, `done`) to `pull-requests.tsv`
+  through R5's script, at each change, and nowhere else (the
+  coordinating session writes `merging` and `done`, R15); the watcher
+  shows it.
+  - *Check:* CLAUDE.md says so; R11's tests read it. Seen as R4's.
+- **R13. The documents follow.** CLAUDE.md, `docs/this-repository.md`,
+  `docs/08-making-changes.md`, `.github/pull_request_template.md`, spec
+  0004's R7 and spec 0011's R5 and R6 say what R1 to R15 set, and nothing
+  else in the repository still describes one checkout as the only way of
+  working without saying it was the practice until this spec was built,
+  and why it changed.
+  - *Check:* this pull request's search of other specs and ADRs, and the
+    build's search of every document, by pattern, recorded in a table;
+    each place found is changed or said to need none. Seen as R1's.
+- **R14. An approval stands across a merge of `main`.** When `main`
+  moves after the maintainer approved a pull request, its session runs
+  the take-out, merges `main` and runs the assembly again (R6), under
+  R15's lock when it is the merge before the pull request's own. The
+  approval still stands when that merge conflicted nowhere but the
+  lesson files, the check of facts on the commit that resolved any such
+  conflict (R9) has found nothing false or unsettled, CI passes again on
+  the new head, and a tracked script
+  confirms that the pull request's own changes against `main` are what
+  they were at the approved commit: for every file the pull request
+  changes, CHANGELOG.md and TODO.md included, the lines it adds and the
+  lines it removes against `main` (`git diff <merge base> <head>`), each
+  taken as a sorted list without line numbers or context, and without
+  `## <date>` heading lines or blank lines, are the same at the new head
+  as at the approved head. The entry, rows and direct
+  edits are read from the two files, not from the fragments; other pull
+  requests' entries and rows are `main`'s on both sides, so they don't
+  show. The coordinating session tells the maintainer, before merging,
+  which commit
+  was approved, which merged `main`, and that the script passed.
+  Otherwise the pull request is approved again.
+  - *Check:* CLAUDE.md's Merging says so; the script's tests: a merge of
+    `main` that changes nothing of the pull request's own passes, as
+    does one that changes another part of a file the pull request also
+    changes, as does one in which another pull request's entry brought
+    the date's heading, which the pull request had added itself; one
+    that changes a line of it, an entry or row as assembled, or loses a
+    direct edit to CHANGELOG.md or TODO.md, fails; CLAUDE.md's Merging
+    makes a lesson-conflict resolution's check of facts a condition of
+    the approval standing. Seen as R4's.
+- **R15. Merges happen one at a time.** Only the coordinating session
+  merges a pull request, once the maintainer has approved it in that
+  session's conversation (CLAUDE.md, Merging); an approval reported by
+  another session isn't the maintainer's. Before every attempt to merge
+  a pull request, it takes the merge lock: a folder under
+  `.claude/state/` made with `mkdir`, which succeeds for one taker only,
+  holding the pull request's number and the time it was taken, from
+  `date`. Under the lock it fetches `origin/main` and, only when the
+  branch is behind it, merges `main` into the pull request and assembles
+  again (R6, R14, F6); a branch already up to date goes on without that
+  merge, still under the lock. It holds the lock, in this order, through
+  that merge of `main` and the assembly when there is one, the check of
+  facts on a commit that
+  resolved a conflict in the lesson files (R9, R14), run by a fresh
+  reviewer who then holds the worktree, CI on the new head, the merge
+  check, `gh pr merge --match-head-commit`, run in the pull request's
+  worktree, and the check of what GitHub recorded, and releases it then.
+  When its own attempt stops for a reason it knows (CI fails, R14's
+  script fails, the check of facts finds a claim false or unsettled, or
+  the merge of `main` conflicts as F5 says), the coordinating session
+  releases the lock itself, says why, and the pull request goes back to
+  the step that reason calls for. Another pull request that finds the
+  lock held waits for its release. A lock found held when no merge
+  attempt of this session's is under way (one left by a run that
+  stopped part-way) is never removed by a script or a session on its
+  own: the session stops and tells the maintainer its holder and time,
+  and the maintainer decides. A tracked, tested script takes, reports
+  and releases the lock.
+  - *Check:* CLAUDE.md's Merging and `docs/this-repository.md`'s Merging
+    say so; the script's tests: a second take while the lock is held
+    fails, naming its holder; release by the holder succeeds and by
+    another pull request is refused; an attempt that stops for a known
+    reason (a failed CI run, say) releases the lock; a lock left behind
+    stops with a message naming its holder and time, and is still there
+    afterwards; while the lock is held, the merge step of a second pull
+    request doesn't start; a pull request already up to date with
+    `origin/main` still takes the lock before it merges, and merges no
+    `main`. Seen as R4's.
+
+## Failure cases
+
+- **F1.** `git worktree remove` refuses a worktree with modified or
+  untracked files (exit 128, "contains modified or untracked files",
+  Apple Git 2.54.0). Under R10: the removal stops and the coordinating
+  session tells the maintainer what is there; it never uses `--force`.
+  - *Check:* R10's check covers it.
+- **F2.** `git worktree remove` deletes, without a word, a worktree whose
+  only files outside git are ignored ones (a `.claude/state/` in it,
+  exit 0). Under R4 and R10: nothing needed is kept there, and the
+  removal stops when `git status --porcelain --ignored` lists anything
+  beyond what the repository's build leaves.
+  - *Check:* R10's check covers it.
+- **F3.** The branch name a new pull request is to take already exists,
+  checked out in another worktree or not, so the new session's `git
+  branch -m` fails (exit 128, "fatal: a branch named '<name>' already
+  exists"). Under R1: the session stops before any work and tells the
+  coordinating session, which removes its worktree as R10 says for a
+  worktree with no pull request.
+  - *Check:* R10's test of a worktree with no pull request covers it.
+- **F4.** Two pull requests add a TODO.md item at the same time. Under
+  R7: each gets its own ID; an ID `main` already has is refused at
+  assembly.
+  - *Check:* R7's check covers it.
+- **F5.** A merge of `main` conflicts outside the lesson files (in
+  CHANGELOG.md or TODO.md, a direct edit `main` also changed, F26).
+  Under R9: the pull request's session stops and tells the maintainer;
+  it doesn't resolve the conflict on its own.
+  - *Check:* R9's check covers it.
+- **F6.** `main` moves after the maintainer approved a pull request, so
+  it is no longer up to date. Under R6 and R14: its session runs the
+  take-out, merges `main`, runs the assembly again, and waits for CI;
+  the approval stands only as R14 says.
+  - *Check:* R14's check covers it.
+- **F7.** A TODO.md fragment changes or removes a row that another pull
+  request has since removed or changed, so `main`'s row isn't the one
+  the fragment found. Under R6: the assembly refuses, naming the row,
+  and the session fixes the fragment in a commit touching only it.
+  - *Check:* R6's check covers it.
+- **F8.** The coordinating session stops or crashes. Under R2 and R11: the
+  pull request sessions carry on; the watcher's line stops moving, which
+  shows in the Terminal panel; a new coordinating session reads
+  `session.md` and starts the watcher again (a second watcher is refused
+  while the first runs, as spec 0011's R6 tick is).
+  - *Check:* R11's tests refuse a second watcher.
+- **F9.** A pull request's session stops or crashes. Under R4: its state
+  folder is in the main checkout; a new session is started in the same
+  worktree and told to read its work file first.
+  - *Check:* CLAUDE.md's "After a compaction or crash" says so. Seen as
+    R1's.
+- **F10.** A tracked script can't find the main checkout from where it
+  runs (not in a git checkout, or `git rev-parse --git-common-dir`
+  fails). Under R4: it stops with its "couldn't look" status.
+  - *Check:* each script's tests.
+- **F11.** A skill or tool used only in a worktree's sessions was never
+  recorded. Under R10: the setup check runs before the worktree is
+  removed, and a difference is recorded before removal goes on.
+  - *Check:* R10's check covers it.
+- **F12.** Two pull request sessions are started at once while something
+  waits outside the repository. Under R8: the list goes whole to one
+  brief, the first started, and the other gets none.
+  - *Check:* R8's check covers it.
+- **F13.** `gh pr merge --delete-branch`, run in the pull request's
+  worktree, merges and deletes the branch on GitHub but skips the local
+  branch, with a warning (gh 2.103.3, `pkg/cmd/pr/merge/merge.go`). Under
+  R10: that is expected; the removal deletes the local branch.
+  - *Check:* R10's check covers it.
+- **F14.** Two pull requests record lessons in the same part of
+  CLAUDE.md, or rows next to each other in `docs/lessons-evidence.md`,
+  so a merge of `main` conflicts there. Under R9: the session keeps both
+  sides, in a commit touching only those files, checked as facts.
+  - *Check:* R9's check covers it.
+- **F15.** The watcher finds a pull request's state folder, watch list or
+  line in `pull-requests.tsv` missing or unreadable, or its worktree
+  gone (spec 0011's R6 says which rows then say so). Under R11: that pull request's line
+  says "couldn't look" and the watcher goes on.
+  - *Check:* R11's check covers it.
+- **F16.** The app's Terminal panel has no free tab. Under R11: the one
+  watcher takes one tab for all pull requests; a session that needs a
+  tab for a long command and finds none tells the maintainer (CLAUDE.md,
+  "Close a Terminal tab once its run is done").
+  - *Check:* R11's check covers the one tab.
+- **F17.** The app archives a session, which cleans up its worktree and
+  can delete files git doesn't track (its "Auto-archive after PR merge
+  or close" and "Archive inactive sessions" settings, both off on
+  2026-12-10). Under R4: nothing needed is lost; under R10: the
+  coordinating session finds the worktree already gone and records it.
+  - *Check:* R10's check covers it.
+- **F18.** A pull request reaches its merge check with its fragments not
+  assembled. Under R6: the merge check runs `verify`, which refuses it.
+  - *Check:* R6's check covers it.
+- **F19.** After a merge of `main`, the pull request's own changes differ
+  from those approved (the merge resolved a lesson conflict differently,
+  or touched a line of its own). Under R14: the script fails, and the
+  pull request is approved again.
+  - *Check:* R14's check covers it.
+- **F20.** A fourth pull request is ready to start while three are open,
+  or one shares a file other than the fragments and lesson files with an
+  open one. Under R9: it waits, and the coordinating session says why.
+  - *Check:* R9's check covers it.
+- **F21.** The app names the new worktree's branch with its prefix and a
+  suffix, or cuts it from a `main` behind GitHub's. Under R1: the
+  session renames the branch and resets it onto `origin/main` before any
+  work; it pushes nothing under the app's name.
+  - *Check:* R1's check covers it.
+- **F22.** A worktree holds an ignored path not on R10's list (a `.env`,
+  a `src/content/` preview). Under R10: the removal stops and the
+  coordinating session reports the path.
+  - *Check:* R10's check covers it.
+- **F23.** A session wrote into its worktree's copy of `.claude/state/`
+  or `.claude/tools/` (it didn't delete the copy, or a tool found its
+  folder from the worktree's top rather than through
+  `--git-common-dir`), so work would be lost with the worktree. Under
+  R4: the copy is deleted at the session's start, and scripts find the
+  main checkout's folder; under R10: any copy still there stops the
+  removal, and the coordinating session reports it so that what it holds
+  can be moved to the main checkout's state folder first.
+  - *Check:* R10's check covers it.
+- **F24.** Archiving a session in the app leaves its worktree (its HEAD
+  detached) and its branch in place, although the archive is described
+  as cleaning the worktree up. Under R10: the coordinating session
+  removes both itself after archiving, and checks they are gone.
+  - *Check:* R10's check covers it.
+- **F25.** The check of facts finds the assembled entry or a row wrong
+  after the assembly, and `main` then moves. Under R6: the fix is
+  written as a fragment and assembled again, so the next run after the
+  merge of `main` applies it with the earlier fragments; under R14: the
+  script compares the entry and rows as assembled at the approved head
+  and at the new head, so a fix the merge lost fails it.
+  - *Check:* R6's and R14's checks cover it.
+- **F26.** A branch edits TODO.md's prose or corrects an earlier
+  CHANGELOG.md entry in the file itself, or `main` gains entries and
+  rows, while the branch's assembly is in those files. Under R6: the
+  take-out leaves only the branch's own edits before `main` is merged,
+  git's merge keeps both sides, and the assembly runs again on the
+  result; a direct edit that `main` also changed conflicts in that merge
+  and stops as F5 says; under R14: a lost edit changes the lines the
+  pull request adds and removes, so the script fails.
+  - *Check:* R6's and R14's checks cover it.
+- **F27.** Two pull requests are approved at about the same time; a
+  merge attempt stops for a reason the session knows (CI fails on the
+  merged head, say); or a run stops part-way and leaves the merge lock
+  behind. Under R15: the second waits for the lock, then merges `main`
+  and is checked again (R14); an attempt that stops for a known reason
+  releases the lock itself; a lock left with no attempt behind it stops
+  the next merge, and the maintainer is told its holder and time.
+  - *Check:* R15's check covers it.
+- **F28.** The deletion of a worktree's stale copies of `.claude/state/`
+  and `.claude/tools/` runs in the main checkout, or resolves its target
+  through `--git-common-dir` as R4 teaches for the real state, and so
+  would delete the main checkout's state and tools, which git doesn't
+  hold. Under R4: the script refuses, deleting nothing, unless it runs
+  in a linked worktree and its target is under that worktree's top.
+  - *Check:* R4's check covers it.
+- **F29.** The app refuses to archive the pull request's session (it is
+  still working, pinned, or open on screen or running a command in its
+  Terminal), or the maintainer doesn't approve the archive in the app's
+  own prompt. Under R10: the removal stops there and is reported, or
+  waits until the session is closed; the refusal is never worked
+  around, and nothing after the archive runs.
+  - *Check:* CLAUDE.md's procedure says so (R13).
+
+## Threat model
+
+Honest mistakes by one maintainer and the Claude Code sessions working
+for them, on one computer: two sessions writing one file, a fragment
+left unassembled, a worktree removed with work in it, an ID taken twice,
+a pull request merged on an approval its last push made stale. Not a
+determined insider, and not several people's computers: the counter and
+the state folders are local, and the assembly's refusal of an ID `main`
+already has is the guard that reaches past one computer.
+
+## Principles and rules touched
+
+None of the website's principles: nothing under `src/` changes. Rules
+touched: CLAUDE.md's "Keeping state on local disk" (R4, R5), "Tracking
+work" (R6, R7, R8), "Dividing the work" (R2, R3, R9, R11, R12), the
+ground rules "Merging" (R6, R14, R15, F6), "Let the maintainer watch anything
+long" (R11) and "Record every lesson learned" (R9's lesson conflicts), and "Reviewing a
+pull request", One round, step 1 (R3: the hold is per worktree);
+`docs/this-repository.md`'s Branch names, Merging, the local backup,
+"At the start of every pull request" and Keeping state (R1, R2, R4,
+R10, R14, R15); the pull request template's "Before approval" note (R6);
+spec 0004's R7 (R11) and spec 0011's R5 and R6 (R11).
+
+## Design
+
+How the pieces fit, as far as the requirements need; ADR 0023 (proposed
+here) records the choices and the options weighed.
+
+- The coordinating session runs in the main checkout, on `main`. For
+  each pull request it starts a session with the app's own worktree,
+  and a brief naming the branch name to take, the state folder and any
+  carry-over. The new session renames its branch and resets it onto
+  `origin/main` (R1), then works as CLAUDE.md describes a main session
+  today, inside its worktree, with its state folder in the main
+  checkout.
+- Fragments: `changes/<branch description>/changelog.md` (the date and
+  the entry, as it will stand in CHANGELOG.md) and
+  `changes/<branch description>/todo.md` (rows to add, in full; rows to
+  change, each as found and as it is to be; rows to remove, each by its
+  ID and as found). One tracked
+  script, in `scripts/`, with tests, assembles them, verifies that none
+  are left, hands out IDs, writes the shared state files under its lock,
+  checks an approval across a merge of `main`, and checks a worktree
+  before its removal (R5, R6, R7, R10, R14); the builder may split it.
+- The watcher is spec 0011's R6 script, amended (R11): it reads every
+  open pull request in `pull-requests.tsv`, rather than one watch list.
+- Spec 0004's R7, which says what the main session watches and reports,
+  is amended to say the watcher does it for every pull request.
+- Each pull request's session deletes its worktree's copies of
+  `.claude/state/` and `.claude/tools/` first (R4).
+- The local backup (`.claude/tools/backup-to-icloud.sh`, which git
+  ignores) leaves out `.claude/worktrees/`; the merge check
+  (`.claude/tools/merge-check.sh`) runs the fragment script's `verify`.
+
+ADRs it relies on: 0007 (forks do the work; each pull request session
+still forks), 0014 (squash merges through pull requests), 0015 (review
+rounds), 0021 (related items together). It creates ADR 0023.
+
+## What it relies on
+
+- **git worktree, Apple Git 2.54.0 (Apple Git-157).** A new worktree
+  holds only the tracked files (of `.claude/`, only `.claude/skills/`);
+  `remove` refuses modified or untracked files and a locked worktree,
+  deletes ignored files without a word, and doesn't look at unpushed
+  commits; a branch checked out in one worktree can't be checked out in
+  another, nor deleted; `rev-parse --git-common-dir` in a worktree gives
+  the main checkout's `.git`; branch refs and the stash are shared by
+  every worktree (a commit to `main` in the main checkout changed `git
+  diff main...HEAD` in a worktree at once, and a stash made in a
+  worktree was listed in the main checkout: the builder check of spec
+  0004's amendment, 2026-12-10). Relied on by R1, R3, R4, R10, F1 to F3.
+  Evidence, 2026-12-10: runs in a throwaway repository under the
+  scratch folder, each command with its output and exit status
+  recorded in the sample
+  `.claude/state/t173/samples/git-worktree-runs.md` (spec 0008, R2).
+  The app's copied files' modification times aren't relied on: R10
+  refuses any copy still there (R4 deletes it).
+- **The desktop app's session worktrees.** It makes a new session's
+  worktree at `<repo>/.claude/worktrees/<name>` by default (its
+  "Worktree location" setting), on a branch `claude/<name>` (the
+  account's branch prefix, adding a suffix to any slug it is given), cut
+  from the session's base branch, an existing local branch; it copies
+  the main checkout's ignored `.claude/` content into it (`state/`,
+  `tools/`, `settings.local.json`, `.DS_Store`), but no other ignored
+  file (not `.github/a11y/node_modules/`, `__pycache__/` or the top
+  `.DS_Store`), with nothing in the repository or its settings asking
+  for it; plain `git worktree add` copies none. Archiving a session is
+  described as cleaning up its worktree ("files Git doesn't track can be
+  deleted"), but archiving one session left its worktree, HEAD
+  detached, and its branch in place. Relied on by R1, R2, R4, R10, F17,
+  F21, F23, F24. Evidence, 2026-12-10: the app's settings as its
+  settings tool reported them; its session tool's description of
+  `branch_name` and `source_branch`; and a throwaway session the app
+  started in a worktree, whose worktree's path, branch, base and copied
+  files the main session read (`session.md`'s copy matched the main
+  checkout's byte for byte at that moment), and which, once archived,
+  left its worktree and branch for `git worktree remove` and `git branch
+  -d` to remove (each exit 0; that branch had no commits of its own).
+- **The app's archive tool asks and can refuse.** It asks the user to
+  approve each call, except in auto mode and bypass permissions mode;
+  it doesn't archive a session that is still working or pinned, nor,
+  unless the user allowed the call on the app's own card (or in bypass
+  permissions mode), one that is open on screen or running a command in
+  its Terminal. Relied on by R10, F29. Evidence: the tool's own
+  description, read 2026-12-10.
+- **`git branch -d` after a squash merge.** A squash-merged branch is
+  never part of `main`: `-d` deletes it, exit 0 with a warning, only
+  while `refs/remotes/origin/<branch>` still points at its head, and
+  exits 1, "not fully merged", once that ref is gone (`git push
+  --delete` and `git fetch --prune` remove it); `-D` deletes it either
+  way. Relied on by R10. Evidence, 2026-12-10: reproduced in throwaway
+  repositories, Apple Git 2.54.0 (review round 1, and the main session).
+- **gh 2.103.3's `pr merge --delete-branch` in a worktree.** Run in the
+  linked worktree holding the head branch, it skips deleting the local
+  branch, with a warning, and goes on. Relied on by R10, F13. Evidence,
+  2026-12-10: `pkg/cmd/pr/merge/merge.go` at v2.103.3, lines 398 to 490,
+  read as source, not run.
+- **`mkdir` makes a folder for one caller only.** Of two processes
+  making the same folder, one succeeds and the other fails, so a folder
+  serves as a lock. Relied on by R5, R15. Evidence: CLAUDE.md's lesson
+  "Two writers lose rows unless they take a lock" (2026-12-09).
+- **GitHub's ruleset for `main`.** Required checks are strict: a branch
+  must be up to date with `main` to merge. Relied on by R6, F6.
+  Evidence, 2026-12-10: `gh api repos/<owner>/<repo>/rulesets/28977416`,
+  `strict_required_status_checks_policy: true`.
+- **Claude Code's auto-memory in a worktree.** From Claude Code 2.1.211
+  a worktree reads its local settings from the main checkout's
+  `.claude/settings.local.json`, so every session shares one memory
+  folder. Relied on by R4. Evidence: Claude Code's settings
+  documentation (code.claude.com, read 2026-12-07, as spec 0002's R4
+  records); and seen on 2026-12-10 in a throwaway session the app
+  started in a worktree, as the maintainer asked: its memory folder was
+  the main checkout's `.claude/state/memory/`, and it loaded MEMORY.md
+  from there, while CLAUDE.md and `docs/this-repository.md` came from
+  the worktree's own copies (the session's report).
+- **`git rev-parse --git-common-dir`.** It gives a relative path in the
+  main checkout (`.git` at the top, `../.git` from a folder below) and
+  an absolute one in a linked worktree; `--path-format=absolute` gives
+  an absolute path in both. Relied on by R4, F10. Evidence, 2026-12-10:
+  run in the main checkout, in `docs/` and in a throwaway worktree
+  (Apple Git 2.54.0).
+
+## Files and documents affected
+
+- This spec, ADR 0023, and both folders' `README.md` indexes.
+- Spec 0004 (R7) and spec 0011 (R5, R6, and its decisions): amended in
+  this pull request, with pointers to this spec.
+- CLAUDE.md: "Keeping state on local disk", "Tracking work: TODO.md and
+  CHANGELOG.md", "Dividing the work", the ground rules "Merging", "Let
+  the maintainer watch anything long" and "Record every lesson learned"
+  (R9's lesson conflicts, and where a lesson waiting under a hold is
+  noted, spec 0004's R5), "Reviewing a pull request" (step 1's hold), and the lessons about
+  watchers that name one ticker.
+- `docs/this-repository.md`: Branch names (the rename in the worktree),
+  Merging (the assembly before approval, R14, `verify` in the merge
+  check, the merge command run in the worktree by the coordinating
+  session, under the merge lock, R15), the local backup (its
+  exclusion of `.claude/worktrees/`), "At the start of every pull
+  request", Keeping state.
+- `.github/pull_request_template.md`: its "Before approval" note, which
+  says CHANGELOG.md and TODO.md change "in the change itself"; with
+  fragments they change through the assembly, before approval.
+- `docs/08-making-changes.md`: how a change is made.
+- `docs/reviewing/` briefs (code review, spec review, ADR review, check
+  of facts, builder check, lessons review): their base and head named
+  as commits (R3).
+- `docs/lessons-evidence.md`: rows for any rule CLAUDE.md gains.
+- TODO.md: T173 and T119 removed when built; T147 widened to build R11.
+- New in the build: the fragment script (assembly, `verify`, IDs, shared
+  state files, the approval check, the removal check, the merge lock)
+  and its tests in
+  `scripts/`. No `changes/` folder is added to `main`.
+- `.github/scripts/scanner-pins.py`: unchanged (R6 accepts a hold that
+  shows stale until the assembly).
+- `.claude/tools/backup-to-icloud.sh` (leaves out `.claude/worktrees/`)
+  and `.claude/tools/merge-check.sh` (runs `verify`), which git ignores:
+  changed in the build and recorded in `session.md`.
+
+## Test plan
+
+Each script requirement has unittest tests run as the repository's other
+script tests are (`python3 -m unittest discover -s scripts/tests`), each
+seen to fail on the code before it: R4's main checkout found from a
+worktree and from a folder below the top, and its deletion of the stale
+copies refused in the main checkout and below its top; R5's two writers
+at once and a line of the wrong shape; R6's two branches merged one
+after the other, a changed row whose base differs, an added row sorted
+into place, a take-out, a merge of `main` and a re-run keeping `main`'s
+new entry and row, a fix assembled after the first assembly, a direct
+prose edit and a direct edit made after the first assembly, a
+conflicting direct edit stopped, the refusals on a branch behind
+`origin/main` and of a hand-edited assembled entry, a date's heading
+added and taken out again, a take-out alone followed by a merge of
+`main` and two assemblies, a row moved by the sort and put back by the
+take-out, and `verify`; R7's two requests at once and the counter behind
+`main`; R5's line added and removed; R10's refusals, a leftover
+`.claude/state/` copy among them, and its pass, its squash-merged branch
+and a closed pull request's branch; R11's two pull requests, the one
+with nothing running, the missing folder, and the second watcher
+refused; R14's unchanged and changed cases, a change on `main` elsewhere
+in a file the pull request changes, a date's heading brought by `main`,
+and a lost direct edit; R15's second take, release by the holder and by
+another, release after an attempt that stopped for a known reason, the
+lock left behind, a second merge held back, and the lock taken by a pull
+request already up to date. A test that needs worktrees makes them in a
+throwaway clone, run once from outside the checkout (CLAUDE.md, "A test
+can pass only because of where it runs"). The rules (R1 to R3, R8, R9,
+R12, R13) are checked by reading CLAUDE.md, `docs/this-repository.md`,
+the pull request template and the specs against them, and by the build's
+search, recorded in a table.
+
+## Rollout and rollback
+
+Nothing is published and no setting changes: the worktrees go where the
+app puts them by default. Until the build merges, the one-checkout rules
+stand and no pull request is worked in a worktree. The build comes in
+this order: the fragment script with `verify` and the merge check's
+call to it; the approval and removal checks; the watcher (with T147's
+build of spec 0011); then the rules. Rolled back by reverting the
+build's pull requests and removing any worktrees (each about 615 MB
+while the app's copy of the state folder is in it); fragments not yet
+assembled on an open branch would then be assembled by hand.
+
+## Open questions
+
+None. The maintainer answered the seven the draft left open on
+2026-12-10 (the decisions above); the check of shared memory they asked
+for was made the same day and is recorded under "What it relies on".
+
+## Follow-ups
+
+- T147: build spec 0011, with R11's changes to it.
