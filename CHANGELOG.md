@@ -8,6 +8,36 @@ Work from before this file started is in the git history.
 
 ## 2026-12-10
 
+- **Build specs 0013 and 0011: parallel pull requests and progress
+  tables**
+  ([#NN](https://github.com/austinareafirewise/website/pull/NN)). Builds
+  spec 0013 (several pull requests at once, each in a git worktree and
+  Claude Code session of its own, coordinated from the main checkout),
+  spec 0011 as amended in #50 (records kept as tables, and one progress
+  table per piece of work), and spec 0004's amended R5 and R7. Three
+  tested scripts: `scripts/progress.py`, which keeps a progress table
+  for each piece of work and adds a row each minute for all of them from
+  one tick; `scripts/pr-state.py`, which keeps each pull request's state
+  in the main checkout, hands out TODO.md IDs from one counter, checks a
+  worktree before it is removed and holds the merge lock; and
+  `scripts/fragments.py`, which assembles the CHANGELOG.md and TODO.md
+  fragments a pull request writes under `changes/`, takes an assembly
+  out before a merge of `main`, refuses a commit with the script's
+  subjects that it didn't make as it stands (F30) and a withdrawn row
+  with nothing to cancel (F31), clears every such refusal with its
+  `drop` command, verifies that no fragment is tracked at merge, and
+  shows whether an approval still stands after a merge of `main`. Their
+  423 tests pass, and Semgrep and Bandit read them clean, with 17 audit
+  findings recorded in `semgrep-allowed.txt`. CLAUDE.md,
+  `docs/this-repository.md`, `docs/08-making-changes.md`, the pull
+  request template, the review briefs in `docs/reviewing/` (which now
+  pin the commits they read) and a new session brief,
+  `docs/sessions/pull-request-session.md`, say how the work is done.
+  Closes T173, T147 and T119; T175's row, done in #51, is removed. T176
+  added. Lessons: `python3 -I` leaves a script's own folder off the
+  import path, `Path.read_text()` turns a lone carriage return into a
+  line end, and a process can't start in a folder that has gone.
+
 - **Spec 0013: assembly commits found by their subject**
   ([#51](https://github.com/austinareafirewise/website/pull/51)). A pull
   request of specs and ADRs amending spec 0013, from the build of its R6
