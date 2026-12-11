@@ -44,6 +44,11 @@
     tests settle their edges, and to run round 4 on the shorter spec, as
     the lessons "Don't decide by parsing a language you can only guess
     at" and "Point to a rule where it is set" advise.
+  - From review round 4 (Claude's, 2026-12-11, open to review): R1 has
+    "today" taken from the UTC clock, and G3, R4 and a new F9 say the
+    check can't tell a local date from a UTC one when both are written
+    `YYYY-MM-DD`; and the script passes `--no-relative`, which a user's
+    `diff.relative` otherwise defeats (F8).
   - Claude's calls, 2026-12-11, open to review (the maintainer raised no
     objection to the first two, nor to the boundaries for third-party
     copies, quotations and git's own dates):
@@ -176,8 +181,11 @@ one, and changes its offset twice a year.
   any other, without knowing anyone's zone.
 - **G2.** No rule asks for a committed record to be dated in a local
   zone.
-- **G3.** A slip in new text is caught before approval, without failing
-  on what was written before.
+- **G3.** A slip in new text that shows in its form (a local time, a
+  zone, a date not in ISO 8601 form) is caught before approval, without
+  failing on what was written before. A local date already written in
+  ISO 8601 form can't be told from a UTC one by its form, so R1 says
+  where to take the date from (F9).
 
 ## Non-goals
 
@@ -209,7 +217,9 @@ one, and changes its offset twice a year.
   messages. It says:
   - a date is an ISO 8601 calendar date, `YYYY-MM-DD`, and is the UTC
     date: a date read from a time given in another zone is the date that
-    time falls on in UTC;
+    time falls on in UTC, and "today" is taken from the UTC clock (`date
+    -u`), never from the local clock or a session's own idea of the
+    date, which part from the UTC date every evening in the Americas;
   - a time of day, where one is given, is in ISO 8601 form with its date
     and `Z` (`2026-12-11T22:41Z`, or with seconds,
     `2026-12-11T22:41:05Z`); a date or time that records when something
@@ -301,7 +311,8 @@ one, and changes its offset twice a year.
   since its merge base with that commit, from the top of the checkout
   wherever it is run from, outside `.claude/skills/`, `vendor/claude/`
   and `src/`, and lists, with file and line, each added line that holds
-  a date or time not written as R1 asks. The exact patterns are the
+  a date or time whose form breaks R1. It can't tell a local date from a
+  UTC one when both are written `YYYY-MM-DD` (F9). The exact patterns are the
   build's, settled by its tests (the maintainer, 2026-12-11); the forms
   are these, by example:
   - *caught:* a bare time of day (`13:05`, `05:39Z` with no date,
@@ -402,10 +413,24 @@ one, and changes its offset twice a year.
 - **F8.** The script is run from a subfolder of the checkout. git reads
   a pathspec relative to the folder it runs in, so a plain pattern
   would read only that subfolder's files and pass. The script names its
-  paths from the top (`top` pathspec magic, its exclusions included).
+  paths from the top (`top` pathspec magic, its exclusions included)
+  and passes `--no-relative`, since a user's `diff.relative` otherwise
+  narrows the diff to the subfolder whatever the pathspec says.
   Under R4.
-  - *Check:* a test runs it from a subfolder and sees a top-level
-    file's added line listed.
+  - *Check:* a test runs it from a subfolder, with and without
+    `diff.relative=true`, and sees a top-level file's added line listed
+    under its full path.
+- **F9.** A date is written after 00:00 UTC from the local clock (from
+  18:00 Central in winter, 19:00 in summer), so it reads `2026-12-11`
+  where the UTC date is `2026-12-12`. Its form follows R1, so R4's
+  script can't catch it, and says so (R4). R1 has the date taken from
+  the UTC clock, which is what prevents it; where a date can be checked
+  against a record, the check of facts compares them (a CHANGELOG.md
+  entry's date with the UTC date of the commit that added it). Under R1
+  and R4.
+  - *Check:* read R1's rule as built: it says to take the date from the
+    UTC clock; and R4's description of the script says what it can't
+    tell apart.
 
 ## Threat model
 
@@ -433,8 +458,8 @@ text. R4's script reads `git diff --unified=0` against the merge base,
 with the options CLAUDE.md's git lessons ask of a script that parses
 git's output (colour off, names unquoted, renames off), and with the
 options that keep a user's configuration from changing what git prints
-(no external diff, no text conversion, prefixes named), as "What it
-relies on" gives them (F7). No ADR: the
+(no external diff, no text conversion, no relative paths, prefixes
+named), as "What it relies on" gives them (F7, F8). No ADR: the
 choice is a convention within one rule, which nothing else depends on
 (CLAUDE.md, "Recording decisions", When one is needed).
 
@@ -447,12 +472,12 @@ choice is a convention within one rule, which nothing else depends on
   8601's extended forms, accepts `2026-12-10T05:39Z` as a time with an
   offset of zero (a run, Python 3.15.2).
 - **git's diff of added lines.** That `git -c color.ui=never -c
-  core.quotePath=false diff --no-ext-diff --no-textconv
+  core.quotePath=false diff --no-ext-diff --no-textconv --no-relative
   --src-prefix=a/ --dst-prefix=b/ --no-color --unified=0 --no-renames
   <base>...<head> -- ':(top,glob,icase)**/*.md'` gives each added line with
   a `+`, under a `+++ b/<file>` header, for Markdown files whatever the
   case of `.md`, and nothing of unchanged lines, whatever the user's
-  `diff.external` and `diff.noprefix` say. Relied on by R4 and F7.
+  `diff.external`, `diff.noprefix` and `diff.relative` say. Relied on by R4 and F7.
   Evidence, 2026-12-11, in throwaway repositories (Apple Git 2.54.0): a
   commit changing `b` to `b 13:05` and adding `c` gave the hunk `@@ -2
   +2,2 @@` with `-b`, `+b 13:05` and `+c`, exit 0; with `-c
@@ -463,7 +488,10 @@ choice is a convention within one rule, which nothing else depends on
   command as given here, with both settings, listed `+++ b/Y.MD`, `+c`,
   `+++ b/x.md` and `+b 13:05`; and run from a subfolder, the pathspec
   without `top` listed only that subfolder's file, exit 0, while with
-  `top` it listed all three.
+  `top` it listed all three; but with `-c diff.relative=true`, from a
+  subfolder, even the `top` pathspec listed only that subfolder's file,
+  as `+++ b/z.md`, until `--no-relative` was added, which listed all
+  three.
 
 ## Files and documents affected
 
@@ -508,7 +536,7 @@ choice is a convention within one rule, which nothing else depends on
   fail first for the reason it tests. Then the script run on the
   build's own branch against its base.
 - F2, F4: confirmed by the check of facts on the first pull request
-  that meets them; F6, by reading R2's rule.
+  that meets them; F6, by reading R2's rule; F9, by reading R1's and R4's text, and by the check of facts on each pull request comparing a CHANGELOG.md entry's date with the UTC date of its commit.
 
 ## Rollout and rollback
 
