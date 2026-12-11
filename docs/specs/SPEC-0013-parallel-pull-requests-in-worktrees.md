@@ -102,13 +102,30 @@
     procedure in CLAUDE.md using the app's session and Terminal tools,
     which no script can see. "The commit merged" is the pull request's
     `headRefOid` when it merged (Claude, 2026-12-10; open to review).
-  - `.claude/state/dashboard.md` is rewritten in place each minute,
-    under a lock, one row per open pull request; the coordinating
+  - `.claude/state/dashboard.md` is rewritten in place each minute by
+    spec 0011's tick, under a lock of its own, one row per open pull
+    request, with the columns spec 0011's R6 sets; the coordinating
     session stops the watcher when no pull request has work running
     (Claude, 2026-12-10; open to review).
   - The ID counter starts from one more than the highest `T` followed
     by digits anywhere in TODO.md and CHANGELOG.md on `origin/main`,
     fetched first (Claude, 2026-12-10; open to review).
+  - From the builder checks of the amendments to specs 0004 and 0011
+    (Claude, 2026-12-10; open to review), each a call a builder could
+    make without changing what gets built: `pull-requests.tsv` has the
+    form R5 sets; a pull request's stage is kept only there, with no
+    stage file; the watcher prints a line as soon as anything it
+    watches changes, as well as its line each minute, and shows the
+    coordinating session's own work too; branch refs and the stash are
+    shared by every worktree, so every reviewer's, check of facts' and
+    builder check's brief pins its base and head as commits, never
+    `main`, and no session runs `git stash` while worktrees are in use;
+    a note a pull request's session can't commit is sent to the
+    coordinating session before the pull request is done, and R10
+    checks none is left; the worktree rules hold whenever pull requests
+    are worked in worktrees, which R1 makes always; and the build
+    changes CLAUDE.md's ground rule "Record every lesson learned" where
+    it says a lesson waiting under a hold is noted in `session.md`.
 
 ## Problem
 
@@ -209,12 +226,19 @@ Three things stop two pull requests from simply running side by side:
   "the checkout" in a rule about one pull request means its worktree.
   "One agent each" and "while a fresh reviewer reads the checkout, no
   one changes it" hold within each worktree; another pull request's
-  worktree, and the main checkout, are outside that hold.
+  worktree, and the main checkout, are outside that hold. The hold
+  covers a worktree's files, index and `HEAD`; branch refs and the
+  stash are shared by every worktree and may move while it holds, so
+  every reviewer's, check of facts' and builder check's brief names its
+  base and head as commits, never as `main` or a branch; and no session
+  runs `git stash` while worktrees are in use, a commit of work in
+  progress taking its place.
   - *Check:* CLAUDE.md says so where it names "the main session" and
-    "the checkout". Seen as R1's.
+    "the checkout", and the briefs in `docs/reviewing/` ask for commits.
+    Seen as R1's.
 - **R4. State lives in the main checkout.** A pull request's state folder,
   its work file, its agents' state files, its progress table, watch
-  list and stage file, its logs and its drafts are under the main
+  list, its logs and its drafts are under the main
   checkout's `.claude/state/<work>/`, found from a worktree as the
   parent folder of `git rev-parse --path-format=absolute
   --git-common-dir` (without the option, the main checkout gets a
@@ -236,17 +260,25 @@ Three things stop two pull requests from simply running side by side:
     merge, in the first worktree, recorded in the build's changelog
     entry.
 - **R5. Shared state files are written through a lock.** Files more than
-  one session writes (`.claude/state/pull-requests.tsv`, the ID counter,
-  `.claude/state/dashboard.md`) are changed only through a tracked,
-  tested script that holds a lock across its read, write and move into
-  place, as the progress script does (CLAUDE.md, "Two writers lose rows
-  unless they take a lock"). `pull-requests.tsv` has one line per open
-  pull request: branch, worktree, state folder, pull request number,
-  session and stage; a pull request's session writes its own number and
-  stage. A pull request's own files under its state folder are written
-  by its session alone.
+  one session writes (`.claude/state/pull-requests.tsv` and the ID
+  counter) are changed only through a tracked, tested script that holds
+  a lock across its read, write and move into place, as the progress
+  script does (CLAUDE.md, "Two writers lose rows unless they take a
+  lock"); `.claude/state/dashboard.md` is written only by spec 0011's
+  tick, under its own lock (spec 0011's R6). `pull-requests.tsv` is
+  UTF-8 text: line 1 the header `branch`, `worktree`, `state`, `pr`,
+  `session`, `stage`, separated by single tabs; then one line per open
+  pull request with those six fields, separated by single tabs: its
+  branch; its worktree, an absolute path; its state folder, the bare
+  `<work>` name that spec 0011's `--dir` takes; its pull request number,
+  or `-` before it has one; its session's id, or `-`; and its stage,
+  one of R12's. It holds no comments or blank lines. A line with other
+  than six fields, a field holding a tab or a line break, or a stage not
+  in R12's list is refused. A pull request's session writes its own
+  number and stage. A pull request's own files under its state folder
+  are written by its session alone.
   - *Check:* the script's tests run two writers at once and keep every
-    change, and refuse a line of the wrong shape. Seen as R4's.
+    change, and refuse a line of each wrong shape above. Seen as R4's.
 - **R6. CHANGELOG.md and TODO.md through fragments.** A pull request
   writes its CHANGELOG.md entry and its TODO.md rows (added, changed or
   removed) as files in a tracked folder of its own,
@@ -303,7 +335,9 @@ Three things stop two pull requests from simply running side by side:
   update): the coordinating session gives it to one pull request
   session's brief. A pull request session that finds something for the
   list sends it to the coordinating session, which notes it straight
-  away.
+  away. It keeps each such note under a `## Carry-over` heading in its
+  work file too, marked `sent` once sent; before it reports its pull
+  request done, every note there is marked `sent`, and R10 checks it.
   - *Check:* CLAUDE.md's "Nothing waits outside the repository" says so.
     Seen as R1's.
 - **R9. Only work that doesn't overlap runs at once.** Before starting a
@@ -331,7 +365,9 @@ Three things stop two pull requests from simply running side by side:
   folders, `.DS_Store` files, `.github/a11y/node_modules/` and
   `.claude/settings.local.json`, and the app's copies of `.claude/state/`
   and `.claude/tools/` only when no file in them is newer than the
-  worktree's `.git` file, written when the worktree was made (F2, F23).
+  worktree's `.git` file, written when the worktree was made (F2, F23);
+  and the pull request's work file holds no note under `## Carry-over`
+  not marked `sent` (R8).
   It
   then checks, as CLAUDE.md's procedure says, with the app's session and
   Terminal tools, that nothing still runs there (the session idle, no
@@ -344,7 +380,8 @@ Three things stop two pull requests from simply running side by side:
   stops the removal and is reported.
   - *Check:* CLAUDE.md says so; the script's tests refuse a worktree
     with an untracked file, one with an ignored path not on the list,
-    one with a file in its `.claude/state/` newer than the worktree, and
+    one with a file in its `.claude/state/` newer than the worktree, one
+    whose work file has a note not sent, and
     one whose branch has a commit not pushed, and pass one that is clean
     and one holding only an untouched copy; after a removal, neither the
     worktree nor its branch is listed. Seen as R4's; a real removal is seen after the merge,
@@ -356,12 +393,12 @@ Three things stop two pull requests from simply running side by side:
   a line for each open pull request in `pull-requests.tsv` (number or
   branch, stage, each piece of work running with its time so far and its
   state as spec 0004's R7 lists it, and the time of its progress table's
-  last row), and rewrites `.claude/state/dashboard.md` in place, under
-  R5's lock, as a table with one row per pull request (pull request,
-  branch, stage, work running, time so far, last change), which the
-  maintainer can open in the app's file pane. It reads each pull
-  request's watch list, progress table and stage file from its state
-  folder (R4), and runs a fork's diff and a reviewer's checks of the
+  last row), and one for the coordinating session's own work when it
+  has any; it prints a line as soon as anything it watches changes; and
+  it rewrites `.claude/state/dashboard.md`, which the maintainer can
+  open in the app's file pane, as spec 0011's R6 says. It reads each
+  pull request's stage from `pull-requests.tsv`, and its watch list and
+  progress table from its state folder (R4), and runs a fork's diff and a reviewer's checks of the
   checkout in that pull request's worktree, as `pull-requests.tsv` names
   it. Each pull request session keeps its watch list and progress table
   as spec 0011's R5 and R6 say, in its own folder, and the watcher adds
@@ -371,15 +408,17 @@ Three things stop two pull requests from simply running side by side:
   - *Check:* specs 0004 and 0011 say so (this pull request's changes to
     them); the watcher's tests: two pull requests' watch lists give two
     rows each minute, a pull request with nothing running still gets its
-    line, a missing state folder gives "couldn't look" for that pull
-    request without stopping the watcher (F15), and a second watcher is
-    refused. Seen as R4's; that the maintainer can follow it is seen
+    line, a change is printed at the pass it is seen, a missing state
+    folder gives "couldn't look" for that pull request without stopping
+    the watcher (F15), and a second watcher is refused (spec 0011's R6
+    lists them all). Seen as R4's; that the maintainer can follow it is seen
     after the merge.
 - **R12. Each pull request records its stage.** Each pull request
   session writes its stage (building, review round N, check of facts,
-  waiting for approval, merging, done) to a stage file in its state
-  folder, and to `pull-requests.tsv` through R5's script, at each
-  change; the watcher shows it.
+  waiting for approval, merging, done; written `building`, `round-<N>`,
+  `fact-check`, `approval`, `merging`, `done`) to `pull-requests.tsv`
+  through R5's script, at each change, and nowhere else; the watcher
+  shows it.
   - *Check:* CLAUDE.md says so; R11's tests read it. Seen as R4's.
 - **R13. The documents follow.** CLAUDE.md, `docs/this-repository.md`,
   `docs/08-making-changes.md`, `.github/pull_request_template.md`, spec
@@ -474,7 +513,8 @@ Three things stop two pull requests from simply running side by side:
   sides, in a commit touching only those files, checked as facts.
   - *Check:* R9's check covers it.
 - **F15.** The watcher finds a pull request's state folder, watch list or
-  stage file missing or unreadable. Under R11: that pull request's line
+  line in `pull-requests.tsv` missing or unreadable, or its worktree
+  gone (spec 0011's R6 says which rows then say so). Under R11: that pull request's line
   says "couldn't look" and the watcher goes on.
   - *Check:* R11's check covers it.
 - **F16.** The app's Terminal panel has no free tab. Under R11: the one
@@ -589,7 +629,11 @@ rounds), 0021 (related items together). It creates ADR 0023.
   deletes ignored files without a word, and doesn't look at unpushed
   commits; a branch checked out in one worktree can't be checked out in
   another, nor deleted; `rev-parse --git-common-dir` in a worktree gives
-  the main checkout's `.git`. Relied on by R1, R4, R10, F1 to F3.
+  the main checkout's `.git`; branch refs and the stash are shared by
+  every worktree (a commit to `main` in the main checkout changed `git
+  diff main...HEAD` in a worktree at once, and a stash made in a
+  worktree was listed in the main checkout: the builder check of spec
+  0004's amendment, 2026-12-10). Relied on by R1, R3, R4, R10, F1 to F3.
   Evidence, 2026-12-10: runs in a throwaway clone under the scratch
   folder, each command and its exit status recorded in
   `.claude/state/agent-173-draft.md`.
@@ -647,8 +691,9 @@ rounds), 0021 (related items together). It creates ADR 0023.
   this pull request, with pointers to this spec.
 - CLAUDE.md: "Keeping state on local disk", "Tracking work: TODO.md and
   CHANGELOG.md", "Dividing the work", the ground rules "Merging", "Let
-  the maintainer watch anything long" and "Record every lesson learned",
-  "Reviewing a pull request" (step 1's hold), and the lessons about
+  the maintainer watch anything long" and "Record every lesson learned"
+  (R9's lesson conflicts, and where a lesson waiting under a hold is
+  noted, spec 0004's R5), "Reviewing a pull request" (step 1's hold), and the lessons about
   watchers that name one ticker.
 - `docs/this-repository.md`: Branch names (the rename in the worktree),
   Merging (the assembly before approval, R14, `verify` in the merge
@@ -659,6 +704,9 @@ rounds), 0021 (related items together). It creates ADR 0023.
   says CHANGELOG.md and TODO.md change "in the change itself"; with
   fragments they change through the assembly, before approval.
 - `docs/08-making-changes.md`: how a change is made.
+- `docs/reviewing/` briefs (code review, spec review, ADR review, check
+  of facts, builder check, lessons review): their base and head named
+  as commits (R3).
 - `docs/lessons-evidence.md`: rows for any rule CLAUDE.md gains.
 - TODO.md: T173 and T119 removed when built; T147 widened to build R11.
 - New in the build: the fragment script (assembly, `verify`, IDs, shared
