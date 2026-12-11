@@ -2319,6 +2319,14 @@ trigger.
   seconds, so the passes fell at 1:59 and 2:16 and neither was in the
   window. Print the heartbeat when the minute differs from the last one
   printed.
+- **Watch a command of several steps by what its last step writes.**
+  A test run in place, a run from a copy and the scans ran as one line
+  in a Terminal tab, each writing a log of its own; the watch list named
+  only the first log, so for five minutes the progress table repeated
+  that log's last line ("== all exit 0") while the other two steps ran,
+  and the maintainer asked whether the work had crashed (2026-12-11).
+  Have such a command write one log, or watch each step's log as it
+  starts, and take the line off when the last step ends.
 - **Wait on what a command actually writes.** A background wait for a
   line its script never printed (an `EXIT` line, when the script ended
   on another) waited for ever, and showed as a task still running. Key a
