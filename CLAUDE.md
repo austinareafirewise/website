@@ -1268,6 +1268,11 @@ trigger.
   one whose branch has commits no other branch or remote has. Before
   removing a worktree, check its ignored files and its unpushed commits
   yourself.
+- **`git rev-parse --git-common-dir` gives a relative path in the main
+  checkout and an absolute one in a linked worktree** (Apple Git
+  2.54.0, 2026-12-10): `.git` at the top of the main checkout, `../.git`
+  from a folder below it, and the full path in a worktree. A script that
+  finds the main checkout from it passes `--path-format=absolute`.
 
 ### Git hooks
 
@@ -2072,6 +2077,14 @@ trigger.
   2026-12-09; the rest from its binary, read as text, not run,
   2026-12-10.) Splitting a file and importing the parts doesn't shrink
   what a session reads; only less text does.
+- **The desktop app names a session's worktree branch itself.** Its
+  tool for starting a session takes `branch_name` as "a short slug" to
+  which "the app adds the user's branch prefix and a suffix", and cuts
+  the worktree only from an existing local branch (`source_branch`), not
+  from a remote one (the tool's own description, read 2026-12-10). A
+  branch that must follow a naming pattern, or start from the remote's
+  latest commit, is renamed or reset inside the worktree before its
+  first push.
 - **The desktop app's Claude Code isn't on the shell's path, and running
   it installs another.** The app keeps its own copy under
   `~/Library/Application Support/Claude/claude-code/<version>/`, so
