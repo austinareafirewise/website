@@ -34,10 +34,12 @@ Work from before this file started is in the git history.
   request template, the review briefs in `docs/reviewing/` (which now
   pin the commits they read) and a new session brief,
   `docs/sessions/pull-request-session.md`, say how the work is done.
-  Closes T173, T147 and T119; T175's row, done in #51, is removed. T176
-  added. Lessons: `python3 -I` leaves a script's own folder off the
-  import path, `Path.read_text()` turns a lone carriage return into a
-  line end, and a process can't start in a folder that has gone.
+  Closes T173, T147 and T119; T175's row, done in #51, is removed. T176,
+  T180, T181, T182 and T183 added. Lessons: `python3 -I` leaves a
+  script's own folder off the import path, `Path.read_text()` turns a
+  lone carriage return into a line end, a process can't start in a
+  folder that has gone, and `status.showUntrackedFiles = no` hides
+  untracked files from `git status` and from `git worktree remove`.
 
 - **Spec 0013: assembly commits found by their subject**
   ([#51](https://github.com/austinareafirewise/website/pull/51)). A pull
