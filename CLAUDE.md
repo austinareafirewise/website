@@ -1816,6 +1816,16 @@ trigger.
   `python3 main.py` and failed under `python3 -I main.py` with
   `ModuleNotFoundError` (Python 3.15.2, 2026-12-10). Scripts run with
   `-I` stand alone, or are imported by path.
+- **`Path.read_text()` turns a lone carriage return into a line end.**
+  It reads in universal-newline mode, so `a\rb\r\nc` split on `\n`
+  gave `a`, `b`, `c`; opened with `newline=""` it gave `a\rb\r`, `c`
+  (Python 3.15.2, 2026-12-10). A test of line endings tests the split
+  only if the file is opened with `newline=""`.
+- **A process can't start in a folder that has gone.**
+  `subprocess.run(..., cwd=<removed folder>)` raises
+  `FileNotFoundError` before the command runs (Python 3.15.2,
+  2026-12-10). A command that doesn't need the folder runs from one
+  that is sure to be there.
 - **Build a file's new text before opening it for writing.** Python's
   `open(path, 'w')` empties the file as it opens it, so a script written
   `open(p, 'w').write(s[:m.start()] + …)` emptied CLAUDE.md when its
