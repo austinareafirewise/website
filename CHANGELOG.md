@@ -36,7 +36,9 @@ Work from before this file started is in the git history.
   the scripts and their tests, the backup, and moves the state.
   Lessons: the desktop app refuses a worktree session's Edit and Write
   on the main checkout's `.claude/` folder, its memory folder included;
-  `git check-ignore` can't judge a path outside the repository.
+  `git check-ignore` can't judge a path outside the repository; and
+  `gh pr merge --delete-branch` run in the main checkout fast-forwards
+  `main` itself.
 
 ## 2026-12-10
 
