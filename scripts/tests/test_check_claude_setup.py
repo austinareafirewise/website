@@ -92,6 +92,8 @@ class Fixture:
         # Claude Code's own commands and the bundled skills the record lists.
         self.own_commands = ["/model"]
         self.bundled = ["claude-api"]
+        # The local-scripts table's rows: (script as shown, reason) (spec 0014, R12).
+        self.local_scripts: list[tuple[str, str]] = []
         self.write_document()
         git("add", "-A", cwd=self.checkout)
         git("commit", "-q", "-m", "document", cwd=self.checkout)
@@ -243,6 +245,9 @@ class Fixture:
                                       ("bundled-skills", "| Skill |", self.bundled)):
             body = "\n".join(f"| {name} |" for name in listed)
             parts.append(f"## {title}\n\n<!-- check: {title} -->\n{header}\n| --- |\n{body}\n")
+        body = "\n".join(f"| `{name}` | {reason} |" for name, reason in self.local_scripts)
+        parts.append("## local-scripts\n\n<!-- check: local-scripts -->\n"
+                     f"| Script | Until |\n| --- | --- |\n{body}\n")
         write(self.checkout / "docs" / "claude-code-setup.md", "\n".join(parts))
 
 
@@ -735,7 +740,10 @@ class CheckClaudeSetupTest(unittest.TestCase):
                 self.locked.append(folder)
                 status, output = self.run_check()
                 self.assertEqual(status, 2, output)
-                self.assertIn(f"~/.claude/{kind}/synced", output)
+                # The plugins folder's install record is read first, and is
+                # "can't look" too since it stopped being read with pathlib.
+                self.assertIn(f"~/.claude/{kind}/synced" if kind == "skills"
+                              else "~/.claude/plugins/installed_plugins.json: PermissionError", output)
                 self.assertNoSyncedIds(output)
 
     def test_own_skills_folder_that_cant_be_listed(self) -> None:
@@ -1637,7 +1645,11 @@ class CheckClaudeSetupTest(unittest.TestCase):
         self.lock(self.f.checkout / ".claude")
         status, output = self.run_check()
         self.assertEqual(status, 2, output)
-        self.assertIn("can't look at a settings file (.claude/settings.json): PermissionError", output)
+        # The repository's own skills folder, below the same folder, is
+        # looked at first, and is "can't look" in every Python version since
+        # it stopped being read with glob() and is_dir().
+        self.assertRegex(output, r"can't look at (a settings file \(\.claude/settings\.json\)|\.claude/skills): "
+                                 r"PermissionError")
         self.assertNotIn(str(self.f.root), output)
 
     def test_added_folder_from_a_managed_drop_in(self) -> None:
@@ -1786,6 +1798,168 @@ class CheckClaudeSetupTest(unittest.TestCase):
                                 capture_output=True, text=True, check=False)
         self.assertEqual(result.returncode, 2)
         self.assertIn("can't look: not in a git checkout", result.stderr)
+
+
+class LocalScriptsTest(unittest.TestCase):
+    """The local scripts under the main checkout's `.claude/` and in the state root (spec 0014, R12)."""
+
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.f = Fixture(Path(self.temporary.name).resolve())
+        self.state = self.f.home / "src" / "repo-state"
+        self.claude = self.f.checkout / ".claude"
+        self.locked: list[Path] = []
+
+    def tearDown(self) -> None:
+        for path in self.locked:
+            path.chmod(0o755)
+        self.temporary.cleanup()
+
+    def record(self, *rows: tuple[str, str]) -> None:
+        self.f.local_scripts = list(rows)
+        self.f.write_document()
+
+    def run_check(self) -> tuple[int, str]:
+        status, lines = check.run(self.f.context)
+        output = "\n".join(lines)
+        self.assertNotIn(str(self.f.root), output)
+        return status, output
+
+    def assertClean(self) -> str:
+        status, output = self.run_check()
+        self.assertEqual(status, 0, output)
+        self.assertIn("no differences", output)
+        return output
+
+    def assertDifferences(self, *messages: str) -> str:
+        status, output = self.run_check()
+        self.assertEqual(status, 1, output)
+        for message in messages:
+            self.assertIn(f"difference: {message}", output)
+        return output
+
+    def assertCantLook(self, message: str) -> None:
+        status, output = self.run_check()
+        self.assertEqual(status, 2, output)
+        self.assertIn(message, output)
+
+    def lock(self, path: Path) -> None:
+        if os.geteuid() == 0:
+            self.skipTest("root reads any folder")
+        path.chmod(0)
+        self.locked.append(path)
+
+    def test_nothing_local_and_an_empty_table_is_clean(self) -> None:
+        self.assertClean()
+
+    def test_script_by_name_is_reported(self) -> None:
+        write(self.claude / "tools" / "merge-check.sh", "echo\n")
+        self.assertDifferences("local script not recorded: .claude/tools/merge-check.sh")
+
+    def test_each_named_kind_is_a_script(self) -> None:
+        for suffix in check.SCRIPT_SUFFIXES:
+            write(self.claude / "state" / "w" / f"x{suffix}", "text\n")
+        status, output = self.run_check()
+        self.assertEqual(status, 1, output)
+        self.assertEqual(output.count("local script not recorded"), len(check.SCRIPT_SUFFIXES), output)
+
+    def test_script_by_hash_bang_is_reported(self) -> None:
+        write(self.claude / "state" / "work" / "runner", "#!/bin/sh\necho\n")
+        self.assertDifferences("local script not recorded: .claude/state/work/runner")
+
+    def test_script_in_the_state_root_is_reported(self) -> None:
+        write(self.state / "2026-12-11-x" / "fill.py", "print()\n")
+        self.assertDifferences("local script not recorded: <state root>/2026-12-11-x/fill.py")
+
+    def test_a_file_that_is_not_a_script_is_ignored(self) -> None:
+        write(self.claude / "state" / "notes.md", "# notes\n")
+        write(self.claude / "state" / "data.txt", "#not a hash bang\n")
+        write(self.state / "pull-requests.tsv", "branch\tworktree\tstate\tpr\tsession\tstage\n")
+        (self.claude / "state" / "empty").write_bytes(b"")
+        self.assertClean()
+
+    def test_skipped_folders_are_skipped(self) -> None:
+        write(self.claude / "worktrees" / "wt" / "scripts" / "x.py", "print()\n")
+        write(self.claude / "state" / "work" / "samples" / "sample.sh", "echo\n")
+        write(self.state / "work" / "samples" / "deeper" / "s.sh", "echo\n")
+        self.assertClean()
+
+    def test_skills_folder_is_left_to_the_copies_check(self) -> None:
+        write(self.claude / "skills" / "extra.sh", "echo\n")
+        status, output = self.run_check()
+        self.assertEqual(status, 1, output)
+        self.assertIn("copy not recorded", output)
+        self.assertNotIn("local script", output)
+
+    def test_row_for_rollout_step_3_is_accepted(self) -> None:
+        write(self.claude / "tools" / "merge-check.sh", "echo\n")
+        write(self.claude / "tools" / "pr-view.py", "print()\n")
+        self.record((".claude/tools/merge-check.sh", "spec 0014, Rollout step 3"),
+                    (".claude/tools/pr-view.py", "spec 0014, Rollout step 3"))
+        self.assertClean()
+
+    def test_row_whose_todo_item_is_there_is_accepted_and_one_gone_reported(self) -> None:
+        write(self.f.checkout / "TODO.md", "| ID | What |\n| --- | --- |\n| T5 | an item |\n")
+        write(self.claude / "tools" / "helper.py", "print()\n")
+        self.record((".claude/tools/helper.py", "T5"))
+        self.assertClean()
+        self.record((".claude/tools/helper.py", "T6"))
+        self.assertDifferences("local script's TODO.md item is gone: .claude/tools/helper.py (T6)")
+
+    def test_row_whose_pull_request_is_open_is_accepted_and_one_closed_reported(self) -> None:
+        write(self.state / "pull-requests.tsv",
+              "branch\tworktree\tstate\tpr\tsession\tstage\n"
+              "u/feat/2026-12-11-x\t/w\t2026-12-11-x\t57\tlocal_1\tbuilding\n"
+              "u/docs/2026-12-11-y\t/w2\t2026-12-11-y\t-\tlocal_2\tbuilding\n")
+        write(self.state / "2026-12-11-x" / "fill.py", "print()\n")
+        self.record(("<state root>/2026-12-11-x/fill.py", "open pull request #57"))
+        self.assertClean()
+        self.record(("<state root>/2026-12-11-x/fill.py", "open pull request #58"))
+        self.assertDifferences("local script's pull request is no longer open: "
+                               "<state root>/2026-12-11-x/fill.py (#58)")
+
+    def test_open_pull_request_row_without_the_list_is_cant_look(self) -> None:
+        write(self.state / "2026-12-11-x" / "fill.py", "print()\n")
+        self.record(("<state root>/2026-12-11-x/fill.py", "open pull request #57"))
+        self.assertCantLook("can't read ~/src/repo-state/pull-requests.tsv")
+
+    def test_row_recorded_but_not_there_is_reported(self) -> None:
+        self.record((".claude/tools/gone.sh", "spec 0014, Rollout step 3"))
+        self.assertDifferences("local script recorded but not there: .claude/tools/gone.sh")
+
+    def test_row_with_an_unknown_reason_is_reported(self) -> None:
+        write(self.claude / "tools" / "helper.py", "print()\n")
+        self.record((".claude/tools/helper.py", "soon"))
+        self.assertDifferences("local script's row gives no reason the check knows: "
+                               ".claude/tools/helper.py (soon)")
+
+    def test_row_listed_twice_is_reported(self) -> None:
+        write(self.claude / "tools" / "helper.py", "print()\n")
+        self.record((".claude/tools/helper.py", "spec 0014, Rollout step 3"),
+                    (".claude/tools/helper.py", "spec 0014, Rollout step 3"))
+        self.assertDifferences("the record lists one row twice in local-scripts: .claude/tools/helper.py")
+
+    def test_no_table_is_cant_look(self) -> None:
+        path = self.f.checkout / "docs" / "claude-code-setup.md"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text.replace("<!-- check: local-scripts -->", ""), encoding="utf-8")
+        self.assertCantLook("has no local-scripts table")
+
+    def test_folder_it_cannot_list_is_cant_look(self) -> None:
+        for folder, shown in ((self.claude / "state" / "locked", ".claude/state/locked/"),
+                              (self.state / "locked", "~/src/repo-state/locked/")):
+            with self.subTest(folder=shown):
+                folder.mkdir(parents=True)
+                self.lock(folder)
+                self.assertCantLook(f"can't list {shown}")
+                folder.chmod(0o755)
+                self.locked.remove(folder)
+                folder.rmdir()
+
+    def test_file_it_cannot_read_is_cant_look(self) -> None:
+        path = write(self.claude / "state" / "work" / "runner", "#!/bin/sh\n")
+        self.lock(path)
+        self.assertCantLook("can't read the first bytes of .claude/state/work/runner")
 
 
 if __name__ == "__main__":

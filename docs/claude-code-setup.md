@@ -96,6 +96,18 @@ no difference. **Exit 1** lists each difference; handle each by its kind:
   (spec 0002, R6).
 - **A row the record lists twice** (a new `--list` row pasted under the
   old one, say): take out the stale row in the carry-over.
+- **A local script not recorded**: a script under the main checkout's
+  `.claude/` or in the state root that [Local scripts](#local-scripts)
+  doesn't list. Every script the work runs is tracked, with tests (spec
+  0014, R1; ADR 0024), so it is removed, or moved into the repository by
+  a pull request whose spec or scope names it; a temporary helper (spec
+  0014, R1) is listed instead, with the TODO.md item of the tracked script
+  that replaces it, in the carry-over. **A local script recorded but not
+  there**, **a row whose TODO.md item is gone**, **a row whose pull request
+  is no longer open** and **a row whose reason the check doesn't know**:
+  the helper should have gone with that build or that pull request, so it
+  is deleted, if it is still there, and its row taken out in the carry-over
+  (spec 0014, R12).
 - **The memory setting missing or wrong.** Run
   `python3 scripts/setup-claude-memory.py` again; nothing is committed.
 
@@ -105,8 +117,11 @@ folder it can't place, a file it can't read or
 parse, a manifest not in the shape it reads (not an object, its list of
 entries missing or not a list, an entry not an object, or two entries
 with one name or id), a folder it can't list where it looks for skills,
-commands or copies or in a folder it hashes (until 2026-12-10 such a
-folder was skipped without a word), a record file missing or listing a file twice, a version it can't
+commands, copies or local scripts or in a folder it hashes (until 2026-12-10 such a
+folder was skipped without a word), a file under the main checkout's
+`.claude/` or in the state root whose first bytes it can't read, no
+local-scripts table, TODO.md or the state root's `pull-requests.tsv`
+unreadable when a row of that table needs it, a record file missing or listing a file twice, a version it can't
 read, no transcript entry naming Claude Code's version and a time, or the
 newest naming two, a commands folder or settings file it can't look at or read, no transcripts or
 none in a format it recognises, not macOS, or the script itself failing, when it names only the kind of error).
@@ -588,7 +603,64 @@ and 2.1.345 at 15:08, once they had. While sessions run on both
 versions, the one it reads is whichever session wrote last, so the row
 above records 2.1.345, the newer, which the worktree sessions run.
 
+## Local scripts
+
+Every script the work runs is tracked, in `scripts/` (with
+`.github/scripts/` for what CI runs), with tests in `scripts/tests/`,
+and the state holds only data (CLAUDE.md, "Keeping state on local
+disk"; spec 0014, R1; ADR 0024). The check looks under the main
+checkout's `.claude/` and in the state root for scripts: a file whose
+name ends in `.sh`, `.bash`, `.zsh`, `.py`, `.js`, `.mjs`, `.cjs`,
+`.ts`, `.rb`, `.pl` or `.ps1`, or whose first bytes are `#!`. It doesn't
+look in `.claude/skills/` (tracked, and checked as copies),
+`.claude/worktrees/` (checkouts), or any folder named `samples/`
+(evidence, which is data even when it holds a sample of a script), and
+it reads every other folder or can't look (spec 0014, R12). A script in
+the main checkout is named by its path there; one in the state root as
+`<state root>/<path>`.
+
+The table lists only temporary helpers, each until the tracked script
+that replaces it is built, and its "Until" names one of: the TODO.md item
+for that script (`T<n>`), which must still be in TODO.md; `spec 0014,
+Rollout step 3`, for the three local tools kept until the new merge
+script has made a merge; or `open pull request #<n>`, for a script in
+the state folder of a pull request open when spec 0014's build merged,
+which must still be in the state root's `pull-requests.tsv` (the list of
+open pull requests, spec 0013, R5). The coordinating session deletes a
+pull request's listed scripts, and their rows, when it removes that pull
+request's worktree, and removes the three rows below with Rollout's step
+3, after which the table is empty. Until 2026-12-11 scripts kept locally
+weren't recorded or looked for, and the work ran about a hundred that no
+review had read.
+
+<!-- check: local-scripts -->
+| Script | Until |
+| --- | --- |
+| `.claude/tools/merge-check.sh` | spec 0014, Rollout step 3 |
+| `.claude/tools/backup-to-icloud.sh` | spec 0014, Rollout step 3 |
+| `.claude/tools/pr-view.py` | spec 0014, Rollout step 3 |
+
 ## The maintainer's own settings
+
+- **The settings particular to this computer** are kept in
+  `<state root>/local-settings.json`, a JSON object, outside every
+  checkout so no commit can take it, and copied to the backup with the
+  rest of the state root (spec 0014, R3). The maintainer makes it from
+  [`scripts/local-settings.example.json`](../scripts/local-settings.example.json),
+  which holds every key with a placeholder value. A script reads only the
+  keys it needs, never makes or changes the file, and stops with
+  "couldn't look" (exit 2) when the file is missing, unreadable, not a
+  JSON object, or lacks a key it needs, or when a value isn't a string
+  naming an absolute path (one written `~/…` is refused, not expanded).
+  Its keys:
+  - `backup_checkout_destination`: the folder `scripts/backup.py` copies
+    the main checkout into.
+  - `backup_state_destination`: the folder it copies the state root
+    into.
+
+  A later key is added here, and to the example file, by the pull request
+  whose script needs it. Until 2026-12-11 the backup's two folders were
+  written into the local backup tool itself.
 
 - **Auto-memory** is kept in the state root beside the main checkout,
   in `<state root>/memory/`, outside every checkout (spec 0013, R4).
