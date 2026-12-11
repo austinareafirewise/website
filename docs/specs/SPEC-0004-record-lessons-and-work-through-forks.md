@@ -1,6 +1,6 @@
 # Spec 0004: Record every surprise as a lesson, and do the work in forked agents
 
-- **Status:** implemented
+- **Status:** approved
 - **Asked for by:** the maintainer, 2026-12-08 (TODO.md, T112 during #25,
   T113 during #24)
 - **Decisions** (each with who made it and when):
@@ -67,6 +67,21 @@
     0012 holds those rules, as spec 0008 does for its builder check. No
     requirement here is added, removed or altered, so the status stays
     *implemented*.
+  - 2026-12-10, in the pull request of spec 0013 (ADR 0023; TODO.md,
+    T173 and T119), with review rounds, as spec 0001's R8 asks of a
+    change that alters requirements: R5 says that, with several pull
+    requests, a hold covers one pull request's worktree and a lesson
+    noted under it goes in that pull request's work file; R7 says what
+    watching and reporting
+    mean when several pull requests are worked at once, each in a
+    worktree and session of its own: one watcher on the computer, run
+    from the main checkout, watches every pull request's work in that
+    pull request's worktree and state folder, and prints a line a minute
+    for each (spec 0013's R11). Spec 0013 holds the rules for worktrees;
+    this spec's "What it relies on" and "Failure cases" cover what R5
+    and R7 alter. This spec's status goes back to *approved* when that change
+    merges, and to *implemented* when the pull request that builds spec
+    0013 merges.
 
 ## Problem
 
@@ -178,9 +193,16 @@ working aids, not records.
   while spec 0012's regular review of lessons reads it (its R6). A
   lesson or TODO.md item found
   meanwhile is noted in `.claude/state/session.md` and committed once
-  the round ends, as under a fork's hold.
+  the round ends, as under a fork's hold. When several pull requests are
+  worked at once (spec 0013; added 2026-12-10), each pull request's
+  session is its main session and "the checkout" is its worktree (spec
+  0013's R3): a hold covers that worktree only, and a lesson or item
+  noted while it holds is noted in that pull request's work file, in its
+  state folder in the main checkout (spec 0013's R4), rather than in
+  `session.md`.
   - *Check:* the part says each of these, the git commands and the
-    reviewer's round included. Seen in the repository as the pull request that builds it leaves it.
+    reviewer's round included, and, since 2026-12-10, what they mean
+    with several worktrees. Seen in the repository as the pull request that builds it leaves it.
 - **R6. What fresh subagents keep.** The same part says that review
   rounds and checks of facts are not forked, pointing to "Reviewing a pull
   request", step 1, rather than restating its rule, and that reading a
@@ -207,7 +229,20 @@ working aids, not records.
 
   It reports to the maintainer about once a minute, with an estimate at
   the start. A report gives the time so far as a clock reading (1:13) and
-  an estimate in whole minutes. The ground rule "Let the maintainer watch
+  an estimate in whole minutes.
+
+  When several pull requests are worked at once (spec 0013), "the main
+  session" in this requirement is each pull request's own session, and
+  "the checkout" is that pull request's worktree (spec 0013's R3): a
+  fork's diff is taken in its pull request's worktree, a reviewer's
+  "whether the checkout has changed" and "whether the pull request's
+  head has moved" are about its own pull request's worktree and branch,
+  and each session reports about its own work. One watcher on the
+  computer, run from the main checkout by the coordinating session,
+  shows all of it, a line a minute for each open pull request whether or
+  not anything changed, as spec 0013's R11 and spec 0011's R6 say; a
+  session's report to the maintainer is no longer the only place its
+  work's state can be seen while it is busy with another step (T119). The ground rule "Let the maintainer watch
   anything long" points to it. The lessons that taught these ("Don't leave
   the maintainer waiting blind", "Watch running work more often than you
   report it") stay as lessons, and where they name "a subagent's state
@@ -217,7 +252,11 @@ working aids, not records.
   - *Check:* the part says so, each kind of work's list and the time
     formats included; the ground rule points to it; no other place in
     CLAUDE.md gives a different interval, format or list, or has the
-    main session read a reviewer's state file. Seen in the repository as the pull request that builds it leaves it.
+    main session read a reviewer's state file; and, since 2026-12-10,
+    the part says what each item means with several worktrees, and that
+    one watcher shows every pull request's work. Seen in the repository
+    as the pull request that builds it leaves it (for the 2026-12-10
+    change, the pull request that builds spec 0013).
 - **R8. Forks keep state too.** "Keeping state on local disk", under
   "Agents do the same", says it covers forks: each fork's directive names
   its own state file, which it writes before it starts.
@@ -248,6 +287,43 @@ working aids, not records.
 
 No requirement's check needs the merge to be seen: each is read in the
 repository as the pull request leaves it.
+
+## What it relies on
+
+Added 2026-12-10, for what the change of that date alters in R5 and
+R7.
+
+- **Each worktree is a checkout of its own for git.** `git status`,
+  `git diff` and `git rev-parse HEAD` run in a linked worktree report
+  that worktree's files and branch, not the main checkout's, so a
+  fork's diff and a reviewer's checks are taken in the pull request's
+  own worktree. Evidence, 2026-12-10: run in a throwaway worktree (Apple
+  Git 2.54.0).
+- **The watcher can find each pull request's worktree and state
+  folder.** It reads them from `.claude/state/pull-requests.tsv` in the
+  main checkout (spec 0013's R5 and R11). Evidence: spec 0013's design;
+  seen once that spec is built.
+
+## Failure cases
+
+Added 2026-12-10, for what the change of that date alters in R5 and
+R7.
+
+- **F1.** A pull request's worktree has been removed while its line is
+  still watched, so a fork's diff or a reviewer's checkout check can't
+  be taken. Under R7, as spec 0013's R11 and F15 say: that pull
+  request's line says "couldn't look", and the watcher goes on.
+  - *Check:* spec 0013's R11 check covers it.
+- **F2.** A pull request's session is busy with another step and sends
+  the maintainer no report for several minutes. Under R7: the one
+  watcher's line for that pull request still prints each minute.
+  - *Check:* spec 0013's R11 check covers it.
+- **F3.** A fresh reviewer reads one pull request's worktree while
+  another pull request's session commits in its own. Under R5: the hold
+  covers the first worktree only, so the other session's commit is
+  allowed, and the reviewer's "whether the checkout has changed" looks
+  at its own worktree alone (git reports each worktree's status apart).
+  - *Check:* spec 0013's R3 check covers it.
 
 ## Threat model
 

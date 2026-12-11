@@ -59,13 +59,38 @@ How the work is watched:
 - One watcher for every pull request
 - A watcher per pull request session
 
+What an approval means once `main` moves:
+
+- An approval stands across a merge of `main`, when a script confirms
+  the pull request's own changes are unchanged
+- Approve again after every push
+- Turn off the rule that a branch must be up to date with `main`
+
+Where the worktrees live:
+
+- Where the desktop app puts them by default, inside the checkout
+- A folder beside the checkout
+
+When two pull requests' lessons conflict:
+
+- The pull request's session keeps both sides, checked as facts
+- Lessons written as fragments too
+
 ## Decision Outcome
 
-Chosen options: "One git worktree per pull request", each with its own
-session, as the maintainer decided on 2026-12-10; "Per-pull-request
-fragments, assembled before the merge", the maintainer's choice of
-fragments, in the form spec 0013's open question Q1 settles; "One counter
-on the maintainer's computer"; and "One watcher for every pull request".
+Chosen options, all the maintainer's on 2026-12-10 except where marked:
+"One git worktree per pull request", each with its own session;
+"Per-pull-request fragments, assembled before the merge", on the branch,
+before approval is asked; "One counter on the maintainer's computer"
+(Claude's, open to review); "One watcher for every pull request"
+(Claude's, from T119 and the maintainer's wish to watch several at
+once); "An approval stands across a merge of `main`, when a script
+confirms the pull request's own changes are unchanged"; "Where the
+desktop app puts them by default, inside the checkout", with the local
+backup leaving them out; and "The pull request's session keeps both
+sides, checked as facts". The maintainer also set at most three pull
+requests at once, and a standing approval to remove a worktree once
+spec 0013's R10 checks pass.
 
 A worktree gives each pull request its own branch and files while sharing
 one repository, so nothing is fetched or stored twice and git itself
@@ -77,7 +102,14 @@ CHANGELOG.md and TODO.md read as they always were. One counter on the
 one computer that works this repository is the least machinery that
 stops a duplicate ID, and the assembly's refusal of an ID `main` already
 has guards past it. One watcher answers T119 and the maintainer's wish to
-follow several pull requests at once, in one Terminal tab.
+follow several pull requests at once, in one Terminal tab. Since `main`
+requires a branch to be up to date before it merges, each merge makes
+every other open pull request merge `main` again; an approval that
+survives that push, when a script shows nothing of the pull request's
+own changed, keeps the maintainer approving each pull request once,
+without merging a combination no CI has run. Lessons are placed by
+judgment, so a conflict between two pull requests' lessons is settled by
+keeping both, and the facts check reads the result.
 
 ### Consequences
 
@@ -89,8 +121,13 @@ follow several pull requests at once, in one Terminal tab.
   checkout's `.claude/state/`, in the backup, whatever happens to its
   worktree.
 - Bad, because every merge makes each other open pull request merge
-  `main` again and wait for CI, and, unless spec 0013's Q2 decides
-  otherwise, ask for approval again.
+  `main` again and wait for CI, and a script must decide whether its
+  approval still stands.
+- Bad, because the desktop app copies the main checkout's ignored
+  `.claude/state/` and `.claude/tools/` into each new worktree (about
+  615 MB on 2026-12-10), a stale copy each session must delete, and
+  archiving a session doesn't remove its worktree, so the removal is
+  ours.
 - Bad, because there is a coordinating session to keep, a fragment
   script and a watcher to build and test, and more rules to read.
 - Bad, because work that changes the same files still waits its turn.
@@ -113,10 +150,56 @@ worktree, one session and one state folder per pull request.
   branch can't be checked out in two places by mistake.
 - Good, because the desktop app makes and cleans up a session's worktree
   itself.
-- Bad, because a worktree has none of the ignored `.claude/state/` and
-  `.claude/tools/`, so state and tools must be found in the main
-  checkout, and `git worktree remove` deletes ignored files without a
-  word.
+- Bad, because a worktree's ignored `.claude/state/` and
+  `.claude/tools/` aren't the main checkout's (`git worktree add`
+  makes none, and the desktop app copies a snapshot), so state and
+  tools must be found in the main checkout, and `git worktree remove`
+  deletes ignored files without a word.
+
+### An approval stands across a merge of `main`, when a script confirms the pull request's own changes are unchanged
+
+- Good, because the maintainer approves each pull request once, and
+  what was approved is what merges.
+- Bad, because it is a new rule, and the script that compares must be
+  right.
+
+### Approve again after every push
+
+- Good, because nothing changes in the rule.
+- Bad, because with three pull requests open the last may be approved
+  three times, which keeps the maintainer the bottleneck.
+
+### Turn off the rule that a branch must be up to date with `main`
+
+- Good, because no pull request has to merge `main` again.
+- Bad, because a merge then lands a combination of changes no CI has
+  run.
+
+### Where the desktop app puts them by default, inside the checkout
+
+- Good, because the app makes them there, and git already ignores the
+  folder.
+- Bad, because searches run with `grep -r` or `find` in the main
+  checkout also search the worktrees, and the backup must leave them
+  out.
+
+### A folder beside the checkout
+
+- Good, because the main checkout's searches stay its own.
+- Bad, because it is an account-wide setting in the app, and one more
+  folder to keep out of a sync service's reach.
+
+### The pull request's session keeps both sides, checked as facts
+
+- Good, because lessons stay where judgment puts them, and the check of
+  facts reads the result like any lesson commit.
+- Bad, because a conflict still has to be resolved by hand.
+
+### Lessons written as fragments too
+
+- Good, because lessons would never conflict.
+- Bad, because a lesson's place is a judgment, and an anchor breaks
+  whenever the text around it moves.
 
 ### One full clone per pull request
 
@@ -194,6 +277,8 @@ worktree, one session and one state folder per pull request.
 
 Spec 0013, TODO.md's T173 and T119. It adds to ADR 0007 (forks do the
 work: each pull request's session still forks its work) and ADR 0015
-(review rounds: the hold is per worktree). Look at it again if a second
+(review rounds: the hold is per worktree), and to ADR 0014 (squash merges
+through pull requests: an approval can stand across a merge of `main`).
+Look at it again if a second
 contributor's computer starts working the repository (the counter), or
 if the desktop app's worktrees change how they are made or cleaned up.
