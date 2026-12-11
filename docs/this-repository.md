@@ -106,12 +106,12 @@ either way. *Falls short*: a gap, described in its row.
   built (2026-12-10), each pull request was worked on its branch in the
   one checkout, one at a time, so a second pull request waited for the
   first to merge. The one exception (spec 0013, R1; the maintainer,
-  2026-12-11): until the build of T184 had merged and the state had
-  moved to the state root (below), every pull request, that build
-  included, was worked in the main checkout, one at a time, as before
-  spec 0013: no line in `pull-requests.tsv`, no merge lock, CHANGELOG.md
-  and TODO.md edited directly, and merged with the merge check and a
-  pinned squash merge, as #52 was.
+  2026-12-11): until the state has moved to the state root (below;
+  TODO.md, T184), every pull request, the build that moves it included,
+  is worked in the main checkout, one at a time, as before spec 0013:
+  no line in `pull-requests.tsv`, no merge lock, CHANGELOG.md and
+  TODO.md edited directly, and merged with the merge check and a pinned
+  squash merge, as #52 was.
 - **Merging** here (CLAUDE.md's ground rule "Merging" sets the rule):
   - Squash merges only. Only the coordinating session does them, and
     only once the maintainer has approved in that session's
@@ -289,15 +289,15 @@ effect: every one that needs it stops with "couldn't look" when it is
 missing (spec 0013, F33), and the maintainer adds it to the
 coordinating session's folders so the file pane can open its tables.
 
-The state moved there once, after T184's build merged and `main` was
+The state is moved there once, after T184's build merges and `main` is
 fast-forwarded, in this order, with nothing open and no lock held (spec
-0013, Rollout): `python3 scripts/pr-state.py make-state-root` (which
-also writes the list's header) and the backup's new destination folder;
-`python3 scripts/pr-state.py move-state`, which moves the list, the
-counter, `memory/` and `specs/` and refuses, moving nothing, while
-anything is open or held or a target is in the way; `python3
-scripts/setup-claude-memory.py`; and every running session restarted.
-Folders of finished work stayed in `.claude/state/`.
+0013, Rollout; TODO.md, T184): `python3 scripts/pr-state.py
+make-state-root` (which also writes the list's header) and the backup's
+new destination folder; `python3 scripts/pr-state.py move-state`, which
+moves the list, the counter, `memory/` and `specs/` and refuses, moving
+nothing, while anything is open or held or a target is in the way;
+`python3 scripts/setup-claude-memory.py`; and every running session
+restarted. Folders of finished work stay in `.claude/state/`.
 
 The scripts that keep the shared state are tracked, with tests in
 `scripts/tests/` (spec 0013, R4, R5, R7 and R11; spec 0011, R6). Each

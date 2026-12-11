@@ -152,12 +152,15 @@ stops. Neither lowers the other.
 - **Let the maintainer watch anything long.** A local command likely to
   run for more than a minute or so (a test suite, a full scan, a browser
   check) runs where the maintainer can see it live — in the app's Terminal
-  panel — piped through `tee` into a log under `.claude/state/logs/`, which
-  is what Claude reads afterwards. Don't cut its output down (`| tail`)
-  before anyone has seen it. Name the tab for what it runs, and put a
-  command of more than one line in a script first, since the Terminal
-  panel runs one line (the maintainer, 2026-11-01). How often running
-  work is checked and reported is in [Dividing the
+  panel — piped through `tee` into a log under `.claude/state/logs/`
+  (with several pull requests at once, the pull request's state folder
+  in the state root: [Keeping state on local
+  disk](#keeping-state-on-local-disk)), which is what Claude reads
+  afterwards. Don't cut its output down
+  (`| tail`) before anyone has seen it. Name the tab for what it runs,
+  and put a command of more than one line in a script first, since the
+  Terminal panel runs one line (the maintainer, 2026-11-01). How often
+  running work is checked and reported is in [Dividing the
   work](#dividing-the-work).
 - **Force-pushing** a pull request branch needs the maintainer's explicit OK
   each time, and uses `--force-with-lease=<branch>:<expected-sha>`. Claude
@@ -254,8 +257,9 @@ work is written down locally as it happens.
 
 - **Write before each step**: what you are about to do, and then what
   happened. State files live in `.claude/state/` in the checkout (with
-  several pull requests at once, the main checkout: below), which is
-  gitignored, so they never reach GitHub — and not in a temporary folder,
+  several pull requests at once, a pull request's go in its state folder
+  in the state root beside the main checkout: below), which git never
+  sees, so they never reach GitHub — and not in a temporary folder,
   which doesn't survive a restart.
 - **`.claude/state/session.md` is the index**: the work in progress, the
   queue the maintainer has set, standing decisions, and a pointer to one file
@@ -264,7 +268,9 @@ work is written down locally as it happens.
   each decision and who made it, facts found (pins, versions, test results),
   the steps with what is done, and what is next.
 - **Agents do the same**, forks included. Each agent's brief or
-  directive names its own state file (`.claude/state/agent-<task>.md`). It writes its plan there before it
+  directive names its own state file (`.claude/state/agent-<task>.md`,
+  or, with several pull requests at once, in the pull request's state
+  folder in the state root: below). It writes its plan there before it
   starts and its progress as it goes; one started to replace it is told to
   read that file first. A reviewer's file is for a replacement reviewer only:
   the author doesn't read it, so review stays independent.
@@ -279,7 +285,9 @@ work is written down locally as it happens.
   temporary folder is only for what can be rebuilt, and `session.md` says
   how to rebuild it.
 - **The progress table**, `.claude/state/progress.md`, and the watch
-  list beside it, `.claude/state/watching.txt`, are state files too:
+  list beside it, `.claude/state/watching.txt`, are state files too
+  (with several pull requests at once, each pull request's are in its
+  state folder in the state root: below):
   [Dividing the work](#dividing-the-work) says how they are kept.
 - **With several pull requests at once** ([Several pull requests at
   once](#several-pull-requests-at-once)), the state that more than one
@@ -319,9 +327,10 @@ work is written down locally as it happens.
   beside it; a worktree has no `.claude/state/` of its own worth
   keeping, so the state stays where every session can find it and the
   backup copies it. Until 2026-12-11 that place was the main checkout's
-  `.claude/state/`; it moved to the state root when the desktop app
-  was found to refuse a worktree session's writes there, memory
-  included.
+  `.claude/state/`; the rule changed to the state root when the
+  desktop app was found to refuse a worktree session's writes there,
+  memory included, and the state moves there once T184's build has
+  merged (TODO.md, T184).
 - **Before a compaction, check nothing needed is only in the
   conversation**: a decision, a reason, a file in a temporary folder.
 - **After a compaction or crash**, read `session.md` and the files it points
@@ -1030,13 +1039,13 @@ done as possible, still approving each (2026-12-10).
   the name the app gave it, and its first push sets the branch's
   upstream (`git push -u origin HEAD`), which deleting the branch with
   `git branch -d` relies on. The main checkout stays on `main` and
-  holds no pull request's work. The one exception was the move of the
-  shared state out of the main checkout (2026-12-11): until the build
-  that moved it had merged and the state had moved, every pull request,
-  that build included, was worked in the main checkout, one at a time,
-  as before 2026-12-10, with no line in `pull-requests.tsv`, no merge
-  lock, no fragments and no counter, and merged with the merge check
-  and a pinned squash merge.
+  holds no pull request's work. The one exception is the move of the
+  shared state out of the main checkout (2026-12-11): until the state
+  has moved (TODO.md, T184), every pull request, the build that moves
+  it included, is worked in the main checkout, one at a time, as before
+  2026-12-10, with no line in `pull-requests.tsv`, no merge lock, no
+  fragments and no counter, and merged with the merge check and a
+  pinned squash merge.
 - **A coordinating session**, in the main checkout, starts each pull
   request's session (a session of its own in the desktop app, with a
   worktree, and a brief from the template `docs/this-repository.md`

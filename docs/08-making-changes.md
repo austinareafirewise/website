@@ -47,9 +47,9 @@ folder, so the next waited until the last had merged. The sessions
 keep their state (the list of what is open, each pull request's notes)
 in one folder beside this one, `<name>-state/`, outside every checkout,
 because the desktop app refuses a worktree session's writes inside this
-folder's `.claude/` (spec 0013, R4, since 2026-12-11). Until the build
-of that change merged and the state moved there, pull requests were
-again worked one at a time in this folder (spec 0013, R1's exception).
+folder's `.claude/` (spec 0013, R4, since 2026-12-11). Until the state
+has moved there (TODO.md, T184), pull requests are again worked one at
+a time in this folder (spec 0013, R1's exception).
 
 A session loads more than this repository provides: plugins installed
 through your Claude account, and what the desktop app and Claude Code bring
