@@ -2085,6 +2085,19 @@ trigger.
   branch that must follow a naming pattern, or start from the remote's
   latest commit, is renamed or reset inside the worktree before its
   first push.
+- **The desktop app copies a checkout's ignored `.claude/` folder into
+  a session's new worktree, and archiving the session doesn't remove
+  it.** A session started in a worktree on 2026-12-10 found, beside the
+  branch's own files, copies of `.claude/state/` (615 MB, 13,480 files,
+  `session.md` byte for byte), `.claude/tools/` and
+  `.claude/settings.local.json`, made when the worktree was, and no
+  other ignored file (`node_modules/`, `__pycache__/`); nothing in the
+  repository asks for it. Its memory folder was still the main
+  checkout's. Archiving the session, whose tool says it cleans up the
+  worktree by default, left the worktree with its head detached and
+  kept its branch; `git worktree remove` and `git branch -d` removed
+  them. So a session in a worktree has a stale copy of the state files
+  beside it, and its clean-up is checked, not assumed.
 - **The desktop app's Claude Code isn't on the shell's path, and running
   it installs another.** The app keeps its own copy under
   `~/Library/Application Support/Claude/claude-code/<version>/`, so
