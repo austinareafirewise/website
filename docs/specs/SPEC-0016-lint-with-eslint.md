@@ -160,8 +160,7 @@ lints those either.
   `.css`; `.json`; `.md`), and its own
   files (R3's folder, `.github/workflows/lint.yml`,
   `.github/scripts/security-scan.sh` and `install-scanner.sh`, all of
-  `.github/scan/`, Node's pin in `tools.env` and its exceptions file
-  among them, and the decision's own scripts), and, as spec 0003's R3
+  `.github/scan/`, its exceptions file among them, and the decision's own scripts), and, as spec 0003's R3
   asks, every file R6 refuses, matched by name on any path, not as a
   list of fixed paths like `actionlint_refused`: a path whose last part
   is `eslint.config.` followed by anything, starts `.eslintrc`, or is
@@ -188,7 +187,8 @@ lints those either.
   installs them with `npm ci --ignore-scripts`, so no package's install
   script runs. Node is installed at one exact version, which every
   package's `engines` accepts, as a release file pinned by version and
-  SHA-256 in `.github/scan/tools.env` (`NODE_VERSION`, `NODE_SHA256`,
+  SHA-256 in a file of its own in R3's folder, `.github/eslint/node.env`
+  (`NODE_VERSION`, `NODE_SHA256`,
   the Linux x64 build, checked against nodejs.org's `SHASUMS256.txt`
   and our own download), downloaded by `install-scanner.sh` like the
   other pinned scanners. It is moved by hand, in a pull request, to
@@ -197,8 +197,10 @@ lints those either.
   seven days before the move's UTC date, since `index.json` gives a
   date and no time, and which every package's `engines` accepts;
   `.github/eslint/README.md` says how. `scanner-pins.py` (spec 0006)
-  doesn't gain it: its sources and its definition of a release's time
-  don't cover nodejs.org, and teaching it Node is a spec 0006
+  doesn't gain it, and the pin stays out of `.github/scan/tools.env`,
+  every pin of which `scanner-pins.py` reports, refusing as "couldn't
+  look" one its record doesn't name: its sources and its definition of
+  a release's time don't cover nodejs.org, and teaching it Node is a spec 0006
   amendment, which adds to ADR 0017, whose report covers the eleven
   pins it names (TODO.md, T204; Follow-ups). `scan-locally.sh` uses the maintainer's own Node, of any
   version every package's `engines` accepts, which `npm ci` with
@@ -240,8 +242,11 @@ lints those either.
     `tsconfig.json` in `.github/eslint/` that sets `allowJs` and
     `checkJs` and names every JavaScript file R2 picks (its `include`
     written so that folders starting with a dot, `.github/` among them,
-    are matched), with every rule whose name starts `no-unsafe-` or
-    `restrict-` off, for the reason the maintainer gave (Decisions);
+    are matched), with every `@typescript-eslint/` rule whose name
+    starts `no-unsafe-` or `restrict-` off, for the reason the
+    maintainer gave (Decisions), and no other plugin's rule of those
+    names (ESLint's own `no-unsafe-finally`, unicorn's
+    `no-unsafe-dom-html` and the rest stay on);
   - the pages: their inline scripts as JavaScript, through
     `eslint-plugin-html`, and the HTML itself through
     `@html-eslint/eslint-plugin`'s `all`;
@@ -289,7 +294,8 @@ lints those either.
   - *Check:* read the configuration: every plugin R4 names is loaded,
     with its strictest preset or every rule; every turned-off rule or
     narrowed option has a reason of one of R4's kinds beside it; no
-    rule is set to `warn`. A run of `eslint --print-config` on one file
+    rule is set to `warn`; the rules off for the maintainer's
+    typescript-eslint reason are all `@typescript-eslint/` rules. A run of `eslint --print-config` on one file
     of each kind shows the rules on. Seen in the repository as the
     building pull request leaves it.
 - **R5. CodeQL's coverage, recorded.** `.github/scan/README.md` gains a
@@ -381,9 +387,11 @@ lints those either.
   and names its rule, file and line, never its message, is
   later work (Follow-ups), and so is making the gate a required check
   (spec 0010, R4).
-  - *Check:* the building pull request's run shows the count and no
-    rule, file name, line or message in the log (searched for each linted
-    file's path). Seen in the CI run as the building pull request
+  - *Check:* in the building pull request's run, the scan step's
+    output (`security-scan.sh eslint`, after the decision, whose own
+    line names the changed file that made it scan) shows the count and
+    no rule, file name, line or message (searched for each linted
+    file's path and each rule's name). Seen in the CI run as the building pull request
     leaves it.
 - **R9. Documents.** docs/08 §4.1 (the table of checks) and §4.3 (the
   scanners, the table of what each reads), `.github/scan/README.md`
@@ -715,7 +723,8 @@ the check starts as a report (R8).
 
 New: `.github/eslint/package.json`, `package-lock.json`, `.npmrc`,
 `tsconfig.json`,
-`eslint.config.mjs` and `README.md`; `.github/scan/eslint-allowed.txt`;
+`eslint.config.mjs`, `node.env` (Node's pin, R3) and `README.md`;
+`.github/scan/eslint-allowed.txt`;
 `.github/a11y/.npmrc` (T133); the known-bad samples the scan uses (where
 the other scanners' are made, in `security-scan.sh`); tests in
 `scripts/tests/`; `.github/workflows/lint.yml` (R1, with Node). Changed:
@@ -723,7 +732,7 @@ the other scanners' are made, in `security-scan.sh`); tests in
 `check-reads.sh`, `scan-needed.sh` (its self-test's sample),
 and `scan-locally.sh`, with their tests;
 `.github/workflows/script-tests.yml` (Node and ESLint installed, R10);
-`.github/scan/tools.env` (Node); `.github/dependabot.yml`;
+`.github/dependabot.yml`;
 `.github/scan/README.md`;
 `.github/a11y/README.md` ("Pins", T133); `docs/08-making-changes.md`
 §4.1 and §4.3; `.gitignore` (`.github/eslint/node_modules/`), and the
