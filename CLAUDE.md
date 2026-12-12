@@ -1831,6 +1831,12 @@ trigger.
   messages carry no `line` at all, where the `noInlineConfig` one does
   (10.17.0, 2026-12-12), so such a check decides by `ruleId` before it
   reads a message's line.
+- **ESLint's JSON report leaves out `endLine` for a finding at one
+  point.** `unicode-bom` reported `line` 1 with no `endLine`, and
+  neither it nor an ordinary finding (`no-unused-vars`, which had both)
+  carried a `fatal` key (10.17.0, 2026-12-12). A script that reads a
+  finding's range falls back to `line`, and reads a missing `fatal` as
+  false.
 - **eslint-plugin-html isn't a processor, and doesn't mix with
   `language`.** It patches ESLint's `Linter` (8.2.1,
   `src/verifyPatch.js`), and its README says it is incompatible with
@@ -2332,6 +2338,14 @@ trigger.
   from its output reads nothing. Name the repository (`-R
   <owner>/<repo>`, or `GH_REPO`) and check each command's exit status
   before trusting what it printed.
+- **GitHub's Code Quality list for a language isn't a CodeQL suite at
+  a commit.** For JavaScript it listed 98 queries, and the
+  `javascript-security-and-quality` suite at `github/codeql`
+  `19929869b7` selected as many quality queries, but the lists
+  differed: Code Quality's held `js/unhandled-error-in-stream-pipeline`,
+  which the suite didn't select, and the suite held `js/syntax-error`,
+  which Code Quality's didn't (read 2026-12-11). Compare such lists by
+  id, not by count.
 - **A list endpoint can leave out what each entry holds.** `gh api
   repos/<owner>/<repo>/rulesets` gives each ruleset's summary (`id`,
   `name`, `enforcement`, `target` and the like) with no `rules` field,
