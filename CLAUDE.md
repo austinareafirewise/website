@@ -1808,6 +1808,51 @@ trigger.
   uploaded 2.5 minutes after 1.182.1 (2026-10-22), a backport. Picking
   "the newest release" by upload date can pick a lower version; order by
   version.
+- **ESLint 10 has ways to silence a finding besides inline comments.**
+  An `eslint-suppressions.json` in the folder it runs in (which
+  `--suppress-all` writes) is applied by itself on the next run: the
+  finding moves to the report's `suppressedMessages`, and ESLint exits
+  0. And a nested `eslint.config.*` replaces the root configuration for
+  the files below it unless `--config` names one: with an empty nested
+  file, an unused variable passed, exit 0, and `--config` brought the
+  finding back, exit 1 (10.17.0, 2026-12-11). Name the configuration,
+  refuse the suppressions file, and fail on any suppressed message.
+- **ESLint exits 0 for a file it was given but didn't lint.** A file
+  named on its command line that no part of the configuration covers
+  (a `.txt`), or one outside the folder it runs from, draws one
+  message with no rule and severity 1 ("File ignored because no
+  matching configuration was supplied", "… outside of base path"), and
+  exit 0 (10.17.0, 2026-12-11). Likewise `--no-inline-config` ignores
+  directive comments without a word, while
+  `linterOptions.noInlineConfig` in the configuration reports each as
+  a message with no rule ("has no effect because you have
+  'noInlineConfig'"). A check reads the JSON report and treats any
+  message with no rule as "couldn't look". The two "File ignored"
+  messages carry no `line` at all, where the `noInlineConfig` one does
+  (10.17.0, 2026-12-12), so such a check decides by `ruleId` before it
+  reads a message's line.
+- **ESLint's JSON report leaves out `endLine` for a finding at one
+  point.** `unicode-bom` reported `line` 1 with no `endLine`, and
+  neither it nor an ordinary finding (`no-unused-vars`, which had both)
+  carried a `fatal` key (10.17.0, 2026-12-12). A script that reads a
+  finding's range falls back to `line`, and reads a missing `fatal` as
+  false.
+- **eslint-plugin-html isn't a processor, and doesn't mix with
+  `language`.** It patches ESLint's `Linter` (8.2.1,
+  `src/verifyPatch.js`), and its README says it is incompatible with
+  ESLint's `language` option. With `@html-eslint`, both plugins share
+  one configuration object when `@html-eslint/parser` is set as
+  `languageOptions.parser`: a page with a missing `alt` and an unused
+  variable in its script drew both findings, exit 1 (ESLint 10.17.0,
+  2026-12-12). Its other way, a second configuration file run apart,
+  gives up naming one configuration.
+- **ESLint's JSON report carries each file's whole text, and an
+  install carries config files of its own.** Each file in the report
+  with messages has a `source` field holding its entire text, beside
+  each rule's message; and a `node_modules` holding ESLint's plugins
+  had 12 `eslint.config.*` and `.eslintrc*` files within three folders'
+  depth (10.17.0, 2026-12-11). Print only rule, file and line from the
+  report, and look for stray configuration among the files git tracks.
 
 ### git
 
@@ -2293,6 +2338,21 @@ trigger.
   from its output reads nothing. Name the repository (`-R
   <owner>/<repo>`, or `GH_REPO`) and check each command's exit status
   before trusting what it printed.
+- **GitHub's Code Quality list for a language isn't a CodeQL suite at
+  a commit.** For JavaScript it listed 98 queries, and the
+  `javascript-security-and-quality` suite at `github/codeql`
+  `19929869b7` selected as many quality queries, but the lists
+  differed: Code Quality's held `js/unhandled-error-in-stream-pipeline`,
+  which the suite didn't select, and the suite held `js/syntax-error`,
+  which Code Quality's didn't (read 2026-12-11). Compare such lists by
+  id, not by count.
+- **A list endpoint can leave out what each entry holds.** `gh api
+  repos/<owner>/<repo>/rulesets` gives each ruleset's summary (`id`,
+  `name`, `enforcement`, `target` and the like) with no `rules` field,
+  exit 0, so a check that looks there for a rule finds none whether it
+  is on or off; `rulesets/<id>` lists its rules, each with its `type`
+  (gh 2.103.3, 2026-12-12). Read the entry itself before saying what
+  it holds.
 - A setting the API can't show you can read as empty rather than fail:
   `gh api orgs/<org> --jq .members_can_delete_issues` printed nothing and
   exited 0 for a token without the organization's admin scope
@@ -2628,6 +2688,14 @@ trigger.
   a second writer, and the copies shared one temporary name. Holding a
   lock across the read, write and rename (a directory made with `mkdir`,
   which is atomic) kept 60 of 60.
+- **A section a check counts mustn't sit where a log is appended.** A
+  work file whose last heading was the section a removal check counts
+  (its carry-over notes, each to be marked sent) collected the session's
+  step log, appended at the end of the file, under that heading: the
+  check refused with 16 notes "not marked sent", every one a log line
+  (2026-12-11). Put a counted section before any section that is
+  appended to, or have the check count only lines in the form a note
+  takes.
 
 ### Claude Code
 
