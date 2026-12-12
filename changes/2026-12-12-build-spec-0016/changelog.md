@@ -14,10 +14,12 @@
   go in `.github/scan/eslint-allowed.txt`; `.github/scan/README.md`
   records what covers each query of CodeQL's JavaScript
   security-and-quality suite here; docs/08 names the check. Script tests
-  installs ESLint, so the scan's tests run in CI.
+  installs ESLint, so the scan's tests run in CI. Spec 0016's status is
+  now *implemented*.
   `.github/a11y/.npmrc` holds the accessibility check's packages to the
   same wait. Semgrep's exceptions list the new tests' subprocess calls.
-  Closes T124 and T133; T201 and T204 no longer wait on T124, and T43
+  Closes T124 and T133; T201 and T204 no longer wait on T124, T201 asks
+  why the count of findings differs between machines, and T43
   counts Lint among a push's 13 jobs. Carried over: spec 0014's Rollout
   step 3 is done, so the setup record's table of local scripts loses
   its three rows for the local merge check, backup and pull-request
@@ -40,5 +42,6 @@
   adding a `~g<N>` suffix to a plugin's folder that its manifest leaves
   out; eslint-plugin-html running every rule over the pages' HTML; a
   rule stopping ESLint from its command line only; a rule that needs
-  options stopping the whole run; and a preset turning off another
-  plugin's rules.
+  options stopping the whole run; a preset turning off another
+  plugin's rules; and npm's abbreviated package document having no
+  publish dates.
