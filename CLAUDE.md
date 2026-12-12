@@ -1918,6 +1918,14 @@ trigger.
   10.16.0, eslint-plugin-html 8.2.1, @stylistic 6.0.1, 2026-12-12).
   Find the rule by turning rules on one at a time (`--rule`), file by
   file.
+- **ESLint's crash output names its cause at the top.** The banner,
+  the `TypeError`, `Occurred while linting <file>:<line>` and `Rule:`
+  come first, then about ten stack frames with absolute paths, so the
+  last five lines of its standard error (`tail -5`) held only frames,
+  naming no file, rule or error (ESLint 10.16.0,
+  `capitalized-comments` on a page with an HTML comment, 2026-12-12). A
+  script that reports a crash prints the lines that name the cause, with
+  paths masked, not the end of the output.
 - **Whether a rule throws can turn on a detail of the file.**
   `@stylistic/lines-around-comment` 6.0.1, run from ESLint 10.16.0's
   command line with a full configuration, threw on a file whose
