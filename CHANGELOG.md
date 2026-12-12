@@ -6,7 +6,7 @@ history records), naming any [TODO.md](TODO.md) items it closed. How this file
 is kept is in [CLAUDE.md](CLAUDE.md#tracking-work-todomd-and-changelogmd).
 Work from before this file started is in the git history.
 
-## 2026-12-12
+## 2026-12-11
 
 - **Spec 0016 and ADR 0025: lint with ESLint, pinned and run in our own
   Actions** ([#60](https://github.com/austinareafirewise/website/pull/60)).
@@ -31,8 +31,6 @@ Work from before this file started is in the git history.
   without `language`; a list endpoint leaving out what each entry
   holds; and GitHub's Code Quality list not being a CodeQL suite at a
   commit.
-
-## 2026-12-11
 
 - **Correct docs/08 on how the site stack is deployed** ([#61](https://github.com/austinareafirewise/website/pull/61)). `docs/08-making-changes.md` §3.2 called the site stack, `aafa-site`, the "same shape" as the two stacks deployed with `aws cloudformation package` and `deploy`; it now says it isn't, since its template, `infra/site-stack.yaml`, holds no Lambda code for `package` to upload, and still points to `docs/02-deploy-stack.md`, which creates it in the CloudFormation console, as `docs/05-runbook.md` deletes it. Closes T121. Adds T202 (fresh sessions at natural breaks, and retiring the old ones when a fresh coordinating session starts).
 
