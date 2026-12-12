@@ -13,6 +13,6 @@
   on, each left off with an R4 reason; and a rule marked experimental
   stays off, as a deprecated one does. F15 to F18 and the evidence the
   build of spec 0016 found are added, and T201's row names the eight
-  rules that wait on it. Six lessons about ESLint and its plugins,
+  rules that wait on it. Seven lessons about ESLint and its plugins,
   found by the builder checks and review rounds, are recorded in
   CLAUDE.md.
