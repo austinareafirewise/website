@@ -1,6 +1,6 @@
 # Spec 0016: Lint the JavaScript, and the pages, styles, data and documents around it, with ESLint, pinned and run in our own Actions
 
-- **Status:** approved
+- **Status:** implemented
 - **Asked for by:** the maintainer, 2026-12-08, after looking into the
   ruleset's code scanning and code quality rules (TODO.md, T124), and
   widened by the maintainer on 2026-12-09: "Let's be expansive in terms
