@@ -68,6 +68,12 @@ users.txt
 # The accessibility check's tools, installed by `npm ci` in .github/a11y/.
 .github/a11y/node_modules
 
+# ESLint and its plugins, installed by `npm ci` in .github/eslint/, and the
+# known-bad samples the ESLint scan writes there while it runs and removes
+# when it ends (spec 0016, R3 and R6).
+.github/eslint/node_modules/
+.github/eslint/known-bad/
+
 # Python's compiled bytecode, written when the tests in scripts/tests/ import
 # the scripts they test.
 __pycache__/

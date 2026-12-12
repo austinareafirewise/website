@@ -19,7 +19,7 @@
 # The checks with a definition here. A check without one scans every time.
 is_known_check() {  # check
     case "$1" in
-        actionlint|shellcheck|trufflehog|cfn-lint|checkov|bandit|zizmor|semgrep|exiftool|gitleaks|accessibility|script-tests) return 0 ;;
+        actionlint|shellcheck|trufflehog|cfn-lint|checkov|bandit|zizmor|semgrep|exiftool|eslint|gitleaks|accessibility|script-tests) return 0 ;;
         *) return 1 ;;
     esac
 }
@@ -48,6 +48,13 @@ semgrep_re='\.(js|mjs|cjs|py|sh|bash|html?|ya?ml)$'
 exiftool_extra_re='\.(svg|heic|heif|tiff?|bmp|jfif|dng|cr2|cr3|nef|arw|mov|m4v|3gp|aac|flac)$'
 exiftool_skip_re='\.(woff2?|ttf|otf|csv|tsv|eml)$'
 archive_re='\.(zip|7z|rar|tar|gz|tgz|xz|bz2)$'
+# ESLint (spec 0016, R2): every tracked file of the kinds its configuration
+# lints, the scripts, the pages, the styles, the data and the documents.
+eslint_re='\.(js|mjs|cjs|html?|css|json|md)$'
+# The ESLint configuration and suppression files it would pick up by
+# itself, refused wherever they are (spec 0016, R6): matched by the last
+# part of the path, at the top or in any folder below it.
+eslint_refused_re='(^|/)(eslint\.config\.[^/]*|\.eslintrc[^/]*|\.eslintignore|eslint-suppressions\.json)$'
 
 # Configuration files a tool would load by itself, which its check refuses.
 actionlint_refused=(.github/actionlint.yaml .github/actionlint.yml)
@@ -83,6 +90,12 @@ is_own_file() {  # check path
                 || "$path" == .github/actions/install-gitleaks/* || "$path" == .gitleaks*.toml ]] ;;
         accessibility)
             [[ "$path" == .github/workflows/accessibility.yml || "$path" == .github/a11y/* ]] ;;
+        eslint)
+            # Its own workflow is Lint, not Security scan, though it runs
+            # Security scan's scripts (spec 0016, R1 and R2).
+            [[ "$path" == .github/workflows/lint.yml || "$path" == .github/scripts/security-scan.sh \
+                || "$path" == .github/scripts/install-scanner.sh || "$path" == .github/eslint/* \
+                || "$path" == .github/scan/* ]] ;;
         script-tests)
             [[ "$path" == .github/workflows/script-tests.yml || "$path" == scripts/run-tests.py \
                 || "$path" == scripts/tests/* ]] ;;
@@ -135,6 +148,8 @@ check_reads() {  # check path [content-file]
             { [[ "$path" =~ $zizmor_re ]] || in_list "$path" "${zizmor_refused[@]}" || [[ "$path" == .github/* ]]; } && hit=0 ;;
         semgrep)
             { [[ "$path" =~ $semgrep_re ]] || by_content "$content" is_script; } && hit=0 ;;
+        eslint)
+            { [[ "$path" =~ $eslint_re ]] || [[ "$path" =~ $eslint_refused_re ]]; } && hit=0 ;;
         exiftool)
             if [[ "$path" =~ $archive_re ]]; then hit=0
             elif [[ "$path" =~ $documents || "$path" =~ $media || "$path" =~ $exiftool_extra_re ]] \

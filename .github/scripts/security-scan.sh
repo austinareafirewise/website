@@ -25,7 +25,9 @@
 #           or scope names it (CLAUDE.md, "Tracking work").
 #
 # Expects the tool on PATH (install-scanner.sh) and, for Semgrep, the pinned
-# rules checked out at $SEMGREP_RULES.
+# rules checked out at $SEMGREP_RULES. ESLint is run from
+# .github/eslint/node_modules, which install-scanner.sh eslint fills, with
+# Node on PATH.
 set -euo pipefail
 # mapfile -d needs bash 4.4 (macOS's own bash is 3.2).
 if [ "${BASH_VERSINFO[0]}" -lt 4 ] || { [ "${BASH_VERSINFO[0]}" -eq 4 ] && [ "${BASH_VERSINFO[1]}" -lt 4 ]; }; then
@@ -394,6 +396,109 @@ semgrep_allowed() {
     done
 }
 
+# ESLint (spec 0016). Its configuration is named; its JSON report is read
+# here and never printed or kept, since it holds each file's whole text
+# (`source`) and each rule's message: only rule, file and line leave it.
+eslint_config=.github/eslint/eslint.config.mjs
+eslint_results="$work/eslint-results.tsv"   # rule, file, line, end line
+
+eslint_scan() {  # files, relative to the top of the checkout...
+    local rc=0 bin="$root/.github/eslint/node_modules/.bin/eslint" f
+    [ -x "$bin" ] || fail "ESLint isn't installed in .github/eslint/node_modules (install-scanner.sh eslint)"
+    local -a given=()
+    for f in "$@"; do given+=("$root/$f"); done
+    # --config names the one configuration; no --no-inline-config (the
+    # configuration's noInlineConfig makes each directive comment a message
+    # with no rule, failed below) and none of the suppression options.
+    "$bin" --config "$root/$eslint_config" --format json "${given[@]}" \
+        > "$work/out" 2> "$work/err" || rc=$?
+    # 0 clean, 1 findings; 2 (or anything else) is ESLint failing.
+    [ "$rc" -le 1 ] || fail "eslint failed (exit $rc): $(tail -5 "$work/err")"
+    jq -e 'type == "array" and all(.[]; type == "object" and (.filePath | type == "string"))' \
+        "$work/out" > /dev/null 2>&1 || fail "eslint gave no JSON report"
+    # Every file given reported, and none it wasn't given.
+    jq -r '.[].filePath' "$work/out" | sort > "$work/reported" || fail "couldn't read eslint's report"
+    printf '%s\n' "${given[@]}" | sort > "$work/wanted"
+    if ! comm -23 "$work/wanted" "$work/reported" | { ! read -r; }; then
+        fail "couldn't look: eslint left out of its report $(comm -23 "$work/wanted" "$work/reported" | sed "s|^$root/||" | tr '\n' ' ')"
+    fi
+    if ! comm -13 "$work/wanted" "$work/reported" | { ! read -r; }; then
+        fail "couldn't look: eslint reported on $(comm -13 "$work/wanted" "$work/reported" | wc -l | tr -d ' ') file(s) it wasn't given"
+    fi
+    # A fatal message is a file it couldn't parse; a message with no rule is
+    # a file it ignored or no part of the configuration covers, or a
+    # directive comment noInlineConfig ignored; a suppressed message is a
+    # suppression. Each means a file wasn't read as asked. The value of
+    # `fatal` is read, not whether the key is there: most messages have none.
+    jq -r --arg root "$root/" '
+        .[] | (.filePath | ltrimstr($root)) as $f
+        | ( (.messages[] | select(.fatal == true) | "\($f): a fatal message (a file ESLint could not parse)"),
+            (.messages[] | select(.fatal != true and .ruleId == null) | "\($f): a message with no rule (a file ESLint ignored or no configuration covers, or a directive comment)"),
+            (select((.suppressedMessages // []) | length > 0) | "\($f): suppressed messages (a suppression)") )' \
+        "$work/out" > "$work/problems" || fail "couldn't read eslint's report"
+    [ ! -s "$work/problems" ] || fail "couldn't look: $(head -1 "$work/problems")"
+    # Every message with a rule is a finding, at severity 2 or 1: a rule left
+    # at warn by mistake still counts (F10). A finding at one point has no
+    # endLine: its line alone (F14).
+    jq -r --arg root "$root/" '
+        .[] | (.filePath | ltrimstr($root)) as $f | .messages[] | select(.ruleId != null)
+        | [.ruleId, $f, (.line|tostring), ((.endLine // .line)|tostring)] | @tsv' \
+        "$work/out" >> "$eslint_results" || fail "couldn't read eslint's findings"
+    [ "$rc" -eq 0 ] || [ -s "$eslint_results" ] || fail "eslint exited 1 but reported nothing it could parse"
+}
+
+# ESLint's exceptions, in semgrep_allowed's form: each finding judged harmless
+# listed in .github/scan/eslint-allowed.txt by rule, file and the SHA-256 of
+# the lines it covers, with a reason (spec 0016, R7). An entry that matches
+# nothing is stale: a problem, which the report prints as a warning and the
+# gate fails on. Outside GitHub Actions each finding not listed is printed
+# with its hash, ready to list.
+eslint_allowed() {
+    local list="$root/.github/scan/eslint-allowed.txt" raw n=0 key
+    local -a f
+    local -A allow=() used=() at=()
+    [ -f "$list" ] || fail "missing .github/scan/eslint-allowed.txt (it may be empty, but must exist)"
+    while IFS= read -r raw || [ -n "$raw" ]; do
+        n=$((n + 1))
+        [[ "$raw" != *$'\r' ]] || fail "eslint-allowed.txt line $n: a CRLF line ending; save the file with LF endings"
+        case "$raw" in ''|'#'*) continue ;; esac
+        [[ "$raw" != *$'\t' ]] || fail "eslint-allowed.txt line $n: a tab after the last field"
+        mapfile -t -d $'\t' f < <(printf '%s' "$raw")
+        [ "${f[0]}" = finding ] || fail "eslint-allowed.txt line $n: unknown kind '${f[0]}'"
+        [ "${#f[@]}" -eq 5 ] && [ -n "${f[1]}" ] && [ -n "${f[2]}" ] && [[ "${f[3]}" =~ ^[0-9a-f]{64}$ ]] && [ -n "${f[4]}" ] ||
+            fail "eslint-allowed.txt line $n: want finding, rule, file, SHA-256 and reason, separated by single tabs"
+        key="${f[1]}"$'\t'"${f[2]}"$'\t'"${f[3]}"
+        [ -z "${allow[$key]:-}" ] || fail "eslint-allowed.txt line $n: the same finding is listed twice"
+        allow["$key"]=1; at["$key"]=$n
+    done < "$list"
+    local rule file start end hash matched=0
+    : > "$findings"
+    while IFS=$'\t' read -r rule file start end; do
+        [ -f "$file" ] || fail "eslint reported a finding in $file, which isn't a file here"
+        [[ "$start" =~ ^[0-9]+$ && "$end" =~ ^[0-9]+$ ]] || fail "eslint reported a finding in $file without a line"
+        # Line 0 is a finding about the whole file (sonarjs/file-header, for
+        # one): it is hashed as line 1, since sed has no line 0.
+        [ "$start" -ge 1 ] || start=1
+        [ "$end" -ge "$start" ] || end=$start
+        hash=$(sed -n "${start},${end}p" < "$file" |
+               LC_ALL=C awk '{ sub(/^[[:space:]]+/, ""); sub(/[[:space:]]+$/, ""); print }' |
+               { lines=$(cat); printf '%s' "$lines"; } | sha256sum | cut -d' ' -f1)
+        key="$rule"$'\t'"$file"$'\t'"$hash"
+        if [ -n "${allow[$key]:-}" ]; then used["$key"]=1; matched=$((matched + 1))
+        elif [ -n "${GITHUB_ACTIONS:-}" ]; then printf '%s\t%s:%s\n' "$rule" "$file" "$start" >> "$findings"
+        else printf '%s\t%s:%s\t%s\n' "$rule" "$file" "$start" "$hash" >> "$findings"; fi
+    done < "$eslint_results"
+    echo "$matched finding(s) matched an exception; ${#used[@]} of ${#allow[@]} exception(s) in use"
+    eslint_stale=0
+    for key in "${!allow[@]}"; do
+        [ -n "${used[$key]:-}" ] && continue
+        eslint_stale=$((eslint_stale + 1))
+        # The public log names the entry by its line alone (R8).
+        if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "stale exception, eslint-allowed.txt line ${at[$key]}"
+        else echo "stale exception, eslint-allowed.txt line ${at[$key]}: ${key%$'\t'*}"; fi
+    done
+}
+
 # What exiftool reads ($documents, $media, $exiftool_extra_re, less
 # $exiftool_skip_re; archives refused) is in check-reads.sh.
 
@@ -446,6 +551,7 @@ exiftool_scan() {  # files...
 
 semgrep_unparsed=0
 semgrep_stale=0
+eslint_stale=0
 semgrep_timeouts=0
 sample="$work/sample"
 mkdir -p "$sample"
@@ -586,6 +692,65 @@ EOF
     semgrep_scan "${targets[@]}"
     semgrep_allowed ;;
 
+  eslint)
+    # Its configuration is named with --config; any other configuration or
+    # suppressions file git tracks is refused, wherever it is, and so is an
+    # eslintConfig key in a package.json (R6). An install's node_modules,
+    # which git ignores, holds such files of its own and isn't looked at.
+    for f in "${all_files[@]}"; do
+        [ "$f" != "$eslint_config" ] || continue
+        if [[ "$f" =~ $eslint_refused_re ]]; then
+            fail "$f found: ESLint's configuration is named ($eslint_config) and suppressions aren't allowed; exceptions go in .github/scan/eslint-allowed.txt"
+        fi
+        if [[ "${f##*/}" == package.json ]]; then
+            jq -e 'type == "object"' "$f" > /dev/null 2>&1 || fail "couldn't read $f as JSON"
+            ! jq -e 'has("eslintConfig")' "$f" > /dev/null || fail "$f has an eslintConfig key: ESLint's configuration is named, and only there"
+        fi
+    done
+    [ -f "$eslint_config" ] || fail "missing $eslint_config"
+    pick "$eslint_re"; targets=("${picked[@]}")
+    need "${targets[@]}"
+    # The known-bad samples, inside the checkout (ESLint ignores a file
+    # outside the folder it runs from) and outside every node_modules, in a
+    # folder .gitignore names, to which the configuration gives each
+    # sample's environment; removed however the scan ends. The script runs
+    # from the top of the checkout, so the folder is named by its relative
+    # path, as the configuration's patterns name it.
+    [ -z "$(git ls-files -- .github/eslint/known-bad)" ] || fail ".github/eslint/known-bad holds tracked files: it is the scan's own scratch folder"
+    trap 'rm -rf -- "$work" .github/eslint/known-bad' EXIT
+    trap 'exit 1' INT TERM HUP
+    rm -rf -- .github/eslint/known-bad
+    mkdir -p .github/eslint/known-bad
+    kb=.github/eslint/known-bad
+    printf 'eval("1");\n' > "$kb/browser.js"
+    printf 'debugger;\n' > "$kb/node.mjs"
+    printf '<!DOCTYPE html>\n<html lang="en">\n<head><title>t</title></head>\n<body>\n<img src="t.png">\n<script>\ndebugger;\n</script>\n</body>\n</html>\n' > "$kb/page.html"
+    printf 'a {\n  colr: red;\n}\n' > "$kb/style.css"
+    printf '{\n  "a": 1,\n  "a": 2\n}\n' > "$kb/data.json"
+    printf '# Title\n\n### Skipped a level\n' > "$kb/doc.md"
+    # Each sample, and the rule it must be caught by: the page for a fault
+    # in its inline script and one in its HTML (F11).
+    samples=("$kb/browser.js" no-eval
+             "$kb/node.mjs" no-debugger
+             "$kb/page.html" no-debugger
+             "$kb/page.html" @html-eslint/require-img-alt
+             "$kb/style.css" css/no-invalid-properties
+             "$kb/data.json" json/no-duplicate-keys
+             "$kb/doc.md" markdown/heading-increment)
+    : > "$eslint_results"
+    eslint_scan "$kb/browser.js" "$kb/node.mjs" "$kb/page.html" "$kb/style.css" "$kb/data.json" "$kb/doc.md"
+    cut -f1-2 "$eslint_results" > "$work/caught"
+    for ((i = 0; i < ${#samples[@]}; i += 2)); do
+        grep -q -F -x -e "${samples[i+1]}"$'\t'"${samples[i]}" "$work/caught" ||
+            fail "did not catch its known sample ${samples[i]} with ${samples[i+1]}: it isn't working"
+    done
+    echo "ok   catches its known samples (a script, a module, a page's script and HTML, a style, data, a document), each with its rule"
+    rm -rf -- .github/eslint/known-bad
+    : > "$eslint_results"
+    eslint_scan "${targets[@]}"
+    echo "eslint linted ${#targets[@]} file(s)"
+    eslint_allowed ;;
+
   exiftool)
     # Every version of every such file in the history, not just today's: the
     # history is as public as the tree, and a picture replaced by a cleaned
@@ -700,6 +865,11 @@ if [ "$tool" = semgrep ] && [ "$semgrep_stale" -gt 0 ]; then
     else
         problems+=("$semgrep_stale exception(s) in .github/scan/semgrep-allowed.txt no longer match; remove them")
     fi
+fi
+
+if [ "$tool" = eslint ] && [ "$eslint_stale" -gt 0 ]; then
+    # An exception that matches nothing would hide whatever comes to match it.
+    problems+=("$eslint_stale exception(s) in .github/scan/eslint-allowed.txt no longer match; remove them")
 fi
 
 if [ "$mode" = gate ]; then

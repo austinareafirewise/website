@@ -15,7 +15,8 @@ name: Script tests
 #
 # gitleaks is installed, at its pin, as Check for secrets installs it,
 # because scripts/text-check.py's tests run the real tool (spec 0014, R5);
-# and shellcheck, at its pin, for scan-needed.sh's tests.
+# shellcheck, at its pin, for scan-needed.sh's tests; and Node and ESLint,
+# at their pins, for the ESLint scan's tests (spec 0016, R10).
 #
 # Push only, no pull_request trigger, as in the other checks: every change
 # arrives as a branch here, and both would run every check twice.
@@ -79,6 +80,15 @@ jobs:
         if: steps.decide.outputs.skip != 'true'
         run: |
           .github/scripts/install-scanner.sh shellcheck
+          echo "$RUNNER_TEMP/scanners/bin" >> "$GITHUB_PATH"
+
+      # Node and ESLint at their pins, as Lint installs them, because the
+      # ESLint scan's tests run the pinned ESLint on copies of the
+      # configuration (spec 0016, R10): without it they would skip.
+      - name: Install Node and ESLint
+        if: steps.decide.outputs.skip != 'true'
+        run: |
+          .github/scripts/install-scanner.sh eslint
           echo "$RUNNER_TEMP/scanners/bin" >> "$GITHUB_PATH"
 
       # git's own identity for the commits the tests make in throwaway

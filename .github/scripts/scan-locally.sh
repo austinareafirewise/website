@@ -31,7 +31,10 @@
 # can get in each other's way (TODO.md, T137).
 #
 # Works for the tools installed from Python packages (semgrep, checkov,
-# cfn-lint, bandit, zizmor) and for exiftool. The others are pinned as Linux
+# cfn-lint, bandit, zizmor), for exiftool, and for eslint, which runs on
+# your own Node (any version every package's engines accepts) and prints
+# each finding's rule, file, line and the hash .github/scan/eslint-allowed.txt
+# needs, never a rule's message. The others are pinned as Linux
 # x86-64 builds for GitHub's runners and aren't installed here: put a copy of
 # your own on PATH and run security-scan.sh; named here, such a tool fails
 # with exit 2 and the others still run.
@@ -133,6 +136,24 @@ scan_one() {  # tool
       exiftool)
         "$root/.github/scripts/install-scanner.sh" "$tool" ||
             { echo "scan-locally.sh: installing $tool failed: not scanning with another copy" >&2; exit 2; } ;;
+      eslint)
+        # Your own Node, of any version every package's engines accepts:
+        # .github/eslint/.npmrc sets engine-strict, so npm ci refuses any
+        # other, and the scan stops, naming what the packages ask for
+        # (spec 0016, R3 and F13). The pinned Node in node.env is a Linux
+        # build for GitHub's runners. The accessibility check's packages are
+        # installed too, so the imports of its script resolve (F4).
+        if ! command -v node > /dev/null || ! command -v npm > /dev/null; then
+            echo "scan-locally.sh: eslint needs Node and npm on PATH" >&2; exit 2
+        fi
+        local d npmout
+        for d in .github/eslint .github/a11y; do
+            npmout="$(cd "$root/$d" && npm ci --ignore-scripts --no-audit --no-fund 2>&1)" || {
+                printf '%s\n' "$npmout" | grep -i -E 'EBADENGINE|engine|required|wanted' | head -20 >&2 || true
+                echo "scan-locally.sh: npm ci in $d refused or failed with Node $(node --version) (the lines above name what the packages accept): not scanning" >&2
+                exit 2
+            }
+        done ;;
       *)
         echo "scan-locally.sh: $tool is pinned as a Linux x86-64 build for GitHub's runners and isn't installed here; put a copy of your own on PATH and run .github/scripts/security-scan.sh" >&2
         exit 2 ;;

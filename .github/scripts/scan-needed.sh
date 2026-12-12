@@ -127,7 +127,7 @@ self_test() {
         shellcheck) sample=sample.sh ;;
         cfn-lint|checkov) sample=infra/sample.yaml ;;
         bandit) sample=sample.py ;;
-        semgrep) sample=sample.js ;;
+        semgrep|eslint) sample=sample.js ;;
         exiftool) sample=sample.png ;;
         accessibility) sample=src/sample.css ;;
         # A file no other check but the secrets checks reads: Script tests

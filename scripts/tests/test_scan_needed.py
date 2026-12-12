@@ -28,7 +28,7 @@ COPIED = [
     ".githooks/file-types",
 ]
 SCANNERS = ["actionlint", "shellcheck", "trufflehog", "cfn-lint", "checkov",
-            "bandit", "zizmor", "semgrep", "exiftool"]
+            "bandit", "zizmor", "semgrep", "exiftool", "eslint"]
 CHECKS = SCANNERS + ["gitleaks", "accessibility", "script-tests"]
 TEMPLATE = 'AWSTemplateFormatVersion: "2010-09-09"\nResources:\n  B:\n    Type: AWS::S3::Bucket\n'
 GIT_ENV = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
@@ -145,6 +145,8 @@ SECRETS = ("trufflehog", "gitleaks")
 # Reads every tracked file, but, unlike the secrets checks, not a commit
 # that changes none (spec 0014, R10).
 READS_EVERY_FILE = ("script-tests",)
+# Reads Markdown, among the other kinds it lints (spec 0016, R2).
+READS_MARKDOWN = ("eslint",)
 
 
 def why_for(check: str, why: str) -> str:
@@ -189,7 +191,7 @@ class DecisionTest(unittest.TestCase):
             with self.subTest(check=check):
                 if check in SECRETS:
                     self.assertScans(r.run(check), "reads every one")
-                elif check in READS_EVERY_FILE:
+                elif check in READS_EVERY_FILE or check in READS_MARKDOWN:
                     self.assertScans(r.run(check), "docs/guide.md changed")
                 else:
                     self.assertSkips(r.run(check))
@@ -234,6 +236,7 @@ class DecisionTest(unittest.TestCase):
             "zizmor": ".github/dependabot.yml",
             "semgrep": "app.js",
             "exiftool": "pic.jpg",
+            "eslint": "app.js",
             "accessibility": "src/index.html",
             "trufflehog": "README.md",
             "gitleaks": "README.md",
@@ -346,6 +349,44 @@ class DecisionTest(unittest.TestCase):
                 r.commit({path: "x: 1\n"})
                 self.assertScans(r.run(check), why_for(check, f"{path} changed"))
 
+    # --- what ESLint reads (spec 0016, R2) ---
+
+    def run_one_change(self, name: str, path: str, text: str = "changed\n"):
+        tmp = self.tmp / name
+        tmp.mkdir()
+        r = Repo(tmp)
+        r.branch()
+        r.commit({path: text})
+        return r.run("eslint")
+
+    def test_eslint_reads_every_kind_it_lints(self):
+        for path in ("app.js", "lambda/fn/index.mjs", "tools/x.cjs", "src/index.html", "src/old/PAGE.HTM",
+                     "src/site.css", "src/content.json", "docs/guide.md", "src/admin/training/lesson.md"):
+            with self.subTest(path=path):
+                self.assertScans(self.run_one_change(path.replace("/", "_"), path), f"{path} changed")
+
+    def test_eslint_reads_its_own_files(self):
+        for path in (".github/eslint/node.env", ".github/eslint/package-lock.json",
+                     ".github/eslint/eslint.config.mjs", ".github/workflows/lint.yml",
+                     ".github/scripts/security-scan.sh", ".github/scripts/install-scanner.sh",
+                     ".github/scan/eslint-allowed.txt"):
+            with self.subTest(path=path):
+                self.assertScans(self.run_one_change(path.replace("/", "_"), path),
+                                 f"{path} changed (one of the check's own files)")
+
+    def test_eslint_reads_every_file_it_refuses_at_the_top_and_below(self):
+        for path in ("eslint.config.js", "lambda/eslint.config.ts", ".eslintrc", "src/.eslintrc.yml",
+                     ".eslintignore", "src/admin/.eslintignore", "eslint-suppressions.json",
+                     "src/eslint-suppressions.json"):
+            with self.subTest(path=path):
+                self.assertScans(self.run_one_change(path.replace("/", "_"), path), f"{path} changed")
+
+    def test_eslint_skips_a_file_of_no_kind_it_reads(self):
+        for path in ("tool.py", "config/plain.yaml", "scripts/run.sh", ".github/workflows/security-scan.yml",
+                     "notes.txt"):
+            with self.subTest(path=path):
+                self.assertSkips(self.run_one_change(path.replace("/", "_"), path))
+
     # --- what shellcheck reads: every file but kinds that can't be shell ---
 
     # One file of each kind spec 0003's R3 lists, some in capitals.
@@ -415,6 +456,7 @@ class DecisionTest(unittest.TestCase):
         "trufflehog": "Señor café.txt",
         "gitleaks": "Señor café.txt",
         "script-tests": "docs/Señor café.md",
+        "eslint": "src/Señor café.css",
     }
 
     def test_a_file_added_and_removed_within_the_branch_scans(self):
@@ -586,7 +628,7 @@ class PartialFailureTest(unittest.TestCase):
 class WiringTest(unittest.TestCase):
     """Each job skips its steps only on an explicit skip=true (spec 0003, R5, R9)."""
 
-    WORKFLOWS = ["security-scan.yml", "accessibility.yml", "secrets-scan.yml", "script-tests.yml"]
+    WORKFLOWS = ["security-scan.yml", "accessibility.yml", "secrets-scan.yml", "script-tests.yml", "lint.yml"]
 
     def steps(self, name: str):
         text = (REPO / ".github/workflows" / name).read_text()

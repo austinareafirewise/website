@@ -23,7 +23,8 @@ from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parent.parent / "pr-state.py"
 HEADER = "branch\tworktree\tstate\tpr\tsession\tstage\n"
-GITIGNORE = ".claude/*\n!.claude/skills/\n__pycache__/\n.DS_Store\n.env\n.github/a11y/node_modules/\nsrc/content/\n"
+GITIGNORE = (".claude/*\n!.claude/skills/\n__pycache__/\n.DS_Store\n.env\n.github/a11y/node_modules/\n"
+             ".github/eslint/node_modules/\n.github/eslint/known-bad/\nsrc/content/\n")
 
 
 def load_module():
@@ -838,7 +839,8 @@ class RemovalTest(Fixture):
 
     def test_ignored_paths_on_the_list_pass(self) -> None:
         for name in ("__pycache__/a.pyc", "docs/__pycache__/b.pyc", ".DS_Store", "docs/.DS_Store",
-                     ".github/a11y/node_modules/x/index.js", ".claude/settings.local.json"):
+                     ".github/a11y/node_modules/x/index.js", ".github/eslint/node_modules/x/index.js",
+                     ".github/eslint/known-bad/t.js", ".claude/settings.local.json"):
             path = self.wt / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("x\n")
