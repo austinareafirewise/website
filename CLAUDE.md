@@ -1840,11 +1840,13 @@ trigger.
 - **ESLint's JSON report gives `fatal` only to messages with no
   rule, and `line` isn't always a line.** A parse error carried
   `"fatal": true`, the two "File ignored" messages `"fatal": false`,
-  and rule findings no `fatal` key at all; the parse error carried no
-  `line` either, and `sonarjs/file-header` reported `line` 0 (10.16.0,
-  2026-12-12). A check reads `fatal`'s value rather than whether the
-  key is there, and gives a message with no line, or line 0, a case of
-  its own before it reads lines from the file.
+  and rule findings no `fatal` key at all. A syntax error's parse error
+  carried its line (`line` 1), but typescript-eslint's parse error for a
+  file outside its project carried no `line` (8.74.0), and
+  `sonarjs/file-header` reported `line` 0 (ESLint 10.16.0, 2026-12-12).
+  A check reads `fatal`'s value rather than whether the key is there,
+  and gives a message with no line, or line 0, a case of its own before
+  it reads lines from the file.
 - **eslint-plugin-html isn't a processor, and doesn't mix with
   `language`.** It patches ESLint's `Linter` (8.2.1,
   `src/verifyPatch.js`), and its README says it is incompatible with
@@ -2487,6 +2489,13 @@ trigger.
   seven days old with the setting in place (exit 0), while `npm update`
   refused the same release with ETARGET (exit 1; npm 11.20.0,
   2026-12-10).
+- **npm's abbreviated package document has no publish dates.** Asked
+  for with `Accept: application/vnd.npm.install-v1+json`, the registry
+  answers with every version but no `time` field (only `modified`); the
+  full document (`Accept: application/json`) has `time`, a date for each
+  version (registry.npmjs.org, 2026-12-12). A check of how old a release
+  is fetches the full document, and treats a missing date as "couldn't
+  look".
 - Repository visibility, rulesets and merge settings are settings, not
   files: say exactly what to set, and who has to set it.
 - Dependabot raises an alert on each manifest that names a package: for
