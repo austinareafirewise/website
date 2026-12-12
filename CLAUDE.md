@@ -1874,10 +1874,12 @@ trigger.
   looks.** eslint-plugin-jsdoc 65.7.1's rules that need options, set to
   `error` with none, report that their option is missing rather than
   nothing: `no-missing-syntax` once a file; `match-name`,
-  `no-restricted-syntax` and `require-tags` once for each JSDoc block,
-  and `text-escaping` once for a file that holds one, so on files with
-  no JSDoc block they report nothing (2026-12-12). Run a rule, before
-  describing what it does, on a file that holds what it reads.
+  `no-restricted-syntax`, `require-tags` and `text-escaping` once for
+  each JSDoc block (`text-escaping` placing every report at line 1,
+  column 2), so on files with no JSDoc block they report nothing
+  (2026-12-12). Run a rule, before describing what it does, on a file
+  that holds what it reads, and more than one of them where a count
+  matters.
 - **A rule can write to standard output and spoil a JSON report.**
   eslint-plugin-jsdoc 65.7.1's `imports-as-dependencies`, on a file
   with a JSDoc block, reads `package.json` from the folder ESLint runs
@@ -1895,6 +1897,10 @@ trigger.
   that a rule stops ESLint matches the crash itself (a `TypeError`, or a
   `Rule:` line) as well as the exit status, and output quoted from a
   run has its paths masked.
+- **ESLint 10 no longer ships the `unix` formatter.** `-f unix` exits 2
+  with "The unix formatter is no longer part of core ESLint" (10.16.0,
+  2026-12-12); a script that wants one line a finding reads `--format
+  json`.
 
 ### git
 
