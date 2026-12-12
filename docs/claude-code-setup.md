@@ -275,7 +275,7 @@ What the script reads, and what it can't see:
 | `anthropic-skills:pdf` | Reading and making PDFs | Anthropic's `anthropic-skills` plugin in the desktop app; published at <https://github.com/anthropics/skills> (`skills/pdf/`) | Plugin 1.0.0, skill updated 2026-12-01 | Apache 2.0 | [`vendor/claude/anthropic-skills/pdf/`](../vendor/claude/anthropic-skills/pdf/), pinned in [ANTHROPIC-SKILLS.md](../vendor/claude/ANTHROPIC-SKILLS.md) |
 | `claude-api` | Facts about Claude's API and models | Bundled with Claude Code; published at <https://github.com/anthropics/skills> (`skills/claude-api/`) | Claude Code 2.1.335 | Apache 2.0 | Not yet: its copy comes in a pull request of its own (TODO.md, T95) |
 | `anthropic-skills:built-in-browser` | How to use the desktop app's built-in browser pane | Anthropic's `anthropic-skills` plugin in the desktop app | Plugin 1.0.0, skill updated 2026-12-10 | Proprietary | None: its licence doesn't allow a copy, and it isn't published |
-| `superpowers:brainstorming` | Typed once by the maintainer, on 2026-12-09, as a sample of how a typed skill is recorded (spec 0002, T98); not otherwise used | The `superpowers` plugin, by Jesse Vincent, in the desktop app; published at <https://github.com/obra/superpowers> (`skills/brainstorming/`) | Plugin 7.0.2, updated 2026-11-12 | MIT | Not yet: its copy comes in a pull request of its own (TODO.md, T143) |
+| `superpowers:brainstorming` | Typed once by the maintainer, on 2026-12-09, as a sample of how a typed skill is recorded (spec 0002, T98); not otherwise used | The `superpowers` plugin, by Jesse Vincent, in the desktop app; published at <https://github.com/obra/superpowers> (`skills/brainstorming/`) | Plugin 7.1.0 in the desktop app, updated 2026-12-12 (the synced copy is still 7.0.2, 2026-11-12) | MIT | Not yet: its copy comes in a pull request of its own (TODO.md, T143) |
 | `claude-md-management:revise-claude-md` | Typed once by the maintainer, on 2026-12-09, as a sample of how a typed plugin command is recorded (spec 0002, T98); not otherwise used. A command (`commands/revise-claude-md.md`), not a skill, though a session lists it with them | Anthropic's `claude-md-management` plugin in the desktop app; published at <https://github.com/anthropics/claude-plugins-official> | Plugin 1.0.0, updated 2026-09-24 | Apache 2.0 | Not yet: its copy comes in a pull request of its own (TODO.md, T144) |
 
 The copy a session loads can differ from the public one. On 2026-12-07 the
@@ -438,7 +438,7 @@ below shows when either changes.
 | research-desk | desktop app | 0.4.1 | https://github.com/najikay/claude-research-skills | Naji Kayal | no | none | reference-lookup-hosted: https://research-desk-checker.fly.dev/mcp; reference-lookup: python3 ${CLAUDE_PLUGIN_ROOT}/servers/reference_lookup/server.py | c333dc9816508452f4534fb07396e99ce61ec51fe77e8d8cf0fce477daae7936 |
 | research-integrity | desktop app | 1.5.0 | https://github.com/ChaseHendrick/Research-Integrity | Chase Hendrick | no | none | none | — |
 | research-superpowers | desktop app | 0.41.1 | https://github.com/leiverkus/research-superpowers | Patrick Leiverkus | no | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" drift-check; SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | none | 9a145eb28cfb65b77bbc0d06ff6b033cf2daa894610957a6196b2578887bcf19 |
-| superpowers | desktop app | 7.0.2 | https://github.com/obra/superpowers | Jesse Vincent | yes | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | none | 7b445035c5a3e9a6de519d52fd0a8de2036e094ddbba5233ee7f84c84149cc09 |
+| superpowers | desktop app | 7.1.0 | https://github.com/obra/superpowers | Jesse Vincent | yes | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | none | bf0272c15caf892cc1034b6007ee251ac63209b77a0ce2ef7295d80d3ef38c76 |
 | writing-desk | desktop app | 0.1.0 | https://github.com/najikay/claude-writing-desk | Naji Kayal | no | none | none | — |
 | claude-md-management | synced | 1.0.0 | synced from the account | Anthropic | yes | none | none | — |
 | cowork-plugin-management | synced | 0.2.2 | synced from the account | Anthropic | no | none | none | — |
@@ -478,7 +478,7 @@ of the four used here had an identical synced copy on 2026-12-10.
 | anthropic-skills:pdf | ~/.claude/skills/synced/pdf | 2026-12-01 | 09f741b34c59a9659bcf81282d89ea7d7ce28f75e88205e65d81c71766813e9f |
 | claude-md-management:revise-claude-md | desktop app | 2026-09-24 | d59ffd7ef2b793bdfda0efbeed6bb948cb9a455d1fe6cccb54fe4585788c68e9 |
 | claude-md-management:revise-claude-md | synced plugin | 2026-09-24 | d59ffd7ef2b793bdfda0efbeed6bb948cb9a455d1fe6cccb54fe4585788c68e9 |
-| superpowers:brainstorming | desktop app | 2026-11-12 | b161f60e88c62fa46287408859e2279ea2de6aeed579ff70c28ff23f81a3f9df |
+| superpowers:brainstorming | desktop app | 2026-12-12 | 281ecc64271d58ab2b4bde91e2bfe9d094c045975bd0677316915827addd9af0 |
 | superpowers:brainstorming | synced plugin | 2026-11-12 | b161f60e88c62fa46287408859e2279ea2de6aeed579ff70c28ff23f81a3f9df |
 
 ### Skills in `~/.claude/skills/`
