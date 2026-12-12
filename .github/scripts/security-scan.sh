@@ -719,6 +719,17 @@ EOF
     [ -f "$eslint_config" ] || fail "missing $eslint_config"
     pick "$eslint_re"; targets=("${picked[@]}")
     need "${targets[@]}"
+    # eslint-plugin-html reads HTML comments of its own (eslint-disable,
+    # eslint-enable, eslint-disable-next-script) and drops the inline
+    # scripts they cover before ESLint sees them, outside noInlineConfig, so
+    # a page that names one is refused (R6). The words alone are matched,
+    # so a comment over several lines is caught too.
+    pages=()
+    for f in "${targets[@]}"; do
+        if [[ "${f,,}" =~ \.html?$ ]]; then pages+=("$f"); fi
+    done
+    refuse "an eslint-plugin-html directive comment (it hides a page's script from ESLint)" \
+        'eslint-(disable|enable)' "${pages[@]}"
     # The known-bad samples, inside the checkout (ESLint ignores a file
     # outside the folder it runs from) and outside every node_modules, in a
     # folder .gitignore names, to which the configuration gives each

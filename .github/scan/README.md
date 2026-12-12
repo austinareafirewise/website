@@ -42,7 +42,10 @@ known-bad sample it is given first. ESLint's check also fails as
 one it wasn't, holds a message with no rule (a file ESLint ignored, or a
 directive comment, which the configuration's `noInlineConfig` makes it
 report and ignore), a fatal message (a file it couldn't parse) or a
-suppressed one; it writes its known-bad samples, one of each kind it
+suppressed one. It also refuses a page that names one of
+eslint-plugin-html's own directive comments (`eslint-disable`,
+`eslint-enable`, `eslint-disable-next-script`), which drop a page's
+inline scripts before ESLint sees them, outside `noInlineConfig`; it writes its known-bad samples, one of each kind it
 lints, into `.github/eslint/known-bad/`, which git ignores, and removes
 them however it ends (spec 0016, R6).
 

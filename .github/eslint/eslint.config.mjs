@@ -289,7 +289,9 @@ export default [
     // R6: every directive comment (eslint-disable, global and the rest) is
     // ignored and reported as a message with no rule, which the scan fails as
     // "couldn't look". The scan doesn't pass --no-inline-config, which would
-    // ignore them without a word.
+    // ignore them without a word. eslint-plugin-html's own HTML comments,
+    // which drop a page's scripts before ESLint sees them, are outside this:
+    // the scan refuses a page that names one.
     {
         linterOptions: {
             noInlineConfig: true,

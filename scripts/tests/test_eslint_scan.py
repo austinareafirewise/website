@@ -250,6 +250,28 @@ class RefusalTest(Base):
         self.assertEqual(code, 0, out)
         self.assertIn("REPORT: eslint, 0 finding(s)", out)
 
+    def test_a_page_with_an_eslint_plugin_html_directive_comment_is_refused(self):  # R6
+        page = "<!DOCTYPE html>\n<html lang=\"en\">\n<body>\n{}\n<script>\ndebugger;\n</script>\n</body>\n</html>\n"
+        comments = {"src/a.html": "<!-- eslint-disable-next-script -->",
+                    "src/admin/b.htm": "<!--eslint-disable-->",
+                    "c.HTML": "<!--\n  eslint-enable\n-->"}
+        for path, comment in comments.items():
+            with self.subTest(path=path):
+                tmp = self.tmp / path.replace("/", "_")
+                tmp.mkdir()
+                repo = Repo(tmp, {**FILES, path: page.format(comment)}, eslint="stub")
+                self.assertCouldntLook(repo.scan(), f"an eslint-plugin-html directive comment (it hides a "
+                                                    f"page's script from ESLint) found (not allowed; exceptions "
+                                                    f"go in .github/scan/): {path}")
+                self.assertNoSamplesLeft(repo)
+
+    def test_a_page_without_one_passes_the_refusal(self):
+        page = "<!DOCTYPE html>\n<html lang=\"en\">\n<body>\n<!-- a comment -->\n</body>\n</html>\n"
+        repo = Repo(self.tmp, {**FILES, "src/index.html": page}, eslint="stub")
+        code, out = repo.scan()
+        self.assertEqual(code, 0, out)
+        self.assertIn("REPORT: eslint, 0 finding(s)", out)
+
     def test_nothing_to_scan_fails(self):  # F7
         repo = Repo(self.tmp, {"tool.py": "print(1)\n"}, eslint="stub", track_config=False)
         self.assertCouldntLook(repo.scan(), "nothing to scan")
