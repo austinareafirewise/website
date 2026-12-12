@@ -6,6 +6,20 @@ history records), naming any [TODO.md](TODO.md) items it closed. How this file
 is kept is in [CLAUDE.md](CLAUDE.md#tracking-work-todomd-and-changelogmd).
 Work from before this file started is in the git history.
 
+## 2026-12-12
+
+- **Record follow-up items T212, T215 and T216**
+  ([#65](https://github.com/austinareafirewise/website/pull/65)).
+  TODO.md gains three items under spec 0014, each to be built through
+  an amendment of it: T212, to show every piece of work going on in the
+  dashboard, a session's own step and the coordinating session
+  included, and to find why the app's file pane shows the dashboard
+  late; T215, to stop `scripts/progress.py watch` adding a second line
+  with a key already watched, which `unwatch` can't then clear; and
+  T216, a documented route for merging a Dependabot pull request, which
+  has no worktree or line in `pull-requests.tsv` for `scripts/merge.py`
+  to use.
+
 ## 2026-12-11
 
 - **Build of spec 0016: lint with ESLint in a workflow of its own, as a
