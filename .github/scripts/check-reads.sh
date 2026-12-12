@@ -9,6 +9,8 @@
 # file the tool would load by itself), when it searches it for a way of
 # silencing the tool, or when what it scans loads it. Its own files (its
 # workflow, scripts, configuration, allow-lists, pinned versions) count too.
+# Script tests (scripts/run-tests.py) reads every tracked file, so only the
+# decision uses its definition (spec 0014, R10).
 
 : "${root:?check-reads.sh needs \$root, the top of the checkout}"
 # shellcheck source=.githooks/file-types
@@ -17,7 +19,7 @@
 # The checks with a definition here. A check without one scans every time.
 is_known_check() {  # check
     case "$1" in
-        actionlint|shellcheck|trufflehog|cfn-lint|checkov|bandit|zizmor|semgrep|exiftool|gitleaks|accessibility) return 0 ;;
+        actionlint|shellcheck|trufflehog|cfn-lint|checkov|bandit|zizmor|semgrep|exiftool|gitleaks|accessibility|script-tests) return 0 ;;
         *) return 1 ;;
     esac
 }
@@ -81,6 +83,9 @@ is_own_file() {  # check path
                 || "$path" == .github/actions/install-gitleaks/* || "$path" == .gitleaks*.toml ]] ;;
         accessibility)
             [[ "$path" == .github/workflows/accessibility.yml || "$path" == .github/a11y/* ]] ;;
+        script-tests)
+            [[ "$path" == .github/workflows/script-tests.yml || "$path" == scripts/run-tests.py \
+                || "$path" == scripts/tests/* ]] ;;
         *)
             [[ "$path" == .github/workflows/security-scan.yml || "$path" == .github/scripts/security-scan.sh \
                 || "$path" == .github/scripts/install-scanner.sh || "$path" == .github/scan/* \
@@ -136,6 +141,13 @@ check_reads() {  # check path [content-file]
                 && [[ ! "$path" =~ $exiftool_skip_re ]]; then hit=0; fi ;;
         trufflehog|gitleaks)
             hit=0 ;;   # every commit, every file
+        script-tests)
+            # The scripts' tests read files across the repository (the
+            # templates, the workflows, the secrets rules, the scan
+            # configuration), so every tracked file counts (spec 0014, R10).
+            # Unlike the secrets checks, a commit that changes no file
+            # brings nothing new for it.
+            hit=0 ;;
         accessibility)
             # The pages load the rest of src/: styles, scripts, pictures, lessons.
             [[ "$path" == src/* ]] && hit=0 ;;

@@ -3,9 +3,11 @@
 
     python3 -I scripts/progress.py [--dir <work>] start [--previous <name>] <title>
     python3 -I scripts/progress.py [--dir <work>] add <work> <time so far> <state> <estimate>
+    python3 -I scripts/progress.py [--dir <work>] step <text>
     python3 -I scripts/progress.py [--dir <work>] retitle <title>
     python3 -I scripts/progress.py [--dir <work>] watch <kind> <field>...
     python3 -I scripts/progress.py [--dir <work>] unwatch <file or number>
+    python3 -I scripts/progress.py usage < <lines: limit TAB used TAB resets>
     python3 -I scripts/progress.py tick
 
 Spec 0011, R5 and R6 (as amended for spec 0013), and spec 0013, R4 and
@@ -24,14 +26,30 @@ main checkout is the parent folder of
 `.claude/state/` is a stale copy the desktop app made (spec 0013, R4).
 
 `start` begins a piece of work's table, keeping the previous one as
-`progress-<name>.md`; `add` adds a row, newest first, stamping the Clock
-from the local clock; `retitle` rewrites line 1 only; `watch` and
-`unwatch` are the only way the folder's `watching.txt` changes; `tick`
-runs until stopped, one on the computer: every 10 seconds it adds a row
-for each piece of work a folder lists when that folder has had no row for
-50 seconds, prints a line for each open pull request each minute and a
-line whenever a piece of work's state changes, and rewrites
-`.claude/state/dashboard.md`.
+`progress-<name>.md`; in the coordinating session's folder it is refused
+while `pull-requests.tsv` lists a pull request and the table is there,
+since that table carries every session's rows (spec 0014, R15); `add`
+adds a row, newest first, stamping the Clock from the local clock; `step`
+adds a row for a step of the session's own (its Work cell `own step`) and
+records the step and when it started in the folder's `progress.step`
+(spec 0014, R16); `retitle` rewrites line 1 only; `watch` and `unwatch`
+are the only way the folder's `watching.txt` changes, and `watch fork`
+takes a state file in the folder's own state folder and paths inside the
+checkout the fork works in, refusing any other (spec 0014, R17); `usage`
+writes the coordinating session's `.claude/state/usage.md` from lines
+`<limit><TAB><used><TAB><resets>` on its standard input (spec 0014, R15);
+`tick` runs until stopped, one on the computer: every 10 seconds it adds a
+row for each piece of work a folder lists (or, with nothing listed, for
+the session's last own step) when that folder has had no row for 50
+seconds, flags a line whose state hasn't changed in its last three rows
+(spec 0014, R13), copies each pull request's new rows into the
+coordinating session's table (spec 0014, R15), prints a line for each
+open pull request each minute and a line whenever a piece of work's state
+changes, and rewrites `.claude/state/dashboard.md`, the one view of the
+open pull requests, with the account's usage under it. The tick never
+takes a line off a watch list: a line whose work has written the end
+marker (`WORK COMPLETE: ...`, spec 0014, R7) gets an "ended" state, for
+the session to check and `unwatch`.
 
 Exit status: 0 done; 1 refused, with a message naming what is wrong, and
 no file changed; 2 couldn't look (not in a git checkout, no state
@@ -48,6 +66,8 @@ import contextlib
 import dataclasses
 import errno
 import fcntl
+import hashlib
+import json
 import os
 import re
 import signal
@@ -63,8 +83,23 @@ TITLE_PREFIX = "# Progress: "
 HEADER = "| Clock | Work | Time so far | State | Estimate |"
 RULE = "| --- | --- | --- | --- | --- |"
 DASHBOARD_TITLE = "# Dashboard"
-DASHBOARD_HEADER = "| Pull request | Stage | Work running | Last row |"
-DASHBOARD_RULE = "| --- | --- | --- | --- |"
+DASHBOARD_HEADER = "| Branch | PR | Stage | Work running | Last row |"
+DASHBOARD_RULE = "| --- | --- | --- | --- | --- |"
+# Spec 0011's form, before spec 0014's R15: a dashboard still in it is
+# rewritten in the new form, once, rather than refused (spec 0014, F19).
+OLD_DASHBOARD_HEADER = "| Pull request | Stage | Work running | Last row |"
+OLD_DASHBOARD_RULE = "| --- | --- | --- | --- |"
+COORDINATING = "coordinating session"
+# Spec 0014, R7 and R13: the end marker a whole job writes as its last line.
+MARKER = re.compile(r"WORK COMPLETE: [A-Za-z0-9._-]+ exit ([0-9]+)")
+AGENT_MARKER = "WORK COMPLETE:"
+STALL_ROWS = 3           # unchanged rows before a line is flagged (the maintainer's threshold)
+STALL_FLAG = f"; no change in {STALL_ROWS} rows: check it is still running"
+# Clock times and durations (HH:MM, m:ss, h:mm:ss), taken out before states are compared.
+TIMES = re.compile(r"(?<![0-9])[0-9]+:[0-9]{2}(?::[0-9]{2})?(?![0-9])")
+DATED = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}-")
+USAGE_READ = re.compile(r"Read at ([0-9]{2}:[0-9]{2}) \(([0-9]+(?:\.[0-9]+)?)\)\.")
+USAGE_STALE = 5 * 60     # seconds after which the usage snapshot is stale
 NAME = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*")
 DIGITS = re.compile(r"[0-9]+")
 COMMIT = re.compile(r"[0-9a-f]{7,40}")
@@ -283,16 +318,29 @@ def insert_rows(folder: Path, rows: list[list[str]], now: float, name: str) -> N
     """Add rows under the header, newest first, and record when; the caller holds the lock."""
     if not rows:
         return
-    lines = checked_lines(read_text(folder / "progress.md"), name)
-    new = [row_line(now, cells) for cells in rows]
-    write_whole(folder / "progress.md", "\n".join(lines[:4] + new + lines[4:]))
+    insert_lines(folder, [row_line(now, cells) for cells in rows], name)
     write_whole(folder / "progress.last", f"{now}\n")
+
+
+def insert_lines(folder: Path, new: list[str], name: str) -> None:
+    """Put whole row lines under the header, without recording when; the caller holds the lock."""
+    lines = checked_lines(read_text(folder / "progress.md"), name)
+    write_whole(folder / "progress.md", "\n".join(lines[:4] + new + lines[4:]))
 
 
 def start(ctx: Context, folder: Path, title: str, previous: str | None) -> str:
     no_break(title, "the title")
     if previous is not None and (not NAME.fullmatch(previous) or ".." in previous):
         raise Refused(f"--previous {previous!r}: a name is letters, digits, '.', '_' and '-', not starting with '.'")
+    if folder == ctx.state and (folder / "progress.md").exists():
+        # Spec 0014, R15: the coordinating table carries every session's rows,
+        # so it is started afresh only when no pull request is open (or when
+        # there is none, which `exists()` above lets through).
+        prs, _ = pull_requests(ctx)
+        if prs:
+            raise Refused(f"{label(ctx, folder / 'progress.md')} carries every session's rows and "
+                          f"pull-requests.tsv lists {len(prs)} pull request(s): it is started afresh "
+                          "only when none is open; nothing changed")
     with locked(folder / "progress.lock"):
         table = folder / "progress.md"
         kept = None
@@ -327,6 +375,61 @@ def retitle(ctx: Context, folder: Path, title: str) -> str:
         lines = checked_lines(read_text(table), label(ctx, table))
         write_whole(table, "\n".join([TITLE_PREFIX + title] + lines[1:]))
     return f"retitled {label(ctx, table)}"
+
+
+def step(ctx: Context, folder: Path, words: list[str]) -> str:
+    """A row for a step of the session's own, recorded in progress.step (spec 0014, R16)."""
+    text = " ".join(words).strip()
+    if not text:
+        raise Refused("a step needs its text")
+    no_break(text, "the step")
+    now = ctx.clock()
+    with locked(folder / "progress.lock"):
+        insert_rows(folder, [["own step", "0:00", text, ""]], now, label(ctx, folder / "progress.md"))
+        write_whole(folder / "progress.step", f"{now}\t{text}\n")
+    return f"added the step to {label(ctx, folder / 'progress.md')}"
+
+
+def read_step(folder: Path) -> tuple[float, str] | None:
+    """The last step recorded (when it started, its text), or None when missing or unreadable."""
+    try:
+        text = (folder / "progress.step").read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    began, tab, words = text.rstrip("\n").partition("\t")
+    try:
+        when = float(began)
+    except ValueError:
+        return None
+    if not tab or not words.strip() or "\n" in words:
+        return None
+    return when, words
+
+
+def waiting_or_done(text: str) -> bool:
+    """A step waiting on someone, or done: shown bare and never flagged (spec 0014, R16)."""
+    return text.startswith("waiting for") or text == "done"
+
+
+def usage(ctx: Context, text: str) -> str:
+    """Write .claude/state/usage.md whole from the account's limits (spec 0014, R15)."""
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    if not lines:
+        raise Refused("no lines on standard input: give one line per limit, `<limit><TAB><used><TAB><resets>`")
+    rows = []
+    for number, line in enumerate(lines, start=1):
+        fields = line.split("\t")
+        if len(fields) != 3 or any(not field.strip() or "\r" in field for field in fields):
+            raise Refused(f"line {number} isn't `<limit><TAB><used><TAB><resets>`; nothing written")
+        rows.append("| " + " | ".join(escape(field.strip()) for field in fields) + " |")
+    now = ctx.clock()
+    body = ["# Usage", "", f"Read at {clock_cell(now)} ({now}).", "",
+            "| Limit | Used | Resets |", "| --- | --- | --- |", *rows]
+    with locked(ctx.state / "dashboard.lock"):
+        write_whole(ctx.state / "usage.md", "\n".join(body) + "\n")
+    return f"wrote {label(ctx, ctx.state / 'usage.md')} ({len(rows)} limit(s))"
 
 
 # --- the watch list ----------------------------------------------------------
@@ -375,8 +478,31 @@ def read_watching(folder: Path) -> list[str]:
     return [] if text is None else [line for line in text.splitlines() if line.strip()]
 
 
-def watch(ctx: Context, folder: Path, kind: str, fields: list[str], listed: bool) -> str:
-    if not listed:
+def fork_paths(ctx: Context, folder: Path, checkout: Path, fields: list[str]) -> list[str]:
+    """A fork's fields as its watch line keeps them, or refused (spec 0014, R17; T193).
+
+    The state file must be in the folder's own state folder; every other
+    path inside the checkout the fork works in, each resolved (a relative
+    one against that checkout, links followed, one not made yet allowed)
+    and kept relative to the checkout's top, so `git diff` and `git
+    status` in that checkout can read it (they refuse a path outside it).
+    """
+    top = checkout.resolve()
+    state_file = resolve(fields[0], checkout).resolve()
+    if not state_file.is_relative_to(folder.resolve()):
+        raise Refused(f"the state file {fields[0]} isn't in {label(ctx, folder)}; nothing written")
+    kept = [fields[0]]
+    for path in fields[1:]:
+        found = resolve(path, checkout).resolve()
+        if not found.is_relative_to(top):
+            raise Refused(f"the path {path} isn't inside the checkout the fork works in; nothing written")
+        kept.append(found.relative_to(top).as_posix() or ".")
+    return kept
+
+
+def watch(ctx: Context, folder: Path, kind: str, fields: list[str], checkout: Path | None) -> str:
+    """Add a line to the folder's watch list; `checkout` is where its work runs, None when not listed."""
+    if checkout is None:
         raise Refused(f"{label(ctx, folder)} isn't listed in pull-requests.tsv")
     for field in fields:
         if not field or any(ch.isspace() for ch in field):
@@ -385,6 +511,8 @@ def watch(ctx: Context, folder: Path, kind: str, fields: list[str], listed: bool
     if parse_watch([kind, start_at, *fields]) is None:
         raise Refused(f"{kind} {' '.join(fields)}: not one of the forms `fork <state file> <path>...`, "
                       "`reviewer <state file> <scratch folder> <commit>`, `command <log>` or `ci <number>`")
+    if kind == "fork":
+        fields = fork_paths(ctx, folder, checkout, fields)
     with locked(folder / "progress.lock"):
         lines = read_watching(folder)
         write_whole(folder / "watching.txt", "\n".join(lines + [" ".join([kind, start_at, *fields])]) + "\n")
@@ -445,9 +573,15 @@ def pull_requests(ctx: Context) -> tuple[list[PullRequest], list[str]]:
     return found, problems
 
 
-def listed(ctx: Context, work: str) -> bool:
+def checkout_of(ctx: Context, work: str | None) -> Path | None:
+    """The checkout a folder's work runs in: the main checkout, or the worktree its line names; None when not listed."""
+    if work is None:
+        return ctx.main
     prs, _ = pull_requests(ctx)
-    return any(pr.work == work for pr in prs)
+    for pr in prs:
+        if pr.work == work:
+            return pr.worktree
+    return None
 
 
 # --- running a look ---------------------------------------------------------
@@ -583,7 +717,30 @@ def command_state(item: Watched, base: Path) -> str | None:
     text = read_text(resolve(item.fields[0], base))
     if text is None:
         return None
-    return "; ".join(last_lines(text, 3)) or "log empty"
+    lines = last_lines(text, 3)
+    # Spec 0014, R13 and F9: only the last line that isn't blank, and only
+    # the marker's exact form, is the end; a marker mid-log, or a step's own
+    # "exit 0" or "done", isn't.
+    ended = MARKER.fullmatch(lines[-1]) if lines else None
+    if ended:
+        return f"ended (exit {int(ended.group(1))}): check it has stopped"
+    return "; ".join(lines) or "log empty"
+
+
+def agent_ended(path: Path) -> bool:
+    """Whether an agent's state file ends with the marker (spec 0014, R13).
+
+    Only whether its last line that isn't blank begins `WORK COMPLETE:` is
+    tested; no other text of the file is shown or kept, so a reviewer's
+    findings never reach the author (the one exception to "never what its
+    state file says"). A file it can't read isn't ended.
+    """
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    last = last_lines(text, 1)
+    return bool(last) and last[0].startswith(AGENT_MARKER)
 
 
 def ci_state(item: Watched, base: Path, ctx: Context) -> str:
@@ -602,6 +759,13 @@ def ci_state(item: Watched, base: Path, ctx: Context) -> str:
         if len(fields) < 2 or fields[1] not in ("pass", "fail", "pending", "skipping"):
             return "couldn't tell"
         checks.append(f"{fields[0]}: {fields[1]}")
+    pending = any(check.endswith(": pending") for check in checks)
+    if result.returncode in (0, 1) and checks and not pending:
+        # Spec 0014, R13: every check has finished (exit 0, or 1 having listed
+        # checks with none pending): the counts, for the session to read and unwatch.
+        counts = [f"{sum(check.endswith(': ' + kind) for check in checks)} {kind}"
+                  for kind in ("pass", "fail", "skipping")]
+        return "all checks finished: " + ", ".join(c for c in counts if not c.startswith("0 "))
     if result.returncode in (0, 8) and checks:
         return "; ".join(checks)
     if result.returncode == 1 and checks:
@@ -618,6 +782,8 @@ def state_of(item: Watched, base: Path, base_gone: bool, ctx: Context, now: floa
             return "couldn't look: its worktree is gone"
         if not resolve(item.fields[0], base).exists():
             return "starting"
+        if agent_ended(resolve(item.fields[0], base)):
+            return "ended: check its report is in"
         return fork_state(item, base, ctx) if item.kind == "fork" else reviewer_state(item, base, ctx, now)
     if item.kind == "command":
         state = command_state(item, base)
@@ -634,7 +800,7 @@ class Folder:
     """One table the tick keeps: a pull request's, or the coordinating session's."""
 
     path: Path
-    title: str               # what its lines and dashboard row are called
+    title: str               # what its lines are called: #<n>, its branch, or what it is
     stage: str
     base: Path               # where its relative paths are read
     base_gone: bool
@@ -642,6 +808,12 @@ class Folder:
     rows: list[list[str]] = dataclasses.field(default_factory=list)
     running: list[str] = dataclasses.field(default_factory=list)
     keys: list[str] = dataclasses.field(default_factory=list)
+    full: list[str] = dataclasses.field(default_factory=list)       # each row's state, uncut
+    counted: list[bool] = dataclasses.field(default_factory=list)   # whether R13's stall count applies
+    branch: str = "-"        # the dashboard's Branch cell
+    number: str = "-"        # the dashboard's PR cell
+    prefix: str | None = None  # a pull request's rows' prefix in the coordinating table (R15)
+    described: str = ""      # its branch's description, which agents' names repeat
 
 
 def gather(ctx: Context) -> list[Folder]:
@@ -649,29 +821,37 @@ def gather(ctx: Context) -> list[Folder]:
     folders = []
     missing = root_problem(ctx)
     if missing:  # spec 0013, F33: its line each minute; the coordinating session's table goes on
-        folders.append(Folder(ctx.root, "state root", "-", ctx.main, False, problem=f"couldn't look: {missing}"))
+        folders.append(Folder(ctx.root, "state root", "-", ctx.main, False, problem=f"couldn't look: {missing}",
+                              branch="state root"))
         prs, problems = [], []
     else:
         try:
             prs, problems = pull_requests(ctx)
         except CantLook as error:
             ctx.out(f"{clock_cell(ctx.clock())} couldn't look: {error}")
+            # Spec 0014, R15: the dashboard says so in one row.
+            folders.append(Folder(ctx.root / "pull-requests.tsv", "pull-requests.tsv", "-", ctx.main, False,
+                                  problem=f"couldn't look: {error}", branch="pull-requests.tsv"))
             prs, problems = [], []
     for problem in problems:
         ctx.out(f"{clock_cell(ctx.clock())} pull-requests.tsv: {problem}; skipped")
         # Spec 0011, R6: "couldn't look" for that line in the dashboard too.
         # The path is the file itself, so no table is read or added to.
         folders.append(Folder(ctx.root / "pull-requests.tsv", "pull-requests.tsv", "-", ctx.main, False,
-                              problem=f"couldn't look: {problem}"))
+                              problem=f"couldn't look: {problem}", branch="pull-requests.tsv"))
     for pr in prs:
-        folder = Folder(ctx.root / pr.work, pr.title, pr.stage, pr.worktree, not pr.worktree.is_dir())
+        described = pr.branch.rsplit("/", 1)[-1]
+        folder = Folder(ctx.root / pr.work, pr.title, pr.stage, pr.worktree, not pr.worktree.is_dir(),
+                        branch=DATED.sub("", described, count=1) if DATED.match(described) else described,
+                        number=pr.number, described=described,
+                        prefix=f"#{pr.number}" if pr.number != "-" else described)
         if not folder.path.is_dir():
             folder.problem = "couldn't look: its state folder is missing"
         elif not (folder.path / "progress.md").exists():
             folder.problem = "not started"
         folders.append(folder)
     if (ctx.state / "progress.md").exists():
-        folders.append(Folder(ctx.state, "coordinating session", "-", ctx.main, False))
+        folders.append(Folder(ctx.state, COORDINATING, "-", ctx.main, False, branch=COORDINATING))
     return folders
 
 
@@ -691,14 +871,32 @@ def look_all(ctx: Context, folders: list[Folder], now: float) -> None:
             if item is None:
                 folder.rows.append([f"line {number}", "—", "can't read this line of watching.txt", ""])
                 folder.keys.append(f"line {number}")
+                folder.full.append(folder.rows[-1][2])
+                folder.counted.append(False)
                 continue
             folder.rows.append([item.name, mmss(now - item.start), "", ""])
             folder.keys.append(f"{item.kind} {item.key}")
-            folder.running.append(f"{item.kind} {item.name} {mmss(now - item.start)}")
+            folder.full.append("")
+            folder.counted.append(True)
+            folder.running.append(f"{item.kind} {shown_name(item.name, folder.described)} "
+                                  f"{mmss(now - item.start)}")
             jobs.append((folder, len(folder.rows) - 1, item))
         if not lines:
-            folder.rows.append(["—", "—", "no work running", ""])
-            folder.keys.append("none")
+            # Spec 0014, R16: with nothing listed, the session's own last step.
+            recorded = read_step(folder.path)
+            if recorded is None:
+                folder.rows.append(["—", "—", "no work running", ""])
+                folder.keys.append("none")
+                folder.counted.append(False)
+            else:
+                began, text = recorded
+                bare = waiting_or_done(text)
+                so_far = mmss(now - began)
+                state = f"{text}, {so_far} so far" if bare else f"own step: {text}, {so_far} so far"
+                folder.rows.append(["own step", so_far, cut(state), ""])
+                folder.keys.append("step")
+                folder.counted.append(not bare)
+            folder.full.append(folder.rows[-1][2] if recorded is None else state)
     if not jobs:
         return
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(jobs)) as pool:
@@ -709,6 +907,7 @@ def look_all(ctx: Context, folders: list[Folder], now: float) -> None:
                 state = future.result()
             except Exception as error:  # one look failing must not stop the tick
                 state = f"couldn't look ({type(error).__name__})"
+            folder.full[index] = state
             folder.rows[index][2] = cut(state)
 
 
@@ -722,6 +921,55 @@ def last_row_clock(folder: Folder) -> str:
     return "—"
 
 
+def shown_name(name: str, described: str) -> str:
+    """A name as the dashboard shows it: without the branch's description it repeats (spec 0014, R15)."""
+    if described and name.startswith(described + "-") and len(name) > len(described) + 1:
+        return name[len(described) + 1:]
+    return name
+
+
+def compared(state: str) -> str:
+    """A state with its clock times and durations taken out, for R13's count (spec 0014)."""
+    return TIMES.sub("", state)
+
+
+def read_stall(folder: Path) -> dict[str, list]:
+    """The last state the tick found for each line, and how many rows running (progress.stall)."""
+    try:
+        data = json.loads((folder / "progress.stall").read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {key: value for key, value in data.items()
+            if isinstance(value, list) and len(value) == 2 and isinstance(value[0], str)
+            and isinstance(value[1], int)}
+
+
+def flag_stalls(folder: Folder) -> None:
+    """Count each line's unchanged rows, and flag one unchanged in three (spec 0014, R13).
+
+    Called under the folder's lock, only when the tick adds its rows, so a
+    row a session adds itself doesn't count; the count is kept in
+    progress.stall so a tick that restarts carries on counting.
+    """
+    old, new = read_stall(folder.path), {}
+    for index, key in enumerate(folder.keys):
+        if not folder.counted[index]:
+            continue
+        state = compared(folder.full[index])
+        before = old.get(key)
+        count = before[1] + 1 if before is not None and before[0] == state else 1
+        new[key] = [state, count]
+        if count >= STALL_ROWS:
+            folder.rows[index][2] = cut_to(folder.full[index], CELL_MAX - len(STALL_FLAG)) + STALL_FLAG
+    write_whole(folder.path / "progress.stall", json.dumps(new, sort_keys=True) + "\n")
+
+
+def cut_to(text: str, size: int) -> str:
+    return text if len(text) <= size else text[: size - 1] + "…"
+
+
 def add_due(ctx: Context, folder: Folder, now: float) -> None:
     """Add the folder's rows when none was added for ROW_EVERY seconds."""
     try:
@@ -729,32 +977,127 @@ def add_due(ctx: Context, folder: Folder, now: float) -> None:
             last = read_last(folder.path)
             if last is not None and last <= now and now - last < ROW_EVERY:
                 return
+            flag_stalls(folder)
             insert_rows(folder.path, folder.rows, now, label(ctx, folder.path / "progress.md"))
     except (Refused, CantLook, OSError) as error:
         message = str(error) if not isinstance(error, OSError) else type(error).__name__
         ctx.out(f"{clock_cell(now)} {folder.title}: couldn't add its row: {message}; trying again next pass")
-        if folder.title != "coordinating session":
+        if folder.title != COORDINATING:
             folder.problem = folder.problem or "couldn't look: its table can't be added to"
 
 
+def prefixed(row: str, prefix: str) -> str:
+    """A pull request's row as the coordinating table carries it: its Work cell after `<prefix>: `."""
+    end = row.find(" | ", 2)
+    if not row.startswith("| ") or end < 0:
+        return row
+    return row[: end + 3] + escape(prefix) + ": " + row[end + 3:]
+
+
+def tail_digest(rows: list[str]) -> str:
+    return hashlib.sha256("\n".join(rows).encode("utf-8")).hexdigest()
+
+
+def copied_record(rows: list[str]) -> str:
+    """progress.copied: the newest row copied, with how many rows end the table at it and their digest.
+
+    Rows are only ever put in at the top, so the rows from the bottom up to
+    the newest one copied stay as they are while the table goes on; the
+    count and digest tell that row apart from a later row of the same text
+    (a row the tick adds in the same minute with the same state, or a table
+    started afresh whose first row reads the same), which the text alone
+    can't.
+    """
+    return f"{len(rows)}\t{tail_digest(rows)}\t{rows[0]}\n"
+
+
+def copied_count(rows: list[str], record: str | None) -> int:
+    """How many of the table's rows, from the bottom, were copied already; 0 when the record no longer fits (F22)."""
+    if record is None:
+        return 0
+    count, _, rest = record.rstrip("\n").partition("\t")
+    digest, _, newest = rest.partition("\t")
+    if not count.isdigit() or not 0 < int(count) <= len(rows):
+        return 0
+    tail = rows[len(rows) - int(count):]
+    return int(count) if tail[0] == newest and tail_digest(tail) == digest else 0
+
+
+def copy_rows(ctx: Context, folder: Folder, now: float) -> None:
+    """Copy a pull request's new rows into the coordinating session's table (spec 0014, R15).
+
+    Only the tick writes the coordinating table for a pull request. The
+    newest row copied is kept in the folder's progress.copied (with what
+    tells it apart from a row of the same text: `copied_record`), so each
+    row is copied once across a restarted tick; a retitle copies nothing;
+    when that row is no longer in the table (started afresh, edited by
+    hand), every row there now is copied, once (F22). A copy doesn't change the
+    coordinating folder's progress.last. A refused copy leaves the pull
+    request's rows as they are and is tried again at the next pass (F18).
+    """
+    table = folder.path / "progress.md"
+    try:
+        with locked(folder.path / "progress.lock"):
+            lines = checked_lines(read_text(table), label(ctx, table))
+            record = read_text(folder.path / "progress.copied")
+        rows = [line for line in lines[4:] if line.startswith("| ")]
+        new = rows[: len(rows) - copied_count(rows, record)]
+        if not new:
+            return
+        with locked(ctx.state / "progress.lock"):
+            insert_lines(ctx.state, [prefixed(row, folder.prefix or folder.title) for row in new],
+                         label(ctx, ctx.state / "progress.md"))
+        with locked(folder.path / "progress.lock"):
+            write_whole(folder.path / "progress.copied", copied_record(rows))
+    except (Refused, CantLook, OSError) as error:
+        message = str(error) if not isinstance(error, OSError) else type(error).__name__
+        ctx.out(f"{clock_cell(now)} {folder.title}: couldn't copy its rows to the coordinating table: "
+                f"{message}; trying again next pass")
+
+
+def usage_lines(ctx: Context, now: float) -> list[str]:
+    """The account's usage under the dashboard, with its age (spec 0014, R15); the caller holds the lock."""
+    try:
+        text = read_text(ctx.state / "usage.md")
+    except CantLook:
+        return ["Usage: couldn't read usage.md."]
+    if text is None:
+        return ["Usage: hasn't been read yet."]
+    stamp = USAGE_READ.search(text)
+    table = [line for line in text.split("\n") if line.startswith("|")]
+    if stamp is None or len(table) < 3:
+        return ["Usage: couldn't read usage.md."]
+    age = now - float(stamp.group(2))
+    stale = ", stale" if age > USAGE_STALE else ""
+    return [f"Usage: read {stamp.group(1)}, {max(0, int(age // 60))} min ago{stale}.", "", *table]
+
+
 def dashboard(ctx: Context, folders: list[Folder], now: float) -> None:
+    """Rewrite the one view of the open pull requests, in pull-requests.tsv's order (spec 0014, R15)."""
     path = ctx.state / "dashboard.md"
     rows = []
     for folder in folders:
-        if folder.title == "coordinating session" and not folder.running:
+        if folder.title == COORDINATING and not folder.running:
             continue
         work = folder.problem or ("; ".join(folder.running) if folder.running else "—")
         rows.append("| " + " | ".join(escape(cell) for cell in
-                                         [folder.title, folder.stage, work, last_row_clock(folder)]) + " |")
+                                         [folder.branch, folder.number, folder.stage, work,
+                                          last_row_clock(folder)]) + " |")
+    if not any(folder.prefix or folder.problem for folder in folders):
+        rows.insert(0, "| no pull request is open | - | - | — | — |")
     try:
         with locked(ctx.state / "dashboard.lock"):
             old = read_text(path)
             if old is not None:
                 lines = old.split("\n")
-                if len(lines) < 4 or lines[0] != DASHBOARD_TITLE or lines[2] != DASHBOARD_HEADER \
-                        or lines[3] != DASHBOARD_RULE:
+                new_form = len(lines) >= 4 and lines[0] == DASHBOARD_TITLE and lines[2] == DASHBOARD_HEADER \
+                    and lines[3] == DASHBOARD_RULE
+                old_form = len(lines) >= 4 and lines[0] == DASHBOARD_TITLE \
+                    and lines[2] == OLD_DASHBOARD_HEADER and lines[3] == OLD_DASHBOARD_RULE
+                if not new_form and not old_form:  # spec 0014, F19: the old form is rewritten once
                     raise Refused("dashboard.md's lines 1, 3 and 4 aren't as they must be; not rewritten")
-            write_whole(path, "\n".join([DASHBOARD_TITLE, "", DASHBOARD_HEADER, DASHBOARD_RULE, *rows]) + "\n")
+            body = [DASHBOARD_TITLE, "", DASHBOARD_HEADER, DASHBOARD_RULE, *rows, "", *usage_lines(ctx, now)]
+            write_whole(path, "\n".join(body) + "\n")
     except (Refused, CantLook, OSError) as error:
         message = str(error) if not isinstance(error, OSError) else type(error).__name__
         ctx.out(f"{clock_cell(now)} dashboard: {message}")
@@ -774,11 +1117,14 @@ def tick_pass(ctx: Context, seen: dict[str, str], heartbeat: list[str | None]) -
                 ctx.out(f"{clock_cell(now)} change: {folder.title}: {cells[0]}: {cells[2]}")
             seen[ident] = cells[2]
         add_due(ctx, folder, now)
+    for folder in folders:
+        if folder.prefix is not None and (folder.path / "progress.md").exists():
+            copy_rows(ctx, folder, now)
     minute = clock_cell(now)
     if heartbeat[0] != minute:
         heartbeat[0] = minute
         for folder in folders:
-            if folder.title == "coordinating session" and not folder.running:
+            if folder.title == COORDINATING and not folder.running:
                 continue
             if folder.problem:
                 ctx.out(f"{minute} {folder.title} {folder.stage}: {folder.problem}")
@@ -854,6 +1200,9 @@ def parser() -> Parser:
     p.add_argument("cells", nargs="*")
     p = commands.add_parser("retitle")
     p.add_argument("title")
+    p = commands.add_parser("step")
+    p.add_argument("text", nargs="+")
+    commands.add_parser("usage")
     p = commands.add_parser("watch")
     p.add_argument("kind", choices=KINDS)
     p.add_argument("fields", nargs="+")
@@ -869,6 +1218,11 @@ def dispatch(ctx: Context, argv: list[str]) -> str:
         if arguments.work is not None:
             raise Refused("tick takes no --dir: one tick goes over every folder")
         return tick(ctx)
+    if arguments.command == "usage":
+        if arguments.work is not None:
+            raise Refused("usage takes no --dir: the usage is the coordinating session's")
+        folder_for(ctx, None)
+        return usage(ctx, sys.stdin.read())
     folder = folder_for(ctx, arguments.work)
     if arguments.command == "start":
         return start(ctx, folder, arguments.title, arguments.previous)
@@ -876,9 +1230,10 @@ def dispatch(ctx: Context, argv: list[str]) -> str:
         return add(ctx, folder, arguments.cells)
     if arguments.command == "retitle":
         return retitle(ctx, folder, arguments.title)
+    if arguments.command == "step":
+        return step(ctx, folder, arguments.text)
     if arguments.command == "watch":
-        return watch(ctx, folder, arguments.kind, arguments.fields,
-                     arguments.work is None or listed(ctx, arguments.work))
+        return watch(ctx, folder, arguments.kind, arguments.fields, checkout_of(ctx, arguments.work))
     return unwatch(ctx, folder, arguments.key)
 
 

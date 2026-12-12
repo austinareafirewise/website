@@ -1,0 +1,4 @@
+{
+  "backup_checkout_destination": "/absolute/path/to/the/backup/of/website",
+  "backup_state_destination": "/absolute/path/to/the/backup/of/website-state"
+}
