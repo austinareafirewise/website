@@ -1854,6 +1854,34 @@ trigger.
   variable in its script drew both findings, exit 1 (ESLint 10.17.0,
   2026-12-12). Its other way, a second configuration file run apart,
   gives up naming one configuration.
+- **eslint-plugin-html runs every rule of the pages' configuration
+  over the HTML as well as the inline scripts.** In the one object
+  that holds it and `@html-eslint` (above), rules that read comments
+  or indentation met the HTML's own and stopped ESLint, exit 2:
+  `capitalized-comments` and `@stylistic/spaced-comment` on 14 of 15
+  pages, `@stylistic/indent` and 51 of eslint-plugin-jsdoc's 78 rules
+  on one long page (ESLint 10.16.0, eslint-plugin-html 8.2.1,
+  @html-eslint 0.69.0, 2026-12-12). Run each rule over each page before
+  trusting a configuration for pages, and name the ones turned off by
+  rule and file.
+- **A rule can stop ESLint from its command line and not through its
+  API.** `@stylistic/lines-around-comment` (6.0.1) stopped ESLint
+  10.16.0's command line, exit 2, on two scripts that start with a
+  hashbang and then a `/*` comment, while the `ESLint` class, with the
+  same configuration and rule, linted both and reported findings
+  (2026-12-12). Try a rule the way the check runs it.
+- **An ESLint rule that needs options stops the whole run when set to
+  plain "error".** eslint-plugin-perfectionist's `sort-arrays` and
+  `sort-constructor-parameters` (5.14.0) given as `"error"` made ESLint
+  10.16.0 refuse its configuration, exit 2, linting nothing; its own
+  presets leave them out. Turning on "every rule a plugin offers" needs
+  each rule's required options, or a reason it is left out.
+- **A preset can turn off another plugin's rules.** typescript-eslint
+  8.74.0's `strictTypeChecked` includes its `eslint-recommended`
+  object, which turns ESLint's own `no-undef` off (and others the
+  TypeScript compiler checks), so spreading it after ESLint's `all`
+  silently loses them for plain JavaScript (2026-12-12). Read
+  `--print-config` for a file of each kind after adding a preset.
 - **ESLint's JSON report carries each file's whole text, and an
   install carries config files of its own.** Each file in the report
   with messages has a `source` field holding its entire text, beside
