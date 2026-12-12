@@ -1914,13 +1914,14 @@ trigger.
   page linted through eslint-plugin-html printed `Rule:
   "capitalized-comments"`, but `@stylistic/indent` on another page,
   whose throw came from ESLint's linter by way of eslint-plugin-html's
-  patched verify, printed a `TypeError` and no `Rule:` line (ESLint
+  patched verify, printed a `TypeError` and neither an `Occurred while
+  linting` line nor a `Rule:` line (ESLint
   10.16.0, eslint-plugin-html 8.2.1, @stylistic 6.0.1, 2026-12-12).
   Find the rule by turning rules on one at a time (`--rule`), file by
   file.
-- **ESLint's crash output names its cause at the top.** The banner,
-  the `TypeError`, `Occurred while linting <file>:<line>` and `Rule:`
-  come first, then about ten stack frames with absolute paths, so the
+- **ESLint's crash output names its cause at the top.** For a rule
+  that throws in its own code, the banner, the `TypeError`, `Occurred
+  while linting <file>:<line>` and `Rule:` come first, then about ten stack frames with absolute paths, so the
   last five lines of its standard error (`tail -5`) held only frames,
   naming no file, rule or error (ESLint 10.16.0,
   `capitalized-comments` on a page with an HTML comment, 2026-12-12). A
