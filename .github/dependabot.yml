@@ -42,3 +42,24 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: "ci"
+
+  # ESLint and its plugins (.github/eslint/), run by the Lint workflow's
+  # eslint job (spec 0016). Every package is pinned at an exact version, and
+  # the lock file pins everything npm resolves by its integrity hash; the
+  # scan installs them with `npm ci --ignore-scripts`. .github/eslint/.npmrc
+  # holds npm to the same seven-day wait as the cooldown below, in this
+  # update and in our own `npm install` there. Node is pinned in
+  # .github/eslint/node.env and moves by hand (.github/eslint/README.md).
+  # A plugin's update can add rules: the scan's count of findings shows it,
+  # and `.github/scripts/scan-locally.sh eslint` which (spec 0016, F8).
+  - package-ecosystem: npm
+    directory: "/.github/eslint"
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      eslint:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
