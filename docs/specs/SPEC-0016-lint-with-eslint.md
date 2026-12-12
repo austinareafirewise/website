@@ -694,8 +694,9 @@ the check starts as a report (R8).
   make it ignore every directive comment (the second warning of each);
   `--format json` gives each file's path, its `suppressedMessages`, and
   each message's `ruleId`, `severity` and, for most, `line`; `endLine`
-  only where the finding covers a range, and `fatal` only on a fatal
-  message (`samples/eslint-research/eslint-10.17.0-runs.txt` and
+  only where the finding covers a range, and `fatal`, `true` on a fatal
+  message and `false` on the "File ignored" ones, absent on the rest
+  (`samples/eslint-research/eslint-10.17.0-runs.txt` and
   CLAUDE.md's lesson on `endLine`); a
   file named on the command line that is ignored, or that no part of the
   configuration covers, exits 0 with a message whose `ruleId` is null;
@@ -784,8 +785,7 @@ allowed ignored paths of a worktree's removal check
 `scripts/pr-state.py`'s `ignored_allowed`, with its tests; spec 0013's
 decision and R10 point here) and the backup's exclusions
 (`scripts/backup.py`'s `CHECKOUT_EXCLUDES` and its header, with its
-tests; `docs/this-repository.md`, "The local backup"), each of which
-names `.github/a11y/node_modules/` today; TODO.md (T124 and T133 removed, the
+tests), each of which names `.github/a11y/node_modules/` today; TODO.md (T124 and T133 removed, the
 follow-ups added) and CHANGELOG.md; this spec's status and
 `docs/specs/README.md`. Spec 0014's build (#59) changes
 `.github/scripts/`, `scripts/` and docs/08 too, so this spec's build
@@ -823,5 +823,5 @@ None.
   reason), move it to `eslint (gate)`, and then make it a required
   check, which needs the maintainer's change to the ruleset (spec 0010,
   R4); T80 goes with the findings in `src/admin/admin-data.js`.
-- T204: teach `scripts/scanner-pins.py` to report and move Node's pin,
+- T204: teach `.github/scripts/scanner-pins.py` to report and move Node's pin,
   in a spec 0006 amendment that adds to ADR 0017 (R3).
