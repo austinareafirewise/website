@@ -1891,12 +1891,20 @@ trigger.
 - **ESLint gives a missing file the same exit and banner as a crash.**
   Given a path that doesn't exist, ESLint 10.16.0's command line exits
   2 under the same "Oops! Something went wrong! :(" banner as for a rule
-  that throws, followed by "No files matching the pattern", while a
-  crash's stack trace prints absolute paths into the folder it ran from
-  (2026-12-12). A check
+  that throws, followed by "No files matching the pattern" and the path
+  exactly as it was given (an absolute path if it was given one), while
+  a crash's stack trace prints absolute paths into the folder it ran
+  from (2026-12-12). A check
   that a rule stops ESLint matches the crash itself (a `TypeError`, or a
   `Rule:` line) as well as the exit status, and output quoted from a
   run has its paths masked.
+- **A file outside typescript-eslint's project is never linted.** With
+  typed linting (`parserOptions.project`), a file the `tsconfig.json`
+  doesn't include draws one fatal message with no rule ("Parsing error:
+  \"parserOptions.project\" has been provided …"), exit 1, and no rule
+  runs on it (typescript-eslint 8.75.0, ESLint 10.16.0, 2026-12-12). A
+  sample written to try a rule goes where the project includes it, and
+  the run is checked for fatal messages before its silence is read.
 - **ESLint 10 no longer ships the `unix` formatter.** `-f unix` exits 2
   with "The unix formatter is no longer part of core ESLint" (10.16.0,
   2026-12-12); a script that wants one line a finding reads `--format
