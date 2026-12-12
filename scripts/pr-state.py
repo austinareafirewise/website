@@ -10,6 +10,7 @@
                                         [--pr N] [--session ID] [--stage STAGE]
     python3 scripts/pr-state.py prs set --branch B [--pr N] [--session ID] [--stage STAGE]
     python3 scripts/pr-state.py prs remove --branch B
+    python3 scripts/pr-state.py prs rename --branch OLD --to NEW
     python3 scripts/pr-state.py prs list
     python3 scripts/pr-state.py prs count
     python3 scripts/pr-state.py next-id
@@ -54,7 +55,17 @@ let a worktree session's Edit and Write tools change.
   held across the read, the write and the move into place (R5). `list`
   prints each valid line's fields, tab-separated, and reports each invalid
   line on standard error as `line <n>: <reason>`; `count` prints how many
-  valid lines there are below the header (R9 counts those).
+  valid lines there are below the header (R9 counts those). Each pull
+  request's state folder is named for its branch's description, exactly
+  the part after the branch's last `/` (spec 0014, R15): `add` refuses a
+  line whose state isn't, and one whose folder is there already holding a
+  `work.md` whose `Branch: ` line is missing or names another branch.
+  `rename`, after a session's branch rename failed (spec 0013, F3; spec
+  0014, F16), renames the line's state folder to the new branch's
+  description and then rewrites the line's branch and state, under the
+  same lock; it refuses, changing nothing, when the new branch has a line
+  or its folder name is taken, or the folder's `watching.txt` lists any
+  work, and puts the folder back when the line can't be written.
 - `next-id` hands out the next TODO.md ID from one counter, never below one
   more than the highest `T<digits>` in TODO.md and CHANGELOG.md on
   `origin/main`, fetched first (R7).
@@ -382,18 +393,120 @@ def change_table(cwd: Path, change) -> list[str]:
     return [message]
 
 
+def description(branch: str) -> str:
+    """A branch's description: exactly the part after its last `/`, or the whole name (spec 0014, R15)."""
+    return branch.rsplit("/", 1)[-1]
+
+
+def work_file_branch(folder: Path) -> str | None:
+    """The branch a state folder's work.md names on its `Branch: ` line; None when it has no work.md.
+
+    A work.md without that line gives "" (spec 0014, R15).
+    """
+    try:
+        text = (folder / "work.md").read_text(encoding="utf-8")
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    except (OSError, UnicodeDecodeError) as error:
+        raise CantLook(f"can't read {shown(folder / 'work.md')} ({type(error).__name__})") from None
+    for line in text.splitlines():
+        if line.startswith("Branch: "):
+            return line[len("Branch: "):]
+    return ""
+
+
 def prs_add(cwd: Path, a: argparse.Namespace) -> list[str]:
     values = [a.branch, a.worktree, a.state, a.pr, a.session, a.stage]
     for name, value in zip(HEADER, values):
         check_value(name, value)
+    if a.state != description(a.branch):
+        raise Refused(f"refused: the state folder {a.state} isn't named for the branch's description, "
+                      f"{description(a.branch)} (the part after its last '/'); file unchanged")
 
     def change(rows: list[list[str]]) -> str:
         if any(row[0] == a.branch for row in rows):
             raise Refused(f"refused: {a.branch} already has a line; file unchanged")
+        named = work_file_branch(state_dir(cwd) / a.state)
+        if named == "":
+            raise Refused(f"refused: {a.state}/work.md has no 'Branch: ' line; file unchanged")
+        if named is not None and named != a.branch:
+            raise Refused(f"refused: {a.state}/work.md names the branch {named}, not {a.branch}; "
+                          "file unchanged")
         rows.append(values)
         return f"added {a.branch}"
 
     return change_table(cwd, change)
+
+
+def watched_lines(folder: Path) -> list[str]:
+    """The lines of a state folder's watching.txt that aren't blank; none when it has none."""
+    try:
+        text = (folder / "watching.txt").read_text(encoding="utf-8")
+    except (FileNotFoundError, NotADirectoryError):
+        return []
+    except (OSError, UnicodeDecodeError) as error:
+        raise CantLook(f"can't read {shown(folder / 'watching.txt')} ({type(error).__name__})") from None
+    return [line for line in text.splitlines() if line.strip()]
+
+
+def prs_rename(cwd: Path, a: argparse.Namespace) -> list[str]:
+    """Give a line the branch its worktree has, its state folder renamed to match (spec 0014, R15, F16)."""
+    check_value("branch", a.to)
+    if not a.to:
+        raise Refused("refused: --to is empty; file unchanged")
+    new_work = description(a.to)
+    if new_work in (".", "..") or new_work == "":
+        raise Refused(f"refused: {a.to} has no description to name a state folder by; file unchanged")
+    state = state_dir(cwd)
+    path = state / "pull-requests.tsv"
+    with FolderLock(state / "pull-requests.lock"):
+        rows, problems = read_table(path)
+        if problems:
+            raise Refused("refused: pull-requests.tsv has lines that aren't valid; file unchanged\n"
+                          + "\n".join(problems))
+        matches = [row for row in rows if row[0] == a.branch]
+        if not matches:
+            raise Refused(f"refused: {a.branch} has no line; file unchanged")
+        if any(row[0] == a.to for row in rows):
+            raise Refused(f"refused: {a.to} already has a line; file unchanged")
+        row = matches[0]
+        old_folder, new_folder = state / row[2], state / new_work
+        if new_work != row[2]:
+            try:
+                os.lstat(new_folder)
+                raise Refused(f"refused: the state folder {new_work} is already taken; nothing changed")
+            except FileNotFoundError:
+                pass
+            except OSError as error:
+                raise CantLook(f"can't look at {shown(new_folder)} ({type(error).__name__})") from None
+            if not old_folder.is_dir():
+                raise Refused(f"refused: {a.branch}'s state folder {row[2]} isn't there; nothing changed")
+        listed = watched_lines(old_folder)
+        if listed:
+            raise Refused(f"refused: {row[2]}/watching.txt lists {len(listed)} piece(s) of work; "
+                          "take them off first; nothing changed")
+        moved = new_work != row[2]
+        if moved:
+            try:
+                os.rename(old_folder, new_folder)
+            except OSError as error:
+                raise CantLook(f"can't rename {row[2]} to {new_work} ({type(error).__name__}); "
+                               "nothing changed") from None
+        row[0], row[2] = a.to, new_work
+        try:
+            write_table(path, rows)
+        except BaseException as error:
+            if moved:
+                try:
+                    os.rename(new_folder, old_folder)
+                except OSError:
+                    raise CantLook(f"couldn't write pull-requests.tsv, and couldn't put {new_work} "
+                                   f"back as {old_folder.name}: tell the maintainer") from None
+            if isinstance(error, Exception):
+                raise CantLook(f"couldn't write pull-requests.tsv ({type(error).__name__}); "
+                               f"put the state folder back as {old_folder.name}; nothing changed") from None
+            raise
+    return [f"renamed {a.branch} to {a.to}" + (f", its state folder now {new_work}" if moved else "")]
 
 
 def prs_set(cwd: Path, a: argparse.Namespace) -> list[str]:
@@ -892,6 +1005,9 @@ def parser() -> argparse.ArgumentParser:
     change.add_argument("--stage")
     gone = prs.add_parser("remove")
     gone.add_argument("--branch", required=True)
+    rename = prs.add_parser("rename")
+    rename.add_argument("--branch", required=True)
+    rename.add_argument("--to", required=True)
     prs.add_parser("list")
     prs.add_parser("count")
     commands.add_parser("next-id")
@@ -931,7 +1047,8 @@ def run(a: argparse.Namespace, cwd: Path) -> tuple[list[str], list[str]]:
                                    + "; ".join(problems))
                 return [str(len(rows))], problems
             return ["\t".join(row) for row in rows], problems
-        return {"add": prs_add, "set": prs_set, "remove": prs_remove}[a.action](cwd, a), []
+        return {"add": prs_add, "set": prs_set, "remove": prs_remove,
+                "rename": prs_rename}[a.action](cwd, a), []
     if a.command == "next-id":
         return next_id(cwd), []
     if a.command == "removal-check":

@@ -1,44 +1,91 @@
-# Brief: review round <N> of pull request #<PR> (spec)
-
 <!--
 Template for a spec review round (spec 0001, R7 and R11; CLAUDE.md,
-"Reviewing a pull request"). Copy it to the pull request's state folder,
-<state folder>/reviewer-brief-r<N>.md, fill in every <placeholder>,
-delete these comments, and give the filled-in copy to a fresh subagent
-(not a fork). `<base-sha>` is the commit of `origin/main` the pull
-request is compared with, fetched when the brief is filled in, and
-`<state folder>` is the pull request's state folder in the state
-root beside the main checkout, `<state root>/<work>/` (`python3
-scripts/pr-state.py state-root` prints the state root's path; spec
-0013, R3 and R4). Each round
-gets a fresh copy: nothing from earlier rounds goes in it — not their
-findings, not the review log, not what was fixed.
+"Reviewing a pull request"). If the pull request also holds ADRs, it
+still gets one reviewer a round: keep the `adrs` block, and the script
+takes in adr-review.md's section "What to check in an ADR" under "The
+ADRs" (spec 0014, R8).
 
-If the pull request also holds ADRs, it still gets one reviewer a round:
-add the section from adr-review.md under "The ADRs" below.
+Fill it with `python3 scripts/fill-brief.py docs/reviewing/spec-review.md
+<state folder>/reviewer-brief-r<N>.md`, giving each value below with
+`--value <name>=<text>`, or, for this pull request's own text (the bar,
+the facts given, the search table), written fresh in the state folder for
+this round and given with `--value-file <name>=<path>`; keep a block with
+`--keep <name>` (spec 0014, R8). The script drops this comment. Give the
+filled-in copy to a fresh subagent (not a fork). Each round gets a fresh
+copy: nothing from earlier rounds goes in it — not their findings, not
+the review log, not what was fixed. Before spec 0014 each copy was filled
+by hand, or by a session's own script, and the ADR section was pasted in
+by hand (README.md says why that changed).
+
+Values:
+- `round`: the review round's number.
+- `pr`: the pull request's number, without `#`.
+- `checkout-path`: the checkout the reviewer reads (the pull request's
+  worktree).
+- `branch`: the pull request's branch.
+- `base-sha`: the commit of `origin/main` the pull request is compared
+  with, fetched when the brief is filled in.
+- `sha`: the pull request's head, as a commit.
+- `spec-file`: the spec's file name after `docs/specs/`, as
+  `SPEC-NNNN-<slug>.md`.
+- `state-folder`: the pull request's state folder in the state root
+  beside the main checkout, `<state root>/<work>/` (`python3
+  scripts/pr-state.py state-root` prints the state root's path; spec
+  0013, R3 and R4).
+- `details-file`: (in the `details` block) the details file,
+  `<state root>/specs/SPEC-NNNN-details.md`, which holds what the spec
+  keeps out of public text (spec 0001, R5).
+- `other-docs`: any other document the spec changes or relies on.
+- `follow-ups`: the follow-up list, TODO.md IDs, or "none".
+- `also-given`: what the maintainer saw for themself that the reviewer
+  can't repeat; or "Nothing more."
+- `search-table`: the table from the description's "Other specs and
+  ADRs" section, a row for each place a search found, with the header
+  row `| Search | Pattern | Files covered | Places found | What was done |`
+  (CLAUDE.md, "Writing one").
+- `bar`: in this spec's terms, what an honest mistake by a maintainer or
+  volunteer looks like; and, if its threat model leaves deliberate
+  attackers out, that a case only a deliberate attacker would set up
+  isn't blocking or should fix, or that abuse is in scope.
+- `scratch-folder`: the scratch folder the reviewer may write throwaway
+  files in.
+
+Blocks:
+- `details`: keep when the spec holds back details of a weakness that
+  isn't fixed, so the reviewer may read them.
+- `adrs`: keep when the pull request holds ADRs; it brings in "The ADRs"
+  with adr-review.md's section "What to check in an ADR".
 -->
+# Brief: review round {{round}} of pull request #{{pr}} (spec)
 
 You are a fresh, independent reviewer of a **specification**: pull request
-#<PR> in the checkout at `<checkout path>` (GitHub:
-`austinareafirewise/website`), branch `<branch>`, base `<base-sha>`,
-head `<sha>`. The spec is `docs/specs/SPEC-<NNNN-slug>.md`. See
-everything it changes with `git diff <base-sha>...<sha>`: by those
+#{{pr}} in the checkout at `{{checkout-path}}` (GitHub:
+`austinareafirewise/website`), branch `{{branch}}`, base `{{base-sha}}`,
+head `{{sha}}`. The spec is `docs/specs/{{spec-file}}`. See
+everything it changes with `git diff {{base-sha}}...{{sha}}`: by those
 commits, never by `main` or the branch's name, which can move while you
-read. If the checkout's `HEAD` is no longer `<sha>`, say so in your
+read. If the checkout's `HEAD` is no longer `{{sha}}`, say so in your
 report.
 
 ## Your state file
 
-Write your plan to `<state folder>/agent-<PR>-review-<N>.md`, in the
-state root, not in the checkout you review, before you start, and
+Write your plan to `{{state-folder}}/agent-{{pr}}-review-{{round}}.md`,
+in the state root, not in the checkout you review, before you start, and
 your progress there as you go. If you were started to replace an
 earlier reviewer of this round, read that file first and carry on from
 it. It is the only file you may write, and the only file in the state
 root or `.claude/state/` you may read, apart from the samples the spec
-names in its "What it relies on" section (under `<state
-folder>/samples/`, spec 0008, R2)<, and the details file
-`<state root>/specs/SPEC-NNNN-details.md`, which holds what the spec
-keeps out of public text (spec 0001, R5)>.
+names in its "What it relies on" section (under
+`{{state-folder}}/samples/`, spec 0008, R2){{#details}}, and the details file `{{details-file}}`, which holds what the spec keeps out of
+public text (spec 0001, R5){{/details}}.
+
+When you have finished, the last thing you do is write this line, as
+the last line of your state file (spec 0014, R13):
+
+    WORK COMPLETE: agent-{{pr}}-review-{{round}}.md exit 0
+
+The watcher reads only whether that line is there, never the rest of
+your file.
 
 ## Read first
 
@@ -52,21 +99,21 @@ keeps out of public text (spec 0001, R5)>.
   general lessons and rules was found.
 - TODO.md, and the accepted ADRs in `docs/decisions/` that the spec names
   or that bear on what it changes.
-- <Any other document the spec changes or relies on.>
+- {{other-docs}}
 
 Don't read the pull request's description or comments: what you need from
 them is in this brief.
 
 Its follow-up list (work already known and left for later; don't report
-it again): <TODO.md IDs, or "none">.
+it again): {{follow-ups}}.
 
 ## Given as fact
 
 The decisions in the spec's header that it says the maintainer made;
 don't re-argue them. A decision it marks as the author's (Claude's),
 including one settled from the builder check (spec 0008, R1), is open to
-review like the rest of the spec. <Also: what the maintainer saw for
-themself that you can't repeat. Or "Nothing more.">
+review like the rest of the spec. Also given:
+{{also-given}}
 
 Until the pull request that built spec 0008 (2026-12-09), every decision
 in the header was given as fact, whoever made it. Since then Claude
@@ -116,32 +163,26 @@ failure is:
   follows; check that the search was done and the list is complete. A
   disagreement it missed is *contradictory*.
 
-  <The table from the description's "Other specs and ADRs" section, a
-  row for each place a search found, with the header row
-  `| Search | Pattern | Files covered | Places found | What was done |`
-  (CLAUDE.md, "Writing one").>
+{{search-table}}
 
 A missing, ambiguous or contradictory point a builder would act on is
 **should fix** or **blocking**. Extraneous text is should fix when it would
 make the change bigger; otherwise leave it out. A **question** is something
 only the maintainer can settle. Text that misleads no one is left out.
 
-The bar for this spec, from its own threat model and goals: <in this
-spec's terms, what an honest mistake by a maintainer or volunteer looks
-like; and, if its threat model leaves deliberate attackers out, that a case
-only a deliberate attacker would set up isn't blocking or should fix — or
-say that abuse is in scope>. A widening of what the spec claims to cover
-isn't blocking or should fix either: it becomes a TODO.md follow-up, or a
-question when only the maintainer can say whether the spec's scope or
+The bar for this spec, from its own threat model and goals: {{bar}}.
+A widening of what the spec claims to cover isn't blocking or should
+fix either: it becomes a TODO.md follow-up, or a question when only the maintainer can say whether the spec's scope or
 threat model is right. A finding outside the spec's stated scope is still
 worth reporting, ranked like any other: it becomes a follow-up rather than
 holding the merge. Anything below the standard elsewhere in the repository
 goes in a separate "Elsewhere in the repository" list.
 
+{{#adrs}}
 ## The ADRs
 
-<Delete this section if the pull request holds none; otherwise paste the
-"What to check in an ADR" section of adr-review.md here.>
+{{> adr-review.md What to check in an ADR}}
+{{/adrs}}
 
 ## How to write findings
 
@@ -163,7 +204,7 @@ set:
 - **Documentation counts.** Set aside SeniorGate's ranking that puts docs
   "last or not at all": a spec is a document, and every point in it is
   ranked by what a builder would do with it.
-- **Line numbers** are checked against the files on this branch at `<sha>`
+- **Line numbers** are checked against the files on this branch at `{{sha}}`
   (SeniorGate's check against an `after/` file belongs to its benchmark).
 - **CLAUDE.md wins**, with `docs/this-repository.md`, wherever
   SeniorGate's skills differ from them, apart
@@ -187,5 +228,5 @@ not assumed.
 
 Read-only. No edits, commits or pushes in the checkout; no comments,
 reviews or approvals on the pull request; don't trigger workflows. Test in
-throwaway copies under `<scratch folder>/review-<PR>-<N>/`, never in the
+throwaway copies under `{{scratch-folder}}/review-{{pr}}-{{round}}/`, never in the
 checkout. Keep personal data and secrets out of your report.

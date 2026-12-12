@@ -44,8 +44,11 @@ signup-form.png
 # Office lock files left behind while a document is open
 ~$*
 
-# Claude Code's folder holds local preview settings and Claude's state files
-# (.claude/state/, .claude/tools/), which are never pushed to GitHub. Only
+# Claude Code's folder holds local preview settings, Claude's state files
+# (.claude/state/) and the worktrees (.claude/worktrees/), which are never
+# pushed to GitHub. It holds data only: every script the work runs is
+# tracked in scripts/ (spec 0014, R1; until spec 0014 was built, the
+# maintainer's local tools were kept in .claude/tools/). Only
 # .claude/skills/ is tracked: SeniorGate's skills, pinned (spec 0001, R12,
 # R13). The rule ignores what is inside .claude/ rather than the folder
 # itself, because git can't un-ignore a folder inside an ignored one.

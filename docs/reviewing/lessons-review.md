@@ -1,40 +1,68 @@
-# Brief: review of lessons and rules, <full, or the lessons about <tool>>, in pull request #<PR>
-
 <!--
 Template for the regular review of lessons and rules (spec 0012, R6;
-CLAUDE.md, where it says when the review runs). Copy it to the pull
-request's state folder, <state folder>/lessons-review-brief<-N>.md, fill
-in every <placeholder>, delete these comments, and give the filled-in
-copy to a fresh subagent (not a fork). `<state folder>` is the pull
-request's state folder in the state root beside the main checkout,
-`<state root>/<work>/` (`python3 scripts/pr-state.py state-root` prints
-the state root's path; spec 0013, R4). The review runs once a month, in
-the first pull request we open that month (a Dependabot update doesn't
-count; the month by the
-maintainer's own time zone), and in any pull request that moves a tool's
-pin, for the lessons about that tool; for a pin a Dependabot pull
-request moved, in the next pull request we open, which, with pull
-requests worked in worktrees, is the one whose brief the coordinating
-session gives it to (CLAUDE.md, "Nothing waits outside the repository";
-spec 0013, R8). It is not a review round: it has no cap, and its
-findings don't hold the pull request it runs in. While it reads the
-checkout, no one changes it, apart from files under `.claude/state/`
-and the state root (CLAUDE.md, "Dividing the work").
+CLAUDE.md, where it says when the review runs). The review runs once a
+month, in the first pull request we open that month (a Dependabot update
+doesn't count; the month by the maintainer's own time zone), and in any
+pull request that moves a tool's pin, for the lessons about that tool;
+for a pin a Dependabot pull request moved, in the next pull request we
+open, which, with pull requests worked in worktrees, is the one whose
+brief the coordinating session gives it to (CLAUDE.md, "Nothing waits
+outside the repository"; spec 0013, R8). It is not a review round: it has
+no cap, and its findings don't hold the pull request it runs in. While it
+reads the checkout, no one changes it, apart from files under
+`.claude/state/` and the state root (CLAUDE.md, "Dividing the work").
+
+Fill it with `python3 scripts/fill-brief.py docs/reviewing/lessons-review.md
+<state folder>/lessons-review-brief<-N>.md`, giving each value below with
+`--value <name>=<text>`, and keeping exactly one of the blocks `full` and
+`tool` with `--keep <name>` (spec 0014, R8). The script drops this
+comment. Give the filled-in copy to a fresh subagent (not a fork). Before
+spec 0014 each copy was filled by hand, or by a session's own script
+(README.md says why that changed). The angle-bracketed forms in the last
+section, "What the main session does with it", show the form of the
+record line and are not filled in.
+
+Values:
+- `scope`: for the title: "full", or "the lessons about <tool>".
+- `pr`: the pull request's number, without `#`.
+- `checkout-path`: the checkout the reader reads (the pull request's
+  worktree).
+- `branch`: the pull request's branch.
+- `sha`: the pull request's head, as a commit.
+- `tool`: (in the `tool` block) the tool whose lessons are reviewed.
+- `old-pin`: (in the `tool` block) the version its pin moved from.
+- `new-pin`: (in the `tool` block) the version its pin moved to.
+- `pin-pr`: (in the `tool` block) the pull request that moved the pin.
+- `state-folder`: the pull request's state folder in the state root
+  beside the main checkout, `<state root>/<work>/` (`python3
+  scripts/pr-state.py state-root` prints the state root's path; spec
+  0013, R4).
+- `run-suffix`: `-2`, `-3` for a second or third review in the same pull
+  request, or empty (`--value run-suffix=`) for the first.
+- `state-root`: the state root, whose `memory/` folder the reader reads.
+- `scratch-folder`: the scratch folder the reader may write throwaway
+  files in.
+
+Blocks:
+- `full`: keep for a full review.
+- `tool`: keep for a review of one tool's lessons after its pin moved.
 -->
+# Brief: review of lessons and rules, {{scope}}, in pull request #{{pr}}
 
 You are a fresh, independent reader of this repository's lessons and
-rules, in the checkout at `<checkout path>`, on branch `<branch>` at
-`<sha>`: read it at that commit, never by the branch's name, which can
-move while you read. This is <a full review | a review of the lessons
-about <tool>, whose pin moved from <old> to <new> in <pull request>>.
-For a review of one tool's lessons, read the whole of both files, but
-report only on what they say about that tool and on rules that depend on
-its version.
+rules, in the checkout at `{{checkout-path}}`, on branch `{{branch}}` at
+`{{sha}}`: read it at that commit, never by the branch's name, which can
+move while you read. This is {{#full}}a full review.{{/full}}{{#tool}}a
+review of the lessons about {{tool}}, whose pin moved from {{old-pin}} to
+{{new-pin}} in {{pin-pr}}. Read the whole of both files, but report only
+on what they say about that tool and on rules that depend on its
+version.{{/tool}}
 
 ## Your state file
 
-Write your plan to `<state folder>/agent-<PR>-lessons-review<-N>.md`, in
-the state root, not in the checkout you read, before you start (`-2`,
+Write your plan to
+`{{state-folder}}/agent-{{pr}}-lessons-review{{run-suffix}}.md`, in the
+state root, not in the checkout you read, before you start (`-2`,
 `-3` for a second or third review in the same pull request, so no run
 writes into an earlier one's file), and your progress there as you go,
 each line stamped with the time from `date`. If you were started to
@@ -42,6 +70,14 @@ replace an earlier reader of this review, read that file first and carry
 on from it. It is the only file you may write. The only files in
 the state root or `.claude/state/` you may read are your own state
 file and those in the memory folder, below.
+
+When you have finished, the last thing you do is write this line, as
+the last line of your state file (spec 0014, R13):
+
+    WORK COMPLETE: agent-{{pr}}-lessons-review{{run-suffix}}.md exit 0
+
+The watcher reads only whether that line is there, never the rest of
+your file.
 
 ## Read
 
@@ -52,7 +88,7 @@ file and those in the memory folder, below.
   specs in `docs/specs/`, that set rules for how work is done (the
   indexes, `README.md` in each folder, give their status).
 - Every brief in `docs/reviewing/`.
-- The maintainer's local memory folder, `<state root>/memory/`, read
+- The maintainer's local memory folder, `{{state-root}}/memory/`, read
   only: `MEMORY.md` and the notes it lists.
 - Anything else a lesson or rule names, to check it against: the code, a
   script, a workflow, a pin, a tool's own documentation or source.
@@ -159,7 +195,7 @@ removed on a suspicion.
 
 ## If the memory folder is missing or empty
 
-When `<state root>/memory/` doesn't exist, or holds no notes (a clone
+When `{{state-root}}/memory/` doesn't exist, or holds no notes (a clone
 where `scripts/setup-claude-memory.py` hasn't run, say), say at the top of
 your report that you **couldn't look** in memory, not that memory holds
 nothing. The review's "last reviewed" line then says memory wasn't read.
@@ -176,8 +212,8 @@ no match, 2 is an error).
 
 Read-only. No edits, commits or pushes in the checkout; no comments on
 any pull request; don't trigger workflows. Test in throwaway copies under
-`<scratch folder>/lessons-review-<PR><-N>/`, never in the checkout. Keep
-personal data and secrets out of your report.
+`{{scratch-folder}}/lessons-review-{{pr}}{{run-suffix}}/`, never in the
+checkout. Keep personal data and secrets out of your report.
 
 ## Report
 

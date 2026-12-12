@@ -157,11 +157,22 @@ stops. Neither lowers the other.
   in the state root: [Keeping state on local
   disk](#keeping-state-on-local-disk)), which is what Claude reads
   afterwards. Don't cut its output down
-  (`| tail`) before anyone has seen it. Name the tab for what it runs,
-  and put a command of more than one line in a script first, since the
-  Terminal panel runs one line (the maintainer, 2026-11-01). How often
-  running work is checked and reported is in [Dividing the
-  work](#dividing-the-work).
+  (`| tail`) before anyone has seen it. Name the tab for what it runs.
+  A long job runs through a tracked script that writes its own log and,
+  as the last line of the whole job, its end marker, `WORK COMPLETE:
+  <name> exit <status>`: the wrapper for any one command, or the
+  scripts that run the tests and the scans, which write the marker
+  themselves (`docs/this-repository.md` names them). Work that needs a
+  script no tracked one provides runs its commands one by one, each long
+  one through the wrapper, until a pull request adds the script
+  ([Keeping state on local disk](#keeping-state-on-local-disk)). Until
+  2026-12-11 a command of more than one line was put "in a script
+  first", since the Terminal panel runs one line (the maintainer,
+  2026-11-01), and each session wrote that script for itself, untracked
+  and untested; one exited 0 whatever its steps did, and its log's last
+  step was read as the end of work still running, so the scripts are now
+  tracked and the end has a marker of its own. How often running work is
+  checked and reported is in [Dividing the work](#dividing-the-work).
 - **Force-pushing** a pull request branch needs the maintainer's explicit OK
   each time, and uses `--force-with-lease=<branch>:<expected-sha>`. Claude
   never force-pushes `main`; rewriting its history, if that is ever needed,
@@ -171,7 +182,14 @@ stops. Neither lowers the other.
   branch names, review logs or Actions logs. Don't describe a weakness that
   isn't fixed yet in anything that lands in the repository or on GitHub;
   [Tracking work](#tracking-work-todomd-and-changelogmd) says how one is
-  recorded.
+  recorded. A pull request's title and description are public as soon as
+  they are posted, so before `gh pr create`, and before each `gh pr edit`
+  that changes either (the review log's updates included), they are
+  checked against the secrets rules by the repository's tracked text
+  check, run on the exact files to be posted (`docs/this-repository.md`
+  names it); the squash subject and message are checked as
+  [Merging](#ground-rules) says. Until 2026-12-11 nothing checked a
+  description before it was posted.
 - **Record every lesson learned**, and place it as you record it. A
   lesson is anything a tool, script or service does that we didn't
   expect, ours or anyone else's, found by us, a reviewer or a security
@@ -274,16 +292,40 @@ work is written down locally as it happens.
   starts and its progress as it goes; one started to replace it is told to
   read that file first. A reviewer's file is for a replacement reviewer only:
   the author doesn't read it, so review stays independent.
-- **What the work runs on lives there too**, not only notes about it:
-  scripts the process depends on (a merge check, a test harness), in a
-  local tools folder or the work's own folder; drafts of text that will be
-  published (a pull request description, drafted from the repository's
-  pull request template, and a squash message); and each agent's
-  filled-in brief (the templates are tracked, in `docs/reviewing/`). A
-  build's plan lives there too, in the work's own folder (**Building
-  against a spec** in [Specifying a change](#specifying-a-change)). A
-  temporary folder is only for what can be rebuilt, and `session.md` says
-  how to rebuild it.
+- **Scripts are tracked; the state holds only data.** Every script the
+  work runs is tracked in the repository, with tests, and goes through a
+  pull request like any code (`docs/this-repository.md` says where). A
+  *script* is any file run as a program, by an interpreter named on the
+  command line or by its own `#!` line, whatever its name; a command
+  typed once in a session's shell, and a reviewer's, checker's or
+  builder's throwaway test made in its own scratch folder and run within
+  that one reading ([One round](#one-round), step 1), are outside the
+  rule. The state holds only data: work files and notes; drafts of text
+  that will be published (a pull request description, drafted from the
+  repository's pull request template, and a squash message); each
+  agent's filled-in brief (the templates are tracked, in
+  `docs/reviewing/`, and filled by the tracked brief script); a build's
+  plan, in the work's own folder (**Building against a spec** in
+  [Specifying a change](#specifying-a-change)); logs, samples and
+  agents' state files; caches a tracked script rebuilds; and one file of
+  settings particular to the computer (folders, paths), outside every
+  checkout and backed up with the state, which scripts read and never
+  write (`docs/this-repository.md` names it). Work that needs a script no
+  tracked one provides gets it through a pull request whose spec or
+  scope names it, recorded in TODO.md when found. A temporary untracked
+  helper may bridge the gap for a short time, to get the pump primed
+  (the maintainer, 2026-12-11): it is named in its work's state file and
+  in the setup record's table of local scripts, with the TODO.md item for
+  the tracked script that replaces it, and is deleted in the pull request
+  that builds that script; the setup check reports any other script it
+  finds there. A temporary folder is only for what can be rebuilt, and
+  `session.md` says how to rebuild it. Until 2026-12-11 "what the work
+  runs on" lived here too, scripts included (a merge check, a test
+  harness, a script to fill each brief), in a local tools folder or the
+  work's own folder: about a hundred accumulated, each written or copied
+  and changed by the session that ran it, read by no review and covered
+  by no test, and a filling script carried from one pull request to the
+  next took its fill-in text with it; so they are tracked now.
 - **The progress table**, `.claude/state/progress.md`, and the watch
   list beside it, `.claude/state/watching.txt`, are state files too
   (with several pull requests at once, each pull request's are in its
@@ -312,7 +354,10 @@ work is written down locally as it happens.
   which tells the maintainer. No session makes a new state root except
   at the first set-up: one gone missing later (a moved checkout, another
   clone) is never replaced by an empty one, which would hide the real
-  state. The local tools are run from the main checkout's
+  state. The scripts the work runs are tracked, so a session runs its
+  own checkout's copy, except where a rule names the main checkout's
+  (a merge script, so a branch never judges its own merge); until
+  2026-12-11 the local tools were run from the main checkout's
   `.claude/tools/` by that path. A worktree's own `.claude/` holds
   nothing needed: git ignores it, and removing the worktree deletes it
   without a word. The desktop app copies the main checkout's
@@ -938,17 +983,59 @@ How a session shares its work with agents:
   committed.
 - **Watching and reporting.** The main session checks running work about
   every 15 seconds, and what it reports shows the work's real state:
-  - a fork: its diff so far (files, lines added and removed) and the last
-    step its state file records;
+  - a fork: its diff so far (files, lines added and removed), read in
+    the checkout it works in, and the last step its state file records.
+    Its watch line names its state file, in the work's own state folder,
+    and one or more paths inside that checkout; the progress script
+    refuses any other path, since git can't read a diff outside the
+    checkout (until 2026-12-11 a fork's line could name its state file
+    as its path, and its row read "couldn't look at its diff");
   - a fresh reviewer (a review round, a check of facts, a builder check,
     or the review of lessons): that it is still running, the time so far,
     its state file's length in lines and bytes and how long since it last
     wrote, how many scratch files it has made, whether the checkout has
     changed, and whether the pull request's head has moved; never what
     its state file says ([Keeping state on local
-    disk](#keeping-state-on-local-disk));
+    disk](#keeping-state-on-local-disk)), with one exception: the tick
+    tests whether its state file's last line that isn't blank begins
+    `WORK COMPLETE:`, and shows only that it has ended, never any other
+    text of the file;
   - a command: the last lines of its log;
   - CI: each check's result as it finishes.
+
+  The end of a piece of work is a marker that only the end of the whole
+  job writes, `WORK COMPLETE: <name> exit <status>`, never a step's own
+  "done" or "exit 0": the tracked wrapper and runners write it as a
+  log's last line ([Ground rules](#ground-rules), **Let the maintainer
+  watch anything long**), and every agent's brief, a fork's directive
+  included, asks the agent to write `WORK COMPLETE: <its state file's
+  name> exit 0` as the last line of its state file, as the last thing it
+  does. When the tick finds the marker, or a pull request's checks have
+  all finished, the row says so ("ended … check it has stopped", "ended:
+  check its report is in", "all checks finished"); the session checks
+  that the work has really ended (the command's process gone and its tab
+  at the prompt, the agent's report in, the checks' results read) and
+  only then takes its line off the watch list, which the tick never does
+  itself. A line whose state is the same in the tick's last three rows
+  for it, times and ages aside, is flagged "no change in 3 rows: check it
+  is still running", three being the maintainer's threshold for now
+  (2026-12-11); the session checks and says so in its next report. Until
+  2026-12-11 the watcher reported a finished command or agent as running
+  until the session took its line off, and a step's own "exit 0" in a log
+  was read, for five minutes, as the end of work still running.
+
+  A session's own steps show too, not only the work it watches: every
+  session, the coordinating session included, adds a row with the
+  progress script's `step` as it starts each step of its own (reading
+  its brief, a search, drafting, each commit and push, each round's
+  fixes, assembling, waiting for approval; for the coordinating session,
+  the start-of-pull-request checks, filling a brief, starting a session,
+  adding its line, handing out IDs, each merge and each removal). With
+  nothing on the watch list, the tick's row gives the last step and the
+  time since it started, never "no work running" while a step is
+  recorded; a step waiting on someone, or done, isn't flagged. Until
+  2026-12-11 a session busy with its own steps showed as "no work
+  running".
 
   While work runs, a row goes into a progress table in `.claude/state/`
   at least once a minute, showing each piece of work's real state as
@@ -968,7 +1055,8 @@ How a session shares its work with agents:
   lines joined with "; ") and `Estimate`. The file is shown to the
   maintainer in the app's file pane, opened without a line number. Each
   piece of work (a pull request, or a branch before it has one) has a
-  table of its own: before its first row the file is started afresh
+  table of its own, in its state folder: before its first row the file is
+  started afresh
   under a title naming the work (its pull request number once known, its
   branch, and the TODO.md items it takes on), and the previous file is
   kept as `.claude/state/progress-<name>.md`, `<name>` being its pull
@@ -1017,6 +1105,30 @@ How a session shares its work with agents:
   maintainer only through the session's replies, which stop while it is
   busy, and a watcher started and stopped for each step left the steps
   between unwatched (the maintainer, 2026-12-08).
+
+  One table shows every session's work: the tick copies each row added
+  to a pull request's table, once, into the coordinating session's
+  `progress.md`, titled `# Progress: all sessions`, its `Work` cell
+  starting with the pull request's number, or its branch's description
+  before it has one; only the tick writes that table for a pull request,
+  since a pull request's session writes nothing in the main checkout's
+  `.claude/`. A session's rows start at its launch, with a first step
+  the coordinating session adds as it adds the session's line, and run to
+  its merge, or to its end with no pull request. Each pull request's own
+  table is still started afresh as above; the coordinating table isn't
+  started afresh for a pull request or a launch, only when no pull
+  request is open or it has no table. The dashboard is the one narrow
+  view of the open pull requests: a row for each, with its branch (after
+  its last `/`, without its leading date), its number, its stage, the
+  work running (each name without the branch's description it repeats)
+  and the time of its last row; under it, the account's usage, which no
+  script can read: the coordinating session reads it with the app's
+  usage tool and writes it with the progress script's `usage` at each
+  update on any pull request, and whenever it is 5 minutes old, and the
+  dashboard marks it stale past 5 minutes (the maintainer, 2026-12-11).
+  Until 2026-12-11 each pull request's rows went only to its own table,
+  so the table the maintainer watches showed none of them, and the
+  dashboard summed each up in one line.
 
 Until 2026-12-08 a session did most of its work itself, using agents
 mainly for review; the maintainer decided then that forks, which carry the
@@ -1152,7 +1264,9 @@ done as possible, still approving each (2026-12-10).
   `-d` refuses. When the session's branch rename failed, its line in
   `pull-requests.tsv` names a branch the worktree doesn't have: the
   coordinating session first replaces the line with the branch the
-  worktree has, as the session reports it.
+  worktree has, as the session reports it, renaming the pull request's
+  state folder with it, since a state folder is named for its branch's
+  description (`docs/this-repository.md` names the command).
 
 ## Reviewing a pull request
 
@@ -1714,6 +1828,14 @@ trigger.
   reverts by `Revert "` misses it; and `git revert` takes no `-q`: it
   exits 129 with its usage and reverts nothing (Apple Git 2.54.0,
   2026-12-10).
+- **git reports a conflict when two branches change neighbouring lines,
+  not only the same line.** A table row changed on one branch, and a row
+  added straight after it on another, conflicted when the second was
+  merged into the first (Apple Git 2.54.0, 2026-12-12): git's merge
+  needs a line left unchanged between two changes to keep them apart.
+  So "different rows of one file", an index or a table, isn't a safe
+  overlap for two pull requests open at once: count such a file as
+  shared.
 - `--diff-filter=AM` silently drops renames; add `--no-renames`.
 - With the default `core.quotePath`, a name with accents is printed quoted
   and escaped, so its real ending can't be matched. List names with
@@ -2028,6 +2150,22 @@ trigger.
   with no error, so a walk whose `onerror` catches folders it can't list
   still drops such files when it checks each name with `pathlib`
   (3.15.2, 2026-12-10).
+- **A test suite run only on the newest Python can pass while its
+  rule is broken.** A module's tests checked that a folder it can't
+  enter is reported as "couldn't look"; under Python 3.15.2 they passed
+  (172 tests, exit 0), because 3.15 quietly reads such a folder as "not
+  there", while under 3.13.18 the same tests had 2 errors, exit 1
+  (2026-12-11). Run a suite on the lowest Python it supports, as well as
+  the newest.
+- **Python can exit 120 when its output's reader has gone, even after
+  the script caught the error.** A script that writes and flushes a line
+  at a time into `| head -c1`, catching `OSError`, exited 120, printing
+  "Exception ignored while flushing sys.stdout", under Python 3.13.18
+  and 3.15.2: what it couldn't write stays buffered, and the flush at
+  exit fails again. One large `print` caught inside `try` exited 120
+  under 3.15.2 but 0 under 3.13.18 (2026-12-11). A script whose exit
+  status matters points standard output at `/dev/null` (`os.dup2`) once
+  a write fails.
 - **`os.walk` skips a folder it can't list, and says nothing.** Without
   an `onerror`, Python 3.15.2's `os.walk` left a subfolder at mode 000
   out of what it listed, and for a top folder at mode 000 listed nothing
@@ -2305,12 +2443,18 @@ trigger.
   repository included. Check the failure message, and run the clean case.
 - **Fill each round's brief from its template**, never by editing the
   previous round's brief. A brief copied from round 2 missed text the
-  template had gained since, and round 3 ran without it. The same holds
-  for a script that fills a brief: it is made fresh from the template
-  for the work at hand, then suited to it, and not copied from earlier
-  work, whose fill-in text (a bar, a threat model, facts given) was
-  written for another pull request (the maintainer, 2026-12-11, after
-  a filling script was carried over from one pull request to the next).
+  template had gained since, and round 3 ran without it. A brief is
+  filled by the repository's one tracked brief script, from the template
+  as it stands, with each value written for the work at hand (a bar, a
+  threat model, facts given) in the work's state folder and never reused
+  from earlier work, whose fill-in text was written for another pull
+  request (`docs/this-repository.md` names the script). Until
+  2026-12-11 each session wrote a filling script of its own, made, the
+  rule then said, fresh from the template for the work at hand and not
+  copied from earlier work (the maintainer, 2026-12-11, after a filling
+  script was carried over from one pull request to the next, its fill-in
+  text with it); one tracked script, given only each pull request's own
+  text, leaves nothing to carry over.
 - **Define an exception by what it covers, not by what it leaves out.**
   An exception for "a correction of a document", resting on a broad
   definition of a document, drew findings in each of its first two

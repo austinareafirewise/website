@@ -130,6 +130,9 @@ self_test() {
         semgrep) sample=sample.js ;;
         exiftool) sample=sample.png ;;
         accessibility) sample=src/sample.css ;;
+        # A file no other check but the secrets checks reads: Script tests
+        # reads every tracked file (spec 0014, R10).
+        script-tests) sample=docs/sample.md ;;
         *) sample=sample.txt ;;
     esac
     git init -q "$repo"

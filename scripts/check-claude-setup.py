@@ -36,7 +36,15 @@ Run it at the start of every pull request, on the maintainer's computer
   started by typing their names;
 - `autoMemoryDirectory` in the main checkout's `.claude/settings.local.json`,
   which names the state root's `memory/` (spec 0013, R4); a state root that
-  isn't there is "can't look".
+  isn't there is "can't look";
+- every script under the main checkout's `.claude/` and in the state root
+  (a file named `*.sh`, `*.py` and the like, or starting `#!`), against the
+  record's table of local scripts, outside `.claude/skills/`,
+  `.claude/worktrees/` and any `samples/` folder; and each row's reason:
+  a TODO.md item still in TODO.md, a pull request still in the state
+  root's `pull-requests.tsv`, or `spec 0014, Rollout step 3` (spec 0014,
+  R12). Until 2026-12-11 scripts kept locally weren't looked for, and the
+  work ran about a hundred no review had read (ADR 0024).
 
 Exit status: 0 when it has looked at all of the above and found no
 difference; 1 when it finds one; 2 when it can't look, with a message
@@ -69,6 +77,13 @@ SENIORGATE_RECORD = ".claude/skills/SENIORGATE.md"
 VENDOR = "vendor/claude"
 NONE_GIVEN = "none given"
 IGNORED_NAMES = {".DS_Store"}
+# What counts as a script when looking for local ones (spec 0014, R1 and R12):
+# a file whose name ends so, or whose first bytes are `#!`.
+SCRIPT_SUFFIXES = (".sh", ".bash", ".zsh", ".py", ".js", ".mjs", ".cjs", ".ts", ".rb", ".pl", ".ps1")
+# The reasons a row of the local-scripts table may give (spec 0014, R12).
+ROLLOUT_STEP_3 = "spec 0014, Rollout step 3"
+OPEN_PR = re.compile(r"open pull request #([1-9][0-9]*)")
+TODO_ITEM = re.compile(r"T[1-9][0-9]*")
 UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 EMAIL = re.compile(r"\s*<?[\w.+-]+@[\w.-]+>?")
 # Where Claude Code 2.1.337 keeps managed settings on macOS; its commands
@@ -638,7 +653,9 @@ def synced_dates(account: Path | None, kind: str, context: Context) -> dict[str,
 def claude_code_plugins(context: Context, found: Found) -> None:
     root = context.plugin_root or (context.claude_dir / "plugins")
     record = root / "installed_plugins.json"
-    if record.exists():
+    # kind_here, not Path.exists(), which raises PermissionError below a folder
+    # that can't be entered before Python 3.14 and reads it as not there from it.
+    if kind_here(record, context) is not None:
         data = load_json(record, "Claude Code's install record", context)
         plugins = data.get("plugins") if isinstance(data, dict) else None
         if not isinstance(plugins, dict):
@@ -713,7 +730,9 @@ def user_skills(context: Context, found: Found) -> None:
 def repo_skills(context: Context, found: Found) -> None:
     """The skills in the repository's own `.claude/skills/`, which a user can type."""
     folder = context.checkout / ".claude" / "skills"
-    found.repo_skills = {s.parent.name for s in folder.glob("*/SKILL.md")} if folder.is_dir() else set()
+    # skill_folders, not glob() and is_dir(), which raise or say nothing for a
+    # folder that can't be entered, depending on the Python version.
+    found.repo_skills = {s.name for s in skill_folders(folder, context)}
 
 
 def managed_drop_ins(context: Context) -> list[Path]:
@@ -1254,11 +1273,127 @@ def check_memory(context: Context, differences: list[str]) -> None:
     main = main_checkout(context)
     settings_path = main / ".claude" / "settings.local.json"
     wanted = str(state_root(context) / "memory")
-    settings = load_json(settings_path, "the local settings", context) if settings_path.exists() else {}
+    settings = load_json(settings_path, "the local settings", context) if kind_here(settings_path, context) is not None else {}
     if not isinstance(settings, dict) or settings.get("autoMemoryDirectory") != wanted:
         differences.append(
             "memory setting missing or wrong: run python3 scripts/setup-claude-memory.py"
         )
+
+
+def is_script(path: Path, context: Context) -> bool:
+    """A script as spec 0014's R1 means one: named as one, or starting `#!`."""
+    if path.name.endswith(SCRIPT_SUFFIXES):
+        return True
+    try:
+        with open(path, "rb") as handle:
+            return handle.read(2) == b"#!"
+    except OSError as error:
+        raise CantLook(f"can't read the first bytes of {shown(path, context)}: "
+                       f"{type(error).__name__}") from error
+
+
+def local_scripts(context: Context) -> dict[str, Path]:
+    """Every script under the main checkout's `.claude/` and in the state root, by its shown name.
+
+    `.claude/skills/` (tracked, and checked as copies), `.claude/worktrees/`
+    (checkouts) and any folder named `samples/` (evidence, which is data
+    even when it holds a sample of a script) aren't looked in. Every other
+    folder is listed or the check can't look: `os.walk` with an error
+    handler, never `rglob()`, which skips a folder it can't list and says
+    nothing (CLAUDE.md's lessons on `os.walk` and `pathlib`). A link to a
+    folder isn't followed, and the check can't look past it, so it stops
+    with "couldn't look" (CLAUDE.md's lesson "Every file is either read or
+    refused"); a link to a file is read as the file. A script in the main checkout is named by its
+    path there (`.claude/tools/x.sh`); one in the state root as
+    `<state root>/<path>`.
+    """
+    main = main_checkout(context)
+    root = state_root(context)
+    places = (
+        (main / ".claude", main, "", {main / ".claude" / "skills", main / ".claude" / "worktrees"}),
+        (root, root, "<state root>/", set()),
+    )
+    found: dict[str, Path] = {}
+    for top, base, prefix, skipped in places:
+        def fail(error: OSError) -> None:
+            where = Path(error.filename) if error.filename else top
+            raise CantLook(f"can't list {shown(where, context)}/: {type(error).__name__}") from error
+
+        if not folder_there(top, context):
+            continue
+        for dirpath, dirnames, filenames in os.walk(top, followlinks=False, onerror=fail):
+            here = Path(dirpath)
+            dirnames[:] = sorted(name for name in dirnames
+                                 if name != "samples" and here / name not in skipped)
+            for name in dirnames:   # os.walk lists a link to a folder here, and never enters it
+                if os.path.islink(here / name):
+                    raise CantLook(f"{shown(here / name, context)} is a link to a folder, which isn't followed:"
+                                   " replace it with the folder itself, or remove it")
+            for name in sorted(filenames):
+                path = here / name
+                if name in IGNORED_NAMES or kind_here(path, context) != "file":
+                    continue
+                if is_script(path, context):
+                    found[prefix + path.relative_to(base).as_posix()] = path
+    return found
+
+
+def todo_items(context: Context) -> set[str]:
+    """The IDs of TODO.md's rows (`| T<n> | ...`) in the checkout checked."""
+    path = context.checkout / "TODO.md"
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        raise CantLook(f"can't read {shown(path, context)}") from error
+    return set(re.findall(r"^\| (T[1-9][0-9]*) \|", text, re.M))
+
+
+def open_pull_requests(context: Context) -> set[str]:
+    """The numbers in the state root's `pull-requests.tsv` (spec 0013, R5): the open pull requests."""
+    path = state_root(context) / "pull-requests.tsv"
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError) as error:
+        raise CantLook(f"can't read {shown(path, context)}") from error
+    if not lines or lines[0].split("\t")[:4] != ["branch", "worktree", "state", "pr"]:
+        raise CantLook(f"{shown(path, context)} doesn't start with its header")
+    return {fields[3] for fields in (line.split("\t") for line in lines[1:])
+            if len(fields) >= 4 and fields[3].isdigit()}
+
+
+def check_local_scripts(context: Context, recorded: dict[str, list[list[str]]],
+                        differences: list[str]) -> None:
+    """Compare the local scripts found with the record's table of them, from both sides (spec 0014, R12)."""
+    if "local-scripts" not in recorded:
+        raise CantLook(f"{DOCUMENT} has no local-scripts table")
+    rows = [row for row in recorded["local-scripts"] if row and row[0]]
+    if any(len(row) < 2 for row in rows):
+        raise CantLook("the local-scripts table has a row with too few cells")
+    names = [row[0] for row in rows]
+    for name in sorted({n for n in names if names.count(n) > 1}):
+        differences.append(f"the record lists one row twice in local-scripts: {name}")
+    found = local_scripts(context)
+    listed = {row[0]: row[1] for row in rows}
+    for name in sorted(set(found) - set(listed)):
+        differences.append(f"local script not recorded: {name}")
+    for name in sorted(set(listed) - set(found)):
+        differences.append(f"local script recorded but not there: {name}")
+    items: set[str] | None = None
+    open_prs: set[str] | None = None
+    for name, reason in sorted(listed.items()):
+        pr = OPEN_PR.fullmatch(reason)
+        if reason == ROLLOUT_STEP_3:
+            continue
+        if TODO_ITEM.fullmatch(reason):
+            items = todo_items(context) if items is None else items
+            if reason not in items:
+                differences.append(f"local script's TODO.md item is gone: {name} ({reason})")
+        elif pr:
+            open_prs = open_pull_requests(context) if open_prs is None else open_prs
+            if pr.group(1) not in open_prs:
+                differences.append(f"local script's pull request is no longer open: {name} (#{pr.group(1)})")
+        else:
+            differences.append(f"local script's row gives no reason the check knows: {name} ({reason})")
 
 
 def compare(found: Found, recorded: dict[str, list[list[str]]], differences: list[str]) -> None:
@@ -1487,6 +1622,7 @@ def run(context: Context, list_only: bool = False) -> tuple[int, list[str]]:
         differences: list[str] = []
         check_copies(context, differences)
         check_memory(context, differences)
+        check_local_scripts(context, recorded, differences)
         compare(found, recorded, differences)
     except CantLook as error:
         # Every message names its paths safely; this is a second guard.

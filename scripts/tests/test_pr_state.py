@@ -112,14 +112,15 @@ class Fixture(unittest.TestCase):
         self.git("commit", "-q", "-m", f"add {name}", cwd=where)
         return self.git("rev-parse", "HEAD", cwd=where).strip()
 
-    def add_line(self, branch: str, worktree: Path, pr: str = "12", state: str = "w") -> None:
+    def add_line(self, branch: str, worktree: Path, pr: str = "12", state: str | None = None) -> None:
+        state = state or branch.rsplit("/", 1)[-1]  # spec 0014, R15: named for the branch's description
         result = self.script("prs", "add", "--branch", branch, "--worktree", str(worktree),
                              "--state", state, "--pr", pr)
         self.assertEqual(result.returncode, 0, result.stderr)
         work = self.state / state
         work.mkdir(parents=True, exist_ok=True)
         if not (work / "work.md").exists():
-            (work / "work.md").write_text("# work\n\n## Carry-over\n")
+            (work / "work.md").write_text(f"# work\n\nBranch: {branch}\n\n## Carry-over\n")
 
     def lines(self) -> list[str]:
         return self.tsv.read_text().splitlines()[1:] if self.tsv.exists() else []
@@ -159,7 +160,7 @@ class MainCheckoutTest(Fixture):
     def test_state_files_go_to_the_state_root_from_a_worktree(self) -> None:  # R4
         worktree = self.worktree()
         result = self.script("prs", "add", "--branch", "feat", "--worktree", str(worktree),
-                             "--state", "w", cwd=worktree)
+                             "--state", "feat", cwd=worktree)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(self.tsv.is_file())
         self.assertFalse((worktree / ".claude" / "state").exists())
@@ -216,7 +217,7 @@ class DeleteStaleCopiesTest(Fixture):
 
 class StateRootTest(Fixture):
     COMMANDS = (["prs", "list"], ["prs", "count"],
-                ["prs", "add", "--branch", "b", "--worktree", "/w", "--state", "s"],
+                ["prs", "add", "--branch", "b", "--worktree", "/w", "--state", "b"],
                 ["prs", "set", "--branch", "b", "--stage", "done"], ["prs", "remove", "--branch", "b"],
                 ["next-id"], ["lock", "status"], ["lock", "take", "--pr", "12"],
                 ["lock", "release", "--pr", "12"], ["removal-check", "--branch", "b"],
@@ -446,7 +447,8 @@ class PullRequestsTest(Fixture):
         code = ("import subprocess, sys\n"
                 "for i in range(30):\n"
                 "    r = subprocess.run([sys.executable, '-I', sys.argv[1], 'prs', 'add', '--branch',"
-                " f'{sys.argv[2]}{i}', '--worktree', '/w', '--state', 's'], capture_output=True)\n"
+                " f'{sys.argv[2]}{i}', '--worktree', '/w', '--state', f'{sys.argv[2]}{i}'],"
+                " capture_output=True)\n"
                 "    assert r.returncode == 0, r.stderr\n")
         writers = [subprocess.Popen([sys.executable, "-c", code, str(SCRIPT), prefix],
                                     cwd=self.main, env=self.env, stderr=subprocess.PIPE)
@@ -470,16 +472,16 @@ class PullRequestsTest(Fixture):
         self.assertEqual(self.add("a").returncode, 0)
         before = self.tsv.read_bytes()
         cases = [
-            ("a line break", ["prs", "add", "--branch", "b\nc", "--worktree", "/w", "--state", "s"]),
-            ("a tab", ["prs", "add", "--branch", "b\tc", "--worktree", "/w", "--state", "s"]),
-            ("a stage", ["prs", "add", "--branch", "b", "--worktree", "/w", "--state", "s",
+            ("a line break", ["prs", "add", "--branch", "b\nc", "--worktree", "/w", "--state", "b\nc"]),
+            ("a tab", ["prs", "add", "--branch", "b\tc", "--worktree", "/w", "--state", "b\tc"]),
+            ("a stage", ["prs", "add", "--branch", "b", "--worktree", "/w", "--state", "b",
                          "--stage", "review"]),
-            ("a relative worktree", ["prs", "add", "--branch", "b", "--worktree", "w", "--state", "s"]),
+            ("a relative worktree", ["prs", "add", "--branch", "b", "--worktree", "w", "--state", "b"]),
             ("a state with a slash", ["prs", "add", "--branch", "b", "--worktree", "/w",
                                       "--state", "x/y"]),
-            ("a pr", ["prs", "add", "--branch", "b", "--worktree", "/w", "--state", "s", "--pr", "x"]),
+            ("a pr", ["prs", "add", "--branch", "b", "--worktree", "/w", "--state", "b", "--pr", "x"]),
             ("a branch already there", ["prs", "add", "--branch", "a", "--worktree", "/w",
-                                        "--state", "s"]),
+                                        "--state", "a"]),
             ("a set of an unknown branch", ["prs", "set", "--branch", "zz", "--stage", "done"]),
             ("a set of a bad stage", ["prs", "set", "--branch", "a", "--stage", "round-0"]),
             ("a remove of an unknown branch", ["prs", "remove", "--branch", "zz"]),
@@ -566,6 +568,134 @@ class PullRequestsTest(Fixture):
         self.assertEqual(result.returncode, 1)
         self.assertIn("pull-requests.lock has been held for over 5 s", result.stderr)
         self.assertEqual(self.tsv.read_bytes(), before)
+
+
+class StateFolderNameTest(Fixture):
+    """Spec 0014, R15 and F16: state folders named for the branch's description, and prs rename."""
+
+    def add(self, branch: str, state: str) -> subprocess.CompletedProcess:
+        return self.script("prs", "add", "--branch", branch, "--worktree", "/w", "--state", state)
+
+    def test_add_takes_the_part_after_the_last_slash_exactly(self) -> None:
+        for branch, state in (("bknowles/feat/2026-12-11-x", "2026-12-11-x"), ("plain", "plain")):
+            with self.subTest(branch):
+                result = self.add(branch, state)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, f"added {branch}\n")
+        self.assertEqual([line.split("\t")[2] for line in self.lines()], ["2026-12-11-x", "plain"])
+
+    def test_add_refuses_a_folder_named_otherwise(self) -> None:
+        self.assertEqual(self.add("a", "a").returncode, 0)
+        before = self.tsv.read_bytes()
+        for branch, state in (("o/feat/2026-12-11-x", "x"), ("o/feat/2026-12-11-x", "feat"),
+                              ("o/feat/x", "X"), ("o/feat/x", "x-"), ("o/feat/x", "feat-x")):
+            with self.subTest(state=state):
+                result = self.add(branch, state)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn(f"the state folder {state} isn't named for the branch's description", result.stderr)
+                self.assertEqual(self.tsv.read_bytes(), before)
+
+    def test_add_refuses_a_folder_whose_work_file_names_another_branch(self) -> None:
+        folder = self.state / "x"
+        folder.mkdir()
+        (folder / "work.md").write_text("# Work\n\nBranch: o/fix/x\n")
+        result = self.add("o/feat/x", "x")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("x/work.md names the branch o/fix/x, not o/feat/x", result.stderr)
+        self.assertFalse(self.tsv.exists())
+        (folder / "work.md").write_text("# Work\n\nBranch: o/feat/x \n")  # compared exactly
+        self.assertEqual(self.add("o/feat/x", "x").returncode, 1)
+        (folder / "work.md").write_text("# Work\n\nBranch: o/feat/x\n")
+        result = self.add("o/feat/x", "x")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_add_refuses_a_folder_whose_work_file_has_no_branch_line(self) -> None:
+        folder = self.state / "x"
+        folder.mkdir()
+        (folder / "work.md").write_text("# Work\n\nbranch: o/feat/x\n")
+        result = self.add("o/feat/x", "x")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("x/work.md has no 'Branch: ' line", result.stderr)
+        self.assertFalse(self.tsv.exists())
+
+    def test_add_takes_a_folder_there_without_a_work_file(self) -> None:
+        (self.state / "x").mkdir()
+        result = self.add("o/feat/x", "x")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def rename(self, old: str, new: str) -> subprocess.CompletedProcess:
+        return self.script("prs", "rename", "--branch", old, "--to", new)
+
+    def lined(self, branch: str) -> Path:
+        work = branch.rsplit("/", 1)[-1]
+        folder = self.state / work
+        folder.mkdir()
+        (folder / "work.md").write_text(f"# Work\n\nBranch: {branch}\n\n## Carry-over\n")
+        result = self.script("prs", "add", "--branch", branch, "--worktree", "/w", "--state", work,
+                             "--session", "local_s", "--stage", "round-2")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return folder
+
+    def test_rename_renames_the_folder_and_the_line(self) -> None:
+        folder = self.lined("o/feat/2026-12-11-wanted")
+        (folder / "progress.md").write_text("kept\n")
+        result = self.rename("o/feat/2026-12-11-wanted", "claude/app-name")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("renamed o/feat/2026-12-11-wanted to claude/app-name, its state folder now app-name",
+                      result.stdout)
+        self.assertFalse(folder.exists())
+        self.assertEqual((self.state / "app-name" / "progress.md").read_text(), "kept\n")
+        self.assertEqual(self.lines(), ["claude/app-name\t/w\tapp-name\t-\tlocal_s\tround-2"])
+
+    def test_rename_refuses_a_name_taken(self) -> None:
+        self.lined("o/feat/one")
+        (self.state / "two").mkdir()
+        before = self.tsv.read_bytes()
+        result = self.rename("o/feat/one", "x/two")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("the state folder two is already taken", result.stderr)
+        self.assertTrue((self.state / "one").is_dir())
+        self.assertEqual(self.tsv.read_bytes(), before)
+        self.lined("o/feat/three")
+        result = self.rename("o/feat/one", "o/feat/three")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("o/feat/three already has a line", result.stderr)
+        result = self.rename("o/feat/none", "o/feat/four")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("o/feat/none has no line", result.stderr)
+
+    def test_rename_refuses_a_folder_with_work_listed(self) -> None:
+        folder = self.lined("o/feat/one")
+        (folder / "watching.txt").write_text("ci 100 12\n")
+        before = self.tsv.read_bytes()
+        result = self.rename("o/feat/one", "claude/other")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("one/watching.txt lists 1 piece(s) of work", result.stderr)
+        self.assertTrue(folder.is_dir())
+        self.assertFalse((self.state / "other").exists())
+        self.assertEqual(self.tsv.read_bytes(), before)
+        (folder / "watching.txt").write_text("\n")  # an empty list lists nothing
+        self.assertEqual(self.rename("o/feat/one", "claude/other").returncode, 0)
+
+    def test_rename_puts_the_folder_back_when_the_line_cant_be_written(self) -> None:
+        folder = self.lined("o/feat/one")
+        before = self.tsv.read_bytes()
+        module = load_module()
+        stderr = io.StringIO()
+        with mock.patch.object(module, "write_table", side_effect=OSError(28, "No space left")), \
+                mock.patch.object(module.Path, "cwd", return_value=self.main), \
+                mock.patch.object(sys, "argv", ["pr-state.py", "prs", "rename", "--branch", "o/feat/one",
+                                                "--to", "claude/other"]), \
+                mock.patch.dict(os.environ, {"HOME": str(self.home)}), \
+                redirect_stderr(stderr), redirect_stdout(io.StringIO()):
+            code = module.main()
+        self.assertEqual(code, 2, stderr.getvalue())
+        self.assertIn("couldn't write pull-requests.tsv (OSError); put the state folder back as one",
+                      stderr.getvalue())
+        self.assertTrue(folder.is_dir())
+        self.assertFalse((self.state / "other").exists())
+        self.assertEqual(self.tsv.read_bytes(), before)
+        self.assertFalse((self.state / "pull-requests.lock").exists())
 
 
 # R7: TODO.md IDs ------------------------------------------------------------------------------
@@ -730,7 +860,7 @@ class RemovalTest(Fixture):
         copy = self.wt / ".claude" / "state"
         copy.mkdir(parents=True)
         (copy / "x.md").write_text("x\n")
-        self.assert_refused("move any of this pull request's own files into ~/src/repo-state/w/, "
+        self.assert_refused("move any of this pull request's own files into ~/src/repo-state/feat/, "
                             "then delete the copy with python3 scripts/pr-state.py "
                             "delete-stale-copies (F23)")
         shutil.rmtree(copy)
@@ -741,14 +871,14 @@ class RemovalTest(Fixture):
                             "delete-stale-copies (F23)")
 
     def test_an_unsent_carry_over_note_is_refused(self) -> None:  # R8
-        work = self.state / "w" / "work.md"
+        work = self.state / "feat" / "work.md"
         work.write_text("# w\n\n## Carry-over\n- [sent] T190 added\n- lesson about git\n\n## Next\n- x\n")
         self.assert_refused("1 carry-over note(s) not marked sent")
         work.write_text("# w\n\n## Carry-over\n- [sent] T190 added\n- [sent] lesson about git\n\n## Next\n- x\n")
         self.assertEqual(self.check().returncode, 0)
 
     def test_a_carry_over_note_in_any_form_is_unsent_unless_marked(self) -> None:  # R8
-        work = self.state / "w" / "work.md"
+        work = self.state / "feat" / "work.md"
         for note in ("* T190 added", "1. T190 added", "T190 added, as a paragraph",
                      "- sent: T190 added", "  - [sent] T190 added"):
             with self.subTest(note):
@@ -756,7 +886,7 @@ class RemovalTest(Fixture):
                 self.assert_refused("1 carry-over note(s) not marked sent")
 
     def test_a_work_file_without_the_carry_over_heading_is_refused(self) -> None:  # R8
-        work = self.state / "w" / "work.md"
+        work = self.state / "feat" / "work.md"
         for text in ("# w\n\n## Next\n- x\n", "# w\n\n### Carry-over\n- T190 added\n",
                      "# w\n\n## Carry-over notes\n- T190 added\n"):
             with self.subTest(text):
@@ -764,8 +894,8 @@ class RemovalTest(Fixture):
                 self.assert_refused("has no '## Carry-over' heading")
 
     def test_no_work_file_is_refused(self) -> None:
-        (self.state / "w" / "work.md").unlink()
-        self.assert_refused("no work file at ~/src/repo-state/w/work.md")
+        (self.state / "feat" / "work.md").unlink()
+        self.assert_refused("no work file at ~/src/repo-state/feat/work.md")
 
     def test_a_worktree_already_gone_is_reported(self) -> None:  # F17
         self.git("worktree", "remove", str(self.wt))
@@ -799,14 +929,14 @@ class RemovalTest(Fixture):
 
     def test_a_worktree_with_no_pull_request(self) -> None:  # F3
         other = self.worktree("lost", "wt2")
-        self.add_line("lost", other, pr="-", state="w2")
+        self.add_line("lost", other, pr="-")
         result = self.script("remove", "--branch", "lost")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("lost has no pull request and every commit is on origin", result.stdout)
         self.assertNotIn("lost", self.git("branch", "--list"))
         third = self.worktree("lost2", "wt3")
         self.commit(third, "h.txt")
-        self.add_line("lost2", third, pr="-", state="w3")
+        self.add_line("lost2", third, pr="-")
         result = self.script("removal-check", "--branch", "lost2")
         self.assertEqual(result.returncode, 1)
         self.assertIn("lost2 has commits on no remote-tracking branch of origin", result.stderr)
@@ -817,13 +947,14 @@ class RemovalTest(Fixture):
         rename = subprocess.run(["git", "branch", "-m", "taken"], cwd=app, capture_output=True,
                                 text=True, check=False, env=self.env)
         self.assertEqual(rename.returncode, 128)
-        self.add_line("taken", app, pr="-", state="w4")
+        self.add_line("taken", app, pr="-")
         refused = self.script("removal-check", "--branch", "taken")
         self.assertEqual(refused.returncode, 1)
         self.assertIn("doesn't have taken checked out", refused.stderr)
-        # As the session brief says: the line is replaced with the branch the worktree has.
-        self.assertEqual(self.script("prs", "remove", "--branch", "taken").returncode, 0)
-        self.add_line("claude/app-name", app, pr="-", state="w4")
+        # Spec 0014, R15: the line is given the branch the worktree has, its folder renamed.
+        renamed = self.script("prs", "rename", "--branch", "taken", "--to", "claude/app-name")
+        self.assertEqual(renamed.returncode, 0, renamed.stderr)
+        self.assertTrue((self.state / "app-name" / "work.md").is_file())
         result = self.script("remove", "--branch", "claude/app-name")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("claude/app-name has no pull request and every commit is on origin", result.stdout)
@@ -920,7 +1051,7 @@ class MergeLockTest(Fixture):
         worktree = self.worktree()
         self.add_line("feat", worktree)
         other = self.worktree("other", "wt2")
-        self.add_line("other", other, pr="13", state="w2")
+        self.add_line("other", other, pr="13")
         self.assertEqual(self.script("merge-prepare", "--pr", "12", "--worktree",
                                      str(worktree)).returncode, 0)
         self.assertEqual(self.script("lock", "release", "--pr", "12").returncode, 0)
@@ -957,7 +1088,7 @@ class MergeLockTest(Fixture):
         worktree = self.worktree()
         self.add_line("feat", worktree)
         other = self.worktree("other", "wt2")
-        self.add_line("other", other, pr="13", state="w2")
+        self.add_line("other", other, pr="13")
         self.assert_wrong_worktree_refused(other, "isn't #12's worktree")
 
     def test_a_pull_request_with_no_line_is_refused(self) -> None:
