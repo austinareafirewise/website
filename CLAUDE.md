@@ -1827,7 +1827,19 @@ trigger.
   `linterOptions.noInlineConfig` in the configuration reports each as
   a message with no rule ("has no effect because you have
   'noInlineConfig'"). A check reads the JSON report and treats any
-  message with no rule as "couldn't look".
+  message with no rule as "couldn't look". The two "File ignored"
+  messages carry no `line` at all, where the `noInlineConfig` one does
+  (10.17.0, 2026-12-12), so such a check decides by `ruleId` before it
+  reads a message's line.
+- **eslint-plugin-html isn't a processor, and doesn't mix with
+  `language`.** It patches ESLint's `Linter` (8.2.1,
+  `src/verifyPatch.js`), and its README says it is incompatible with
+  ESLint's `language` option. With `@html-eslint`, both plugins share
+  one configuration object when `@html-eslint/parser` is set as
+  `languageOptions.parser`: a page with a missing `alt` and an unused
+  variable in its script drew both findings, exit 1 (ESLint 10.17.0,
+  2026-12-12). Its other way, a second configuration file run apart,
+  gives up naming one configuration.
 - **ESLint's JSON report carries each file's whole text, and an
   install carries config files of its own.** Each file in the report
   with messages has a `source` field holding its entire text, beside
