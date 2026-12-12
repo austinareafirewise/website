@@ -396,10 +396,13 @@ lints those either.
     as the scan runs it, in a copy of the checkout in a scratch folder
     (`git archive` of the head, with `.github/eslint/node_modules`
     installed), with that one rule turned back on (`--rule`), stops
-    ESLint on each of those files, run one at a time: exit 2 with the
-    crash itself in its output (a `TypeError` or a `Rule:` line naming
-    the rule, since ESLint exits 2 under the same banner for a path it
-    can't find); and one run over every other file the rule's
+    ESLint on each of those files, run one at a time: first the same
+    `--rule` given to `--print-config` on that file exits 0, showing
+    the rule was read (a mistyped rule exits 2 there, and in a run it
+    gives a `TypeError` too, "Could not find"); then the run exits 2
+    with the crash itself in its output (a `TypeError` or a `Rule:`
+    line naming the rule, since ESLint exits 2 under the same banner
+    for a path it can't find); and one run over every other file the rule's
     configuration object covers (the other pages, or the other
     JavaScript files), together, exits 0 or 1. The pull request quotes
     each run's exit status and its crash's `TypeError` and `Rule:`
@@ -413,8 +416,9 @@ lints those either.
     them, so that the sample was read (a file outside the tsconfig's
     `include` draws a fatal parse error and no rule runs on it), to
     report nothing of its own or only that its options are missing, or
-    to be refused (exit 2, ESLint naming the rule's key in the
-    configuration), or to put text ahead of the JSON report on standard
+    to be refused (exit 2, with the rule's own error about its options,
+    such as "Value [] should NOT have fewer than 1 items", never "Could
+    not find", which is a mistyped name), or to put text ahead of the JSON report on standard
     output, of which the pull request quotes the exit status and the
     first line. Every line quoted from any of these runs has each path
     made relative to the copy, never an absolute path, a stack trace's
