@@ -1853,6 +1853,29 @@ trigger.
   had 12 `eslint.config.*` and `.eslintrc*` files within three folders'
   depth (10.17.0, 2026-12-11). Print only rule, file and line from the
   report, and look for stray configuration among the files git tracks.
+- **A rule that throws stops ESLint, and the crash doesn't always say
+  which rule.** A rule that throws makes ESLint print "Oops! Something
+  went wrong" and exit 2, with no report: `capitalized-comments` on a
+  page linted through eslint-plugin-html printed `Rule:
+  "capitalized-comments"`, but `@stylistic/indent` on another page,
+  whose throw came from ESLint's linter by way of eslint-plugin-html's
+  patched verify, printed a `TypeError` and no `Rule:` line (ESLint
+  10.16.0, eslint-plugin-html 8.2.1, @stylistic 6.0.1, 2026-12-12).
+  Find the rule by turning rules on one at a time (`--rule`), file by
+  file.
+- **Whether a rule throws can turn on a detail of the file.**
+  `@stylistic/lines-around-comment` 6.0.1, run from ESLint 10.16.0's
+  command line with a full configuration, threw on a file whose
+  hashbang is followed by a `/* */` block comment, exit 2, and not on
+  one whose hashbang is followed by a `//` line comment, exit 1
+  (2026-12-12). A list of the files a rule fails on is taken by running
+  it over each file, not inferred from what the files seem to share.
+- **A rule that needs options may report that, rather than nothing.**
+  eslint-plugin-jsdoc 65.7.1's `no-missing-syntax`, set to `error` with
+  no options, reported one finding per file, "Rule `no-missing-syntax`
+  is missing a `contexts` option.", exit 1, where its siblings
+  `match-name` and `no-restricted-syntax` report nothing (2026-12-12).
+  Run a rule before describing what it does without options.
 
 ### git
 
