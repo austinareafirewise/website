@@ -15,11 +15,11 @@
   T204 (new) that `scanner-pins.py` doesn't yet report Node's pin; T43
   counts Script tests among a push's jobs.
   Lessons: a section a check counts mustn't sit where a log is
-  appended; three behaviours of ESLint 10 a check must allow for (a
-  suppressions file and a nested configuration applied by themselves,
-  a file given but not linted exiting 0, and a report carrying each
-  file's text, the "File ignored" messages carrying no line);
-  eslint-plugin-html working beside `@html-eslint` only without
-  `language`, and its findings at one point carrying no `endLine`; a
-  list endpoint can leave out what each entry holds; and GitHub's Code
-  Quality list isn't a CodeQL suite at a commit.
+  appended; ESLint 10 applying a suppressions file and a nested
+  configuration by itself, exiting 0 for a file given but not linted
+  (its "File ignored" messages carrying no line), carrying each file's
+  text in its JSON report, and giving a finding at one point no
+  `endLine`; eslint-plugin-html working beside `@html-eslint` only
+  without `language`; a list endpoint leaving out what each entry
+  holds; and GitHub's Code Quality list not being a CodeQL suite at a
+  commit.
