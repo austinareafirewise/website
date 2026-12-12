@@ -35,7 +35,8 @@
   requests open at once. T207 (new): the progress table rolled by size.
   T208 (new): the setup check and synced generation folders. T210 and
   T211 (new): try again the rules turned off because they stop ESLint.
-  T213 (new): unicorn's preset for the pages' HTML. T162
+  T213 (new): unicorn's preset for the pages' HTML.
+  T214 (new): the scan's findings counted alike in CI and locally. T162
   records CLAUDE.md's length as Claude Code 2.1.346 measured it.
   Lessons: Claude Code's Bash tool refusing a
   heredoc inside `$(...)`; ESLint's report giving `fatal` only to
