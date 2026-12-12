@@ -1876,6 +1876,14 @@ trigger.
   is missing a `contexts` option.", exit 1, where its siblings
   `match-name` and `no-restricted-syntax` report nothing (2026-12-12).
   Run a rule before describing what it does without options.
+- **ESLint gives a missing file the same exit and banner as a crash.**
+  Given a path that doesn't exist, ESLint 10.16.0's command line exits
+  2 under the same "Oops! Something went wrong! :(" banner as for a rule
+  that throws, and both outputs go on to print absolute paths into the
+  folder it ran from, a stack trace for a crash (2026-12-12). A check
+  that a rule stops ESLint matches the crash itself (a `TypeError`, or a
+  `Rule:` line) as well as the exit status, and output quoted from a
+  run has its paths masked.
 
 ### git
 
