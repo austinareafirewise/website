@@ -69,7 +69,7 @@
     scripts' support is named once as a Baseline target (R4).
   - R4 gains a sixth reason for turning a rule off: the rule can't run
     on a file as R4 sets it up (it stops ESLint there, or it needs
-    options this spec doesn't give), since the build found rules that
+    options, or a file, this spec doesn't give it), since the build found rules that
     fit none of the first five (F15 to F18; the maintainer, 2026-12-12,
     "Amend R4", in an amendment after this spec was approved).
   - In the same amendment (the maintainer, 2026-12-12):
