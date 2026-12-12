@@ -1866,6 +1866,17 @@ trigger.
   @html-eslint 0.69.0, 2026-12-12). Run each rule over each page before
   trusting a configuration for pages, and name the ones turned off by
   rule and file.
+- **eslint-plugin-html has directive comments of its own, outside
+  `noInlineConfig`.** It reads the HTML comments `eslint-disable`,
+  `eslint-enable` and `eslint-disable-next-script` (its
+  `src/extract.js`) and drops the inline scripts they cover before
+  ESLint sees them. With `noInlineConfig`, ESLint reported
+  `<!-- eslint-disable -->` and `<!-- eslint-enable -->` as messages
+  with no rule, though the script was still dropped, and reported
+  nothing at all for `<!-- eslint-disable-next-script -->`: a
+  `debugger;` in the script it hid drew no finding and no message
+  (ESLint 10.16.0, eslint-plugin-html 8.2.1, 2026-12-12). A check
+  refuses those comments in pages itself.
 - **A rule can stop ESLint from its command line and not through its
   API.** `@stylistic/lines-around-comment` (6.0.1) stopped ESLint
   10.16.0's command line, exit 2, on two scripts that start with a
