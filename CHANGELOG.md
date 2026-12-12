@@ -46,8 +46,9 @@ Work from before this file started is in the git history.
   Python 3.13 and 3.12. CLAUDE.md, `docs/this-repository.md`,
   `docs/claude-code-setup.md`, `docs/08-making-changes.md`, every brief
   template and `.gitignore` say so, each retired practice with what was
-  done before and why it changed; two lessons are recorded (a test suite
-  run only on the newest Python; Python's exit 120 after its output's reader has gone). The local
+  done before and why it changed; three lessons are recorded (a test suite
+  run only on the newest Python; Python's exit 120 after its output's reader has gone;
+  git conflicting on neighbouring lines). The local
   merge check, backup tool and dashboard helper are deleted after this
   merge, once the new merge script has made a merge (spec 0014,
   Rollout). Adds T198 (making Script tests required) and T199 (rules on switching off the git hooks and on deleting throwaway branches). Closes T189, T14, T19, T150, T157, T188, T191, T192, T193
