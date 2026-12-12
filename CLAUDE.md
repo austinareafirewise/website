@@ -2320,6 +2320,13 @@ trigger.
   from its output reads nothing. Name the repository (`-R
   <owner>/<repo>`, or `GH_REPO`) and check each command's exit status
   before trusting what it printed.
+- **A list endpoint can leave out what each entry holds.** `gh api
+  repos/<owner>/<repo>/rulesets` gives each ruleset's summary (`id`,
+  `name`, `enforcement`, `target` and the like) with no `rules` field,
+  exit 0, so a check that looks there for a rule finds none whether it
+  is on or off; `rulesets/<id>` lists its rules, each with its `type`
+  (gh 2.103.3, 2026-12-12). Read the entry itself before saying what
+  it holds.
 - A setting the API can't show you can read as empty rather than fail:
   `gh api orgs/<org> --jq .members_can_delete_issues` printed nothing and
   exited 0 for a token without the organization's admin scope
