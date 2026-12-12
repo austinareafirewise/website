@@ -37,4 +37,7 @@
   heredoc inside `$(...)`; ESLint's report giving `fatal` only to
   messages with no rule, and `line` 0 or none; Claude Code's sync
   adding a `~g<N>` suffix to a plugin's folder that its manifest leaves
-  out.
+  out; eslint-plugin-html running every rule over the pages' HTML; a
+  rule stopping ESLint from its command line only; a rule that needs
+  options stopping the whole run; and a preset turning off another
+  plugin's rules.
