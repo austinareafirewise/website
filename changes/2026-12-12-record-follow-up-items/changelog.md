@@ -1,7 +1,7 @@
 ## 2026-12-12
 
 - **Record follow-up items T212, T215 and T216**
-  ([#PR](https://github.com/austinareafirewise/website/pull/PR)).
+  ([#65](https://github.com/austinareafirewise/website/pull/65)).
   TODO.md gains three items under spec 0014, each to be built through
   an amendment of it: T212, to show every piece of work going on in the
   dashboard, a session's own step and the coordinating session
