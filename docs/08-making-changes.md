@@ -505,8 +505,9 @@ aws cloudformation deploy --region us-east-2 --template-file /tmp/comms-packaged
 ```
 
 Hosting, domain and the deploy role — stack `aafa-site`, template
-`infra/site-stack.yaml`. Same shape, and rarely needed; see
-[02-deploy-stack.md](02-deploy-stack.md).
+`infra/site-stack.yaml`. Rarely needed, and not the same shape as the
+two above: the template holds no Lambda code, so `package` has nothing
+to upload. See [02-deploy-stack.md](02-deploy-stack.md).
 
 `package` uploads the Lambda folders and rewrites their `Code:` references;
 `deploy` applies the result. A code-only change takes about a minute.
