@@ -1,0 +1,611 @@
+# Spec 0016: Lint the JavaScript, and the pages, styles, data and documents around it, with ESLint, pinned and run in our own Actions
+
+- **Status:** draft
+- **Asked for by:** the maintainer, 2026-12-08, after looking into the
+  ruleset's code scanning and code quality rules (TODO.md, T124), and
+  widened by the maintainer on 2026-12-09: "Let's be expansive in terms
+  of what we import for these kinds of tools that we choose to bring in"
+- **Decisions** (each with who made it and when):
+  - The tool is ESLint, with well-maintained plugins, pinned and run in
+    our own GitHub Actions; GitHub's CodeQL code scanning, its Code
+    Quality, and the ruleset's two rules that require their results are
+    weighed and left off for now (TODO.md, T125). ADR 0025 records the
+    choice (the maintainer, 2026-12-08, in T124's row).
+  - This pull request takes on T124 (this spec and ADR 0025; the build
+    follows). The build also takes on T133 (spec 0006's R9, which holds
+    the accessibility check's npm packages to the seven-day wait), since
+    R3 holds ESLint's packages to the same wait by the same setting, in
+    a second folder: the two share the rule (CLAUDE.md, "Clear items
+    together"; Claude's call, 2026-12-12, open to review). T80 (an
+    unused `innerHTML` option in `src/admin/admin-data.js`) is left to
+    the work that deals with ESLint's findings (Follow-ups), since it
+    changes `src/` and so publishes the site, which comes after
+    housekeeping (`docs/this-repository.md`, "Housekeeping before the
+    site"); T125 stays open, as ADR 0025 says (Claude's call,
+    2026-12-12, open to review).
+
+## Problem
+
+About 8,600 lines of JavaScript are tracked: the site's browser scripts
+(`src/js/`, `src/admin/*.js`), the board's training scripts
+(`src/admin/training/*.mjs`), the Lambdas (`lambda/**/*.mjs`) and the
+accessibility check's script (`.github/a11y/check.mjs`), with a short
+inline script in each of twelve pages under `src/`. Nothing reads them
+for mistakes in how they are written. **Security scan** runs Semgrep
+over them with the pinned `javascript` and `html` rules of
+`semgrep/semgrep-rules`, which are almost all security patterns; no
+check looks for unused or unreachable code, a comparison that is always
+true, a promise left unawaited, a regular expression that can backtrack
+for ever, or a browser API some visitors' browsers lack. ADR 0009 chose
+pinned tools in our own Actions over hosted code-quality services, and
+named this gap: "no linting of JavaScript, unless we add pinned tools for
+them".
+
+GitHub would analyse the code where it already is, with CodeQL and its
+Code Quality, and the ruleset could require their results. CodeQL's
+licence allows analysis only of code under an OSI-approved licence, or
+with a paid licence, and this repository has no licence
+(`docs/this-repository.md`, "Writing and reviewing"); whether GitHub's
+hosted use is covered isn't said. That question waits on the Alliance's
+501(c)(3) status, a paid plan and a private repository (T125, T126, T43,
+T5). So the maintainer asked for CodeQL's coverage of JavaScript, both
+its security queries and its quality ones, from ESLint and its plugins,
+pinned and run here, configured broadly, as CLAUDE.md's rule for a new
+linter asks.
+
+The same tool can read more than JavaScript: the pages' HTML, the
+styles (`src/css/site.css`, `src/admin/admin.css`,
+`infra/cognito-hosted-ui.css`), the JSON files and the Markdown
+documents, through ESLint's own language plugins and others. Nothing
+lints those either.
+
+## Goals
+
+- **G1.** Every tracked file of a kind ESLint can read is linted on
+  every push that changes it, by pinned tools, with the broadest useful
+  set of rules.
+- **G2.** For each query in CodeQL's JavaScript `security-and-quality`
+  suite, the repository records what covers it here: an ESLint rule, a
+  rule of another check, part of one, or nothing.
+- **G3.** The check fails closed, as every check here does (ADR 0013):
+  its configuration named, its inline ways of silencing a finding
+  refused, every file it is given read, and a known-bad sample caught.
+- **G4.** Its exceptions are in one visible place in the repository,
+  each with its reason, and none goes stale unnoticed.
+- **G5.** Adding the check publishes nothing: the existing findings are
+  reported, not fixed, by its build, and dealt with in later pull
+  requests, before it becomes a gate and a required check.
+
+## Non-goals
+
+- Fixing ESLint's findings in the code, or listing them as exceptions:
+  later work (Follow-ups), since a change under `src/` publishes the site
+  and one under `lambda/` needs AWS access to deploy (T4).
+- Making the check a gate or a required check: once its findings are
+  dealt with (Follow-ups; spec 0010, R4).
+- CodeQL, GitHub's Code Quality and the ruleset's code scanning and code
+  quality rules: T125.
+- Data-flow analysis across functions and files, which ESLint doesn't do
+  (ADR 0025, Consequences).
+- Running ESLint in an editor, or in the local git hooks: nothing stops a
+  maintainer doing so with the same pinned packages, but no rule asks it.
+- Formatting by a separate formatter (Prettier and the like): the style
+  rules ESLint's stylistic plugin brings cover layout, and a formatter
+  would be a second tool deciding the same thing.
+- The Python, shell and YAML in the repository, which Bandit,
+  shellcheck, actionlint, zizmor and Semgrep already read.
+
+## Requirements
+
+- **R1. One check, in Security scan.** **Security scan** gains a job,
+  `eslint`, in its matrix, run as the other scanners are: by
+  `.github/scripts/security-scan.sh eslint`, after the decision whether
+  there is anything new to scan (R2), with the workflow's existing
+  `push` trigger, weekly full run on `main`, timeout, `permissions:
+  contents: read` and `persist-credentials: false`. It starts as
+  `eslint (report)` (R8). `.github/scripts/scan-locally.sh eslint` runs
+  the same scan on a maintainer's computer, as it does the other
+  scanners.
+  - *Check:* the workflow passes actionlint and zizmor; the building
+    pull request's own **Security scan** run shows `eslint (report)`
+    scanning and passing. Seen in the repository and its CI run as the
+    building pull request leaves it.
+- **R2. What it reads, in one place.** `.github/scripts/check-reads.sh`
+  defines what `eslint` reads, as spec 0003's R1 asks of a check added
+  later, before it is required: every tracked file of the kinds R4
+  lints, by extension (`.js`, `.mjs` and `.cjs`; `.html` and `.htm`;
+  `.css`; `.json`; `.md`), and its own
+  files (R3's folder, its exceptions file, the scan script, the
+  decision's own scripts and the workflow). `is_known_check` names it.
+  The scan lints exactly the files that definition picks.
+  - *Check:* the decision's self-test (`scan-needed.sh`) shows `eslint`
+    scanning for a change to a file of each kind and to each of its own
+    files, and skipping for a change to a file of none of them (a
+    `.py`); the scan's log names how many files it linted, which equals
+    the count of tracked files the definition picks.
+    Seen in the repository as the building pull request leaves it.
+- **R3. Pinned, with every package held to the wait.** ESLint and its
+  plugins are installed from a folder of their own, `.github/eslint/`:
+  `package.json` naming each package at an exact version, the newest
+  release past the seven-day wait when the build pins it;
+  `package-lock.json` pinning every package npm resolves by its
+  integrity hash; and `.npmrc` setting `min-release-age=7`, as spec
+  0006's R9 sets it for `.github/a11y/`, with `engine-strict=true`, so
+  npm refuses a Node version a package doesn't support. The scan
+  installs them with `npm ci --ignore-scripts`, so no package's install
+  script runs. Node is installed at one exact version, named in one
+  place the workflow and `scan-locally.sh` both read, which every
+  package's `engines` accepts. `.github/dependabot.yml` gains an `npm`
+  entry for `.github/eslint`, monthly, grouped and with a seven-day
+  `cooldown`, as the accessibility check's has. The same build adds
+  `.github/a11y/.npmrc`, building spec 0006's R9 (T133).
+  - *Check:* every version in `package.json` is exact and was published
+    at least seven days before the build pinned it (the registry's
+    `time` for each, quoted in the pull request); `npm ci
+    --ignore-scripts` in a copy of the folder exits 0, and fails when
+    the lock file is changed to a hash that doesn't match; spec 0006's
+    R9 check passes for both folders. Seen in the repository as the
+    building pull request leaves it; whether a Dependabot version update
+    on the folder respects the wait is seen only when one is opened, and
+    recorded in the CHANGELOG.md entry of the next pull request after
+    it.
+- **R4. Configured broadly.** One configuration file,
+  `.github/eslint/eslint.config.mjs`, turns on, for each kind of file:
+  - JavaScript: ESLint's own `all` set; and every rule of each of these
+    plugins, through its strictest preset (`all` where it has one) or,
+    where it has none, by turning on every rule it offers:
+    `eslint-plugin-security`, `eslint-plugin-no-unsanitized`,
+    `eslint-plugin-sonarjs`, `eslint-plugin-unicorn`,
+    `eslint-plugin-n` (for the Lambdas and Node scripts),
+    `eslint-plugin-regexp`, `eslint-plugin-redos`,
+    `eslint-plugin-promise`, `eslint-plugin-import-x`,
+    `@eslint-community/eslint-plugin-eslint-comments`,
+    `eslint-plugin-jsdoc`, `@stylistic/eslint-plugin`,
+    `eslint-plugin-compat` and `eslint-plugin-baseline-js` (for the
+    browser scripts), `eslint-plugin-de-morgan`,
+    `eslint-plugin-array-func`, `eslint-plugin-perfectionist`,
+    `eslint-plugin-depend` and
+    `eslint-plugin-anti-trojan-source`;
+  - the pages: their inline scripts as JavaScript, through
+    `eslint-plugin-html`, and the HTML itself through
+    `@html-eslint/eslint-plugin`'s `all`;
+  - CSS, JSON and Markdown: `@eslint/css`, `@eslint/json` and
+    `@eslint/markdown`, every rule each offers, and
+    `eslint-plugin-unicorn`'s presets for those kinds where it has
+    them.
+
+  Each kind of file is told its environment: the browser scripts are
+  classic scripts sharing globals across files, which the configuration
+  lists, file by file, in one place; the Lambdas, the training scripts
+  and the accessibility check's script are Node ES modules, checked by
+  `eslint-plugin-n` against the Node version the Lambdas'
+  CloudFormation templates name (`nodejs22.x` today) and, for the
+  scripts run in Actions, the one the workflows install; the browser scripts' browser support is named once, as a
+  `browserslist` query in `package.json`, for `eslint-plugin-compat`.
+  Every rule is set to `error`, so a finding is never a warning that
+  passes. A rule is turned off, or one of its options narrowed, only
+  for a reason written beside it in the configuration, of one of these
+  kinds: two rules ask for opposite things (the one turned off is
+  named with the one kept); two rules report the same thing (the
+  duplicate is turned off, the one kept named); the rule is for a
+  language feature, file kind or environment the file doesn't use
+  (JSX, TypeScript syntax, CommonJS in an ES module); or the rule's own
+  documentation marks it deprecated. No file of a kind R2 picks is
+  left out: the third-party copies kept exactly as published
+  (`.claude/skills/` and `vendor/claude/`, `docs/this-repository.md`)
+  are linted like any other file, and a finding in one is never settled
+  by editing it, but put to the maintainer, who decides it, and
+  excepted in R7's file, as spec 0002's R2 says for every check of
+  **Security scan**.
+  - *Check:* read the configuration: every plugin R4 names is loaded,
+    with its strictest preset or every rule; every turned-off rule or
+    narrowed option has a reason of one of R4's kinds beside it; no
+    rule is set to `warn`. A run of `eslint --print-config` on one file
+    of each kind shows the rules on. Seen in the repository as the
+    building pull request leaves it.
+- **R5. CodeQL's coverage, recorded.** `.github/scan/README.md` gains a
+  section mapping each query in CodeQL's JavaScript
+  `security-and-quality` suite, at a commit of `github/codeql` it
+  names, to what covers it here: the ESLint rule or rules; a rule of
+  another check (Semgrep's pinned rules, gitleaks, TruffleHog, the
+  accessibility check); "partly", with what is missing (most often,
+  CodeQL's data-flow analysis across functions); or "nothing". The
+  section says when to bring it up to date (when T125 trials CodeQL,
+  and whenever a plugin is added or removed).
+  - *Check:* every query the suite selects at the named commit has a
+    row, and each ESLint rule a row names is on in R4's configuration
+    (both compared by a list taken from the suite and from
+    `--print-config`, the comparison quoted in the pull request). Seen
+    in the repository as the building pull request leaves it.
+- **R6. It fails closed.** The scan:
+  - names its configuration with `--config`, and refuses any other
+    ESLint configuration file in the repository
+    (`eslint.config.*` and `.eslintrc*` anywhere, an `eslintConfig`
+    key in any tracked `package.json`, and `.eslintignore`), and any
+    bulk-suppressions file (`eslint-suppressions.json`, which ESLint
+    10 applies by itself when it finds one), as `refuse_file` does for
+    the other tools;
+  - runs with `--no-inline-config`, the configuration also setting
+    `linterOptions.noInlineConfig`, and refuses any comment ESLint
+    would read as a directive (`eslint-disable`, `eslint-enable`,
+    `eslint`, `global`, `globals` and `exported`, in any comment form a
+    file of that kind has) in every file it lints, through `refuse`;
+  - passes none of ESLint's options for writing or reading suppressions
+    (`--suppress-all`, `--suppress-rule`, `--suppressions-location`);
+  - reads ESLint's JSON report, and fails as "couldn't look" when the
+    report names a file it wasn't given or leaves out one it was, when
+    any message has no rule (a file ESLint ignored, or one no part of
+    the configuration covers: ESLint 10 exits 0 for such a file named
+    on its command line, with only a warning), when a message is fatal
+    (a file ESLint couldn't parse), or when any file's
+    `suppressedMessages` isn't empty, naming the file and the kind of
+    problem;
+  - first runs ESLint over a known-bad sample of each kind of file R4
+    lints, and fails unless each is caught with the rule expected;
+  - distinguishes a finding from ESLint failing: ESLint exits 1 for
+    findings and 2 for a failure of its own, and the scan treats any
+    exit status but 0 and 1 as "couldn't look".
+  - *Check:* the scan's tests (R10) show each refusal and each
+    "couldn't look", each failing for its own reason, and the clean
+    case passing. Seen in the repository as the building pull request
+    leaves it.
+- **R7. Exceptions in one visible place.** A finding judged harmless is
+  listed in `.github/scan/eslint-allowed.txt`, in the form
+  `semgrep-allowed.txt` uses: kind `finding`, the rule's id, the file,
+  the SHA-256 of the lines the finding covers (from its first line to
+  its last, read from the file), and the reason, separated by single
+  tabs. An entry that matches no finding fails the scan as stale, as
+  Semgrep's do. A finding Semgrep and ESLint both make, judged
+  harmless, is listed in each tool's file. The file may be empty, but
+  must exist.
+  - *Check:* the scan's tests show a listed finding passing, a changed
+    line under it failing, and a stale entry failing. Seen in the
+    repository as the building pull request leaves it.
+- **R8. A report until the findings are dealt with.** The job runs as
+  `eslint (report)`, as Checkov does today: it fails only when the scan
+  couldn't look (R6), and otherwise passes, printing how many findings
+  there are, in all and for each rule, and no file, line or message
+  (a rule's message can quote the text it matched),
+  since Actions logs are as public as the repository and a finding
+  may describe a weakness that isn't fixed (CLAUDE.md, "Treat the
+  repository as public"). `scan-locally.sh eslint` prints each
+  finding's rule, file and line on the maintainer's computer, and the
+  hash `eslint-allowed.txt` needs, and never a rule's message either.
+  Moving it to `eslint (gate)`, which fails on any finding not listed
+  and names its rule, file and line, never its message, is
+  later work (Follow-ups), and so is making the gate a required check
+  (spec 0010, R4).
+  - *Check:* the building pull request's run shows the counts and no
+    file name, line or message in the log (searched for each linted
+    file's path). Seen in the CI run as the building pull request
+    leaves it.
+- **R9. Documents.** docs/08 §4.1 (the table of checks) and §4.3 (the
+  scanners, the table of what each reads), `.github/scan/README.md`
+  (what each tool reads, its exceptions file, R5's section, how to move
+  the pins: by Dependabot's grouped update, and by hand with `npm
+  install` in the folder, which `.npmrc` holds to the wait),
+  `.github/eslint/README.md` (new: what the folder holds and why each
+  plugin is there), and `.github/dependabot.yml`'s comments say what R1
+  to R8 say. Every other place that names the scanners or counts them
+  ("nine scanners", ADR 0013's list being an accepted ADR, which isn't
+  edited) is found by a search the building pull request records, and
+  brought into line.
+  - *Check:* read each; the recorded search (`git grep -n -i -E
+    'nine scanners|nine scanner jobs|scanners? \(|semgrep \(gate\)'`
+    and a search for each scanner's list, lines joined) finds no place
+    left out of line. Seen in the repository as the building pull
+    request leaves it.
+- **R10. Tests.** The scan's ESLint part, and the change to the
+  decision, are tested where the other scanners' are
+  (`scripts/tests/`), run as spec 0014's R9 runner runs them.
+  - *Check:* the runner passes, its output naming the new tests; each
+    negative test is seen to fail for its reason (R6, R7). Seen in the
+    repository and its CI run as the building pull request leaves it.
+
+## Failure cases
+
+- **F1.** The newest release of a package is less than seven days old
+  when the build pins it (ESLint 10.17.0 was published on 2026-12-11,
+  while this spec was drafted): the build pins the newest release past
+  the wait, and npm, with `.npmrc`, refuses a younger one. Under R3.
+  - *Check:* R3's check covers it.
+- **F2.** A plugin's peer dependency doesn't accept the ESLint version
+  pinned, or its `engines` the Node version: npm refuses the install
+  (`npm ci` with `engine-strict`, and a peer conflict), and the build
+  either pins a release of the plugin that accepts them or leaves the
+  plugin out, saying so in `.github/eslint/README.md` and in TODO.md,
+  for when it catches up. Under R3 and R4.
+  - *Check:* `npm ci --ignore-scripts` exits 0 with no peer-dependency
+    warning; the README names any plugin left out, and why.
+- **F3.** A browser script uses a global another script defines (the
+  pages load `js/config.js` before the others): `no-undef` reports it
+  unless the configuration declares it. The configuration lists each
+  such global for the files that read it, with the file that defines
+  it; it is never silenced with `/* global */`, which R6 refuses. The
+  same holds for code that runs in another environment than its file:
+  the functions `.github/a11y/check.mjs` hands to Playwright's
+  `page.evaluate` run in the browser, so the configuration gives them
+  browser globals (the trial's 16 `no-undef` findings there were
+  `document`). Under R4 and R6.
+  - *Check:* `no-undef` is on, and reports nothing for a global the
+    configuration declares and something for one it doesn't (a test of
+    R10).
+- **F4.** A Lambda imports a package the Lambda runtime provides (the
+  AWS SDK), which isn't installed beside it: `n/no-missing-import` and
+  `import-x/no-unresolved` report it. The configuration names those
+  packages as provided, with the reason, rather than turning the rules
+  off. Under R4.
+  - *Check:* read the configuration; a test shows an import of a package
+    not named still reported.
+- **F5.** A file can't be parsed (a syntax error, or a kind a plugin
+  doesn't read): ESLint reports a fatal message for it, and the scan
+  fails as "couldn't look", naming the file. Under R6.
+  - *Check:* R6's check covers it.
+- **F6.** A file R2 picks matches none of R4's file patterns, or one the
+  configuration ignores: ESLint warns that it is ignored, or lints it
+  with no rules; the scan fails as "couldn't look" in the first case,
+  and the configuration's patterns cover every kind R2 names in the
+  second. Under R2 and R6.
+  - *Check:* a test gives the scan a file of a kind R2 picks that the
+    configuration doesn't cover, and sees it fail.
+- **F7.** ESLint is given no files (a push that changes only its own
+  files, say, in a repository with none of the kinds it reads): it
+  never is, since R2 scans every file of those kinds whenever it scans,
+  and the scan fails "nothing to scan" when the list is empty, as
+  `need` does for the other tools. Under R2 and R6.
+  - *Check:* a test with an empty list sees it fail.
+- **F8.** A plugin's update adds rules (an `all` preset grows with each
+  release): Dependabot's grouped update brings them, and the report's
+  counts (R8) or, once it is a gate, the findings, show what they
+  report, in that pull request. Under R3 and R4.
+  - *Check:* seen when Dependabot opens such an update; recorded in the
+    CHANGELOG.md entry of the pull request that handles it.
+- **F9.** A finding's lines change: its entry's hash no longer matches,
+  the finding counts again, and the entry is stale. Under R7.
+  - *Check:* R7's check covers it.
+- **F10.** A preset sets some of its rules to `warn`
+  (`eslint-plugin-security`'s and `eslint-plugin-promise`'s did in the
+  trial), or isn't in flat form (`eslint-plugin-anti-trojan-source`'s
+  `recommended`, and `eslint-plugin-redos`'s, one level down), or brings
+  its own `files` (`eslint-plugin-baseline-js`'s `recommended()`, which
+  then applied to the Node files too): the configuration sets each
+  plugin's rules to `error` itself, takes the rules out of a preset that
+  isn't flat rather than spreading it, and gives every preset the files
+  it is meant for after spreading it. The scan also counts a message
+  with a rule and severity 1 as a finding, so a `warn` left by mistake
+  still counts. Under R4 and R6.
+  - *Check:* R4's `--print-config` check shows no rule at `warn` and the
+    browser-only plugins off for a Lambda; a test shows a severity-1
+    message with a rule counted.
+- **F11.** `eslint-plugin-html` (the pages' inline scripts) and
+  `@html-eslint/eslint-plugin` (the HTML itself) can't share one
+  configuration object for `.html` files: one parses the pages as
+  JavaScript through a processor, the other as HTML through a language.
+  The configuration gives them separate objects as `eslint-plugin-html`'s
+  documentation describes, or the scan runs ESLint twice over the pages,
+  once for each; either way each page is reported by both, and R6's
+  comparison of files given and files reported holds for each run.
+  Under R4 and R6.
+  - *Check:* a known-bad sample page with a fault in its inline script
+    and one in its HTML is caught for both (R6's samples).
+- **F12.** A plugin brings a platform-specific binary through an
+  optional dependency (`eslint-plugin-redos` runs `recheck`, whose
+  optional packages are a native binary for each platform and a Java
+  archive): it is pinned in the lock file by hash like every package,
+  and `npm ci --ignore-scripts` installs the one for the runner's
+  platform without running any script. If no binary fits, `recheck`
+  falls back to a slower checker; the scan's time is recorded in the
+  building pull request. Under R3.
+  - *Check:* the lock file holds each optional package with its
+    integrity hash; the building pull request's run shows the scan's
+    time.
+
+## Threat model
+
+Honest mistakes by one or two trusted maintainers and volunteers: code
+that is wrong in a way a rule can name (an unused variable, a promise
+not awaited, a value written into a page as HTML, a regular expression
+that can hang), and a check that passes without having looked, or is
+silenced in a file it reads. Not a determined insider, who can change
+the check on their own branch (CLAUDE.md, "A branch runs its own copy
+of the checks"), and not a malicious package: every package is pinned
+by hash and held seven days, and no install script runs, but the
+packages' own code runs in the scan, as every scanner's does.
+
+## Principles and rules touched
+
+- The website's principles: none directly, since the check publishes
+  nothing (G5); its rules for the browser scripts serve principle 1
+  (accessible: `@html-eslint`'s accessibility rules), 2 (JavaScript
+  where it earns its place) and 11 (`eslint-plugin-compat` names the
+  browser APIs some visitors lack). R4.
+- CLAUDE.md, "The standard" (a new linter set up broadly): R4.
+- CLAUDE.md, "Safety checks" (a check must have looked, name its
+  configuration, every file read or refused, exceptions in one place,
+  tell a finding from a failure, log the finding, not the data): R6,
+  R7, R8.
+- CLAUDE.md, "Treat the repository as public": R8.
+- CLAUDE.md, "Recording decisions" (third-party text kept as
+  published), as spec 0002's R2 applies it to the scans: R4, R7.
+- `docs/this-repository.md`, "No check scans when there is nothing new
+  for it to scan" (spec 0003): R2.
+- `docs/this-repository.md`, "Housekeeping before the site": G5, R8.
+- ADR 0009 (pinned tools, not hosted services), ADR 0013 (every push
+  checked, failing closed), ADR 0006 (scan only what changed), ADR 0010
+  (no build step: ESLint reads the files as served and builds nothing),
+  ADR 0017 (scanner pins by report and script; ESLint's are npm
+  packages, moved by Dependabot as the accessibility check's are, so
+  its report and script don't cover them): Design.
+
+## Design
+
+ADR 0025 records the choice of ESLint and why CodeQL and Code Quality are
+left off for now; it adds to ADR 0009 and ADR 0013.
+
+ESLint joins **Security scan** as one more matrix job rather than a
+workflow of its own, so it shares the decision, the weekly run, the
+known-bad samples and the exceptions' form with the other scanners.
+`install-scanner.sh` gains an `eslint` case that installs Node (R3) and
+runs `npm ci --ignore-scripts` in `.github/eslint/`; `security-scan.sh`
+gains `eslint_scan` and `eslint_allowed`, modelled on Semgrep's. ESLint
+is run from `.github/eslint/`'s `node_modules`, with `--config
+.github/eslint/eslint.config.mjs`, `--no-inline-config`, `--format
+json` and the file list R2 picks; the configuration's file patterns are
+written relative to the repository's root, which the scan runs from.
+
+How it overlaps with the other checks:
+
+- **Semgrep** reads the same JavaScript and HTML with its pinned
+  security patterns. ESLint's security plugins overlap it in part
+  (writing HTML into a page: Semgrep's `insecure-innerhtml` and
+  `insecure-document-method`, ESLint's `no-unsanitized`; `eval` and its
+  kin; regular expressions built from input). Both stay on: Semgrep
+  matches patterns across a file's text, ESLint reads scopes and names,
+  so each catches forms the other misses, and the cost, a harmless
+  finding listed in both exception files (R7), is small. Neither check's
+  rules are turned off for the other's.
+- **gitleaks and TruffleHog** find secrets in every commit; no
+  ESLint secrets plugin is added, since they already read every file.
+- **The accessibility check** runs axe over the pages as a browser draws
+  them; `@html-eslint`'s accessibility rules read the HTML as written,
+  including parts axe doesn't see (content hidden until a script shows
+  it). Both stay on.
+- **No other check** reads the JavaScript for quality, or the CSS, JSON
+  or Markdown at all.
+
+What covers CodeQL's JavaScript queries, the table R5 records, was
+drafted on 2026-12-11 from the suite at `github/codeql`
+`19929869b7b6709bc9090b0d5f9b6ce77e8631af`. The suite file applies the
+security-extended selectors (queries tagged `security`, of high or very
+high precision, or medium with severity error or warning) and adds 102
+quality queries by id: 203 queries, 101 security, 98 quality, two
+diagnostics, two summaries and `js/syntax-error`. GitHub's Code Quality
+lists the same 98 quality queries for JavaScript. Every ESLint rule the
+draft names was checked against the 1,598 rules the trial's plugins
+offer. In short:
+
+- **Quality:** nearly every query has an ESLint rule that finds the same
+  defect within a file: unused variables (`no-unused-vars`), useless
+  assignments (`no-useless-assignment`, `sonarjs/no-dead-store`),
+  duplicate keys, cases and conditions (`no-dupe-keys`,
+  `no-duplicate-case`, `no-dupe-else-if`), unreachable code
+  (`no-unreachable`), comparisons with `NaN` (`use-isnan`), extra
+  arguments (`sonarjs/no-extra-arguments`) and the regular-expression
+  queries (`regexp/*`). Covered only in part, where CodeQL works out
+  values or types: always-true conditions, comparisons of incompatible
+  types, a missing `await`, calls to something not callable. A missing
+  space in a concatenated string has no rule. The React, Angular and Vue
+  queries don't apply here.
+- **Security:** mostly in part. ESLint flags a dangerous sink whatever
+  feeds it: `no-unsanitized` for writing HTML into a page (CodeQL's
+  cross-site scripting queries), `no-eval` and `no-new-func` for code
+  injection, `eslint-plugin-security`'s rules for regular expressions,
+  file names and commands built from values, and for property access by
+  a computed key (prototype pollution). Regular expressions that can
+  backtrack for ever are covered in full for literal expressions
+  (`regexp/no-super-linear-backtracking`, `redos/no-vulnerable`,
+  `sonarjs/slow-regex`). Nothing in ESLint covers request forgery,
+  unvalidated redirects, sensitive data logged or stored in clear text,
+  log injection, incomplete checks of URLs and host names, or resource
+  exhaustion: each needs CodeQL's tracking of a value from its source
+  to its sink. Semgrep's pinned rules cover some of these
+  (`open-redirect`, `unsafe-formatstring`, and taint within one file in
+  its `aws-lambda` rules). The queries for Express, SQL, XML, JWT,
+  Electron, Angular and jQuery don't apply here.
+
+A trial on 2026-12-11, with every plugin R4 names at its newest release
+and each strictest preset on, over a copy of the repository's 24
+JavaScript files, reported about 20,400 findings, nearly all of them
+style and layout (`@stylistic` 8,222, ESLint's own rules 7,577,
+`unicorn` 2,172), and 135 from `eslint-plugin-security`, 111 from
+`sonarjs` and 1 from `no-unsanitized`. Most style findings are fixed by
+`eslint --fix`, which later work can run file by file; the count is why
+the check starts as a report (R8).
+
+## What it relies on
+
+- **ESLint 10.** Exits 0 with no findings, 1 with findings and 2 when it
+  fails itself; `--no-inline-config` and `linterOptions.noInlineConfig`
+  make it ignore every directive comment (the second warning of each);
+  `--format json` gives each file's path, its `suppressedMessages`, and
+  each message's `ruleId`, `severity`, `line`, `endLine` and `fatal`; a
+  file named on the command line that is ignored, or that no part of the
+  configuration covers, exits 0 with a message whose `ruleId` is null;
+  an `eslint-suppressions.json` in the folder it runs in is applied by
+  itself, moving findings to `suppressedMessages` with exit 0, even with
+  `noInlineConfig`; a nested `eslint.config.*` replaces the root one for
+  the files below it unless `--config` is given; `.eslintignore` only
+  draws a warning. Relied on by R6, R8, F5 and F6. Evidence, 2026-12-11:
+  runs of 10.17.0 under Node 26.13.0 in a scratch folder, and its
+  `--help`, kept in this work's `samples/eslint-research/`; the build
+  checks them again on the release it pins (10.16.0 or later).
+- **The plugins R4 names.** Each loads with ESLint 10 in flat
+  configuration, and offers the presets R4 names. Relied on by R3 and
+  R4. Evidence, 2026-12-11: the npm registry's metadata for each
+  (version, date, peer dependencies, engines), and a trial install of
+  them all with ESLint 10.17.0 (380 packages), kept in this work's
+  `samples/eslint-research/`.
+- **npm's `min-release-age` and Dependabot's npm updater.** As spec
+  0006's "What it relies on" records (npm 11.20.0, dependabot-core
+  `b36cac44ec`). Relied on by R3.
+- **CodeQL's `javascript-security-and-quality` suite.** Its queries, at
+  the commit R5 names. Relied on by R5. Evidence, 2026-12-11: the suite
+  file and the selectors it applies, read through GitHub's API at
+  `github/codeql` `19929869b7`, with each `.ql` file's metadata, kept as
+  `samples/eslint-research/codeql-suite-19929869.txt`; GitHub's Code
+  Quality page for JavaScript, read the same day.
+- **`recheck` 4.6.2** (`eslint-plugin-redos`'s checker). Chooses a
+  backend by `RECHECK_BACKEND`, `auto` by default, among a native
+  binary, a Java archive, a worker and a pure JavaScript one. Relied on
+  by F12. Evidence, 2026-12-11: its installed `lib` read as text in the
+  trial.
+
+## Files and documents affected
+
+New: `.github/eslint/package.json`, `package-lock.json`, `.npmrc`,
+`eslint.config.mjs` and `README.md`; `.github/scan/eslint-allowed.txt`;
+`.github/a11y/.npmrc` (T133); the known-bad samples the scan uses (where
+the other scanners' are made, in `security-scan.sh`); tests in
+`scripts/tests/`. Changed: `.github/workflows/security-scan.yml` (the
+matrix, Node), `.github/scripts/security-scan.sh`, `install-scanner.sh`,
+`check-reads.sh`, `scan-needed.sh` (its self-test) and
+`scan-locally.sh`; `.github/dependabot.yml`; `.github/scan/README.md`;
+`.github/a11y/README.md` ("Pins", T133); `docs/08-making-changes.md`
+§4.1 and §4.3; `.gitignore` (`.github/eslint/node_modules/`), and the
+allowed ignored paths of a worktree's removal check
+(`docs/this-repository.md`, "Removing a worktree", and
+`scripts/pr-state.py`'s `ignored_allowed`), which name
+`.github/a11y/node_modules/` today; TODO.md (T124 and T133 removed, the
+follow-ups added) and CHANGELOG.md; this spec's status and
+`docs/specs/README.md`. Spec 0014's build (#59) changes
+`.github/scripts/`, `scripts/` and docs/08 too, so this spec's build
+starts after it merges.
+
+## Test plan
+
+R6, R7 and F3 to F7 by the scan's tests, each refusal and "couldn't
+look" seen to fail for its reason and the clean case run; R2 by the
+decision's self-test; R1, R3 and R8 by the building pull request's own
+**Security scan** run and a copy of `.github/eslint/`; R4, R5 and R9 by
+reading, with R5's comparison quoted.
+
+## Rollout and rollback
+
+Nothing publishes the site, and no AWS access or setting is needed: the
+check reports only. Once the building pull request merges, the weekly
+run includes it. Rolled back by reverting the building pull request.
+Making it a gate, and then required in the ruleset, follows the
+follow-ups, through spec 0010's R4.
+
+## Open questions
+
+To be asked of the maintainer after the builder check (spec 0008, R1).
+
+## Follow-ups
+
+- T125: CodeQL, Code Quality and the ruleset's two rules, once T126, T43
+  and T5 are settled.
+- T201: deal with ESLint's findings (fix each, or list it with a
+  reason), move it to `eslint (gate)`, and then make it a required
+  check, which needs the maintainer's change to the ruleset (spec 0010,
+  R4); T80 goes with the findings in `src/admin/admin-data.js`.
