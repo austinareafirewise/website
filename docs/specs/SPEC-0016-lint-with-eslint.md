@@ -158,15 +158,20 @@ lints those either.
   later, before it is required: every tracked file of the kinds R4
   lints, by extension (`.js`, `.mjs` and `.cjs`; `.html` and `.htm`;
   `.css`; `.json`; `.md`), and its own
-  files (R3's folder, its exceptions file, the scan script, the
-  decision's own scripts and the workflow), and, as spec 0003's R3
-  asks, every file R6 refuses (an `eslint_refused` list beside
-  `actionlint_refused`). `is_known_check` names it. The scan lints
+  files (R3's folder, `.github/workflows/lint.yml`,
+  `.github/scripts/security-scan.sh` and `install-scanner.sh`, all of
+  `.github/scan/`, Node's pin in `tools.env` and its exceptions file
+  among them, and the decision's own scripts), and, as spec 0003's R3
+  asks, every file R6 refuses, matched by name on any path, not as a
+  list of fixed paths like `actionlint_refused`: a path whose last part
+  is `eslint.config.` followed by anything, starts `.eslintrc`, or is
+  `.eslintignore` or `eslint-suppressions.json`. `is_known_check` names it. The scan lints
   exactly the tracked files of those kinds; the decision's list is
   that and the rest.
   - *Check:* the decision's tests in `scripts/tests/` show `eslint`
     scanning for a change to a file of each kind, to each of its own
-    files and to each refused name, and skipping for a change to a
+    files and to each refused name, at the top and in a folder below
+    it (`lambda/eslint.config.ts`, `src/.eslintrc.yml`), and skipping for a change to a
     file of none of them (a `.py`); `scan-needed.sh`'s self-test keeps
     one sample for it (a `.js`), as for every check; the scan's log
     names how many files it linted, which equals the count of tracked
@@ -186,10 +191,18 @@ lints those either.
   SHA-256 in `.github/scan/tools.env` (`NODE_VERSION`, `NODE_SHA256`,
   the Linux x64 build, checked against nodejs.org's `SHASUMS256.txt`
   and our own download), downloaded by `install-scanner.sh` like the
-  other pinned scanners, and reported and moved by
-  `scanner-pins.py` (spec 0006), which gains it. `scan-locally.sh`
-  runs with the maintainer's own Node only when its version is the
-  pinned one, and otherwise refuses, saying which it needs. `.github/dependabot.yml` gains an `npm`
+  other pinned scanners. It is moved by hand, in a pull request, to
+  the newest release of an LTS line (one whose `lts` field in
+  nodejs.org's `index.json` names its line, not `false`) whose date there is at least
+  seven days before the move's UTC date, since `index.json` gives a
+  date and no time, and which every package's `engines` accepts;
+  `.github/eslint/README.md` says how. `scanner-pins.py` (spec 0006)
+  doesn't gain it: its sources and its definition of a release's time
+  don't cover nodejs.org, and teaching it Node is a spec 0006
+  amendment, which adds to ADR 0017, whose report covers the eleven
+  pins it names (TODO.md, T204; Follow-ups). `scan-locally.sh` uses the maintainer's own Node, of any
+  version every package's `engines` accepts, which `npm ci` with
+  `engine-strict=true` checks, refusing any other (F13). `.github/dependabot.yml` gains an `npm`
   entry for `.github/eslint`, monthly, grouped and with a seven-day
   `cooldown`, as the accessibility check's has. The same build adds
   `.github/a11y/.npmrc`, building spec 0006's R9 (T133).
@@ -499,6 +512,14 @@ lints those either.
   - *Check:* the lock file holds each optional package with its
     integrity hash; the building pull request's run shows the scan's
     time.
+- **F13.** The maintainer's own Node, used by `scan-locally.sh`, is a
+  version some package's `engines` doesn't accept: `npm ci` refuses
+  under `engine-strict=true`, and the scan stops as "couldn't look",
+  naming the versions the packages accept. A Node they accept but
+  that differs from the pin runs the same rules, since the rules are
+  the packages'. Under R3.
+  - *Check:* the scan's tests show `scan-locally.sh eslint` stopping,
+    with its message, when npm refuses the Node version.
 
 ## Threat model
 
@@ -643,9 +664,11 @@ the check starts as a report (R8).
   itself, moving findings to `suppressedMessages` with exit 0, even with
   `noInlineConfig`; a nested `eslint.config.*` replaces the root one for
   the files below it unless `--config` is given; `.eslintignore` only
-  draws a warning. Relied on by R6, R8, F5 and F6. Evidence, 2026-12-11:
-  runs of 10.17.0 under Node 26.13.0 in a scratch folder, and its
-  `--help`, kept in this work's `samples/eslint-research/`; the build
+  draws a warning. Relied on by R6, R8, F5 and F6. Evidence: runs of 10.17.0 under Node 26.13.0 in a
+  scratch folder (2026-12-11, and again 2026-12-12, each case's
+  command, output and exit status kept in this work's
+  `samples/eslint-research/eslint-10.17.0-runs.txt`), and its `--help`
+  (`eslint-10.17.0-help.txt` there); the build
   checks them again on the release it pins (10.16.0 or later).
 - **The plugins R4 names.** Each loads with ESLint 10 in flat
   configuration, and offers the presets R4 names. Relied on by R3 and
@@ -666,6 +689,13 @@ the check starts as a report (R8).
   6 `no-floating-promises`, and one fatal error for
   `.github/a11y/check.mjs`; the build checks them again on the release
   it pins.
+- **nodejs.org's `index.json`.** Each release has a `version`, a
+  `date` with no time, and an `lts` field holding its line's name for
+  an LTS release and `false` otherwise; the newest comes first, and an
+  alpha or Current release can head the list. Relied on by R3's moves
+  of Node. Evidence, 2026-12-12: the file read, its first entry and
+  first LTS entries kept in this work's
+  `samples/nodejs-index-2026-12-12.txt`.
 - **npm's `min-release-age` and Dependabot's npm updater.** As spec
   0006's "What it relies on" records (npm 11.20.0, dependabot-core
   `b36cac44ec`). Relied on by R3.
@@ -691,7 +721,7 @@ the other scanners' are made, in `security-scan.sh`); tests in
 `scripts/tests/`; `.github/workflows/lint.yml` (R1, with Node). Changed:
 `.github/scripts/security-scan.sh`, `install-scanner.sh`,
 `check-reads.sh`, `scan-needed.sh` (its self-test's sample),
-`scan-locally.sh` and `scanner-pins.py` (Node's pin), with its tests;
+and `scan-locally.sh`, with their tests;
 `.github/workflows/script-tests.yml` (Node and ESLint installed, R10);
 `.github/scan/tools.env` (Node); `.github/dependabot.yml`;
 `.github/scan/README.md`;
@@ -735,3 +765,5 @@ None.
   reason), move it to `eslint (gate)`, and then make it a required
   check, which needs the maintainer's change to the ruleset (spec 0010,
   R4); T80 goes with the findings in `src/admin/admin-data.js`.
+- T204: teach `scripts/scanner-pins.py` to report and move Node's pin,
+  in a spec 0006 amendment that adds to ADR 0017 (R3).

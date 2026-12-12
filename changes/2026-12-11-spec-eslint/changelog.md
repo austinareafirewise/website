@@ -10,8 +10,10 @@
   build also takes on T133. ADR 0025 (*accepted*) records the choice,
   and that GitHub's CodeQL, Code Quality and the ruleset's two rules
   that require their results were weighed and left off for now (T125).
-  T124 now points to the spec, and T203 (new) records that
-  `scripts/merge.py` can't take a new job in a workflow it lists.
+  T124 now points to the spec; T203 (new) records that
+  `scripts/merge.py` can't take a new job in a workflow it lists, and
+  T204 (new) that `scanner-pins.py` doesn't yet report Node's pin; T43
+  counts Script tests among a push's jobs.
   Lessons: a section a check counts mustn't sit where a log is
   appended; three behaviours of ESLint 10 a check must allow for (a
   suppressions file and a nested configuration applied by themselves,
