@@ -1878,12 +1878,17 @@ trigger.
   10.16.0 refuse its configuration, exit 2, linting nothing; its own
   presets leave them out. Turning on "every rule a plugin offers" needs
   each rule's required options, or a reason it is left out.
-- **A preset can turn off another plugin's rules.** typescript-eslint
-  8.74.0's `strictTypeChecked` includes its `eslint-recommended`
-  object, which turns ESLint's own `no-undef` off (and others the
-  TypeScript compiler checks), so spreading it after ESLint's `all`
-  silently loses them for plain JavaScript (2026-12-12). Read
-  `--print-config` for a file of each kind after adding a preset.
+- **A preset can turn off another plugin's rules, once its `files`
+  are replaced.** typescript-eslint 8.74.0's `strictTypeChecked`
+  includes its `eslint-recommended` object, which turns ESLint's own
+  `no-undef` off (and others the TypeScript compiler checks), but only
+  for the files it names, `**/*.ts`, `**/*.tsx`, `**/*.mts` and
+  `**/*.cts`: spread after ESLint's `all`, it left `no-undef` on for a
+  `.js` file, while the same objects with their `files` replaced by
+  `**/*.js`, as a helper that points presets at other files does,
+  turned it off (ESLint 10.16.0, 2026-12-12). Keep a preset object's
+  own `files` where it has them, and read `--print-config` for a file
+  of each kind after adding a preset.
 - **ESLint's JSON report carries each file's whole text, and an
   install carries config files of its own.** Each file in the report
   with messages has a `source` field holding its entire text, beside
