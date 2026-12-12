@@ -1886,9 +1886,10 @@ trigger.
   `**/*.cts`: spread after ESLint's `all`, it left `no-undef` on for a
   `.js` file, while the same objects with their `files` replaced by
   `**/*.js`, as a helper that points presets at other files does,
-  turned it off (ESLint 10.16.0, 2026-12-12). Keep a preset object's
-  own `files` where it has them, and read `--print-config` for a file
-  of each kind after adding a preset.
+  turned it off (ESLint 10.16.0, 2026-12-12). A configuration that
+  points presets at its own files drops, or checks one by one, the
+  "off" settings each brings, and reads `--print-config` for a file of
+  each kind after adding a preset.
 - **ESLint's JSON report carries each file's whole text, and an
   install carries config files of its own.** Each file in the report
   with messages has a `source` field holding its entire text, beside
