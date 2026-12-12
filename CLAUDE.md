@@ -1853,6 +1853,66 @@ trigger.
   had 12 `eslint.config.*` and `.eslintrc*` files within three folders'
   depth (10.17.0, 2026-12-11). Print only rule, file and line from the
   report, and look for stray configuration among the files git tracks.
+- **A rule that throws stops ESLint, and the crash doesn't always say
+  which rule.** A rule that throws makes ESLint print "Oops! Something
+  went wrong" and exit 2, with no report: `capitalized-comments` on a
+  page linted through eslint-plugin-html printed `Rule:
+  "capitalized-comments"`, but `@stylistic/indent` on another page,
+  whose throw came from ESLint's linter by way of eslint-plugin-html's
+  patched verify, printed a `TypeError` and no `Rule:` line (ESLint
+  10.16.0, eslint-plugin-html 8.2.1, @stylistic 6.0.1, 2026-12-12).
+  Find the rule by turning rules on one at a time (`--rule`), file by
+  file.
+- **Whether a rule throws can turn on a detail of the file.**
+  `@stylistic/lines-around-comment` 6.0.1, run from ESLint 10.16.0's
+  command line with a full configuration, threw on a file whose
+  hashbang is followed by a `/* */` block comment, exit 2, and not on
+  one whose hashbang is followed by a `//` line comment, exit 1
+  (2026-12-12). A list of the files a rule fails on is taken by running
+  it over each file, not inferred from what the files seem to share.
+- **A rule that needs options may report that, and only where it
+  looks.** eslint-plugin-jsdoc 65.7.1's rules that need options, set to
+  `error` with none, report that their option is missing rather than
+  nothing: `no-missing-syntax` once a file; `match-name`,
+  `no-restricted-syntax`, `require-tags` and `text-escaping` once for
+  each JSDoc block (`text-escaping` placing every report at line 1,
+  column 2), so on files with no JSDoc block they report nothing
+  (2026-12-12). Run a rule, before describing what it does, on a file
+  that holds what it reads, and more than one of them where a count
+  matters.
+- **A rule can write to standard output and spoil a JSON report.**
+  eslint-plugin-jsdoc 65.7.1's `imports-as-dependencies`, on a file
+  with a JSDoc block, reads `package.json` from the folder ESLint runs
+  in, and where there is none it prints the `ENOENT` error to standard
+  output, ahead of `--format json`'s report, and carries on, exit 1
+  (2026-12-12). A check that parses the report then reads nothing it
+  can parse; one that runs from a folder without a `package.json` turns
+  the rule off or gives it the file.
+- **ESLint gives a missing file the same exit and banner as a crash.**
+  Given a path that doesn't exist, ESLint 10.16.0's command line exits
+  2 under the same "Oops! Something went wrong! :(" banner as for a rule
+  that throws, followed by "No files matching the pattern" and the path
+  exactly as it was given (an absolute path if it was given one), while
+  a crash's stack trace prints absolute paths into the folder it ran
+  from (2026-12-12). A mistyped rule given to `--rule` exits 2 under the
+  banner too, as a `TypeError` with no `Rule:` line (`Key "rules": Key
+  "<rule>": Could not find "<name>" in plugin "<plugin>"`), the same
+  form as a rule that throws inside ESLint's linter. A check that a rule
+  stops ESLint first shows the rule was read (the same `--rule` given to
+  `--print-config` on that file exits 0, the typo exits 2), then matches
+  the crash itself as well as the exit status, and output quoted from a
+  run has its paths masked.
+- **A file outside typescript-eslint's project is never linted.** With
+  typed linting (`parserOptions.project`), a file the `tsconfig.json`
+  doesn't include draws one fatal message with no rule ("Parsing error:
+  \"parserOptions.project\" has been provided …"), exit 1, and no rule
+  runs on it (typescript-eslint 8.74.0, ESLint 10.16.0, 2026-12-12). A
+  sample written to try a rule goes where the project includes it, and
+  the run is checked for fatal messages before its silence is read.
+- **ESLint 10 no longer ships the `unix` formatter.** `-f unix` exits 2
+  with "The unix formatter is no longer part of core ESLint" (10.16.0,
+  2026-12-12); a script that wants one line a finding reads `--format
+  json`.
 
 ### git
 
