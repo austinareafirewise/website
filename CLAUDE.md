@@ -1837,6 +1837,14 @@ trigger.
   carried a `fatal` key (10.17.0, 2026-12-12). A script that reads a
   finding's range falls back to `line`, and reads a missing `fatal` as
   false.
+- **ESLint's JSON report gives `fatal` only to messages with no
+  rule, and `line` isn't always a line.** A parse error carried
+  `"fatal": true`, the two "File ignored" messages `"fatal": false`,
+  and rule findings no `fatal` key at all; the parse error carried no
+  `line` either, and `sonarjs/file-header` reported `line` 0 (10.16.0,
+  2026-12-12). A check reads `fatal`'s value rather than whether the
+  key is there, and gives a message with no line, or line 0, a case of
+  its own before it reads lines from the file.
 - **eslint-plugin-html isn't a processor, and doesn't mix with
   `language`.** It patches ESLint's `Linter` (8.2.1,
   `src/verifyPatch.js`), and its README says it is incompatible with
