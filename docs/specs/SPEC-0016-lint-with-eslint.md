@@ -351,7 +351,8 @@ lints those either.
     it the file, such as eslint-plugin-html and `@html-eslint/parser`
     for a page), and a TODO.md item, named beside it, asks for the rule
     to be tried again on those files whenever any of those packages
-    moves, and turned back on once it no longer stops ESLint (F17); one
+    moves or one of those files changes, and turned back on once it no
+    longer stops ESLint (F17); one
     item covers every rule that fails for the same cause (the pages'
     HTML, say), not one item for each rule. The
     cause may be a bug in the rule, in the plugin that hands it the
@@ -363,8 +364,8 @@ lints those either.
     them too;
   - *it needs something this spec doesn't give it*: options, or a file
     it reads from the folder ESLint runs in. Without options the rule
-    reports nothing, or only that its options are missing, on any file
-    (eslint-plugin-jsdoc's `match-name`, `no-missing-syntax`,
+    reports only that its options are missing, on any file that holds
+    what it reads (eslint-plugin-jsdoc's `match-name`, `no-missing-syntax`,
     `no-restricted-syntax`, `require-tags` and `text-escaping`, each told
     what to look for, report their missing option on a file that holds
     a JSDoc block, and `no-missing-syntax` on every file), or ESLint
@@ -415,7 +416,9 @@ lints those either.
     holding no fatal message and no message without a rule, as R6 reads
     them, so that the sample was read (a file outside the tsconfig's
     `include` draws a fatal parse error and no rule runs on it), to
-    report nothing of its own or only that its options are missing, or
+    report that its options are missing, and nothing else of its own
+    (a rule that reports nothing there isn't shown to need options: it
+    may have found nothing to report), or
     to be refused (exit 2, with the rule's own error about its options,
     such as "Value [] should NOT have fewer than 1 items", never "Could
     not find", which is a mistyped name), or to put text ahead of the JSON report on standard
@@ -708,7 +711,7 @@ lints those either.
   rule, in the same pull request. Under R4 and R6.
   - *Check:* R4's check covers it.
 - **F16.** A rule needs options this spec doesn't give: it reports
-  nothing without them, or only that they are missing
+  only that they are missing
   (eslint-plugin-jsdoc's five, which its `flat/all-error` preset leaves
   out: `no-missing-syntax` reports "missing a `contexts` option" once a
   file, and `match-name`, `no-restricted-syntax`, `require-tags` and
@@ -724,12 +727,16 @@ lints those either.
   reason, and T201 decides whether to give it options. Under R4.
   - *Check:* R4's check covers it.
 - **F17.** A plugin's update fixes the fault that made a rule stop
-  ESLint: nothing turns the rule back on by itself, since the scan never
-  runs a rule that is off. The TODO.md item for its cause (R4) asks for
-  it to be tried again on its files whenever any package its reason
-  names moves, in the pull request that moves it (F8's grouped
-  Dependabot update, or a move by hand), and turned back on there once
-  it no longer stops ESLint. Under
+  ESLint, or a change to a file named beside the rule removes what made
+  it fail there (a page's last HTML comment, or a hashbang script whose
+  block comment becomes a line comment): nothing turns the rule back on
+  by itself, since the scan never runs a rule that is off. The TODO.md
+  item for its cause (R4) asks for it to be tried again on its files
+  whenever any package its reason names moves, in the pull request that
+  moves it (F8's grouped Dependabot update, or a move by hand), or one
+  of those files changes, in the pull request that changes it, and
+  turned back on there, for the files it no longer stops ESLint on.
+  Under
   R4.
   - *Check:* R4's check shows each such rule with its TODO.md item.
 - **F18.** A rule reads a file from the folder ESLint runs in, and that

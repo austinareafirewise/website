@@ -6,7 +6,8 @@
   a rule may be turned off when it can't run on a file as R4 sets it
   up, because it stops ESLint there (off only for the files and rules
   seen to fail, each named, with a TODO.md item for each cause to try
-  it again when a package it names moves) or because it needs options,
+  it again when a package it names moves or one of its files changes)
+  or because it needs options,
   or a file, the spec doesn't give it (off for every file, T201 to
   decide). In the same amendment, also the maintainer's decisions:
   every `@stylistic` rule is on, not only those its `all` preset turns
