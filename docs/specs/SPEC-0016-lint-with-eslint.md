@@ -46,6 +46,12 @@
     scan** would make the build's own merge refuse (R1; review round 1;
     the maintainer, 2026-12-12). That `merge.py` can't take a new job in
     a workflow it lists is TODO.md's T203.
+  - Until T201 makes `eslint (gate)` a required check, a failed
+    `eslint (report)` on a pull request's head isn't seen at its merge,
+    since **Lint** isn't in `scripts/merge.py`'s list; the gap is
+    accepted, as it is for **Script tests**, and the weekly run catches
+    a failure meanwhile (Rollout; review round 3; the maintainer,
+    2026-12-12).
   - From the builder check (Claude's calls, 2026-12-12, open to
     review): the known-bad samples are written inside the checkout,
     since ESLint ignores a file outside its base path (R6); directive
@@ -758,7 +764,10 @@ reading, with R5's comparison quoted.
 Nothing publishes the site, and no AWS access or setting is needed: the
 check reports only, in a workflow `scripts/merge.py` doesn't list, so
 the building pull request merges through it as any other. Once it
-merges, **Lint**'s weekly run starts. Rolled back by reverting the building pull request.
+merges, **Lint**'s weekly run starts. Until T201 makes the gate required, **Lint** isn't in
+`merge.py`'s list, so a pull request whose `eslint (report)` failed (the
+scan couldn't look) can merge without the merge seeing it; the weekly
+run catches it meanwhile, as for **Script tests** (Decisions). Rolled back by reverting the building pull request.
 Making it a gate, and then required in the ruleset, follows the
 follow-ups, through spec 0010's R4.
 
