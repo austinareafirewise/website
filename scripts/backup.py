@@ -210,6 +210,17 @@ def backup(cwd: Path, dry: bool) -> list[str]:
         if same_or_inside(target, source) or same_or_inside(source, target):
             raise Refused(f"{key} ({shown(target)}) is the folder it would copy, or holds it, "
                           "or is inside it")
+    # Nor may a destination be, hold or sit inside the other destination or the
+    # other source: the checkout's copy runs with --delete, and would remove a
+    # state copy made inside it moments before, after it was reported done.
+    if same_or_inside(destination, state_destination) or same_or_inside(state_destination, destination):
+        raise Refused(f"{KEYS[0]} ({shown(destination)}) and {KEYS[1]} ({shown(state_destination)}): "
+                      "one is, holds or is inside the other destination; give the two copies "
+                      "folders apart")
+    for target, key, other in ((destination, KEYS[0], state), (state_destination, KEYS[1], main)):
+        if same_or_inside(target, other) or same_or_inside(other, target):
+            raise Refused(f"{key} ({shown(target)}) is, holds or is inside the other source "
+                          f"({shown(other)}): give the two copies folders apart")
     folder_there(destination, "backup folder")
     folder_there(state_destination, "state backup folder")
     check_clean(main)

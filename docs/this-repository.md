@@ -275,8 +275,9 @@ either way. *Falls short*: a gap, described in its row.
   note records it): each time the main checkout reaches a clean state
   (after a merge, and `main` fast-forwarded), the coordinating session
   runs `python3 scripts/backup.py` (spec 0014, R6); it refuses when
-  anything is uncommitted or unpushed, or when a destination is missing
-  (it never makes one), and fails when a copy fails. Its two
+  anything is uncommitted or unpushed, when a destination is missing
+  (it never makes one), or when a destination is, holds or is inside the
+  other destination or either source, and fails when a copy fails. Its two
   destinations, the checkout's copy and the state root's, are read from
   the per-computer settings file ("Keeping state on local disk",
   below); `--dry-run` shows what would be copied. It leaves out

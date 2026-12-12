@@ -239,6 +239,29 @@ class BackupTest(unittest.TestCase):
         self.assertStatus(1, "backup_state_destination")
         self.assertEqual(self.calls(), [])
 
+    def test_refuses_destinations_nested_in_each_other_or_in_the_other_source(self) -> None:
+        self.rsync_stub()
+        cases = (
+            # the state copy inside the checkout copy: the checkout's --delete would remove it
+            ({KEYS[0]: str(self.destination), KEYS[1]: str(self.destination / "repo-state")},
+             "backup_state_destination"),
+            # the checkout copy inside the state copy
+            ({KEYS[0]: str(self.state_destination / "repo"), KEYS[1]: str(self.state_destination)},
+             "backup_checkout_destination"),
+            # one folder for both
+            ({KEYS[0]: str(self.destination), KEYS[1]: str(self.destination)}, "backup_checkout_destination"),
+            # the checkout copy inside the state root, the other source
+            ({KEYS[0]: str(self.state / "copy"), KEYS[1]: str(self.state_destination)},
+             "backup_checkout_destination"),
+        )
+        for value, key in cases:
+            with self.subTest(key=key, value=value):
+                for folder in value.values():
+                    Path(folder).mkdir(parents=True, exist_ok=True)
+                self.settings(value)
+                self.assertStatus(1, key, "the other")
+        self.assertEqual(self.calls(), [])
+
     def test_missing_state_root_is_cant_look(self) -> None:
         self.rsync_stub()
         for path in self.state.iterdir():
