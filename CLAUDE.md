@@ -1828,6 +1828,14 @@ trigger.
   reverts by `Revert "` misses it; and `git revert` takes no `-q`: it
   exits 129 with its usage and reverts nothing (Apple Git 2.54.0,
   2026-12-10).
+- **git reports a conflict when two branches change neighbouring lines,
+  not only the same line.** A table row changed on one branch, and a row
+  added straight after it on another, conflicted when the second was
+  merged into the first (Apple Git 2.54.0, 2026-12-12): git's merge
+  needs a line left unchanged between two changes to keep them apart.
+  So "different rows of one file", an index or a table, isn't a safe
+  overlap for two pull requests open at once: count such a file as
+  shared.
 - `--diff-filter=AM` silently drops renames; add `--no-renames`.
 - With the default `core.quotePath`, a name with accents is printed quoted
   and escaped, so its real ending can't be matched. List names with
