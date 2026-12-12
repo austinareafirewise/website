@@ -41,6 +41,10 @@ Values:
   scripts/pr-state.py state-root` prints the state root's path; spec
   0013, R3 and R4).
 - `work`: the work's name, the last part of the state folder.
+- `run-suffix`: `-2`, `-3` for a second or third builder check of the
+  same spec in the same pull request, or empty (`--value run-suffix=`)
+  for the first, so each run has a state file of its own (CLAUDE.md's
+  lesson "Give each run its own state file").
 - `details-file`: (in the `details` block) the details file,
   `<state root>/specs/SPEC-NNNN-details.md`, which holds what the spec
   keeps out of public text (spec 0001, R5).
@@ -82,7 +86,7 @@ built.
 ## Your state file
 
 Write your plan to
-`{{state-folder}}/agent-{{work}}-builder-check-{{spec-number}}.md`, in the
+`{{state-folder}}/agent-{{work}}-builder-check-{{spec-number}}{{run-suffix}}.md`, in the
 state root, not in the checkout you read, before you start,
 and your progress there as you go. If you were started to replace an
 earlier builder check, read that file first and carry on from it. It is
@@ -95,7 +99,7 @@ its "What it relies on" section (under
 When you have finished, the last thing you do is write this line, as
 the last line of your state file (spec 0014, R13):
 
-    WORK COMPLETE: agent-{{work}}-builder-check-{{spec-number}}.md exit 0
+    WORK COMPLETE: agent-{{work}}-builder-check-{{spec-number}}{{run-suffix}}.md exit 0
 
 The watcher reads only whether that line is there, never the rest of
 your file.
@@ -168,6 +172,6 @@ its exit code and output, rather than asking.
 
 Read-only. No edits, commits or pushes in the checkout; no comments,
 reviews or approvals on the pull request; don't trigger workflows. Try
-things in throwaway copies under `{{scratch-folder}}/builder-check-{{work}}/`,
+things in throwaway copies under `{{scratch-folder}}/builder-check-{{work}}{{run-suffix}}/`,
 never in the checkout. Keep personal data and secrets out of your report.
 Write every time you record with `date '+%H:%M:%S'`.

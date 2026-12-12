@@ -424,6 +424,18 @@ class RealTemplates(Fixture):
             with self.subTest(template=path.name):
                 self.assertRegex(self.body(path), r"\n    WORK COMPLETE: agent-\S+\.md exit 0\n")
 
+    def test_each_run_of_a_reviewing_brief_gets_its_own_state_file(self) -> None:
+        # CLAUDE.md's lesson "Give each run its own state file": a second
+        # run of the same kind in one pull request must not be given the
+        # first run's file, which already ends with the marker (R13).
+        for path in self.templates:
+            if path.parent.name != "reviewing":
+                continue
+            with self.subTest(template=path.name):
+                marker = re.search(r"\n    WORK COMPLETE: (agent-\S+\.md) exit 0\n", self.body(path))
+                self.assertIsNotNone(marker)
+                self.assertRegex(marker.group(1), r"\{\{(round|run-suffix)\}\}")
+
     def test_retired_phrases_gone(self) -> None:  # R14, lines joined
         for path in self.templates:
             joined = " ".join(path.read_text().split())
