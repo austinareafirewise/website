@@ -18,7 +18,7 @@ Work from before this file started is in the git history.
   with a key already watched, which `unwatch` can't then clear; and
   T216, a documented route for merging a Dependabot pull request, which
   has no worktree or line in `pull-requests.tsv` for `scripts/merge.py`
-  to use. Carried over from the merges of #62, #63 and #64.
+  to use.
 
 ## 2026-12-11
 
