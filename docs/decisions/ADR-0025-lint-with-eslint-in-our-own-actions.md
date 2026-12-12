@@ -101,8 +101,11 @@ gap stays open until then.
 configuration file; **Security scan** has an `eslint` job; and
 `.github/scan/README.md` holds spec 0016's map of CodeQL's queries. No
 workflow uploads code scanning results, and the ruleset's code scanning
-and code quality rules are off (`gh api
-repos/austinareafirewise/website/rulesets`), until a change made under
+and code quality rules are off (for each ruleset `gh api
+repos/austinareafirewise/website/rulesets` lists, `gh api
+repos/austinareafirewise/website/rulesets/<id>` shows its rules'
+`type`s, and neither code scanning's, `code_scanning`, nor code
+quality's is among them; the list alone shows no rules), until a change made under
 T125 adds an ADR superseding this one's second paragraph.
 
 ## Pros and Cons of the Options

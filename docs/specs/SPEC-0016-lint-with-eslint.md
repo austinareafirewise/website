@@ -208,7 +208,10 @@ lints those either.
     `eslint-plugin-array-func`, `eslint-plugin-perfectionist`,
     `eslint-plugin-depend` and
     `eslint-plugin-anti-trojan-source`; and typescript-eslint's
-    `strictTypeChecked` set, run on the JavaScript through a
+    `strictTypeChecked` set, run on the `.js`, `.mjs` and `.cjs` files
+    R2 picks, and not on the pages' inline scripts, which its parser
+    can't read (each page would fail to parse, so R6's "couldn't
+    look" in place of findings), through a
     `tsconfig.json` in `.github/eslint/` that sets `allowJs` and
     `checkJs` and names every JavaScript file R2 picks (its `include`
     written so that folders starting with a dot, `.github/` among them,
@@ -339,9 +342,11 @@ lints those either.
     repository as the building pull request leaves it.
 - **R8. A report until the findings are dealt with.** The job runs as
   `eslint (report)`, as Checkov does today: it fails only when the scan
-  couldn't look (R6), and otherwise passes, printing how many findings
-  there are, in all and for each rule, and no file, line or message
-  (a rule's message can quote the text it matched),
+  couldn't look (R6), and otherwise passes, printing only how many findings
+  there are, in all, and no rule, file, line or message (a rule's
+  name can say what is wrong, and its message can quote the text it
+  matched), as every report job of **Security scan** prints only its
+  count (`security-scan.sh`, "report"),
   since Actions logs are as public as the repository and a finding
   may describe a weakness that isn't fixed (CLAUDE.md, "Treat the
   repository as public"). `scan-locally.sh eslint` prints each
@@ -351,8 +356,8 @@ lints those either.
   and names its rule, file and line, never its message, is
   later work (Follow-ups), and so is making the gate a required check
   (spec 0010, R4).
-  - *Check:* the building pull request's run shows the counts and no
-    file name, line or message in the log (searched for each linted
+  - *Check:* the building pull request's run shows the count and no
+    rule, file name, line or message in the log (searched for each linted
     file's path). Seen in the CI run as the building pull request
     leaves it.
 - **R9. Documents.** docs/08 §4.1 (the table of checks) and §4.3 (the
@@ -438,8 +443,9 @@ lints those either.
   - *Check:* a test with an empty list sees it fail.
 - **F8.** A plugin's update adds rules (an `all` preset grows with each
   release): Dependabot's grouped update brings them, and the report's
-  counts (R8) or, once it is a gate, the findings, show what they
-  report, in that pull request. Under R3 and R4.
+  count (R8) shows that they report more, and `scan-locally.sh eslint`
+  what, or, once it is a gate, the findings show it, in that pull
+  request. Under R3 and R4.
   - *Check:* seen when Dependabot opens such an update; recorded in the
     CHANGELOG.md entry of the pull request that handles it.
 - **F9.** A finding's lines change: its entry's hash no longer matches,
@@ -531,8 +537,8 @@ known-bad samples and the exceptions' form with the other scanners.
 runs `npm ci --ignore-scripts` in `.github/eslint/`; `security-scan.sh`
 gains `eslint_scan` and `eslint_allowed`, modelled on Semgrep's. ESLint
 is run from `.github/eslint/`'s `node_modules`, with `--config
-.github/eslint/eslint.config.mjs`, `--no-inline-config`, `--format
-json` and the file list R2 picks; the configuration's file patterns are
+.github/eslint/eslint.config.mjs`, `--format json` (and not
+`--no-inline-config`: R6) and the file list R2 picks; the configuration's file patterns are
 written relative to the repository's root, which the scan runs from.
 
 How it overlaps with the other checks:
