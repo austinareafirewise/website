@@ -14,6 +14,8 @@ import importlib.util
 import io
 import os
 import shutil
+import time
+import signal
 import subprocess
 import sys
 import tempfile
@@ -229,6 +231,37 @@ class RunTestsTest(unittest.TestCase):
                 runner.stdout.close()
                 self.assertEqual(runner.wait(timeout=120), status)
                 self.assertMarkerLast(log.read_text(), status)
+
+    def test_an_interrupt_stops_the_module_and_ends_with_the_marker(self):
+        # Ctrl-C reaches the runner's process group, not the module's own
+        # session: the runner passes it on, stops, and ends with the marker.
+        started = self.tmp / "started"
+        sleeper = ("import pathlib, time, unittest\n"
+                   "class T(unittest.TestCase):\n"
+                   "    def test_sleeps(self):\n"
+                   f"        pathlib.Path({str(started)!r}).write_text('x')\n"
+                   "        time.sleep(60)\n")
+        c = self.checkout({"test_a": PASSING, "test_b": sleeper, "test_c": PASSING})
+        log = c.state / "tests.log"
+        runner = subprocess.Popen(
+            [sys.executable, str(c.top / "scripts" / "run-tests.py"), "--log", str(log)],
+            cwd=c.top, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            env={**os.environ, **GIT_ENV}, start_new_session=True)
+        deadline = time.monotonic() + 60
+        while not started.exists():   # test_b is running from here
+            self.assertIsNone(runner.poll())
+            self.assertLess(time.monotonic(), deadline)
+            time.sleep(0.1)
+        os.killpg(runner.pid, signal.SIGINT)
+        output, _ = runner.communicate(timeout=30)
+        shown = output.decode()
+        self.assertEqual(runner.returncode, 130, shown)
+        text = log.read_text()
+        self.assertIn("test_b: stopped by signal 2: failed", text)
+        self.assertNotIn("test_c", text)
+        self.assertNotIn("Traceback", shown)
+        self.assertMarkerLast(text, 130)
+        self.assertMarkerLast(shown, 130)
 
     def test_a_log_not_allowed_gives_2_and_writes_nothing(self):
         c = self.checkout({"test_a": PASSING})

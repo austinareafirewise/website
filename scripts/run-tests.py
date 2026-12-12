@@ -163,12 +163,51 @@ def make_copy(commit: str | None, into: Path) -> Path:
     return dest
 
 
+class Interrupted(Exception):
+    """The run was stopped by a signal (Ctrl-C, a closed tab, a terminate)."""
+
+    def __init__(self, number: int):
+        super().__init__(number)
+        self.number = number
+
+
+STOPPED: list[int] = []                       # the signal that stopped the run, once one has
+RUNNING: list[subprocess.Popen] = []          # the module running now, if any
+
+
+def stop(number: int, _frame) -> None:
+    """A signal handler: remember the signal and pass it on to the module.
+
+    Each module runs in a session of its own (so a module past its time can
+    be stopped with everything it started), out of reach of the terminal's
+    signals; this passes them on, so a Ctrl-C or a closed tab stops the
+    module too, rather than leaving it running after the runner has gone.
+    """
+    if not STOPPED:
+        STOPPED.append(number)
+    for process in RUNNING:
+        try:
+            os.killpg(process.pid, number)
+        except (ProcessLookupError, PermissionError):
+            pass
+
+
 def run_module(top: Path, module: str, timeout: float) -> tuple[int | None, int, str, float]:
     """Exit status (None when stopped), tests run, output, seconds."""
     start = time.monotonic()
+    if STOPPED:
+        raise Interrupted(STOPPED[0])
     process = subprocess.Popen([sys.executable, "-m", "unittest", f"scripts.tests.{module}"],
                                cwd=top, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                start_new_session=True)
+    RUNNING.append(process)
+    try:
+        return finish_module(process, timeout, start)
+    finally:
+        RUNNING.remove(process)
+
+
+def finish_module(process: subprocess.Popen, timeout: float, start: float) -> tuple[int | None, int, str, float]:
     try:
         output, _ = process.communicate(timeout=timeout)
         status: int | None = process.returncode
@@ -193,6 +232,9 @@ def run_all(top: Path, timeout: float, out: Out) -> int:
     failed = []
     for module in modules:
         status, ran, text, seconds = run_module(top, module, timeout)
+        if STOPPED:
+            out.say(f"{module}: stopped by signal {STOPPED[0]}: failed")
+            raise Interrupted(STOPPED[0])
         if status is None:
             verdict = f"stopped after {timeout:g} seconds: failed"
         elif status != 0:
@@ -258,6 +300,9 @@ def main(argv: list[str] | None = None) -> int:
     except CantRun as error:
         out.say(f"run-tests: can't run: {error}")
         status = 2
+    except Interrupted as error:
+        out.say(f"run-tests: stopped by signal {error.number}")
+        status = 128 + error.number
     except Exception as error:  # only the type: its text can hold a path
         out.say(f"run-tests: can't run: failed unexpectedly ({type(error).__name__})")
         status = 2
@@ -268,4 +313,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    for _number in (signal.SIGINT, signal.SIGHUP, signal.SIGTERM):
+        signal.signal(_number, stop)
     sys.exit(main())
