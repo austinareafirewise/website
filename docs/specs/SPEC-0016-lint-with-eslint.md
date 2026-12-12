@@ -406,8 +406,13 @@ lints those either.
     lines; each rule
     off because it needs something is shown, by such a run on a file
     that holds what it reads (for eslint-plugin-jsdoc's rules, a sample
-    file with a JSDoc block, written in the copy), to report nothing of
-    its own or only that its options are missing in the JSON report, or
+    file with a JSDoc block, written in the copy beside a JavaScript
+    file under `src/js/`, where a JavaScript configuration object and
+    `.github/eslint/tsconfig.json` both cover it), the run's JSON report
+    holding no fatal message and no message without a rule, as R6 reads
+    them, so that the sample was read (a file outside the tsconfig's
+    `include` draws a fatal parse error and no rule runs on it), to
+    report nothing of its own or only that its options are missing, or
     to be refused (exit 2, ESLint naming the rule's key in the
     configuration), or to put text ahead of the JSON report on standard
     output, of which the pull request quotes the exit status and the
