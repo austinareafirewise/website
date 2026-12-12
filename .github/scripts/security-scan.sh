@@ -402,6 +402,19 @@ semgrep_allowed() {
 eslint_config=.github/eslint/eslint.config.mjs
 eslint_results="$work/eslint-results.tsv"   # rule, file, line, end line, column
 
+# Why ESLint stopped, from its standard error: a crash puts the error, the
+# file and the rule at the top and ten or so stack frames after them, so
+# those lines are picked rather than the end; failing them, the first lines
+# that aren't a stack frame. The checkout's path is masked (it can spell out
+# the user's name), and anything else that looks like an absolute path too.
+eslint_crash_cause() {
+    local lines
+    lines=$(grep -E '^([A-Za-z]*Error|Occurred while linting|Rule:|No files matching)' "$work/err" | head -5) || true
+    [ -n "$lines" ] || lines=$(grep -v -E '^[[:space:]]*(at |$)|^Oops!|^ESLint: ' "$work/err" | head -3) || true
+    printf '%s' "$lines" | sed -e "s|$root/||g" -e "s|$root|<checkout>|g" |
+        sed -E "s#(^|[[:space:](\"'])/[^[:space:]:\"')]+#\\1<path>#g" | tr '\n' ' '
+}
+
 eslint_scan() {  # files, relative to the top of the checkout...
     local rc=0 bin="$root/.github/eslint/node_modules/.bin/eslint" f
     [ -x "$bin" ] || fail "ESLint isn't installed in .github/eslint/node_modules (install-scanner.sh eslint)"
@@ -413,7 +426,7 @@ eslint_scan() {  # files, relative to the top of the checkout...
     "$bin" --config "$root/$eslint_config" --format json "${given[@]}" \
         > "$work/out" 2> "$work/err" || rc=$?
     # 0 clean, 1 findings; 2 (or anything else) is ESLint failing.
-    [ "$rc" -le 1 ] || fail "eslint failed (exit $rc): $(tail -5 "$work/err")"
+    [ "$rc" -le 1 ] || fail "eslint failed (exit $rc): $(eslint_crash_cause)"
     jq -e 'type == "array" and all(.[]; type == "object" and (.filePath | type == "string"))' \
         "$work/out" > /dev/null 2>&1 || fail "eslint gave no JSON report"
     # Every file given reported, and none it wasn't given.

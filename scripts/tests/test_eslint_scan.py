@@ -93,6 +93,14 @@ if any("/known-bad/" in f for f in files):
 if mode == "exit2":
     print("stub: ESLint failed", file=sys.stderr)
     sys.exit(2)
+if mode == "crash":
+    # A rule that throws, as ESLint prints it: the cause first, then frames.
+    frame = "    at applyStep (" + os.getcwd() + "/.github/eslint/node_modules/eslint/lib/linter/x.js:1:1)"
+    print("\nOops! Something went wrong! :(\n\nESLint: 10.16.0\n\n"
+          "TypeError: Cannot read properties of undefined (reading 'ignorePatternRegExp')\n"
+          "Occurred while linting " + files[0] + ":1\n"
+          "Rule: \"capitalized-comments\"\n" + "\n".join([frame] * 10), file=sys.stderr)
+    sys.exit(2)
 status = 0
 for f in files:
     entry = {"filePath": f, "messages": [], "suppressedMessages": [], "source": "SOURCE-TEXT-NEVER-PRINTED"}
@@ -301,6 +309,15 @@ class ReportReadingTest(Base):
     def test_eslint_failing_is_couldnt_look(self):
         result = self.repo().scan(stub="exit2")
         self.assertCouldntLook(result, "eslint failed (exit 2)")
+
+    def test_a_crash_names_its_error_file_and_rule_and_no_absolute_path(self):  # F15
+        repo = self.repo()
+        code, out = repo.scan(stub="crash")
+        self.assertCouldntLook((code, out), "eslint failed (exit 2): TypeError: Cannot read properties")
+        self.assertRegex(out, r"Occurred while linting [^/ ][^ ]*:1 ")  # relative to the checkout
+        self.assertIn('Rule: "capitalized-comments"', out)
+        self.assertNotIn(str(repo.root), out)
+        self.assertNotIn("applyStep", out)
 
     def test_a_file_left_out_of_the_report_is_couldnt_look(self):
         self.assertCouldntLook(self.repo().scan(stub="missing"), "couldn't look: eslint left out of its report")
