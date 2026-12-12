@@ -10,7 +10,8 @@
   runs it as `eslint (report)` through Security scan's scripts: it
   decides first whether a push brings anything new for it, catches a
   known-bad sample of each kind of file, fails closed when ESLint
-  couldn't look, and prints only the count of findings. Its exceptions
+  couldn't look, and prints only the count of findings, each counted
+  once by rule, file, line and column, alike in CI and locally. Its exceptions
   go in `.github/scan/eslint-allowed.txt`; `.github/scan/README.md`
   records what covers each query of CodeQL's JavaScript
   security-and-quality suite here; docs/08 names the check. Script tests
@@ -18,8 +19,7 @@
   now *implemented*.
   `.github/a11y/.npmrc` holds the accessibility check's packages to the
   same wait. Semgrep's exceptions list the new tests' subprocess calls.
-  Closes T124 and T133; T201 and T204 no longer wait on T124, T201 asks
-  why the count of findings differs between machines, and T43
+  Closes T124 and T133; T201 and T204 no longer wait on T124, and T43
   counts Lint among a push's 13 jobs. Carried over: spec 0014's Rollout
   step 3 is done, so the setup record's table of local scripts loses
   its three rows for the local merge check, backup and pull-request
@@ -35,8 +35,7 @@
   requests open at once. T207 (new): the progress table rolled by size.
   T208 (new): the setup check and synced generation folders. T210 and
   T211 (new): try again the rules turned off because they stop ESLint.
-  T213 (new): unicorn's preset for the pages' HTML.
-  T214 (new): the scan's findings counted alike in CI and locally. T162
+  T214 (new): the other tools' findings counted alike in CI and locally. T162
   records CLAUDE.md's length as Claude Code 2.1.346 measured it.
   Lessons: Claude Code's Bash tool refusing a
   heredoc inside `$(...)`; ESLint's report giving `fatal` only to
