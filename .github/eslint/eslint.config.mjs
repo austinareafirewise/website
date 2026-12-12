@@ -9,8 +9,11 @@
 // turned off, or an option narrowed, only with a reason beside it of one of
 // these kinds (R4): two rules ask for opposite things; two rules report the
 // same thing; the rule is for a language feature, file kind or environment the
-// file doesn't use; the rule's documentation marks it deprecated; or the
-// maintainer decided against it, with the date.
+// file doesn't use; the rule's documentation marks it deprecated or
+// experimental; the maintainer decided against it, with the date; or the rule
+// can't run on the file as set up here (it stops ESLint there, which turns it
+// off only for the files named, with the packages' versions and a TODO.md
+// item, or it needs options or a file this configuration doesn't give it).
 
 import path from "node:path";
 
@@ -572,4 +575,42 @@ export default [
         rules: everyRule("markdown", markdown),
     },
     ...forFiles(["**/*.md"], unicorn.configs["recommended-markdown"]),
+
+    // eslint-plugin-unicorn's presets for CSS, JSON and Markdown turn some of
+    // its rules for each kind off, and forFiles leaves those out, so each is
+    // turned on here. Between them the three presets name every unicorn rule
+    // for their kinds (eslint-plugin-unicorn 80.0.0).
+    {
+        files: ["**/*.css"],
+        rules: {
+            "unicorn/comment-content": "error",
+            "unicorn/id-match": "error",
+            "unicorn/indent": "error",
+            "unicorn/no-loss-of-precision": "error",
+            "unicorn/no-manually-wrapped-comments": "error",
+            "unicorn/no-missing-local-resource": "error",
+            "unicorn/string-content": "error",
+        },
+    },
+    {
+        files: ["**/*.json"],
+        rules: {
+            "unicorn/comma-spacing": "error",
+            "unicorn/comment-content": "error",
+            "unicorn/indent": "error",
+            "unicorn/key-name-casing": "error",
+            "unicorn/no-loss-of-precision": "error",
+            "unicorn/no-manually-wrapped-comments": "error",
+            "unicorn/string-content": "error",
+        },
+    },
+    {
+        files: ["**/*.md"],
+        rules: {
+            "unicorn/comment-content": "error",
+            "unicorn/no-javascript-url": "error",
+            "unicorn/no-missing-local-resource": "error",
+            "unicorn/require-frontmatter-fields": "error",
+        },
+    },
 ];

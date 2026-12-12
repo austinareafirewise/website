@@ -388,6 +388,26 @@ class PinnedEslintTest(Base):
         self.assertIn(2, missing, out)                        # not provided: reported
         self.assertNotIn(1, missing, out)                     # the AWS SDK: named as provided
 
+    def test_javascript_in_any_folder_is_linted_not_refused(self):  # R4: the tsconfig names every file R2 picks
+        # Folders the repository doesn't have today, dot-folders among them:
+        # a file the TypeScript project left out would draw a fatal message.
+        files = {path: "export const a = 1;\n"
+                 for path in ("top.js", ".github/scripts/helper.mjs", "tools/run.cjs", "src/.hidden/x.js")}
+        repo = Repo(self.tmp, files)
+        code, out = repo.scan()
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("couldn't look", out)
+        tracked = [p for p in git(repo.root, "ls-files").splitlines()
+                   if re.search(r"\.(js|mjs|cjs|html?|css|json|md)$", p, re.I)]
+        self.assertIn(f"eslint linted {len(tracked)} file(s)", out)
+
+    def test_unicorn_rules_its_presets_turn_off_are_on(self):  # R4: e.g. a javascript: link in Markdown
+        repo = Repo(self.tmp, {"docs/guide.md": "# Guide\n\nA [link](javascript:void(0)).\n"})
+        code, out = repo.scan(mode="gate")
+        self.assertEqual(code, 1, out)
+        self.assertIn(("unicorn/no-javascript-url", "docs/guide.md", 3),
+                      {f[:3] for f in self.findings(out)}, out)
+
     def test_a_directive_comment_is_couldnt_look(self):
         repo = Repo(self.tmp, {"src/js/app.js": "/* eslint-disable */\ndocument.title = \"x\";\n"})
         self.assertCouldntLook(repo.scan(), "src/js/app.js: a message with no rule")

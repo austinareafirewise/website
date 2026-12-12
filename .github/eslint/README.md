@@ -25,10 +25,13 @@ reads, how it fails closed and where its exceptions go.
 - `eslint.config.mjs`: the one configuration (spec 0016, R4). Every rule is
   set to `error`, and each rule turned off has its reason beside it.
 - `tsconfig.json`: the TypeScript project typescript-eslint reads the
-  JavaScript through (`allowJs`, `checkJs`), naming every folder that holds
-  JavaScript, the dot-folders `.github/a11y/` and `.github/eslint/` by name,
-  since a `*` in an `include` pattern doesn't match a folder whose name
-  starts with a dot.
+  JavaScript through (`allowJs`, `checkJs`). Its `include` names every
+  `.js`, `.mjs` and `.cjs` file anywhere in the repository, with patterns of
+  their own for folders whose names start with a dot (`.github/` among
+  them), since a `*` or `**` in an `include` pattern doesn't match such a
+  folder; `exclude` leaves out every `node_modules/`. A JavaScript file the
+  project doesn't include draws a fatal parse error, with no line, and no
+  rule runs on it, so a new folder of scripts needs nothing added here.
 
 `node_modules/` (the installed packages) and `known-bad/` (the samples the
 scan writes and removes each run) are ignored by git.

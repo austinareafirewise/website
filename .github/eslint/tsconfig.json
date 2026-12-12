@@ -2,7 +2,11 @@
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
-    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "noEmit": true,
@@ -11,25 +15,19 @@
     "target": "ES2024"
   },
   "include": [
-    "../../src/**/*.js",
-    "../../src/**/*.mjs",
-    "../../src/**/*.cjs",
-    "../../lambda/**/*.js",
-    "../../lambda/**/*.mjs",
-    "../../lambda/**/*.cjs",
-    "../../scripts/**/*.js",
-    "../../scripts/**/*.mjs",
-    "../../scripts/**/*.cjs",
-    "../../infra/**/*.js",
-    "../../infra/**/*.mjs",
-    "../../infra/**/*.cjs",
-    "../../docs/**/*.js",
-    "../../docs/**/*.mjs",
-    "../../docs/**/*.cjs",
-    "../a11y/*.mjs",
-    "*.mjs",
-    "known-bad/*.js",
-    "known-bad/*.mjs",
-    "known-bad/*.cjs"
+    "../../**/*.js",
+    "../../**/*.mjs",
+    "../../**/*.cjs",
+    "../../.*/**/*.js",
+    "../../.*/**/*.mjs",
+    "../../.*/**/*.cjs",
+    "../../**/.*/**/*.js",
+    "../../**/.*/**/*.mjs",
+    "../../**/.*/**/*.cjs"
+  ],
+  "exclude": [
+    "../../**/node_modules",
+    "../../.*/**/node_modules",
+    "../../**/.*/**/node_modules"
   ]
 }
