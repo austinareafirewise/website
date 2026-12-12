@@ -631,17 +631,16 @@ the state folder of a pull request open when spec 0014's build merged,
 which must still be in the state root's `pull-requests.tsv` (the list of
 open pull requests, spec 0013, R5). The coordinating session deletes a
 pull request's listed scripts, and their rows, when it removes that pull
-request's worktree, and removes the three rows below with Rollout's step
-3, after which the table is empty. Until 2026-12-11 scripts kept locally
-weren't recorded or looked for, and the work ran about a hundred that no
-review had read.
+request's worktree. The three rows for the local tools
+(`.claude/tools/merge-check.sh`, `backup-to-icloud.sh` and `pr-view.py`)
+were removed with Rollout's step 3, once `scripts/merge.py` had made two
+merges (#61 and #60) and the coordinating session had deleted the tools,
+on 2026-12-12. Until 2026-12-11 scripts kept locally weren't recorded or
+looked for, and the work ran about a hundred that no review had read.
 
 <!-- check: local-scripts -->
 | Script | Until |
 | --- | --- |
-| `.claude/tools/merge-check.sh` | spec 0014, Rollout step 3 |
-| `.claude/tools/backup-to-icloud.sh` | spec 0014, Rollout step 3 |
-| `.claude/tools/pr-view.py` | spec 0014, Rollout step 3 |
 
 ## The maintainer's own settings
 

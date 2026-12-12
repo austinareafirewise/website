@@ -2934,6 +2934,15 @@ trigger.
   session's copy unless its brief has it read the file from the commit
   it checks; a brief says so whenever CLAUDE.md has changed during the
   session.
+- **Claude Code's Bash tool refuses a heredoc inside `$(...)`, and
+  runs nothing.** Where its shell is macOS's bash 3.2.57, a command
+  holding `$(python3 - <<'EOF' … EOF)` was refused before it ran, exit
+  126, "this shell (bash 3.2.57) is too old to run it reliably", and so
+  was every other command in the same call; a `for` loop whose `$(...)`
+  held a multi-line `python3 -c '…'` ran, as did a heredoc fed to a
+  command at the top level (Claude Code 2.1.345, 2026-12-12). Pass
+  multi-line text on standard input at the top level, or from a file,
+  and keep each `$(...)` to one plain command.
 - **The desktop app names a session's worktree branch itself.** Its
   tool for starting a session takes `branch_name` as "a short slug" to
   which "the app adds the user's branch prefix and a suffix", and cuts
