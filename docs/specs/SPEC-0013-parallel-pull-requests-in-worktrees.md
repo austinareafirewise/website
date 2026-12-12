@@ -108,7 +108,9 @@
     2026-12-10; open to review).
   - The ignored paths a worktree may still hold when it is removed are
     `__pycache__/` folders, `.DS_Store` files,
-    `.github/a11y/node_modules/` and `.claude/settings.local.json`; any
+    `.github/a11y/node_modules/` and `.claude/settings.local.json`
+    (spec 0016's build adds `.github/eslint/node_modules/` and
+    `.github/eslint/known-bad/`); any
     other ignored path, a copy of `.claude/state/` or `.claude/tools/`
     among them, stops the removal (Claude, 2026-12-10; open to review;
     after review round 5, R10 no longer lets an untouched copy pass by
@@ -854,7 +856,8 @@ Three things stop two pull requests from simply running side by side:
   --porcelain` in the worktree lists nothing; and `git status
   --porcelain --ignored` lists no ignored path but `__pycache__/`
   folders, `.DS_Store` files, `.github/a11y/node_modules/` and
-  `.claude/settings.local.json`, and no `.claude/state/` or
+  `.claude/settings.local.json` (with spec 0016's two folders, as
+  spec 0016's "Files and documents affected" says), and no `.claude/state/` or
   `.claude/tools/` at all, since R4's script deletes the app's copies
   at the session's start, so one still there is reported (F2, F23);
   and the pull request's work file holds no note under `## Carry-over`

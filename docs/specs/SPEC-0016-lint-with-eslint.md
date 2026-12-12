@@ -318,7 +318,9 @@ lints those either.
   CodeQL's data-flow analysis across functions); "nothing"; or
   "doesn't apply here", naming the framework or kind of query (React,
   Express, a diagnostic or a summary), with `js/syntax-error` answered
-  by R6's fatal messages. The
+  by R6's fatal messages; and one row more, for
+  `js/unhandled-error-in-stream-pipeline`, which GitHub's Code Quality
+  lists and the suite doesn't select (Design). The
   section says when to bring it up to date (when T125 trials CodeQL,
   and whenever a plugin is added or removed).
   - *Check:* every query the suite selects at the named commit has a
@@ -374,8 +376,9 @@ lints those either.
 - **R7. Exceptions in one visible place.** A finding judged harmless is
   listed in `.github/scan/eslint-allowed.txt`, in the form
   `semgrep-allowed.txt` uses: kind `finding`, the rule's id, the file,
-  the SHA-256 of the lines the finding covers (from its first line to
-  its last, read from the file), and the reason, separated by single
+  the SHA-256 of the lines the finding covers (from its `line` to its
+  `endLine`, read from the file, or its `line` alone when the message
+  has no `endLine`, as a finding at one point has: F14), and the reason, separated by single
   tabs. An entry that matches no finding is stale: the report prints a
   warning for it and passes, as Semgrep's did while it was a report,
   and the gate fails on it. A finding Semgrep and ESLint both make, judged
@@ -542,6 +545,13 @@ lints those either.
   the packages'. Under R3.
   - *Check:* the scan's tests show `scan-locally.sh eslint` stopping,
     with its message, when npm refuses the Node version.
+- **F14.** A finding is reported at one point, with a `line` and no
+  `endLine` (`unicode-bom`, `@stylistic/eol-last`), or with no `line`
+  at all (the "File ignored" messages, which R6 fails first, by their
+  null `ruleId`): R7 hashes the one line, and a message's missing
+  `fatal` is read as false. Under R6 and R7.
+  - *Check:* the scan's tests show a listed `eol-last` finding passing,
+    and failing once its line changes.
 
 ## Threat model
 
@@ -631,7 +641,11 @@ high precision, or medium with severity error or warning) and adds 102
 quality, diagnostic and summary queries by id: 203 queries, 101 of
 them security, 98 quality (`js/syntax-error` among them), two
 diagnostics and two summaries. GitHub's Code Quality
-lists the same 98 quality queries for JavaScript. Every ESLint rule the
+lists 98 quality queries for JavaScript too, but not the same ones: 97
+are shared, the suite's `js/syntax-error` isn't on Code Quality's list,
+and Code Quality's `js/unhandled-error-in-stream-pipeline` isn't in the
+suite (`github-code-quality-javascript-queries.md`, compared by id), so
+R5's table gives that query a row too. Every ESLint rule the
 draft names was checked against the 1,598 rules the trial's plugins
 offer. In short:
 
@@ -679,7 +693,10 @@ the check starts as a report (R8).
   fails itself; `--no-inline-config` and `linterOptions.noInlineConfig`
   make it ignore every directive comment (the second warning of each);
   `--format json` gives each file's path, its `suppressedMessages`, and
-  each message's `ruleId`, `severity`, `line`, `endLine` and `fatal`; a
+  each message's `ruleId`, `severity` and, for most, `line`; `endLine`
+  only where the finding covers a range, and `fatal` only on a fatal
+  message (`samples/eslint-research/eslint-10.17.0-runs.txt` and
+  CLAUDE.md's lesson on `endLine`); a
   file named on the command line that is ignored, or that no part of the
   configuration covers, exits 0 with a message whose `ruleId` is null;
   an `eslint-suppressions.json` in the folder it runs in is applied by
@@ -761,11 +778,14 @@ and `scan-locally.sh`, with their tests;
 `.github/scan/README.md`;
 `.github/a11y/README.md` ("Pins", T133); `docs/08-making-changes.md`
 §4.1 and §4.3; `.gitignore` (`.github/eslint/node_modules/` and
-`.github/eslint/known-bad/`), and the
+`.github/eslint/known-bad/`), and, gaining the same two folders, the
 allowed ignored paths of a worktree's removal check
 (`docs/this-repository.md`, "Removing a worktree", and
-`scripts/pr-state.py`'s `ignored_allowed`), which name
-`.github/a11y/node_modules/` today; TODO.md (T124 and T133 removed, the
+`scripts/pr-state.py`'s `ignored_allowed`, with its tests; spec 0013's
+decision and R10 point here) and the backup's exclusions
+(`scripts/backup.py`'s `CHECKOUT_EXCLUDES` and its header, with its
+tests; `docs/this-repository.md`, "The local backup"), each of which
+names `.github/a11y/node_modules/` today; TODO.md (T124 and T133 removed, the
 follow-ups added) and CHANGELOG.md; this spec's status and
 `docs/specs/README.md`. Spec 0014's build (#59) changes
 `.github/scripts/`, `scripts/` and docs/08 too, so this spec's build
