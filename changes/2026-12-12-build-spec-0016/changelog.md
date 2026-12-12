@@ -25,8 +25,13 @@
   `scripts/merge.py` had made two merges (#61, #60), and
   `docs/this-repository.md` no longer describes them as kept; the setup
   record also follows the desktop app's superpowers plugin, updated to
-  7.1.0. T205 (new): the progress tick's line for a session's own step.
+  7.1.0, and the sync round of the terminal Claude Code, which updated
+  itself to 2.1.346 (four synced plugins' new hashes, and three synced
+  skills the account now offers as plugins removed); the setup check
+  then found no differences. T205 (new): the progress tick's line for a session's own step.
   T206 (new): the spec and ADR indexes as a shared file for pull
   requests open at once. Lessons: Claude Code's Bash tool refusing a
   heredoc inside `$(...)`; ESLint's report giving `fatal` only to
-  messages with no rule, and `line` 0 or none.
+  messages with no rule, and `line` 0 or none; Claude Code's sync
+  adding a `~g<N>` suffix to a plugin's folder that its manifest leaves
+  out.
