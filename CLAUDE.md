@@ -1894,9 +1894,13 @@ trigger.
   that throws, followed by "No files matching the pattern" and the path
   exactly as it was given (an absolute path if it was given one), while
   a crash's stack trace prints absolute paths into the folder it ran
-  from (2026-12-12). A check
-  that a rule stops ESLint matches the crash itself (a `TypeError`, or a
-  `Rule:` line) as well as the exit status, and output quoted from a
+  from (2026-12-12). A mistyped rule given to `--rule` exits 2 under the
+  banner too, as a `TypeError` with no `Rule:` line (`Key "rules": Key
+  "<rule>": Could not find "<name>" in plugin "<plugin>"`), the same
+  form as a rule that throws inside ESLint's linter. A check that a rule
+  stops ESLint first shows the rule was read (the same `--rule` given to
+  `--print-config` on that file exits 0, the typo exits 2), then matches
+  the crash itself as well as the exit status, and output quoted from a
   run has its paths masked.
 - **A file outside typescript-eslint's project is never linted.** With
   typed linting (`parserOptions.project`), a file the `tsconfig.json`
