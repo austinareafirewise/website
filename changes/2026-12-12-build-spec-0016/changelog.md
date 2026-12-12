@@ -34,7 +34,8 @@
   T206 (new): the spec and ADR indexes as a shared file for pull
   requests open at once. T207 (new): the progress table rolled by size.
   T208 (new): the setup check and synced generation folders. T210 and
-  T211 (new): try again the rules turned off because they stop ESLint. T162
+  T211 (new): try again the rules turned off because they stop ESLint.
+  T213 (new): unicorn's preset for the pages' HTML. T162
   records CLAUDE.md's length as Claude Code 2.1.346 measured it.
   Lessons: Claude Code's Bash tool refusing a
   heredoc inside `$(...)`; ESLint's report giving `fatal` only to
@@ -43,5 +44,5 @@
   out; eslint-plugin-html running every rule over the pages' HTML; a
   rule stopping ESLint from its command line only; a rule that needs
   options stopping the whole run; a preset turning off another
-  plugin's rules; and npm's abbreviated package document having no
+  plugin's rules once its `files` are replaced; and npm's abbreviated package document having no
   publish dates.
