@@ -39,6 +39,13 @@
       findings (R8).
     - Where ESLint's and Semgrep's security rules overlap, both stay
       on (Design).
+  - ESLint runs in a workflow of its own, **Lint**, not as a job of
+    **Security scan**, as **Script tests** was added: `scripts/merge.py`
+    refuses a job of a workflow it lists that its list doesn't name, and
+    a merge runs `main`'s copy of the script, so a new job in **Security
+    scan** would make the build's own merge refuse (R1; review round 1;
+    the maintainer, 2026-12-12). That `merge.py` can't take a new job in
+    a workflow it lists is TODO.md's T203.
   - From the builder check (Claude's calls, 2026-12-12, open to
     review): the known-bad samples are written inside the checkout,
     since ESLint ignores a file outside its base path (R6); directive
@@ -128,17 +135,22 @@ lints those either.
 
 ## Requirements
 
-- **R1. One check, in Security scan.** **Security scan** gains a job,
-  `eslint`, in its matrix, run as the other scanners are: by
+- **R1. One check, in a workflow of its own.** A new workflow,
+  **Lint** (`.github/workflows/lint.yml`), has one job, `eslint`, run
+  as **Security scan**'s scanners are: by
   `.github/scripts/security-scan.sh eslint`, after the decision whether
-  there is anything new to scan (R2), with the workflow's existing
-  `push` trigger, weekly full run on `main`, timeout, `permissions:
-  contents: read` and `persist-credentials: false`. It starts as
+  there is anything new to scan (R2), with a `push` trigger on every
+  branch and no `pull_request` trigger, a weekly full run on `main` and
+  a start by hand, as **Security scan** has, a timeout, `permissions:
+  contents: read` and `persist-credentials: false`. It isn't a job of
+  **Security scan**, and isn't in `scripts/merge.py`'s list of checks
+  that must pass, which names only the workflows it lists, so the
+  building pull request merges as any other does (Decisions). It starts as
   `eslint (report)` (R8). `.github/scripts/scan-locally.sh eslint` runs
   the same scan on a maintainer's computer, as it does the other
   scanners.
   - *Check:* the workflow passes actionlint and zizmor; the building
-    pull request's own **Security scan** run shows `eslint (report)`
+    pull request's own **Lint** run shows `eslint (report)`
     scanning and passing. Seen in the repository and its CI run as the
     building pull request leaves it.
 - **R2. What it reads, in one place.** `.github/scripts/check-reads.sh`
@@ -260,7 +272,7 @@ lints those either.
   are linted like any other file, and a finding in one is never settled
   by editing it, but put to the maintainer, who decides it, and
   excepted in R7's file, as spec 0002's R2 says for every check of
-  **Security scan**.
+  **Security scan**, which this check follows.
   - *Check:* read the configuration: every plugin R4 names is loaded,
     with its strictest preset or every rule; every turned-off rule or
     narrowed option has a reason of one of R4's kinds beside it; no
@@ -530,9 +542,16 @@ packages' own code runs in the scan, as every scanner's does.
 ADR 0025 records the choice of ESLint and why CodeQL and Code Quality are
 left off for now; it adds to ADR 0009 and ADR 0013.
 
-ESLint joins **Security scan** as one more matrix job rather than a
-workflow of its own, so it shares the decision, the weekly run, the
-known-bad samples and the exceptions' form with the other scanners.
+ESLint runs in **Lint**, a workflow of its own, rather than as one
+more matrix job of **Security scan**, since `scripts/merge.py` would
+refuse a merge while a job of a workflow it lists is missing from its
+list (Decisions). It still uses **Security scan**'s scripts, so it
+shares the decision, the known-bad samples and the exceptions' form
+with the other scanners, and runs weekly as they do. **Lint** joins
+`merge.py`'s list, and `docs/this-repository.md`'s list of checks that
+must pass at a merge, when T201's work makes `eslint (gate)` a
+required check, in that work's pull request, as **Script tests** joins
+it (spec 0014, Rollout).
 `install-scanner.sh` gains an `eslint` case that installs Node (R3) and
 runs `npm ci --ignore-scripts` in `.github/eslint/`; `security-scan.sh`
 gains `eslint_scan` and `eslint_allowed`, modelled on Semgrep's. ESLint
@@ -669,8 +688,8 @@ New: `.github/eslint/package.json`, `package-lock.json`, `.npmrc`,
 `eslint.config.mjs` and `README.md`; `.github/scan/eslint-allowed.txt`;
 `.github/a11y/.npmrc` (T133); the known-bad samples the scan uses (where
 the other scanners' are made, in `security-scan.sh`); tests in
-`scripts/tests/`. Changed: `.github/workflows/security-scan.yml` (the
-matrix, Node), `.github/scripts/security-scan.sh`, `install-scanner.sh`,
+`scripts/tests/`; `.github/workflows/lint.yml` (R1, with Node). Changed:
+`.github/scripts/security-scan.sh`, `install-scanner.sh`,
 `check-reads.sh`, `scan-needed.sh` (its self-test's sample),
 `scan-locally.sh` and `scanner-pins.py` (Node's pin), with its tests;
 `.github/workflows/script-tests.yml` (Node and ESLint installed, R10);
@@ -692,14 +711,15 @@ starts after it merges.
 R6, R7 and F3 to F7 by the scan's tests, each refusal and "couldn't
 look" seen to fail for its reason and the clean case run; R2 by the
 decision's self-test; R1, R3 and R8 by the building pull request's own
-**Security scan** run and a copy of `.github/eslint/`; R4, R5 and R9 by
+**Lint** run and a copy of `.github/eslint/`; R4, R5 and R9 by
 reading, with R5's comparison quoted.
 
 ## Rollout and rollback
 
 Nothing publishes the site, and no AWS access or setting is needed: the
-check reports only. Once the building pull request merges, the weekly
-run includes it. Rolled back by reverting the building pull request.
+check reports only, in a workflow `scripts/merge.py` doesn't list, so
+the building pull request merges through it as any other. Once it
+merges, **Lint**'s weekly run starts. Rolled back by reverting the building pull request.
 Making it a gate, and then required in the ruleset, follows the
 follow-ups, through spec 0010's R4.
 

@@ -98,7 +98,8 @@ gap stays open until then.
 ### Confirmation
 
 `.github/eslint/` holds the pinned packages, the lock file and ESLint's one
-configuration file; **Security scan** has an `eslint` job; and
+configuration file; a workflow of its own, **Lint**, has an `eslint`
+job (not **Security scan**, whose jobs `scripts/merge.py` lists); and
 `.github/scan/README.md` holds spec 0016's map of CodeQL's queries. No
 workflow uploads code scanning results, and the ruleset's code scanning
 and code quality rules are off (for each ruleset `gh api
