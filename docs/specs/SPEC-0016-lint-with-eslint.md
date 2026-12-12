@@ -218,8 +218,13 @@ lints those either.
     at least seven days before the build pinned it (the registry's
     `time` for each, quoted in the pull request); `npm ci
     --ignore-scripts` in a copy of the folder exits 0, and fails when
-    the lock file is changed to a hash that doesn't match; spec 0006's
-    R9 check passes for both folders. Seen in the repository as the
+    the lock file is changed to a hash that doesn't match; every
+    package in `package-lock.json`'s `packages`, not only those
+    `package.json` names, was published at least seven days before the
+    build pinned it (the registry's `time` for each, compared and the
+    result quoted in the pull request, with the npm version, 11.10 or
+    later, that wrote the lock file after `.npmrc` was in place); spec
+    0006's R9 check passes for both folders. Seen in the repository as the
     building pull request leaves it; whether a Dependabot version update
     on the folder respects the wait is seen only when one is opened, and
     recorded in the CHANGELOG.md entry of the next pull request after
@@ -349,9 +354,11 @@ lints those either.
     problem;
   - first runs ESLint over a known-bad sample of each kind of file R4
     lints, and fails unless each is caught with the rule expected; the
-    samples are written in a folder inside the checkout that git
-    ignores, which the configuration's patterns give each sample's
-    environment, and removed afterwards, since ESLint ignores a file
+    samples are written in `.github/eslint/known-bad/`, inside the
+    checkout and outside every `node_modules` (which ESLint ignores by
+    default), a folder `.gitignore` names, which the configuration's
+    patterns give each sample's environment, and removed on every way
+    the scan exits, a failure or a trap included, since ESLint ignores a file
     outside the folder it runs from ("File ignored because outside of
     base path", exit 0);
   - never prints or keeps ESLint's JSON report itself, which holds each
@@ -504,15 +511,16 @@ lints those either.
   - *Check:* R4's `--print-config` check shows no rule at `warn` and the
     browser-only plugins off for a Lambda; a test shows a severity-1
     message with a rule counted.
-- **F11.** `eslint-plugin-html` (the pages' inline scripts) and
-  `@html-eslint/eslint-plugin` (the HTML itself) can't share one
-  configuration object for `.html` files: one parses the pages as
-  JavaScript through a processor, the other as HTML through a language.
-  The configuration gives them separate objects as `eslint-plugin-html`'s
-  documentation describes, or the scan runs ESLint twice over the pages,
-  once for each; either way each page is reported by both, and R6's
-  comparison of files given and files reported holds for each run.
-  Under R4 and R6.
+- **F11.** `eslint-plugin-html` (the pages' inline scripts) works with
+  `@html-eslint/eslint-plugin` (the HTML itself) only when the pages'
+  configuration doesn't set ESLint's `language` option: the configuration
+  lints the pages in one object holding both plugins, with
+  `@html-eslint/parser` as its `languageOptions.parser`, as
+  `eslint-plugin-html`'s documentation gives first, so each page is
+  linted once, in the one run, and R6's comparison of files given and
+  files reported holds. Its documentation's other way, a second
+  configuration file and a second run, isn't taken: R4 and R6 allow one
+  configuration file. Under R4 and R6.
   - *Check:* a known-bad sample page with a fault in its inline script
     and one in its HTML is caught for both (R6's samples).
 - **F12.** A plugin brings a platform-specific binary through an
@@ -690,6 +698,17 @@ the check starts as a report (R8).
   (version, date, peer dependencies, engines), and a trial install of
   them all with ESLint 10.17.0 (380 packages), kept in this work's
   `samples/eslint-research/`.
+- **`eslint-plugin-html` beside `@html-eslint`.** `eslint-plugin-html`
+  patches ESLint's `Linter` rather than being a processor, and isn't
+  compatible with the `language` option; one configuration object with
+  both plugins and `@html-eslint/parser` as the parser reports both an
+  inline script's faults and the HTML's. Relied on by R4 and F11.
+  Evidence, 2026-12-12: its README (8.2.1, "Manual configuration" and
+  "Use two configuration files") and its `src/verifyPatch.js`, read in
+  the trial install; and a run of ESLint 10.17.0 over a page with a
+  missing `alt` and an unused variable in its script, each reported,
+  exit 1, kept in this work's
+  `samples/eslint-research/eslint-html-one-object-runs.txt`.
 - **typescript-eslint 8 and TypeScript 6.0.** Its type-checked rules run
   on plain JavaScript with `allowJs` and `checkJs`, and its peer range
   takes TypeScript from 4.8.4 to below 6.1.0, so npm resolves 6.0.x, not
@@ -741,7 +760,8 @@ and `scan-locally.sh`, with their tests;
 `.github/dependabot.yml`;
 `.github/scan/README.md`;
 `.github/a11y/README.md` ("Pins", T133); `docs/08-making-changes.md`
-§4.1 and §4.3; `.gitignore` (`.github/eslint/node_modules/`), and the
+§4.1 and §4.3; `.gitignore` (`.github/eslint/node_modules/` and
+`.github/eslint/known-bad/`), and the
 allowed ignored paths of a worktree's removal check
 (`docs/this-repository.md`, "Removing a worktree", and
 `scripts/pr-state.py`'s `ignored_allowed`), which name
