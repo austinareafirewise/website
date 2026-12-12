@@ -24,4 +24,4 @@ starts from [TEMPLATE.md](TEMPLATE.md), which isn't a spec itself.
 | [0013](SPEC-0013-parallel-pull-requests-in-worktrees.md) | Work on several pull requests at once, each in a worktree of its own, and watch them all in one place | implemented |
 | [0014](SPEC-0014-track-every-script.md) | Track every script the work runs, with tests, and keep only data and one computer's settings local | implemented |
 | [0015](SPEC-0015-dates-in-utc.md) | Write every date and time the repository records in UTC, in ISO 8601 | approved |
-| [0016](SPEC-0016-lint-with-eslint.md) | Lint the JavaScript, and the pages, styles, data and documents around it, with ESLint, pinned and run in our own Actions | draft |
+| [0016](SPEC-0016-lint-with-eslint.md) | Lint the JavaScript, and the pages, styles, data and documents around it, with ESLint, pinned and run in our own Actions | approved |

@@ -34,4 +34,4 @@ an accepted one is never rewritten, only superseded. A new ADR starts from
 | [0022](ADR-0022-general-lessons-in-claude-md-repository-lessons-imported.md) | Keep general lessons and rules in CLAUDE.md, and this repository's own in a file CLAUDE.md imports | accepted |
 | [0023](ADR-0023-several-pull-requests-at-once-in-worktrees.md) | Work on several pull requests at once, each in a worktree and session of its own | accepted |
 | [0024](ADR-0024-track-every-script-keep-only-data-local.md) | Track every script the work runs, and keep only data and one computer's settings local | accepted |
-| [0025](ADR-0025-lint-with-eslint-in-our-own-actions.md) | Lint the JavaScript with ESLint and well-maintained plugins, pinned and run in our own Actions, and leave GitHub's CodeQL and Code Quality off for now | proposed |
+| [0025](ADR-0025-lint-with-eslint-in-our-own-actions.md) | Lint the JavaScript with ESLint and well-maintained plugins, pinned and run in our own Actions, and leave GitHub's CodeQL and Code Quality off for now | accepted |

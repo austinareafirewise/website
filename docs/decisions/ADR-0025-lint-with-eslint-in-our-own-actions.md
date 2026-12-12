@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-12
 decision-makers: the maintainer
 consulted: Claude Code, independent reviewers in the review rounds of the pull request that adds this ADR
