@@ -1,13 +1,32 @@
 ## 2026-12-11
 
 - **Build of spec 0016: lint with ESLint in a workflow of its own, as a
-  report** (#TBD). Carried over: spec 0014's Rollout step 3 is done, so
-  the setup record's table of local scripts loses its three rows for
-  the local merge check, backup and pull-request viewer, which the
-  coordinating session deleted on 2026-12-12 once `scripts/merge.py`
-  had made two merges (#61, #60), and `docs/this-repository.md` no
-  longer describes them as kept; `python3 scripts/check-claude-setup.py`
-  then found no differences. T205 (new): the progress tick's line for a
-  session's own step. T206 (new): the spec and ADR indexes as a shared
-  file for pull requests open at once. Lessons: Claude Code's Bash tool
-  refusing a heredoc inside `$(...)`.
+  report** ([#63](https://github.com/austinareafirewise/website/pull/63)).
+  ESLint 10.16.0 and its plugins, each pinned at an exact version past
+  the seven-day wait and locked by hash, are installed from
+  `.github/eslint/`, with Node 26.14.0 pinned by version and SHA-256,
+  and configured to turn on every rule each plugin offers, at error,
+  with directive comments ignored and reported. A new workflow, **Lint**,
+  runs it as `eslint (report)` through Security scan's scripts: it
+  decides first whether a push brings anything new for it, catches a
+  known-bad sample of each kind of file, fails closed when ESLint
+  couldn't look, and prints only the count of findings. Its exceptions
+  go in `.github/scan/eslint-allowed.txt`; `.github/scan/README.md`
+  records what covers each query of CodeQL's JavaScript
+  security-and-quality suite here; docs/08 names the check. Script tests
+  installs ESLint, so the scan's tests run in CI.
+  `.github/a11y/.npmrc` holds the accessibility check's packages to the
+  same wait. Semgrep's exceptions list the new tests' subprocess calls.
+  Closes T124 and T133; T201 and T204 no longer wait on T124, and T43
+  counts Lint among a push's 13 jobs. Carried over: spec 0014's Rollout
+  step 3 is done, so the setup record's table of local scripts loses
+  its three rows for the local merge check, backup and pull-request
+  viewer, which the coordinating session deleted on 2026-12-12 once
+  `scripts/merge.py` had made two merges (#61, #60), and
+  `docs/this-repository.md` no longer describes them as kept; the setup
+  record also follows the desktop app's superpowers plugin, updated to
+  7.1.0. T205 (new): the progress tick's line for a session's own step.
+  T206 (new): the spec and ADR indexes as a shared file for pull
+  requests open at once. Lessons: Claude Code's Bash tool refusing a
+  heredoc inside `$(...)`; ESLint's report giving `fatal` only to
+  messages with no rule, and `line` 0 or none.
