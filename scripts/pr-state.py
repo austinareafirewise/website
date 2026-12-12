@@ -109,7 +109,10 @@ STAGES_FIXED = ("building", "fact-check", "approval", "merging", "done")
 ROUND = re.compile(r"round-[1-9][0-9]*")
 TODO_ID = re.compile(r"\bT([0-9]+)\b")
 LOCK_WAIT = 5.0  # seconds a writer waits for a state file's lock
-ALLOWED_IGNORED_EXACT = (".github/a11y/node_modules/", ".claude/settings.local.json")
+# The ignored paths a worktree may hold at its removal (spec 0013, R10), and
+# ESLint's install and known-bad samples (spec 0016).
+ALLOWED_IGNORED_EXACT = (".github/a11y/node_modules/", ".github/eslint/node_modules/",
+                         ".github/eslint/known-bad/", ".claude/settings.local.json")
 CARRY_OVER = "## Carry-over"
 SENT = "- [sent] "
 # Git's output must not change with the user's configuration (CLAUDE.md, git lessons).

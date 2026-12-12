@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ES2024"
+  },
+  "include": [
+    "../../**/*.js",
+    "../../**/*.mjs",
+    "../../**/*.cjs",
+    "../../.*/**/*.js",
+    "../../.*/**/*.mjs",
+    "../../.*/**/*.cjs",
+    "../../**/.*/**/*.js",
+    "../../**/.*/**/*.mjs",
+    "../../**/.*/**/*.cjs"
+  ],
+  "exclude": [
+    "../../**/node_modules",
+    "../../.*/**/node_modules",
+    "../../**/.*/**/node_modules"
+  ]
+}

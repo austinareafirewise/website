@@ -6,7 +6,12 @@
 # Release files: version and checksum from .github/scan/tools.env. Python
 # tools: every package, dependencies included, from
 # .github/scan/requirements/<tool>.txt with --require-hashes, into a virtual
-# environment of their own. Installs into $SCANNER_BIN (default
+# environment of their own. ESLint (spec 0016, R3): Node as a release file,
+# pinned by version and SHA-256 in .github/eslint/node.env, then ESLint and
+# its plugins with `npm ci --ignore-scripts` from .github/eslint/'s lock
+# file, and the accessibility check's packages the same way from
+# .github/a11y/'s, so the imports of .github/a11y/check.mjs resolve when it
+# is linted (F4). Installs into $SCANNER_BIN (default
 # $RUNNER_TEMP/scanners/bin) and prints the tool's version, so the log shows
 # what ran.
 set -euo pipefail
@@ -63,6 +68,25 @@ case "$tool" in
     tar -xzf "$f" -C "$dest" --strip-components=1
     ln -sf "$dest/exiftool" "$bin/exiftool"
     echo "exiftool $("$bin/exiftool" -ver)" ;;
+  eslint)
+    # shellcheck source=.github/eslint/node.env
+    . "$root/.github/eslint/node.env"
+    : "${NODE_VERSION:?node.env names no NODE_VERSION}" "${NODE_SHA256:?node.env names no NODE_SHA256}"
+    fetch "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" "$NODE_SHA256"; f="$got"
+    dest="$base/node-dist"
+    rm -rf "$dest"
+    mkdir -p "$dest"
+    tar -xJf "$f" -C "$dest" --strip-components=1
+    ln -sf "$dest/bin/node" "$bin/node"
+    ln -sf "$dest/bin/npm" "$bin/npm"
+    # No package's install script runs; .npmrc in each folder holds every
+    # package to the seven-day wait and, for ESLint's, refuses a Node
+    # version a package doesn't support (engine-strict).
+    for d in .github/eslint .github/a11y; do
+        (cd "$root/$d" && PATH="$bin:$PATH" npm ci --ignore-scripts --no-audit --no-fund)
+    done
+    echo "node $("$bin/node" --version), npm $(PATH="$bin:$PATH" npm --version)"
+    echo "eslint $(PATH="$bin:$PATH" "$root/.github/eslint/node_modules/.bin/eslint" --version)" ;;
   semgrep|checkov|cfn-lint|bandit|zizmor)
     python_tool "$tool"
     "$bin/$tool" --version 2>&1 | grep -v -i warning | head -1 ;;

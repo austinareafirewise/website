@@ -7,7 +7,12 @@ changes its own files, as `.github/scripts/check-reads.sh` defines; with
 nothing new the job's first step logs `skip:` with the commits compared,
 and passes. When it can't tell, it scans. Every scanner also runs in full
 once a week on `main`. docs/08 §4.3 says when each one scans and how
-to read a skip (spec 0003).
+to read a skip (spec 0003). ESLint runs through the same scripts, but in
+a workflow of its own, **Lint** (`.github/workflows/lint.yml`), so that
+`scripts/merge.py`, which checks only the workflows it lists, doesn't
+refuse a merge for a job its list doesn't name (spec 0016, R1; TODO.md,
+T203); **Lint** joins that list when T201 makes its job a gate and a
+required check.
 
 | Tool | Reads | Mode |
 | --- | --- | --- |
@@ -20,15 +25,29 @@ to read a skip (spec 0003).
 | exiftool | names and locations in pictures, sound, video and documents, every version in the history | gate |
 | Checkov | CloudFormation templates | report |
 | Semgrep | JavaScript, Python, shell, HTML, YAML | gate |
+| ESLint (in **Lint**) | every tracked JavaScript (`.js`, `.mjs`, `.cjs`), HTML page (`.html`, `.htm`, the HTML and its inline scripts), stylesheet (`.css`), JSON and Markdown file; it refuses, on any path, a configuration or suppressions file ESLint would load by itself (`eslint.config.*`, `.eslintrc*`, `.eslintignore`, `eslint-suppressions.json`) and an `eslintConfig` key in a tracked `package.json` | report |
 
-*Gate* fails on any finding and prints its rule, file and line. *Report*
+*Gate* fails on any finding and prints its rule, file and line (for
+ESLint, its column too). *Report*
 prints only a count, because Actions logs are as public as the repository;
 a tool runs that way while its existing findings are triaged, and moves
 to gate in a pull request whose spec or scope names it (TODO.md; CLAUDE.md,
 "Tracking work"). Semgrep moved on
-2026-11-02. In both modes a check fails if
-the tool errors, reads nothing, or misses the known-bad sample it is given
-first.
+2026-11-02. ESLint starts as `eslint (report)`, with tens of thousands of
+findings, most of them layout, which T201 deals with before it moves to
+`eslint (gate)` and becomes a required check (spec 0016, R8). In both
+modes a check fails if the tool errors, reads nothing, or misses the
+known-bad sample it is given first. ESLint's check also fails as
+"couldn't look" when its report leaves out a file it was given or names
+one it wasn't, holds a message with no rule (a file ESLint ignored, or a
+directive comment, which the configuration's `noInlineConfig` makes it
+report and ignore), a fatal message (a file it couldn't parse) or a
+suppressed one. It also refuses a page that names one of
+eslint-plugin-html's own directive comments (`eslint-disable`,
+`eslint-enable`, `eslint-disable-next-script`), which drop a page's
+inline scripts before ESLint sees them, outside `noInlineConfig`; it writes its known-bad samples, one of each kind it
+lints, into `.github/eslint/known-bad/`, which git ignores, and removes
+them however it ends (spec 0016, R6).
 
 ## Exceptions
 
@@ -51,6 +70,18 @@ All in one place, each with its reason:
   anything, so the list can't go stale. Run on your own computer, it prints
   the hash of each finding that isn't listed; the file's header says how an
   entry is written.
+- `eslint-allowed.txt`: ESLint findings allowed by rule, file and the
+  SHA-256 of the lines they cover (its line alone when ESLint gives no
+  end line), in the form `semgrep-allowed.txt` uses, kind `finding` only.
+  The file must exist and may hold no entries. An entry that matches no
+  finding is stale: while ESLint is a report the scan prints a warning
+  for it and passes, and once it is a gate it fails. A finding Semgrep
+  and ESLint both make, judged harmless, is listed in both files. Run on
+  your own computer, the scan prints each finding's rule, file, line,
+  column and hash, never its message; the file's header says how an
+  entry is written (spec 0016, R7). It counts each finding once by rule,
+  file, line and column, the same way in GitHub Actions and on a
+  computer, so the two counts agree (R8).
 
 Every other way the tools offer to silence a finding (inline comments, their
 own config files) is refused.
@@ -62,8 +93,11 @@ against its pinned hashes, into `~/.cache/aafa-scan` (or
 `$XDG_CACHE_HOME/aafa-scan`, or `$AAFA_SCAN_CACHE`), fetches Semgrep's rules
 at the commit the workflow pins, and runs the same scan as the job. Its header
 lists what it needs and which tools it covers: the Python ones and exiftool
-(the rest are pinned as Linux builds). It is how to get the hash of a Semgrep
-finding that isn't listed yet, which the scan on GitHub doesn't print.
+(the rest are pinned as Linux builds), and ESLint, which runs on your own
+Node, of any version every package's `engines` accepts: `npm ci` refuses
+any other (`engine-strict`), and the scan stops, naming what the packages
+ask for. It is how to get the hash of a Semgrep or ESLint finding that
+isn't listed yet, which the scan on GitHub doesn't print.
 
 ## Moving a pin
 
@@ -73,7 +107,15 @@ The scanners are pinned in four places: the release files in `tools.env`
 `requirements/` (Bandit, cfn-lint, Checkov, Semgrep, zizmor), each a
 one-line `<tool>.in` and a hash-locked `<tool>.txt`; and Semgrep's rules,
 the `ref:` of the semgrep-rules checkout in
-`.github/workflows/security-scan.yml`. A release is used only once it is
+`.github/workflows/security-scan.yml`. ESLint and its plugins, npm
+packages, are pinned apart from these, in `.github/eslint/`, and moved
+as the accessibility check's are: by Dependabot's grouped monthly update,
+or by hand with `npm install` in that folder, which its `.npmrc` holds to
+the seven-day wait; Node, which the ESLint scan runs on, is pinned in
+`.github/eslint/node.env` and moved by hand, as `.github/eslint/README.md`
+says, until `scanner-pins.py` is taught it (TODO.md, T204). Neither is
+among the pins this section's script reports or moves (spec 0016, R3).
+A release is used only once it is
 past the seven-day wait: released before 00:00 UTC at the start of the day
 seven days back, the same cutoff uv's `--exclude-newer` is given, so that
 a release hijacked and pulled within days never reaches us. For a release
@@ -232,8 +274,8 @@ Before it merges, a pull request that moves a pin shows:
 
 ### Dependabot's pull requests on these files
 
-Dependabot moves the workflows' actions and the accessibility check's
-npm packages, but not these pins. When its security updates open a pull
+Dependabot moves the workflows' actions, the accessibility check's npm
+packages and ESLint's (`.github/eslint/`), but not these pins. When its security updates open a pull
 request on `requirements/`, close it without merging, and make the move
 with `scanner-pins.py move` instead: Dependabot regenerates the file with
 pip-compile, which neither holds the tool's dependencies to the seven-day
@@ -290,3 +332,123 @@ Each row also holds only while the scan is run as it is now. Whenever a pin
 moves, or the scan's command line changes (a flag removed, a framework or
 rules folder added), check every row again: one that's no longer true means
 its alert is reopened on GitHub and fixed.
+
+## What covers CodeQL's JavaScript queries
+
+GitHub's CodeQL and its Code Quality are left off for now (ADR 0025;
+TODO.md, T125), and ESLint, with its plugins, covers what it can of
+them here (spec 0016, R5). The tables below map each query in CodeQL's
+JavaScript `security-and-quality` suite, at `github/codeql`
+`19929869b7b6709bc9090b0d5f9b6ce77e8631af` (203 queries: 101 security,
+98 quality, two diagnostics and two summaries), and one more,
+`js/unhandled-error-in-stream-pipeline`, which GitHub's Code Quality lists
+and the suite doesn't select, to what covers it here. *Covered* is one
+of: **ESLint**, a rule that finds the same fault within one file;
+**partly**, a rule that finds some of it, with what is missing (most
+often CodeQL's tracking of a value from where it comes from to where it
+is used, across functions and files, which ESLint doesn't do); **another
+check**, Semgrep's pinned rules, gitleaks, TruffleHog or the
+accessibility check, with no ESLint rule; **nothing**; or **doesn't apply
+here**, naming the framework or kind of query. Each ESLint rule named is
+on in `.github/eslint/eslint.config.mjs`, as `--print-config` showed for
+a browser script, a Lambda and a page; the `@typescript-eslint/` rules
+read only the `.js`, `.mjs` and `.cjs` files, not the pages' inline
+scripts. A rule the configuration turns off is never named here.
+
+Bring the tables up to date when T125 trials CodeQL, and whenever a
+plugin is added or removed, or a rule named here is turned off.
+
+#### Security queries (101)
+
+| Queries | Covered | ESLint rules | Other checks | What is missing, or why |
+| --- | --- | --- | --- | --- |
+| `js/xss`, `js/reflected-xss`, `js/stored-xss`, `js/xss-through-dom`, `js/xss-through-exception`, `js/html-constructed-from-input`, `js/unsafe-html-expansion` | partly | `no-unsanitized/property`, `no-unsanitized/method` | Semgrep: `insecure-innerhtml`, `insecure-document-method`, `raw-html-concat`, `dom-based-xss`; in the Lambdas `tainted-html-response`, `tainted-html-string` | any value written into a page as HTML is flagged, safe or not: no tracking of where it came from |
+| `js/code-injection`, `js/unsafe-code-construction`, `js/hardcoded-data-interpreted-as-code`, `js/bad-code-sanitization` | partly | `no-eval`, `@typescript-eslint/no-implied-eval`, `no-new-func`, `no-script-url`, `security/detect-eval-with-expression`, `sonarjs/code-eval` | Semgrep: `eval-detected`, `detect-eval-with-expression`, `code-string-concat`, `tainted-eval` | the sinks, whatever feeds them |
+| `js/redos`, `js/polynomial-redos` | ESLint | `regexp/no-super-linear-backtracking`, `regexp/no-super-linear-move`, `redos/no-vulnerable`, `sonarjs/slow-regex`, `security/detect-unsafe-regex` | Semgrep: `detect-redos` | for literal expressions; CodeQL also asks whether the input is someone else's, ESLint flags either way |
+| `js/regex-injection` | partly | `security/detect-non-literal-regexp` | Semgrep: `detect-non-literal-regexp` | every expression built at run time |
+| `js/prototype-pollution`, `js/prototype-polluting-assignment`, `js/prototype-pollution-utility`, `js/remote-property-injection` | partly | `security/detect-object-injection`, `no-proto`, `no-extend-native` | Semgrep: `prototype-pollution-assignment`, `prototype-pollution-loop`, `insecure-object-assign` | every property access by a computed key |
+| `js/unsafe-dynamic-method-access`, `js/unvalidated-dynamic-method-call` | partly | `security/detect-object-injection` | Semgrep: `unsafe-dynamic-method` | every property access by a computed key |
+| `js/path-injection`, `js/zipslip` | partly | `security/detect-non-literal-fs-filename` | Semgrep: `detect-non-literal-fs-filename`, `path-join-resolve-traversal` | every file name built at run time |
+| `js/command-line-injection`, `js/shell-command-constructed-from-input`, `js/shell-command-injection-from-environment`, `js/second-order-command-line-injection`, `js/indirect-command-line-injection`, `js/unnecessary-use-of-cat` | partly | `security/detect-child-process`, `sonarjs/no-os-command-from-path`, `n/no-process-env` | Semgrep: `detect-child-process`, `dangerous-spawn-shell`, `spawn-shell-true` | every command run, whatever builds it |
+| `js/request-forgery`, `js/client-side-request-forgery` | nothing | — | — | needs CodeQL's tracking of a value from its source to the URL |
+| `js/client-side-unvalidated-url-redirection`, `js/server-side-unvalidated-url-redirection` | another check | — | Semgrep: `open-redirect`, `open-redirect-from-function` (part) | no ESLint rule; Semgrep matches patterns within a file |
+| `js/insecure-randomness`, `js/biased-cryptographic-random` | partly | `sonarjs/pseudo-random`, `security/detect-pseudoRandomBytes` | Semgrep: `detect-pseudoRandomBytes` | every use of `Math.random` |
+| `js/incomplete-sanitization`, `js/incomplete-multi-character-sanitization`, `js/incomplete-html-attribute-sanitization`, `js/double-escaping`, `js/bad-tag-filter`, `js/identity-replacement` | partly | `regexp/no-missing-g-flag`, `unicorn/prefer-string-replace-all` | Semgrep: `incomplete-sanitization` | the expressions' form, not what the string is for |
+| `js/incomplete-hostname-regexp`, `js/incomplete-url-substring-sanitization`, `js/incomplete-url-scheme-check`, `js/incorrect-suffix-check`, `js/regex/missing-regexp-anchor` | nothing | — | — | the regexp rules check an expression's structure, not what it is meant to match |
+| `js/overly-large-range`, `js/useless-regexp-character-escape` | ESLint | `regexp/no-obscure-range`, `regexp/no-dupe-characters-character-class`, `regexp/no-useless-escape`, `no-useless-escape` | — | — |
+| `js/clear-text-logging`, `js/clear-text-storage-of-sensitive-data`, `js/sensitive-get-query`, `js/build-artifact-leak`, `js/exposure-of-private-files` | nothing | — | gitleaks and TruffleHog find secrets written into the files themselves | needs knowing which values are sensitive; `no-console` flags every log line, not the sensitive ones |
+| `js/missing-origin-check`, `js/cross-window-information-leak` | partly | `sonarjs/post-message` | Semgrep: `insufficient-postmessage-origin-validation`, `wildcard-postmessage-configuration` | — |
+| `js/stack-trace-exposure`, `js/server-crash`, `js/resource-exhaustion`, `js/resource-exhaustion-from-deep-object-traversal`, `js/loop-bound-injection`, `js/type-confusion-through-parameter-tampering`, `js/user-controlled-bypass`, `js/missing-rate-limiting`, `js/missing-token-validation` | nothing | — | — | each needs CodeQL's tracking of a value from its source to where it is used |
+| `js/tainted-format-string`, `js/log-injection` | another check | — | Semgrep: `unsafe-formatstring` (part) | no ESLint rule |
+| `js/insecure-download`, `js/functionality-from-untrusted-source`, `js/functionality-from-untrusted-domain`, `js/insecure-dependency`, `js/file-access-to-http`, `js/http-to-file-access` | partly | `sonarjs/no-clear-text-protocols`, `sonarjs/disabled-resource-integrity` | Semgrep: `missing-integrity`, `plaintext-http-link`, `detect-insecure-websocket` | `http:` addresses written in the code, and scripts loaded without a hash |
+| `js/weak-cryptographic-algorithm`, `js/insufficient-key-size`, `js/insufficient-password-hash` | partly | `sonarjs/hashing`, `sonarjs/no-weak-cipher`, `sonarjs/no-weak-keys`, `sonarjs/encryption-secure-mode` | Semgrep: `md5-used-as-password` | — |
+| `js/disabling-certificate-validation` | partly | `sonarjs/unverified-certificate`, `sonarjs/unverified-hostname` | — | — |
+| `js/clear-text-cookie`, `js/client-exposed-cookie`, `js/samesite-none-cookie`, `js/session-fixation` | partly | `sonarjs/insecure-cookie`, `sonarjs/cookie-no-httponly`, `sonarjs/session-regeneration`, `unicorn/no-document-cookie` | — | — |
+| `js/cors-misconfiguration-for-credentials`, `js/cors-permissive-configuration`, `js/insecure-helmet-configuration`, `js/case-sensitive-middleware-path`, `js/host-header-forgery-in-email-generation` | doesn't apply here | — | — | Express and its middleware, not used here |
+| `js/sql-injection`, `js/xpath-injection`, `js/template-object-injection`, `js/unsafe-deserialization`, `js/xxe`, `js/xml-bomb`, `js/jwt-missing-verification` | doesn't apply here | — | — | SQL, XPath, template engines, deserialisers, XML parsers and JWT libraries, none used here |
+| `js/unsafe-jquery-plugin` | doesn't apply here | — | — | jQuery, not used here |
+| `js/angular/disabling-sce`, `js/angular/double-compilation`, `js/angular/insecure-url-whitelist` | doesn't apply here | — | — | AngularJS, not used here |
+| `js/disabling-electron-websecurity`, `js/enabling-electron-insecure-content` | doesn't apply here | — | — | Electron, not used here |
+| `js/insecure-temporary-file`, `js/file-system-race` | doesn't apply here | — | — | no code here writes temporary files or races on files: the Lambdas keep no files |
+| `js/empty-password-in-configuration-file` | another check | — | gitleaks and TruffleHog (part) | configuration files are YAML and JSON, read by the secrets checks |
+| `js/system-prompt-injection` | doesn't apply here | — | — | calls to language models, none made here |
+
+#### Quality, diagnostic and summary queries (102), and one more
+
+| Queries | Covered | ESLint rules | Other checks | What is missing, or why |
+| --- | --- | --- | --- | --- |
+| `js/unused-local-variable`, `js/unused-index-variable`, `js/unused-loop-variable` | ESLint | `@typescript-eslint/no-unused-vars`, `sonarjs/no-unused-vars` | — | — |
+| `js/useless-assignment-to-local`, `js/redundant-assignment`, `js/useless-assignment-in-return` | ESLint | `no-useless-assignment`, `sonarjs/no-dead-store`, `no-self-assign`, `sonarjs/no-redundant-assignments` | — | — |
+| `js/useless-assignment-to-property`, `js/overwritten-property` | ESLint | `sonarjs/no-element-overwrite`, `no-dupe-keys` | — | — |
+| `js/duplicate-property` | ESLint | `no-dupe-keys`, `no-dupe-class-members` | — | — |
+| `js/duplicate-parameter-name` | ESLint | `no-dupe-args` | — | — |
+| `js/duplicate-switch-case` | ESLint | `no-duplicate-case` | — | — |
+| `js/duplicate-condition` | ESLint | `no-dupe-else-if`, `sonarjs/no-identical-conditions` | — | — |
+| `js/duplicate-variable-declaration`, `js/function-declaration-conflict`, `js/variable-initialization-conflict` | ESLint | `no-redeclare`, `no-func-assign` | — | — |
+| `js/unreachable-statement` | ESLint | `no-unreachable`, `no-unreachable-loop` | — | — |
+| `js/trivial-conditional`, `js/useless-comparison-test`, `js/unneeded-defensive-code` | partly | `no-constant-condition`, `no-constant-binary-expression`, `sonarjs/no-gratuitous-expressions`, `@typescript-eslint/no-unnecessary-condition` | — | CodeQL works out what values can reach the test |
+| `js/comparison-between-incompatible-types`, `js/useless-type-test` | partly | `sonarjs/different-types-comparison`, `valid-typeof`, `@typescript-eslint/no-unnecessary-condition` | — | the types TypeScript can infer from plain JavaScript |
+| `js/comparison-with-nan` | ESLint | `use-isnan` | — | — |
+| `js/missing-await` | partly | `@typescript-eslint/no-floating-promises`, `@typescript-eslint/no-misused-promises` | — | the types TypeScript can infer |
+| `js/call-to-non-callable`, `js/property-access-on-non-object`, `js/property-assignment-on-primitive`, `js/illegal-invocation` | partly | `sonarjs/null-dereference` | — | CodeQL works out what values can reach the call |
+| `js/use-of-returnless-function` | ESLint | `sonarjs/no-use-of-empty-return-value`, `@typescript-eslint/no-confusing-void-expression` | — | — |
+| `js/superfluous-trailing-arguments` | ESLint | `sonarjs/no-extra-arguments` | — | — |
+| `js/inconsistent-use-of-new` | ESLint | `sonarjs/inconsistent-function-call`, `new-cap` | — | — |
+| `js/assignment-to-constant` | ESLint | `no-const-assign` | — | — |
+| `js/variable-use-in-temporal-dead-zone`, `js/use-before-declaration`, `js/nested-function-reference-in-default-parameter` | ESLint | `no-use-before-define`, `sonarjs/no-variable-usage-before-declaration` | — | — |
+| `js/missing-variable-declaration` | ESLint | `no-undef`, `no-implicit-globals` | — | — |
+| `js/misspelled-variable-name` | partly | `no-undef` | — | only when the misspelt name is declared nowhere |
+| `js/automatic-semicolon-insertion` | ESLint | `@stylistic/semi`, `no-unexpected-multiline` | — | — |
+| `js/misleading-indentation-after-control-statement`, `js/misleading-indentation-of-dangling-else` | ESLint | `curly`, `@stylistic/indent`, `sonarjs/no-same-line-conditional`, `sonarjs/no-unenclosed-multiline-block` | — | — |
+| `js/whitespace-contradicts-precedence`, `js/unclear-operator-precedence` | ESLint | `@stylistic/no-mixed-operators` | — | asks for parentheses wherever operators of different precedence mix, whatever the spacing |
+| `js/missing-space-in-concatenation` | nothing | — | — | `prefer-template` moves the text into templates, where the space is as easy to miss |
+| `js/implicit-operand-conversion` | partly | `no-implicit-coercion`, `sonarjs/non-number-in-arithmetic-expression` | — | — |
+| `js/shift-out-of-range`, `js/redundant-operation` | partly | `no-self-compare`, `sonarjs/no-identical-expressions` | — | — |
+| `js/useless-expression` | ESLint | `@typescript-eslint/no-unused-expressions` | — | — |
+| `js/label-in-switch` | ESLint | `no-labels`, `no-unused-labels` | — | — |
+| `js/with-statement` | ESLint | `no-with` | — | — |
+| `js/eval-like-call` | ESLint | `@typescript-eslint/no-implied-eval`, `no-eval` | — | — |
+| `js/setter-return` | ESLint | `no-setter-return` | — | — |
+| `js/yield-outside-generator`, `js/for-in-comprehension`, `js/non-standard-language-feature`, `js/non-linear-pattern`, `js/syntax-error` | ESLint | — | — | a parse error: ESLint's fatal message, on which the scan fails as "couldn't look" (spec 0016, R6) |
+| `js/conditional-comment`, `js/unknown-directive`, `js/strict-mode-call-stack-introspection` | partly | `strict`, `no-caller`, `sonarjs/arguments-usage` | — | — |
+| `js/arguments-redefinition` | ESLint | `prefer-rest-params`, `sonarjs/arguments-usage`, `no-shadow-restricted-names` | — | — |
+| `js/ignore-array-result` | ESLint | `sonarjs/no-ignored-return` | — | — |
+| `js/inconsistent-loop-direction` | ESLint | `for-direction`, `sonarjs/for-loop-increment-sign` | — | — |
+| `js/loop-iteration-skipped-due-to-shifting` | partly | `sonarjs/updated-loop-counter` | — | — |
+| `js/index-out-of-bounds`, `js/missing-dot-length-in-comparison` | partly | `sonarjs/no-collection-size-mischeck` | — | — |
+| `js/string-instead-of-regex` | partly | `unicorn/prefer-string-replace-all`, `regexp/prefer-regexp-exec` | — | — |
+| `js/template-syntax-in-string-literal` | ESLint | `no-template-curly-in-string` | — | — |
+| `js/incomplete-object-initialization`, `js/missing-this-qualifier`, `js/mixed-static-instance-this-access`, `js/suspicious-method-name-declaration` | partly | `class-methods-use-this`, `no-this-before-super`, `constructor-super` | — | — |
+| `js/ineffective-parameter-type`, `js/unreachable-method-overloads` | doesn't apply here | — | — | TypeScript syntax, which the repository doesn't use |
+| `js/unbound-event-handler-receiver` | partly | `@typescript-eslint/unbound-method` | — | the types TypeScript can infer |
+| `js/invalid-prototype-value` | partly | `no-proto`, `no-extend-native` | — | — |
+| `js/deletion-of-non-property` | ESLint | `no-delete-var`, `sonarjs/no-array-delete`, `@typescript-eslint/no-dynamic-delete` | — | — |
+| `js/regex/always-matches`, `js/regex/back-reference-before-group`, `js/regex/back-reference-to-negative-lookahead`, `js/regex/duplicate-in-character-class`, `js/regex/empty-character-class`, `js/regex/unbound-back-reference`, `js/regex/unmatchable-caret`, `js/regex/unmatchable-dollar` | ESLint | `regexp/no-useless-backreference`, `regexp/no-potentially-useless-backreference`, `regexp/no-dupe-characters-character-class`, `regexp/no-empty-character-class`, `regexp/no-useless-assertions`, `regexp/no-contradiction-with-assertion` | — | — |
+| `js/malformed-html-id`, `js/duplicate-html-attribute` | partly | `@html-eslint/no-duplicate-attrs`, `@html-eslint/no-duplicate-id` | — | in the pages' HTML, not in HTML built as strings in scripts |
+| `js/node/assignment-to-exports-variable`, `js/node/missing-exports-qualifier` | doesn't apply here | — | — | CommonJS modules: the Node code here is ES modules |
+| `js/angular/dependency-injection-mismatch`, `js/angular/duplicate-dependency`, `js/angular/expression-in-url-attribute`, `js/angular/incompatible-service`, `js/angular/missing-explicit-injection`, `js/angular/repeated-dependency-injection` | doesn't apply here | — | — | AngularJS, not used here |
+| `js/react/direct-state-mutation`, `js/react/inconsistent-state-update`, `js/react/unsupported-state-update-in-lifecycle-method`, `js/react/unused-or-undefined-state-property` | doesn't apply here | — | — | React, not used here |
+| `js/vue/arrow-method-on-vue-instance` | doesn't apply here | — | — | Vue, not used here |
+| `js/diagnostics/extraction-errors`, `js/diagnostics/successfully-extracted-files` | doesn't apply here | — | — | diagnostics: the scan's own check that ESLint read every file it was given, and its fatal messages, do this work (spec 0016, R6) |
+| `js/summary/lines-of-code`, `js/summary/lines-of-user-code` | doesn't apply here | — | — | summaries, which report no defect |
+| `js/unhandled-error-in-stream-pipeline` | nothing | — | — | listed by GitHub's Code Quality, not selected by the suite; no rule checks that a stream pipeline's errors are handled |

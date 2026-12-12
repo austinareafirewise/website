@@ -39,11 +39,12 @@ in a pull request of its own (TODO.md, T95).
   here, and they are outside CLAUDE.md's "Keeping the documents right" and
   the standard's list of things to fix elsewhere. A problem found in one goes
   to TODO.md, for the next pin or for its author.
-- **A finding by the secrets check or Security scan** is never settled by
-  editing a copy. The maintainer decides each, and a false result, or a true
-  one in code this repository never runs, gets an exception keyed to the
-  file and what was matched, in `.gitleaks.toml` or
-  `.github/scan/semgrep-allowed.txt` (spec 0002, R2).
+- **A finding by the secrets check, Security scan or Lint** is never
+  settled by editing a copy. The maintainer decides each, and a false
+  result, or a true one in code this repository never runs, gets an
+  exception keyed to the file and what was matched, in `.gitleaks.toml`,
+  `.github/scan/semgrep-allowed.txt` or `.github/scan/eslint-allowed.txt`
+  (spec 0002, R2; spec 0016, R4).
 - **A new copy or a new pin** is a pull request of its own that builds
   against spec 0002's R2: it reads the new or changed files in full, copies
   them from the new commit, and updates this file's commit and SHAs.

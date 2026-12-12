@@ -140,7 +140,8 @@ class BackupTest(unittest.TestCase):
         self.assertEqual(len(calls), 2, calls)
         self.assertTrue(calls[0].endswith(f"{self.state}/ {self.state_destination}/"), calls[0])
         self.assertTrue(calls[1].endswith(f"{self.main}/ {self.destination}/"), calls[1])
-        for pattern in ("/.claude/worktrees/", "/.github/a11y/node_modules/", "/.claude/state/tools/",
+        for pattern in ("/.claude/worktrees/", "/.github/a11y/node_modules/", "/.github/eslint/node_modules/",
+                        "/.github/eslint/known-bad/", "/.claude/state/tools/",
                         "/.claude/state/t47/clones/", ".DS_Store"):
             self.assertIn(f"--exclude {pattern}", calls[1])
         self.assertIn("--delete --delete-excluded", calls[0])

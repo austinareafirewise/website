@@ -1,0 +1,76 @@
+name: Lint
+
+# ESLint over the scripts, pages, styles, data and documents, with the pinned
+# packages in .github/eslint/ (spec 0016; ADR 0025). A workflow of its own,
+# not a job of Security scan, because scripts/merge.py refuses a job of a
+# workflow it lists that its list doesn't name, and a merge runs main's copy
+# of it (spec 0016, R1). It runs Security scan's scripts all the same: the
+# decision whether a push has anything new for it (scan-needed.sh, from what
+# check-reads.sh says ESLint reads), the install (install-scanner.sh eslint:
+# Node at its pin, then npm ci --ignore-scripts), and the scan
+# (security-scan.sh eslint), which fails closed as every scanner's does.
+#
+# mode: report, until ESLint's findings are dealt with (TODO.md, T201): the
+# job fails only when the scan couldn't look, and otherwise prints only how
+# many findings there are, never a rule, file, line or message, because
+# Actions logs are as public as the repository (spec 0016, R8).
+#
+# Push only, no pull_request trigger, as in the other checks: every change
+# arrives as a branch here, and both would run every check twice.
+
+on:
+  push:
+    branches: ["**"]
+  schedule:
+    - cron: "38 7 * * 1"   # Mondays: in full, on main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eslint:
+    name: eslint (report)
+    # A fixed image, like every other pin here: ubuntu-latest moves.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # On a branch, each run compares the whole branch with main, so a newer
+    # push's run covers an older one's and may cancel it. On main, each run
+    # reads only what its own push brought, so every run has a group of its
+    # own and nothing cancels or replaces it (spec 0003, R7).
+    concurrency:
+      group: lint-${{ github.ref }}-eslint-${{ github.ref == 'refs/heads/main' && github.run_id || 'branch' }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history and main: the decision compares the push with main.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Before anything is installed. Only an explicit skip=true skips the
+      # steps below, so a missing or misspelled answer means a scan. If the
+      # decision fails (its self-test, or it can't run), the scan still
+      # runs and the last step fails the job.
+      - name: Decide whether there is anything new to scan
+        id: decide
+        continue-on-error: true
+        run: .github/scripts/scan-needed.sh eslint
+
+      - name: Install eslint
+        if: steps.decide.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          .github/scripts/install-scanner.sh eslint
+          echo "$RUNNER_TEMP/scanners/bin" >> "$GITHUB_PATH"
+
+      - name: Scan
+        if: steps.decide.outputs.skip != 'true'
+        run: .github/scripts/security-scan.sh eslint report
+
+      - name: Fail if the decision failed
+        if: steps.decide.outcome == 'failure'
+        run: |
+          echo "::error::scan-needed.sh failed: its self-test, or it couldn't run (see its step). The scan ran in full"
+          exit 1

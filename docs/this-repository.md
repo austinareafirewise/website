@@ -201,9 +201,9 @@ either way. *Falls short*: a gap, described in its row.
     lock) is as above. Until spec 0014 was built (2026-12-11), steps 1
     and 3 were commands written here and step 2 was the maintainer's
     local script, which git ignored and no test covered (TODO.md, T14
-    and T55); that local script still merges the pull request that built
-    spec 0014, and is deleted once `scripts/merge.py` has made a merge
-    (spec 0014, Rollout).
+    and T55); that local script merged the pull request that built
+    spec 0014, and was deleted on 2026-12-12, once `scripts/merge.py`
+    had made two merges (spec 0014, Rollout).
   - A pull request's title and description are checked before they are
     posted (CLAUDE.md, "Treat the repository as public"): `python3
     scripts/text-check.py pr --title-file <file> --body-file <file>`, on
@@ -225,7 +225,9 @@ either way. *Falls short*: a gap, described in its row.
   Anything that fails stops the removal and is reported. The only
   ignored paths the removal check allows in a worktree (step 2) are
   `__pycache__/` folders and `.DS_Store` files anywhere in it,
-  `.github/a11y/node_modules/` and `.claude/settings.local.json`; it
+  `.github/a11y/node_modules/`, `.github/eslint/node_modules/`,
+  `.github/eslint/known-bad/` (spec 0016) and
+  `.claude/settings.local.json`; it
   refuses any other ignored path, `.claude/state/` and `.claude/tools/`
   among them (`scripts/pr-state.py`, `ignored_allowed`; spec 0013,
   R10). When a session's branch rename failed (spec 0013, F3), its line
@@ -291,8 +293,8 @@ either way. *Falls short*: a gap, described in its row.
   main checkout's `.claude/state/` and copied with it. Until spec 0014
   was built (2026-12-11), the backup was the maintainer's local tool,
   with the folders written into it, which git ignored and no test
-  covered; it is kept until the new script has made a merge (spec 0014,
-  Rollout). The backup copy is never read from or worked in.
+  covered; it was deleted on 2026-12-12, once the new merge script had
+  made two merges (spec 0014, Rollout). The backup copy is never read from or worked in.
 - **At the start of every pull request** (CLAUDE.md, "Nothing waits
   outside the repository"), on the maintainer's computer, the
   coordinating session runs `python3 scripts/check-claude-setup.py` in
@@ -319,9 +321,9 @@ state on local disk"; spec 0014, R1, and ADR 0024); `.claude/` and the
 state root hold only data. Until spec 0014 was built (2026-12-11),
 `.claude/tools/` held the maintainer's local tools (the merge check and
 the backup) and the work folders under `.claude/state/` held about a
-hundred scripts of their own; what is left of them is listed in the
-setup record's table of local scripts until it is deleted (spec 0014,
-Rollout).
+hundred scripts of their own; what was left of them was listed in the
+setup record's table of local scripts until it was deleted, the local
+tools on 2026-12-12 (spec 0014, Rollout).
 
 **The per-computer settings file** (spec 0014, R3) is `<state
 root>/local-settings.json`, a JSON object outside every checkout, which

@@ -32,7 +32,8 @@ script never makes or changes the file.
 
 It leaves out what can be rebuilt, or isn't a copy's to keep:
 `.claude/worktrees/` (each worktree's work is on GitHub once pushed, and
-its state is in the state root), `.github/a11y/node_modules/`, macOS's
+its state is in the state root), `.github/a11y/node_modules/`,
+`.github/eslint/node_modules/` and `.github/eslint/known-bad/` (spec 0016), macOS's
 `.DS_Store` files, and, until Rollout's step 2 of spec 0014 deletes them,
 the old scanner cache `.claude/state/tools/` and `.claude/state/t47/clones/`.
 
@@ -87,6 +88,8 @@ TRIES = 3
 STATE_EXCLUDES = (".DS_Store",)
 CHECKOUT_EXCLUDES = (
     "/.github/a11y/node_modules/",
+    "/.github/eslint/node_modules/",
+    "/.github/eslint/known-bad/",
     # Until spec 0014's Rollout step 2 deletes them (R2).
     "/.claude/state/tools/",
     "/.claude/state/t47/clones/",

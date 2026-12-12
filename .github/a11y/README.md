@@ -47,6 +47,27 @@ It takes about 17 seconds a page, so the job's 15-minute limit allows about
   package by integrity hash; the workflow installs with `npm ci`, which
   refuses anything else. Dependabot proposes updates monthly, at least seven
   days after a release.
+- `.npmrc` sets `min-release-age=7`, so npm won't choose a release less
+  than seven days old here, for any package it resolves, dependencies
+  included: in Dependabot's version updates (which pass a
+  `--min-release-age` of their own from `cooldown`, leaving a higher or
+  equal value here in place) and in our own `npm install` or `npm update`
+  in this folder, which nothing else held to the wait (spec 0006, R9;
+  TODO.md, T133, built with spec 0016, which holds ESLint's packages in
+  `.github/eslint/` to the same wait). `npm ci`, which the workflow runs,
+  installs the locked versions as before. Dependabot's security updates
+  pass `--min-release-age=0` on purpose, so a security fix isn't held to
+  the wait; when Dependabot can't read npm's version it passes no flag,
+  and the seven days apply to the fix too. A release a security update
+  locks while it is under seven days old still installs with `npm ci` and
+  `npm install`, but `npm update` here fails (ETARGET) until it is seven
+  days old. npm older than 11.10 ignores the setting. npm counts the seven
+  days back from the moment it runs, so its wait can differ by up to a
+  day from the scanners' cutoff, which starts at 00:00 UTC. Until this
+  file was added, the wait reached the packages Dependabot's `cooldown`
+  doesn't name only through Dependabot handing that cooldown to npm, which
+  it drops, with only a log line, when it can't read npm's version; and
+  our own `npm install` here wasn't held to it at all (TODO.md, T133).
 - The browser comes from Microsoft's Playwright container image, pinned by
   digest in the workflow. Its version must match Playwright's in
   `package-lock.json`, so a pull request that moves one moves the other.

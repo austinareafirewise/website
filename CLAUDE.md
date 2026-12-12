@@ -1837,6 +1837,16 @@ trigger.
   carried a `fatal` key (10.17.0, 2026-12-12). A script that reads a
   finding's range falls back to `line`, and reads a missing `fatal` as
   false.
+- **ESLint's JSON report gives `fatal` only to messages with no
+  rule, and `line` isn't always a line.** A parse error carried
+  `"fatal": true`, the two "File ignored" messages `"fatal": false`,
+  and rule findings no `fatal` key at all. A syntax error's parse error
+  carried its line (`line` 1), but typescript-eslint's parse error for a
+  file outside its project carried no `line` (8.74.0), and
+  `sonarjs/file-header` reported `line` 0 (ESLint 10.16.0, 2026-12-12).
+  A check reads `fatal`'s value rather than whether the key is there,
+  and gives a message with no line, or line 0, a case of its own before
+  it reads lines from the file.
 - **eslint-plugin-html isn't a processor, and doesn't mix with
   `language`.** It patches ESLint's `Linter` (8.2.1,
   `src/verifyPatch.js`), and its README says it is incompatible with
@@ -1846,6 +1856,51 @@ trigger.
   variable in its script drew both findings, exit 1 (ESLint 10.17.0,
   2026-12-12). Its other way, a second configuration file run apart,
   gives up naming one configuration.
+- **eslint-plugin-html runs every rule of the pages' configuration
+  over the HTML as well as the inline scripts.** In the one object
+  that holds it and `@html-eslint` (above), rules that read comments
+  or indentation met the HTML's own and stopped ESLint, exit 2:
+  `capitalized-comments` and `@stylistic/spaced-comment` on 14 of 15
+  pages, `@stylistic/indent` and 51 of eslint-plugin-jsdoc's 78 rules
+  on one long page (ESLint 10.16.0, eslint-plugin-html 8.2.1,
+  @html-eslint 0.69.0, 2026-12-12). Run each rule over each page before
+  trusting a configuration for pages, and name the ones turned off by
+  rule and file.
+- **eslint-plugin-html has directive comments of its own, outside
+  `noInlineConfig`.** It reads the HTML comments `eslint-disable`,
+  `eslint-enable` and `eslint-disable-next-script` (its
+  `src/extract.js`) and drops the inline scripts they cover before
+  ESLint sees them. With `noInlineConfig`, ESLint reported
+  `<!-- eslint-disable -->` and `<!-- eslint-enable -->` as messages
+  with no rule, though the script was still dropped, and reported
+  nothing at all for `<!-- eslint-disable-next-script -->`: a
+  `debugger;` in the script it hid drew no finding and no message
+  (ESLint 10.16.0, eslint-plugin-html 8.2.1, 2026-12-12). A check
+  refuses those comments in pages itself.
+- **A rule can stop ESLint from its command line and not through its
+  API.** `@stylistic/lines-around-comment` (6.0.1) stopped ESLint
+  10.16.0's command line, exit 2, on two scripts that start with a
+  hashbang and then a `/*` comment, while the `ESLint` class, with the
+  same configuration and rule, linted both and reported findings
+  (2026-12-12). Try a rule the way the check runs it.
+- **An ESLint rule that needs options stops the whole run when set to
+  plain "error".** eslint-plugin-perfectionist's `sort-arrays` and
+  `sort-constructor-parameters` (5.14.0) given as `"error"` made ESLint
+  10.16.0 refuse its configuration, exit 2, linting nothing; its own
+  presets leave them out. Turning on "every rule a plugin offers" needs
+  each rule's required options, or a reason it is left out.
+- **A preset can turn off another plugin's rules, once its `files`
+  are replaced.** typescript-eslint 8.74.0's `strictTypeChecked`
+  includes its `eslint-recommended` object, which turns ESLint's own
+  `no-undef` off (and others the TypeScript compiler checks), but only
+  for the files it names, `**/*.ts`, `**/*.tsx`, `**/*.mts` and
+  `**/*.cts`: spread after ESLint's `all`, it left `no-undef` on for a
+  `.js` file, while the same objects with their `files` replaced by
+  `**/*.js`, as a helper that points presets at other files does,
+  turned it off (ESLint 10.16.0, 2026-12-12). A configuration that
+  points presets at its own files drops, or checks one by one, the
+  "off" settings each brings, and reads `--print-config` for a file of
+  each kind after adding a preset.
 - **ESLint's JSON report carries each file's whole text, and an
   install carries config files of its own.** Each file in the report
   with messages has a `source` field holding its entire text, beside
@@ -1859,10 +1914,19 @@ trigger.
   page linted through eslint-plugin-html printed `Rule:
   "capitalized-comments"`, but `@stylistic/indent` on another page,
   whose throw came from ESLint's linter by way of eslint-plugin-html's
-  patched verify, printed a `TypeError` and no `Rule:` line (ESLint
+  patched verify, printed a `TypeError` and neither an `Occurred while
+  linting` line nor a `Rule:` line (ESLint
   10.16.0, eslint-plugin-html 8.2.1, @stylistic 6.0.1, 2026-12-12).
   Find the rule by turning rules on one at a time (`--rule`), file by
   file.
+- **ESLint's crash output names its cause at the top.** For a rule
+  that throws in its own code, the banner, the `TypeError`, `Occurred
+  while linting <file>:<line>` and `Rule:` come first, then about ten stack frames with absolute paths, so the
+  last five lines of its standard error (`tail -5`) held only frames,
+  naming no file, rule or error (ESLint 10.16.0,
+  `capitalized-comments` on a page with an HTML comment, 2026-12-12). A
+  script that reports a crash prints the lines that name the cause, with
+  paths masked, not the end of the output.
 - **Whether a rule throws can turn on a detail of the file.**
   `@stylistic/lines-around-comment` 6.0.1, run from ESLint 10.16.0's
   command line with a full configuration, threw on a file whose
@@ -2451,6 +2515,13 @@ trigger.
   seven days old with the setting in place (exit 0), while `npm update`
   refused the same release with ETARGET (exit 1; npm 11.20.0,
   2026-12-10).
+- **npm's abbreviated package document has no publish dates.** Asked
+  for with `Accept: application/vnd.npm.install-v1+json`, the registry
+  answers with every version but no `time` field (only `modified`); the
+  full document (`Accept: application/json`) has `time`, a date for each
+  version (registry.npmjs.org, 2026-12-12). A check of how old a release
+  is fetches the full document, and treats a missing date as "couldn't
+  look".
 - Repository visibility, rulesets and merge settings are settings, not
   files: say exactly what to set, and who has to set it.
 - Dependabot raises an alert on each manifest that names a package: for
@@ -2952,6 +3023,16 @@ trigger.
   by an id, so matching entries to plugins by their names finds none of
   those. Read the manifest before saying a synced copy has no date, and
   match its entries by folder.
+- **Claude Code's sync can rename a plugin's folder with a generation
+  suffix, which its manifest leaves out.** After a sync round of the
+  Claude Code installed apart from the desktop app (2.1.346,
+  2026-12-12), the synced superpowers plugin, updated from 7.0.2 to
+  7.1.0, sat in a folder named for its id with `~g2` added, beside a
+  `<id>~g2.meta.json`, while the plugins folder's `manifest.json` still
+  named its entry by the id alone; a check matching manifest entries to
+  folders by name then found no date for it. Match a folder to its
+  entry with any `~g<N>` suffix taken off, and expect more than one
+  generation of a folder to be possible.
 - **A skill's folder isn't all its use reads.** A script a skill
   bundles can read files elsewhere in its plugin: superpowers'
   `brainstorming/scripts/server.cjs` reads the plugin's own
@@ -2994,6 +3075,15 @@ trigger.
   session's copy unless its brief has it read the file from the commit
   it checks; a brief says so whenever CLAUDE.md has changed during the
   session.
+- **Claude Code's Bash tool refuses a heredoc inside `$(...)`, and
+  runs nothing.** Where its shell is macOS's bash 3.2.57, a command
+  holding `$(python3 - <<'EOF' … EOF)` was refused before it ran, exit
+  126, "this shell (bash 3.2.57) is too old to run it reliably", and so
+  was every other command in the same call; a `for` loop whose `$(...)`
+  held a multi-line `python3 -c '…'` ran, as did a heredoc fed to a
+  command at the top level (Claude Code 2.1.345, 2026-12-12). Pass
+  multi-line text on standard input at the top level, or from a file,
+  and keep each `$(...)` to one plain command.
 - **The desktop app names a session's worktree branch itself.** Its
   tool for starting a session takes `branch_name` as "a short slug" to
   which "the app adds the user's branch prefix and a suffix", and cuts

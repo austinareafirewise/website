@@ -1,0 +1,19 @@
+# ESLint findings judged harmless, each with the reason (spec 0016, R7).
+# Used by .github/scripts/security-scan.sh, which, once ESLint is a gate,
+# fails on any finding not listed here and on any entry here that no longer
+# matches (a stale entry would hide whatever came to match it); while it is
+# a report, a stale entry is printed as a warning. The file may hold no
+# entries, but must exist.
+#
+# One per line, fields separated by single tabs, LF line endings:
+#   finding  <rule>  <file>  <SHA-256 of the lines it covers>  <reason>
+# <rule> is ESLint's rule id, plugin prefix included. The hash is of the
+# lines the finding covers, from its line to its end line (its line alone
+# when ESLint gives no end line), each with white space at either end
+# trimmed, joined by newlines. To get it, run the scan on your own computer
+# with .github/scripts/scan-locally.sh eslint: each finding not listed is
+# printed with its rule, file, line, column and hash, never its message.
+# Add it here, with a reason, in a pull request; the scan on GitHub prints
+# only rule, file, line and column, and while it is a report, only the
+# count. A finding Semgrep makes too is listed in
+# .github/scan/semgrep-allowed.txt as well.
