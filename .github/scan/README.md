@@ -27,7 +27,8 @@ required check.
 | Semgrep | JavaScript, Python, shell, HTML, YAML | gate |
 | ESLint (in **Lint**) | every tracked JavaScript (`.js`, `.mjs`, `.cjs`), HTML page (`.html`, `.htm`, the HTML and its inline scripts), stylesheet (`.css`), JSON and Markdown file; it refuses, on any path, a configuration or suppressions file ESLint would load by itself (`eslint.config.*`, `.eslintrc*`, `.eslintignore`, `eslint-suppressions.json`) and an `eslintConfig` key in a tracked `package.json` | report |
 
-*Gate* fails on any finding and prints its rule, file and line. *Report*
+*Gate* fails on any finding and prints its rule, file and line (for
+ESLint, its column too). *Report*
 prints only a count, because Actions logs are as public as the repository;
 a tool runs that way while its existing findings are triaged, and moves
 to gate in a pull request whose spec or scope names it (TODO.md; CLAUDE.md,
@@ -73,9 +74,11 @@ All in one place, each with its reason:
   finding is stale: while ESLint is a report the scan prints a warning
   for it and passes, and once it is a gate it fails. A finding Semgrep
   and ESLint both make, judged harmless, is listed in both files. Run on
-  your own computer, the scan prints each finding's rule, file, line and
-  hash, never its message; the file's header says how an entry is
-  written (spec 0016, R7).
+  your own computer, the scan prints each finding's rule, file, line,
+  column and hash, never its message; the file's header says how an
+  entry is written (spec 0016, R7). It counts each finding once by rule,
+  file, line and column, the same way in GitHub Actions and on a
+  computer, so the two counts agree (R8).
 
 Every other way the tools offer to silence a finding (inline comments, their
 own config files) is refused.

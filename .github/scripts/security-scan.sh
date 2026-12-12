@@ -42,7 +42,7 @@ cd "$(git rev-parse --show-toplevel)"
 root="$PWD"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT          # the tools' raw output can hold what they matched
-findings="$work/findings.tsv"      # rule <TAB> file:line, one per finding
+findings="$work/findings.tsv"      # rule <TAB> file:line (eslint: file:line:column), one per finding
 
 # Scripts parse git's output: force color off whatever the user's config says.
 export GIT_CONFIG_COUNT=2
@@ -400,7 +400,7 @@ semgrep_allowed() {
 # here and never printed or kept, since it holds each file's whole text
 # (`source`) and each rule's message: only rule, file and line leave it.
 eslint_config=.github/eslint/eslint.config.mjs
-eslint_results="$work/eslint-results.tsv"   # rule, file, line, end line
+eslint_results="$work/eslint-results.tsv"   # rule, file, line, end line, column
 
 eslint_scan() {  # files, relative to the top of the checkout...
     local rc=0 bin="$root/.github/eslint/node_modules/.bin/eslint" f
@@ -439,10 +439,11 @@ eslint_scan() {  # files, relative to the top of the checkout...
     [ ! -s "$work/problems" ] || fail "couldn't look: $(head -1 "$work/problems")"
     # Every message with a rule is a finding, at severity 2 or 1: a rule left
     # at warn by mistake still counts (F10). A finding at one point has no
-    # endLine: its line alone (F14).
+    # endLine: its line alone (F14). A finding about the whole file may have
+    # no column: 0.
     jq -r --arg root "$root/" '
         .[] | (.filePath | ltrimstr($root)) as $f | .messages[] | select(.ruleId != null)
-        | [.ruleId, $f, (.line|tostring), ((.endLine // .line)|tostring)] | @tsv' \
+        | [.ruleId, $f, (.line|tostring), ((.endLine // .line)|tostring), ((.column // 0)|tostring)] | @tsv' \
         "$work/out" >> "$eslint_results" || fail "couldn't read eslint's findings"
     [ "$rc" -eq 0 ] || [ -s "$eslint_results" ] || fail "eslint exited 1 but reported nothing it could parse"
 }
@@ -471,22 +472,30 @@ eslint_allowed() {
         [ -z "${allow[$key]:-}" ] || fail "eslint-allowed.txt line $n: the same finding is listed twice"
         allow["$key"]=1; at["$key"]=$n
     done < "$list"
-    local rule file start end hash matched=0
+    local rule file start end col hash place matched=0
+    local -A seen=()
     : > "$findings"
-    while IFS=$'\t' read -r rule file start end; do
+    while IFS=$'\t' read -r rule file start end col; do
         [ -f "$file" ] || fail "eslint reported a finding in $file, which isn't a file here"
         [[ "$start" =~ ^[0-9]+$ && "$end" =~ ^[0-9]+$ ]] || fail "eslint reported a finding in $file without a line"
+        [[ "$col" =~ ^[0-9]+$ ]] || fail "eslint reported a finding in $file without a column"
         # Line 0 is a finding about the whole file (sonarjs/file-header, for
         # one): it is hashed as line 1, since sed has no line 0.
         [ "$start" -ge 1 ] || start=1
         [ "$end" -ge "$start" ] || end=$start
+        # One finding for each rule, file, line and column, the same key in
+        # GitHub Actions and outside it, so the two count alike (R8); the
+        # column keeps a rule's findings on one line apart.
+        place="$file:$start:$col"
+        [ -z "${seen[$rule$'\t'$place]:-}" ] || continue
+        seen["$rule"$'\t'"$place"]=1
         hash=$(sed -n "${start},${end}p" < "$file" |
                LC_ALL=C awk '{ sub(/^[[:space:]]+/, ""); sub(/[[:space:]]+$/, ""); print }' |
                { lines=$(cat); printf '%s' "$lines"; } | sha256sum | cut -d' ' -f1)
         key="$rule"$'\t'"$file"$'\t'"$hash"
         if [ -n "${allow[$key]:-}" ]; then used["$key"]=1; matched=$((matched + 1))
-        elif [ -n "${GITHUB_ACTIONS:-}" ]; then printf '%s\t%s:%s\n' "$rule" "$file" "$start" >> "$findings"
-        else printf '%s\t%s:%s\t%s\n' "$rule" "$file" "$start" "$hash" >> "$findings"; fi
+        elif [ -n "${GITHUB_ACTIONS:-}" ]; then printf '%s\t%s\n' "$rule" "$place" >> "$findings"
+        else printf '%s\t%s\t%s\n' "$rule" "$place" "$hash" >> "$findings"; fi
     done < "$eslint_results"
     echo "$matched finding(s) matched an exception; ${#used[@]} of ${#allow[@]} exception(s) in use"
     eslint_stale=0

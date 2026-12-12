@@ -453,7 +453,10 @@ export default [
         plugins: { "@html-eslint": htmlEslint, html: scriptsInHtml },
         rules: rulesOf(htmlEslint.configs["flat/all"]),
     },
-    ...forFiles(pageFiles, unicorn.configs["recommended-html"]),
+    // eslint-plugin-unicorn's rules for HTML already run on the pages through
+    // its `all`, which the JavaScript rules above bring: its
+    // `recommended-html` preset would add only "off" settings, which forFiles
+    // leaves out, so it isn't spread here.
     // R4's sixth reason, a rule that stops ESLint on a file: eslint-plugin-html
     // runs every rule of the pages' object over a page's HTML, as
     // @html-eslint's parser reads it, as well as over its inline scripts, and

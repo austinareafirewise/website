@@ -33,11 +33,11 @@
 # Works for the tools installed from Python packages (semgrep, checkov,
 # cfn-lint, bandit, zizmor), for exiftool, and for eslint, which runs on
 # your own Node (any version every package's engines accepts) and prints
-# each finding's rule, file, line and the hash .github/scan/eslint-allowed.txt
-# needs, never a rule's message. The others are pinned as Linux
-# x86-64 builds for GitHub's runners and aren't installed here: put a copy of
-# your own on PATH and run security-scan.sh; named here, such a tool fails
-# with exit 2 and the others still run.
+# each finding's rule, file, line, column and the hash
+# .github/scan/eslint-allowed.txt needs, never a rule's message. The others
+# are pinned as Linux x86-64 builds for GitHub's runners and aren't
+# installed here: put a copy of your own on PATH and run security-scan.sh;
+# named here, such a tool fails with exit 2 and the others still run.
 # Needs bash 4.4 or later (on a Mac, Homebrew's), git, curl, jq, sha256sum,
 # and for the Python tools Python 3.12 or 3.13 (the workflow uses 3.12; the
 # pinned packages have no builds for newer versions).

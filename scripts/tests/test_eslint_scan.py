@@ -120,6 +120,11 @@ elif mode == "suppressed":
     first["suppressedMessages"] = [message("stub/rule", suppressions=[{"kind": "file"}])]
 elif mode == "warn":
     first["messages"] = [message("stub/warned", 1)]
+elif mode == "one-line":
+    # One rule three times on one line: two columns, one of them twice.
+    first["messages"] = [message("stub/rule", column=1), message("stub/rule", column=5),
+                         message("stub/rule", column=5)]
+    status = 1
 print(json.dumps(report))
 sys.exit(status)
 '''
@@ -295,7 +300,7 @@ class ReportReadingTest(Base):
         code, out = repo.scan(mode="gate", stub="line0")
         self.assertEqual(code, 1, out)
         # The stub puts it on the first file it was given, whichever that is.
-        m = re.search(r"^stub/file-level\t([^\t:]+):1\t([0-9a-f]{64})$", out, re.M)
+        m = re.search(r"^stub/file-level\t([^\t:]+):1:1\t([0-9a-f]{64})$", out, re.M)
         self.assertIsNotNone(m, out)
         path, digest = m.group(1), m.group(2)
         first = (repo.root / path).read_text().splitlines()[0].strip()
@@ -323,9 +328,19 @@ class ReportReadingTest(Base):
     def test_the_gate_names_each_finding_by_rule_file_and_line_and_never_its_message(self):
         code, out = self.repo().scan(mode="gate", actions=True, stub="findings")
         self.assertEqual(code, 1, out)
-        self.assertIn("stub/rule\tsrc/js/app.js:1", out)
+        self.assertIn("stub/rule\tsrc/js/app.js:1:1", out)
         self.assertNotIn(SECRET_MESSAGE, out)
         self.assertNotIn(SECRET_SOURCE, out)
+
+    def test_findings_on_one_line_count_once_each_and_alike_in_both_modes(self):  # R8
+        repo = self.repo()
+        for actions in (True, False):
+            code, out = repo.scan(actions=actions, stub="one-line")
+            self.assertEqual(code, 0, out)
+            self.assertIn("REPORT: eslint, 2 finding(s)", out)
+        code, out = repo.scan(mode="gate", stub="one-line")
+        self.assertEqual(code, 1, out)
+        self.assertEqual(len(re.findall(r"^stub/rule\t[^\t:]+:1:(1|5)\t[0-9a-f]{64}$", out, re.M)), 2, out)
 
     def test_the_report_prints_only_the_count(self):  # R8
         code, out = self.repo().scan(actions=True, stub="findings")
@@ -342,9 +357,10 @@ class PinnedEslintTest(Base):
 
     @staticmethod
     def findings(out: str) -> list[tuple[str, str, int, str]]:
-        """The findings a gate run outside Actions prints: rule, file, line, hash."""
+        """The findings a gate run outside Actions prints (rule, file:line:column,
+        hash), as rule, file, line, hash."""
         return [(m[1], m[2], int(m[3]), m[4])
-                for m in re.finditer(r"^(\S+)\t([^\t:]+):(\d+)\t([0-9a-f]{64})$", out, re.M)]
+                for m in re.finditer(r"^(\S+)\t([^\t:]+):(\d+):\d+\t([0-9a-f]{64})$", out, re.M)]
 
     def test_a_run_over_a_file_of_each_kind_reports_its_count_and_leaves_no_samples(self):
         files = {
