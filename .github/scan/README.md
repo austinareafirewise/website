@@ -414,7 +414,7 @@ plugin is added or removed, or a rule named here is turned off.
 | `js/misspelled-variable-name` | partly | `no-undef` | — | only when the misspelt name is declared nowhere |
 | `js/automatic-semicolon-insertion` | ESLint | `@stylistic/semi`, `no-unexpected-multiline` | — | — |
 | `js/misleading-indentation-after-control-statement`, `js/misleading-indentation-of-dangling-else` | ESLint | `curly`, `@stylistic/indent`, `sonarjs/no-same-line-conditional`, `sonarjs/no-unenclosed-multiline-block` | — | — |
-| `js/whitespace-contradicts-precedence`, `js/unclear-operator-precedence` | nothing | — | — | `@stylistic/no-mixed-operators` would, but `@stylistic`'s `all` preset leaves it out, and it isn't on |
+| `js/whitespace-contradicts-precedence`, `js/unclear-operator-precedence` | ESLint | `@stylistic/no-mixed-operators` | — | asks for parentheses wherever operators of different precedence mix, whatever the spacing |
 | `js/missing-space-in-concatenation` | nothing | — | — | `prefer-template` moves the text into templates, where the space is as easy to miss |
 | `js/implicit-operand-conversion` | partly | `no-implicit-coercion`, `sonarjs/non-number-in-arithmetic-expression` | — | — |
 | `js/shift-out-of-range`, `js/redundant-operation` | partly | `no-self-compare`, `sonarjs/no-identical-expressions` | — | — |

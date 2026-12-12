@@ -70,7 +70,8 @@ For the JavaScript (`.js`, `.mjs`, `.cjs` and the pages' inline scripts):
   The configuration's `noInlineConfig` already makes ESLint ignore and
   report every one; the plugin is part of the broad set R4 names.
 - `eslint-plugin-jsdoc`: JSDoc comments.
-- `@stylistic/eslint-plugin`: layout and style, in place of a formatter.
+- `@stylistic/eslint-plugin`: layout and style, in place of a formatter;
+  every rule it offers, not only those its `all` preset turns on.
 - `eslint-plugin-compat` and `eslint-plugin-baseline-js`: browser APIs
   outside Baseline "widely available", for the browser scripts and pages
   only.
@@ -97,6 +98,14 @@ For the pages, the styles, the data and the documents:
 
 No plugin R4 names was left out: each installs with this ESLint and Node,
 with no peer-dependency warning.
+
+A few rules are off only for the files they stop ESLint on, each named in
+the configuration with the packages involved: those eslint-plugin-html
+runs over the pages' HTML (TODO.md, T210), and
+`@stylistic/lines-around-comment` on two hashbang scripts (T211). Nothing
+turns them back on by itself: the pull request that moves any package
+their reason names, or changes one of those files, tries each again, and
+turns it back on where it no longer stops ESLint (spec 0016, R4 and F17).
 
 ## Moving the pins
 

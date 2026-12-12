@@ -182,24 +182,55 @@ const javaScriptRules = [
     { plugins: { redos }, rules: everyRule("redos", redos) },
     { plugins: { promise }, rules: everyRule("promise", promise) },
     { plugins: { "@eslint-community/eslint-comments": comments }, rules: everyRule("@eslint-community/eslint-comments", comments) },
-    // eslint-plugin-jsdoc's all-error preset. It leaves out (turns off) 12
-    // of its rules, which are therefore not on here: check-examples, which
-    // its documentation marks deprecated (R4: deprecated); no-types,
-    // no-unnecessary-type-assertion and the four ts-* rules, which are for
-    // TypeScript projects and TypeScript's own syntax (R4: a language feature
-    // the files don't use; no-types also asks the opposite of
-    // require-param-type, which is kept); and match-name, no-missing-syntax,
-    // no-restricted-syntax, require-tags and text-escaping, which report
-    // nothing until told what to look for.
+    // eslint-plugin-jsdoc's all-error preset (65.7.1). It turns off 12 of
+    // its 78 rules, which therefore stay off here: check-examples, which its
+    // documentation marks deprecated (R4: deprecated); no-types,
+    // no-unnecessary-type-assertion and four of its five ts-* rules
+    // (ts-ban-ts-comment, ts-method-signature-style,
+    // ts-no-unnecessary-template-expression and ts-prefer-function-type),
+    // which are for TypeScript projects and TypeScript's own syntax (R4: a
+    // language feature the files don't use; no-types also asks the opposite
+    // of require-param-type, which is kept); and match-name,
+    // no-missing-syntax, no-restricted-syntax, require-tags and
+    // text-escaping, which report only that their options are missing until
+    // told what to look for (R4's sixth reason: they need options this spec
+    // doesn't give; T201 decides them). The preset's fifth ts-* rule,
+    // ts-no-empty-object-type, is on.
     jsdoc.configs["flat/all-error"],
+    // @stylistic/eslint-plugin (6.0.1): every rule it offers, not only the 61
+    // of its 96 that its `all` preset turns on (R4). Of the 35 the preset
+    // leaves out, 20 are for JSX and one, exp-jsx-props-style, is for JSX and
+    // marked experimental (R4: a language feature the files don't use), and 8
+    // are marked deprecated by its documentation (array-bracket-newline,
+    // array-bracket-spacing, array-element-newline,
+    // function-call-argument-newline, function-paren-newline,
+    // object-curly-newline, object-curly-spacing and object-property-newline;
+    // R4: deprecated): all stay off. The other six are turned on here, or off
+    // with their reasons, the two off among them in javaScriptOff below.
     stylistic.configs.all,
+    {
+        rules: {
+            "@stylistic/curly-newline": "error",
+            "@stylistic/max-len": "error",
+            "@stylistic/no-mixed-operators": "error",
+            "@stylistic/no-tabs": "error",
+            // Two rules ask for opposite things: no-mixed-operators asks for
+            // parentheses around mixed operators, which no-extra-parens would
+            // report as extra; no-mixed-operators is kept, and no-extra-parens
+            // narrowed by its nestedBinaryExpressions option.
+            "@stylistic/no-extra-parens": ["error", "all", { nestedBinaryExpressions: false }],
+        },
+    },
     { plugins: { "de-morgan": deMorgan }, rules: everyRule("de-morgan", deMorgan) },
     arrayFunc.configs.all,
     // eslint-plugin-perfectionist has no `all`; its strictest presets are
     // its three recommended ones, which differ only in the sort order, and the
     // natural one is used. They leave out sort-arrays and
-    // sort-constructor-parameters, which apply only where they are told which
-    // arrays or calls to sort (their required `useConfigurationIf`).
+    // sort-constructor-parameters, whose schema requires a
+    // `useConfigurationIf` naming the arrays or calls to sort, so ESLint
+    // refuses them at "error" alone (R4's sixth reason: they need options this
+    // spec doesn't give; T201 decides them, and sorting every array would
+    // change what the code does).
     perfectionist.configs["recommended-natural"],
     { plugins: { depend }, rules: everyRule("depend", depend) },
     { plugins: { "anti-trojan-source": antiTrojanSource }, rules: everyRule("anti-trojan-source", antiTrojanSource) },
@@ -230,6 +261,25 @@ const javaScriptChoices = {
     "no-ternary": "off",
 };
 
+// Rules a preset above turns on, or that are named above, turned off for
+// every JavaScript file and page, each with its reason (R4). Kept apart from
+// javaScriptRules, since forFiles leaves out what a preset turns off.
+const javaScriptOff = {
+    // R4's sixth reason, a rule that needs a file this spec doesn't give it:
+    // jsdoc/imports-as-dependencies reads package.json from the folder ESLint
+    // runs in, the top of the checkout, which has none, and on a file with a
+    // JSDoc block prints the error to standard output ahead of the JSON report
+    // the scan reads (eslint-plugin-jsdoc 65.7.1; F18). T201 decides whether
+    // to give it one.
+    "jsdoc/imports-as-dependencies": "off",
+    // Two rules report the same thing: no-inline-comments (ESLint's own) is
+    // kept, and reports trailing block comments too.
+    "@stylistic/line-comment-position": "off",
+    // Two rules report the same thing: @stylistic/no-tabs is kept, and
+    // reports every tab, mixed or not.
+    "@stylistic/no-mixed-spaces-and-tabs": "off",
+};
+
 //--------------------------------------------------------------------------
 
 export default [
@@ -248,6 +298,7 @@ export default [
     // JavaScript files and the pages' inline scripts.
     ...forFiles([...jsFiles, ...pageFiles], javaScriptRules),
     { files: [...jsFiles, ...pageFiles], rules: javaScriptChoices },
+    { files: [...jsFiles, ...pageFiles], rules: javaScriptOff },
 
     // Imports, for the files that have them (eslint-plugin-import-x, every
     // rule). Not for the pages' inline scripts, which are classic scripts with
@@ -389,35 +440,112 @@ export default [
         rules: rulesOf(htmlEslint.configs["flat/all"]),
     },
     ...forFiles(pageFiles, unicorn.configs["recommended-html"]),
+    // R4's sixth reason, a rule that stops ESLint on a file: eslint-plugin-html
+    // runs every rule of the pages' object over a page's HTML, as
+    // @html-eslint's parser reads it, as well as over its inline scripts, and
+    // the rules below, which read comments or indentation, throw on that HTML
+    // and stop ESLint, exit 2 (ESLint 10.16.0, eslint-plugin-html 8.2.1,
+    // @html-eslint/parser and @html-eslint/eslint-plugin 0.69.0, and the
+    // rule's own plugin: @stylistic/eslint-plugin 6.0.1, eslint-plugin-jsdoc
+    // 65.7.1; 2026-12-12; a fault in how the plugin hands the HTML to the
+    // rules, as far as is known). Each is off only for the pages it was seen
+    // to stop ESLint on, and stays on for every other page and every .js,
+    // .mjs and .cjs file. Each is tried again on those pages whenever any of
+    // those packages moves or one of those pages changes (TODO.md, T210).
     {
-        // eslint-plugin-html runs every rule of this object over the page's
-        // HTML as @html-eslint's parser reads it, and then over its inline
-        // scripts. The rules below read comments or indentation, take the
-        // HTML's for JavaScript's there, and stop ESLint with a TypeError
-        // (ESLint 10.16.0, eslint-plugin-html 8.2.1, @html-eslint 0.69.0,
-        // 2026-12-12: capitalized-comments and @stylistic/spaced-comment on
-        // every page; @stylistic/indent and 45 of eslint-plugin-jsdoc's rules
-        // on docs/field-guide.html). So they are off for the pages: R4, a file
-        // kind the rule doesn't read (HTML), which takes them off the pages'
-        // short inline scripts too; @html-eslint/indent checks the pages'
-        // indentation. They stay on for every .js, .mjs and .cjs file.
-        files: pageFiles,
+        // capitalized-comments and @stylistic/spaced-comment stop ESLint on
+        // every page that holds an HTML comment: all but docs/field-guide.html.
+        files: [
+            "src/404.html",
+            "src/about.html",
+            "src/admin/index.html",
+            "src/admin/training.html",
+            "src/board.html",
+            "src/evacuation.html",
+            "src/firewise-communities.html",
+            "src/index.html",
+            "src/manage.html",
+            "src/news.html",
+            "src/prepare-your-home.html",
+            "src/privacy.html",
+            "src/resources.html",
+            "src/terms.html",
+        ],
         rules: {
-            ...Object.fromEntries(Object.keys(jsdoc.rules).map((name) => [`jsdoc/${name}`, "off"])),
-            "@stylistic/indent": "off",
             "@stylistic/spaced-comment": "off",
             "capitalized-comments": "off",
         },
     },
     {
-        // @stylistic/lines-around-comment stops ESLint with a TypeError on a
-        // file whose first line is a hashbang (`#!/usr/bin/env node`) followed
-        // by a comment, as these three Node scripts are (ESLint 10.16.0 run
-        // from its command line, @stylistic 6.0.1, 2026-12-12). A rule that
-        // can't read a file isn't one of R4's kinds of reason; it is off for
-        // these files alone until the maintainer decides (spec 0016's build,
-        // a question put to the maintainer), so the scan can read them.
-        files: [".github/a11y/check.mjs", "src/admin/training/check.mjs", "src/admin/training/generate-audio.mjs"],
+        // @stylistic/indent and 44 of eslint-plugin-jsdoc's rules stop ESLint
+        // on docs/field-guide.html, each run alone. (Seven more of jsdoc's
+        // rules stop it there too, but are off for every file for another of
+        // R4's reasons, given where jsdoc's preset is spread, and so aren't
+        // listed: check-examples, no-unnecessary-type-assertion,
+        // ts-method-signature-style, ts-no-unnecessary-template-expression,
+        // ts-prefer-function-type, text-escaping and imports-as-dependencies.)
+        files: ["docs/field-guide.html"],
+        rules: Object.fromEntries(
+            [
+                "@stylistic/indent",
+                "jsdoc/check-access",
+                "jsdoc/check-alignment",
+                "jsdoc/check-indentation",
+                "jsdoc/check-line-alignment",
+                "jsdoc/check-property-names",
+                "jsdoc/check-syntax",
+                "jsdoc/check-tag-names",
+                "jsdoc/check-template-names",
+                "jsdoc/check-types",
+                "jsdoc/check-values",
+                "jsdoc/empty-tags",
+                "jsdoc/escape-inline-tags",
+                "jsdoc/informative-docs",
+                "jsdoc/lines-before-block",
+                "jsdoc/multiline-blocks",
+                "jsdoc/no-blank-block-descriptions",
+                "jsdoc/no-blank-blocks",
+                "jsdoc/no-multi-asterisks",
+                "jsdoc/no-undefined-types",
+                "jsdoc/normalize-see-links",
+                "jsdoc/prefer-import-tag",
+                "jsdoc/reject-any-type",
+                "jsdoc/reject-function-type",
+                "jsdoc/require-asterisk-prefix",
+                "jsdoc/require-description-complete-sentence",
+                "jsdoc/require-file-overview",
+                "jsdoc/require-hyphen-before-param-description",
+                "jsdoc/require-next-description",
+                "jsdoc/require-next-type",
+                "jsdoc/require-property",
+                "jsdoc/require-property-description",
+                "jsdoc/require-property-name",
+                "jsdoc/require-property-type",
+                "jsdoc/require-template",
+                "jsdoc/require-template-description",
+                "jsdoc/require-throws-description",
+                "jsdoc/require-throws-type",
+                "jsdoc/require-yields-description",
+                "jsdoc/require-yields-type",
+                "jsdoc/sort-tags",
+                "jsdoc/tag-lines",
+                "jsdoc/ts-no-empty-object-type",
+                "jsdoc/type-formatting",
+                "jsdoc/valid-types",
+            ].map((name) => [name, "off"]),
+        ),
+    },
+    {
+        // R4's sixth reason, a rule that stops ESLint on a file:
+        // @stylistic/lines-around-comment throws on these two scripts, each a
+        // hashbang followed by a block comment, when ESLint runs from its
+        // command line as the scan runs it, though not through ESLint's API,
+        // and not on .github/a11y/check.mjs, whose hashbang is followed by a
+        // line comment (ESLint 10.16.0, @stylistic/eslint-plugin 6.0.1;
+        // 2026-12-12; not yet explained). Off for these two files alone, and
+        // tried again whenever either package moves or either file changes
+        // (TODO.md, T211).
+        files: ["src/admin/training/check.mjs", "src/admin/training/generate-audio.mjs"],
         rules: { "@stylistic/lines-around-comment": "off" },
     },
 
