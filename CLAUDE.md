@@ -1870,17 +1870,28 @@ trigger.
   one whose hashbang is followed by a `//` line comment, exit 1
   (2026-12-12). A list of the files a rule fails on is taken by running
   it over each file, not inferred from what the files seem to share.
-- **A rule that needs options may report that, rather than nothing.**
-  eslint-plugin-jsdoc 65.7.1's `no-missing-syntax`, set to `error` with
-  no options, reported one finding per file, "Rule `no-missing-syntax`
-  is missing a `contexts` option.", exit 1, where its siblings
-  `match-name` and `no-restricted-syntax` report nothing (2026-12-12).
-  Run a rule before describing what it does without options.
+- **A rule that needs options may report that, and only where it
+  looks.** eslint-plugin-jsdoc 65.7.1's rules that need options, set to
+  `error` with none, report that their option is missing rather than
+  nothing: `no-missing-syntax` once a file; `match-name`,
+  `no-restricted-syntax` and `require-tags` once for each JSDoc block,
+  and `text-escaping` once for a file that holds one, so on files with
+  no JSDoc block they report nothing (2026-12-12). Run a rule, before
+  describing what it does, on a file that holds what it reads.
+- **A rule can write to standard output and spoil a JSON report.**
+  eslint-plugin-jsdoc 65.7.1's `imports-as-dependencies`, on a file
+  with a JSDoc block, reads `package.json` from the folder ESLint runs
+  in, and where there is none it prints the `ENOENT` error to standard
+  output, ahead of `--format json`'s report, and carries on, exit 1
+  (2026-12-12). A check that parses the report then reads nothing it
+  can parse; one that runs from a folder without a `package.json` turns
+  the rule off or gives it the file.
 - **ESLint gives a missing file the same exit and banner as a crash.**
   Given a path that doesn't exist, ESLint 10.16.0's command line exits
   2 under the same "Oops! Something went wrong! :(" banner as for a rule
-  that throws, and both outputs go on to print absolute paths into the
-  folder it ran from, a stack trace for a crash (2026-12-12). A check
+  that throws, followed by "No files matching the pattern", while a
+  crash's stack trace prints absolute paths into the folder it ran from
+  (2026-12-12). A check
   that a rule stops ESLint matches the crash itself (a `TypeError`, or a
   `Rule:` line) as well as the exit status, and output quoted from a
   run has its paths masked.
