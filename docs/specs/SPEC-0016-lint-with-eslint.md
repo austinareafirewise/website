@@ -88,6 +88,20 @@
     TODO.md item is made for each cause of a crash, not for each rule;
     and a crashed rule is tried again whenever any package its reason
     names moves (R4, F15 to F17).
+  - From the second builder check, of what the amendment added
+    (Claude's calls, 2026-12-12, open to review): of the six
+    `@stylistic` rules its `all` leaves out that R4 turns on,
+    `no-mixed-operators`, which asks for parentheses around mixed
+    operators, is kept, and `@stylistic/no-extra-parens` is narrowed
+    by its `nestedBinaryExpressions: false` option, which stops it
+    reporting those parentheses, the two asking for opposite things;
+    `line-comment-position` is off, as reporting the same trailing
+    line comments as ESLint's `no-inline-comments`, which is kept and
+    reports trailing block comments too; and `no-mixed-spaces-and-tabs`
+    is off, as reporting nothing `no-tabs`, which is kept, doesn't. R4's
+    check of a crash runs each rule once over the files of its kind it
+    is still on, together, and quotes only the exit status and the
+    crash's own lines, its paths masked (R4).
 
 ## Problem
 
@@ -371,9 +385,15 @@ lints those either.
     as the scan runs it, in a copy of the checkout in a scratch folder
     (`git archive` of the head, with `.github/eslint/node_modules`
     installed), with that one rule turned back on (`--rule`), stops
-    ESLint on each of those files, exit 2, and doesn't on the files of
-    the same kind it is still on, the exit statuses, and the first
-    lines of each crash's output, quoted in the pull request; each rule
+    ESLint on each of those files, run one at a time: exit 2 with the
+    crash itself in its output (a `TypeError` or a `Rule:` line naming
+    the rule, since ESLint exits 2 under the same banner for a path it
+    can't find); and one run over every other file the rule's
+    configuration object covers (the other pages, or the other
+    JavaScript files), together, exits 0 or 1. The pull request quotes
+    each run's exit status and its crash's `TypeError` and `Rule:`
+    lines, with every path made relative to the copy, never the stack
+    trace's absolute paths; each rule
     off because it needs options is shown, by such a run on one file,
     to report nothing (no message of its own in the JSON report) or
     only that its options are missing, or to be refused (exit 2, ESLint
@@ -381,7 +401,9 @@ lints those either.
     off has one of R4's reasons beside it (of the 35 its `all` leaves
     out at 6.0.1, 20 are for JSX, 8 deprecated and one experimental),
     and every other `@stylistic` rule, the other 6 of the 35 among them,
-    shows on in `--print-config` for a file it applies to; no
+    shows on in `--print-config` for a file it applies to, or off, or
+    with an option narrowed, with one of R4's reasons beside it naming
+    the rule kept; no
     rule is set to `warn`; the rules off for the maintainer's
     typescript-eslint reason are all `@typescript-eslint/` rules. A run of `eslint --print-config` on one file
     of each kind shows the rules on. Seen in the repository as the
