@@ -1,3 +1,3 @@
 ## 2026-12-11
 
-- **Correct docs/08's note on how the site stack is deployed**. Adds T202 (fresh sessions at natural breaks, and retiring the old ones when a fresh coordinating session starts).
+- **Correct docs/08 on how the site stack is deployed**. `docs/08-making-changes.md` §3.2 called the site stack, `aafa-site`, the "same shape" as the two stacks deployed with `aws cloudformation package` and `deploy`; it now says it isn't, since its template, `infra/site-stack.yaml`, holds no Lambda code for `package` to upload and groups its parameters for the CloudFormation console's form, where `docs/02-deploy-stack.md` creates it, as `docs/05-runbook.md` deletes it. Closes T121. Adds T202 (fresh sessions at natural breaks, and retiring the old ones when a fresh coordinating session starts).
