@@ -47,14 +47,14 @@ Work from before this file started is in the git history.
   and ADR indexes as a shared file for pull requests open at once. T207
   (new): the progress table rolled by size. T208 (new): the setup check
   and synced generation folders. T210 and T211 (new): try again the
-  rules turned off because they stop ESLint. T214 (new): the other
-  tools' findings counted alike in CI and locally. T162 records
-  CLAUDE.md's length as Claude Code 2.1.346 measured it. Lessons: Claude
-  Code's Bash tool refusing a heredoc inside `$(...)`; ESLint's report
-  giving `fatal` only to messages with no rule, and `line` 0 or none;
-  Claude Code's sync adding a `~g<N>` suffix to a plugin's folder that
-  its manifest leaves out; eslint-plugin-html running every rule over
-  the pages' HTML, and its directive comments outside `noInlineConfig`;
+  rules turned off because they stop ESLint. T214 (new): Semgrep's
+  findings counted alike in CI and locally. T162 records CLAUDE.md's
+  length as Claude Code 2.1.346 measured it. Lessons: Claude Code's Bash
+  tool refusing a heredoc inside `$(...)`; ESLint's report giving
+  `fatal` only to messages with no rule, and `line` 0 or none; Claude
+  Code's sync adding a `~g<N>` suffix to a plugin's folder that its
+  manifest leaves out; eslint-plugin-html running every rule over the
+  pages' HTML, and its directive comments outside `noInlineConfig`;
   ESLint's crash output naming its cause at the top; a rule stopping
   ESLint from its command line only; a rule that needs options stopping
   the whole run; a preset turning off another plugin's rules once its
