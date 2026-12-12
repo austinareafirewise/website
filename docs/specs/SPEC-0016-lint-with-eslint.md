@@ -70,7 +70,7 @@
   - R4 gains a sixth reason for turning a rule off: the rule can't run
     on a file as R4 sets it up (it stops ESLint there, or it needs
     options this spec doesn't give), since the build found rules that
-    fit none of the first five (F15 to F17; the maintainer, 2026-12-12,
+    fit none of the first five (F15 to F18; the maintainer, 2026-12-12,
     "Amend R4", in an amendment after this spec was approved).
   - In the same amendment (the maintainer, 2026-12-12):
     `@stylistic/eslint-plugin` has every rule it offers on, not only
@@ -82,12 +82,12 @@
     (R4).
   - From the amendment's builder check (Claude's calls, 2026-12-12,
     open to review): a rule whose only finding without options is that
-    its options are missing (`jsdoc/no-missing-syntax`) counts as one
+    its options are missing (eslint-plugin-jsdoc's five) counts as one
     that needs options; R4's check runs ESLint itself, as the scan runs
     it, in a copy of the checkout, and changes nothing in the scan; a
     TODO.md item is made for each cause of a crash, not for each rule;
     and a crashed rule is tried again whenever any package its reason
-    names moves (R4, F15 to F17).
+    names moves (R4, F15 to F18).
   - From the second builder check, of what the amendment added
     (Claude's calls, 2026-12-12, open to review): of the six
     `@stylistic` rules its `all` leaves out that R4 turns on,
@@ -356,18 +356,24 @@ lints those either.
     kind the file doesn't use": a page's inline scripts are JavaScript,
     which the rule reads, and turning it off for the page takes it off
     them too;
-  - *it needs options this spec doesn't give*: without options the rule
-    reports nothing (it is told what to look for, as
-    eslint-plugin-jsdoc's `match-name`, `no-restricted-syntax`,
-    `require-tags` and `text-escaping` are), or reports only that its
-    options are missing (eslint-plugin-jsdoc's `no-missing-syntax`, one
-    finding a file), or
-    ESLint refuses it at `error` with no options (its schema requires
-    them, as eslint-plugin-perfectionist's `sort-arrays` and
-    `sort-constructor-parameters` require `useConfigurationIf`) (F16).
-    It is off for every file, since it can't run on any as R4 sets it
-    up; giving it options, and so turning it on, is T201's work, decided
-    rule by rule as the maintainer's reason is.
+  - *it needs something this spec doesn't give it*: options, or a file
+    it reads from the folder ESLint runs in. Without options the rule
+    reports nothing, or only that its options are missing, on any file
+    (eslint-plugin-jsdoc's `match-name`, `no-missing-syntax`,
+    `no-restricted-syntax`, `require-tags` and `text-escaping`, each told
+    what to look for, report their missing option on a file that holds
+    a JSDoc block, and `no-missing-syntax` on every file), or ESLint
+    refuses it at `error` with no options (its schema requires them, as
+    eslint-plugin-perfectionist's `sort-arrays` and
+    `sort-constructor-parameters` require `useConfigurationIf`) (F16);
+    without the file it reads, the rule can spoil the report
+    (eslint-plugin-jsdoc's `imports-as-dependencies` reads `package.json`
+    from that folder, the top of the checkout, which has none, and on a
+    file with a JSDoc block prints the error to standard output, ahead
+    of the JSON report R6 reads) (F18). It is off for every file, since
+    it can't run on any as R4 sets it up; giving it what it needs, and
+    so turning it on, is T201's work, decided rule by rule as the
+    maintainer's reason is.
 
   No file of a kind R2 picks is
   left out: the third-party copies kept exactly as published
@@ -394,10 +400,13 @@ lints those either.
     each run's exit status and its crash's `TypeError` and `Rule:`
     lines, with every path made relative to the copy, never the stack
     trace's absolute paths; each rule
-    off because it needs options is shown, by such a run on one file,
-    to report nothing (no message of its own in the JSON report) or
-    only that its options are missing, or to be refused (exit 2, ESLint
-    naming the rule's key in the configuration); each `@stylistic` rule
+    off because it needs something is shown, by such a run on a file
+    that holds what it reads (for eslint-plugin-jsdoc's rules, a sample
+    file with a JSDoc block, written in the copy), to report nothing of
+    its own or only that its options are missing in the JSON report, or
+    to be refused (exit 2, ESLint naming the rule's key in the
+    configuration), or to put text ahead of the JSON report on standard
+    output; each `@stylistic` rule
     off has one of R4's reasons beside it (of the 35 its `all` leaves
     out at 6.0.1, 20 are for JSX, 8 deprecated and one experimental),
     and every other `@stylistic` rule, the other 6 of the 35 among them,
@@ -678,8 +687,11 @@ lints those either.
 - **F16.** A rule needs options this spec doesn't give: it reports
   nothing without them, or only that they are missing
   (eslint-plugin-jsdoc's five, which its `flat/all-error` preset leaves
-  out: four report nothing, and `no-missing-syntax` reports "missing a
-  `contexts` option" once a file; `text-escaping` also stops ESLint on
+  out: `no-missing-syntax` reports "missing a `contexts` option" once a
+  file, `match-name`, `no-restricted-syntax` and `require-tags` once for
+  each JSDoc block, and `text-escaping` once for a file that holds one,
+  so on the repository's files, which hold no JSDoc block today, only
+  `no-missing-syntax` reports; `text-escaping` also stops ESLint on
   `docs/field-guide.html`, and needing options is its reason, since it
   is off for every file), or ESLint refuses the
   configuration when it is set to `error` with none (perfectionist's
@@ -697,6 +709,18 @@ lints those either.
   it no longer stops ESLint. Under
   R4.
   - *Check:* R4's check shows each such rule with its TODO.md item.
+- **F18.** A rule reads a file from the folder ESLint runs in, and that
+  folder doesn't have it: eslint-plugin-jsdoc's
+  `imports-as-dependencies` reads `package.json` from the top of the
+  checkout, where the scan runs, which has none, and on a file with a
+  JSDoc block prints the `ENOENT` error to standard output, ahead of
+  the JSON report, exit 1, so R6 can't read the report and the scan
+  fails as "couldn't look". No tracked file holds a JSDoc block today,
+  but `jsdoc/require-jsdoc`, which is on, asks for them, so the first
+  fix T201 makes would set it off. The rule is off for every file by R4's
+  sixth reason, as one that needs what this spec doesn't give it.
+  Under R4 and R6.
+  - *Check:* R4's check covers it.
 
 ## Threat model
 
@@ -884,14 +908,17 @@ the check starts as a report (R8).
   each a hashbang followed by a block comment, when ESLint runs from
   its command line with the build's configuration, and not on one
   whose hashbang is followed by a line comment; eslint-plugin-jsdoc's
-  `flat/all-error` leaves out the five rules F16 names, four of which
-  report nothing until told what to look for, while `no-missing-syntax`
-  reports that its `contexts` option is missing;
+  `flat/all-error` leaves out the five rules F16 names, which report
+  only that their option is missing, `no-missing-syntax` on every file
+  and the other four on a file with a JSDoc block, and its
+  `imports-as-dependencies` reads `package.json` from the folder ESLint
+  runs in, printing the error to standard output where there is none
+  (F18);
   perfectionist's `sort-arrays` and `sort-constructor-parameters` have
   schemas that require `useConfigurationIf`, so ESLint refuses them at
   `error` with no options; and `@stylistic`'s `all` preset turns on 61
   of its 96 rules, leaving out the 35 R4's check counts. Relied on by
-  R4, F15 and F16. Evidence, 2026-12-12: the build of this spec's runs
+  R4, F15, F16 and F18. Evidence, 2026-12-12: the build of this spec's runs
   of those releases, each rule turned on alone over each file, kept in
   this amendment's `samples/build-0016-crash-rules.md`, with its
   earlier notes and counts (`build-0016-agent-fork-a.md`,
@@ -902,7 +929,10 @@ the check starts as a report (R8).
   (`no-missing-syntax`, the two hashbang files and `.github/a11y/check.mjs`,
   `@stylistic/indent`'s crash with no `Rule:` line); and `@stylistic`'s
   rules and its `all` preset read from the installed package
-  (`stylistic-6.0.1-all-left-out.txt`). R4's check runs each again as
+  (`stylistic-6.0.1-all-left-out.txt`); and the amendment's first
+  review round's runs on a sample with a JSDoc block, repeated by its
+  main session (the four rules' missing options, and
+  `imports-as-dependencies`' `ENOENT` on standard output). R4's check runs each again as
   the build leaves it.
 - **typescript-eslint 8 and TypeScript 6.0.** Its type-checked rules run
   on plain JavaScript with `allowJs` and `checkJs`, and its peer range
@@ -974,8 +1004,8 @@ R6, R7 and F3 to F7 by the scan's tests, each refusal and "couldn't
 look" seen to fail for its reason and the clean case run; R2 by the
 decision's self-test; R1, R3 and R8 by the building pull request's own
 **Lint** run and a copy of `.github/eslint/`; R4, R5 and R9 by
-reading, with R5's comparison quoted, and R4's sixth reason, with F15
-and F16, by the runs R4's check quotes.
+reading, with R5's comparison quoted, and R4's sixth reason, with F15,
+F16 and F18, by the runs R4's check quotes.
 
 ## Rollout and rollback
 
