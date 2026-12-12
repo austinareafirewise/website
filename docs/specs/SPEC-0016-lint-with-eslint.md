@@ -23,6 +23,22 @@
     housekeeping (`docs/this-repository.md`, "Housekeeping before the
     site"); T125 stays open, as ADR 0025 says (Claude's call,
     2026-12-12, open to review).
+  - The maintainer's answers to the draft's open questions, all as
+    Claude recommended (the maintainer, 2026-12-12T01:43Z):
+    - Style-only rules (`id-length`, `sort-keys`, `no-ternary` and the
+      like) may be turned off for a fifth reason, "the maintainer
+      decided against it", with the date beside it, decided case by
+      case in T201's work; until then every rule stays on (R4).
+    - typescript-eslint's strict type-checked set is added for the
+      JavaScript, with its `no-unsafe-*` and `restrict-*` rules off,
+      since they can't be met without JSDoc types: values from
+      `JSON.parse` and `fetch` are `any` (R3, R4).
+    - HTML, CSS, JSON and Markdown are linted now, beside the
+      JavaScript (R2, R4).
+    - The check starts as `eslint (report)`, until T201 deals with the
+      findings (R8).
+    - Where ESLint's and Semgrep's security rules overlap, both stay
+      on (Design).
   - From the builder check (Claude's calls, 2026-12-12, open to
     review): the known-bad samples are written inside the checkout,
     since ESLint ignores a file outside its base path (R6); directive
@@ -191,7 +207,13 @@ lints those either.
     browser scripts), `eslint-plugin-de-morgan`,
     `eslint-plugin-array-func`, `eslint-plugin-perfectionist`,
     `eslint-plugin-depend` and
-    `eslint-plugin-anti-trojan-source`;
+    `eslint-plugin-anti-trojan-source`; and typescript-eslint's
+    `strictTypeChecked` set, run on the JavaScript through a
+    `tsconfig.json` in `.github/eslint/` that sets `allowJs` and
+    `checkJs` and names every JavaScript file R2 picks (its `include`
+    written so that folders starting with a dot, `.github/` among them,
+    are matched), with every rule whose name starts `no-unsafe-` or
+    `restrict-` off, for the reason the maintainer gave (Decisions);
   - the pages: their inline scripts as JavaScript, through
     `eslint-plugin-html`, and the HTML itself through
     `@html-eslint/eslint-plugin`'s `all`;
@@ -226,8 +248,10 @@ lints those either.
   named with the one kept); two rules report the same thing (the
   duplicate is turned off, the one kept named); the rule is for a
   language feature, file kind or environment the file doesn't use
-  (JSX, TypeScript syntax, CommonJS in an ES module); or the rule's own
-  documentation marks it deprecated. No file of a kind R2 picks is
+  (JSX, TypeScript syntax, CommonJS in an ES module); the rule's own
+  documentation marks it deprecated; or the maintainer decided against
+  it, with the date, which T201's work decides rule by rule, not this
+  spec's build. No file of a kind R2 picks is
   left out: the third-party copies kept exactly as published
   (`.claude/skills/` and `vendor/claude/`, `docs/this-repository.md`)
   are linted like any other file, and a finding in one is never settled
@@ -604,6 +628,19 @@ the check starts as a report (R8).
   (version, date, peer dependencies, engines), and a trial install of
   them all with ESLint 10.17.0 (380 packages), kept in this work's
   `samples/eslint-research/`.
+- **typescript-eslint 8 and TypeScript 6.0.** Its type-checked rules run
+  on plain JavaScript with `allowJs` and `checkJs`, and its peer range
+  takes TypeScript from 4.8.4 to below 6.1.0, so npm resolves 6.0.x, not
+  the newest TypeScript (7.0.2), without saying so; a `tsconfig.json`
+  `include` glob doesn't match folders whose names start with a dot, so
+  a file there isn't in the project and draws a fatal parse error
+  (which R6 fails on). Relied on by R4. Evidence, 2026-12-11: a trial
+  with typescript-eslint 8.75.0 over a copy of the repository's
+  JavaScript, kept in this work's `samples/eslint-research/`
+  (`trial-ts-counts.txt`): 5,490 findings, 4,423 of them `no-unsafe-*`,
+  6 `no-floating-promises`, and one fatal error for
+  `.github/a11y/check.mjs`; the build checks them again on the release
+  it pins.
 - **npm's `min-release-age` and Dependabot's npm updater.** As spec
   0006's "What it relies on" records (npm 11.20.0, dependabot-core
   `b36cac44ec`). Relied on by R3.
@@ -622,6 +659,7 @@ the check starts as a report (R8).
 ## Files and documents affected
 
 New: `.github/eslint/package.json`, `package-lock.json`, `.npmrc`,
+`tsconfig.json`,
 `eslint.config.mjs` and `README.md`; `.github/scan/eslint-allowed.txt`;
 `.github/a11y/.npmrc` (T133); the known-bad samples the scan uses (where
 the other scanners' are made, in `security-scan.sh`); tests in
@@ -661,38 +699,7 @@ follow-ups, through spec 0010's R4.
 
 ## Open questions
 
-For the maintainer, before review round 1, each with Claude's
-recommendation:
-
-1. **Taste-only rules.** The strictest sets bring rules that only choose
-   a style (`id-length`, `no-magic-numbers`, `sort-keys`, `no-ternary`,
-   `capitalized-comments`, `func-names` and the like); the trial's
-   20,400 findings are mostly these and layout. Should R4 allow a fifth
-   reason for turning a rule off: "the maintainer has decided against
-   it", with the date beside it, decided case by case in T201's work?
-   Or should R4 keep only its four reasons? Recommended: allow the fifth
-   reason, decided in T201's work, keeping everything on until then.
-2. **Type-aware rules on plain JavaScript.** typescript-eslint's
-   type-checked rules run on unannotated JavaScript with a `tsconfig`
-   that sets `checkJs`, and TypeScript 6.0.x (its peer range stops
-   below 6.1). In the trial they found 6 promises left unawaited
-   (CodeQL's `js/missing-await`), and about 4,400 findings from the
-   `no-unsafe-*` and `restrict-*` rules, which can't be met without
-   JSDoc types, since values from `JSON.parse` and `fetch` are `any`.
-   Add the type-checked strict set, with those two families off for
-   that reason; add all of it; or leave typescript-eslint out?
-   Recommended: add it, with those two families off.
-3. **Kinds of file.** Lint the HTML, CSS, JSON and Markdown now, as R4
-   says, or only the JavaScript and the pages' inline scripts, leaving
-   the rest for later? Recommended: all of them now, since it only
-   reports.
-4. **A report first.** Start as `eslint (report)`, printing only counts,
-   until T201 deals with the findings (R8), or as a gate from the start?
-   Recommended: a report first.
-5. **Overlap with Semgrep.** Keep both tools' security rules on where
-   they overlap, listing a harmless finding in both exception files, or
-   turn off ESLint's rules that Semgrep's pinned rules duplicate?
-   Recommended: keep both.
+None.
 
 ## Follow-ups
 
