@@ -181,6 +181,12 @@ def read_values(pairs_text: list[str], pairs_file: list[str], cwd: Path) -> dict
         except (OSError, UnicodeDecodeError) as error:
             raise Refused(f"--value-file {name}={shown(raw)}: can't read it "
                           f"({type(error).__name__})") from None
+        if not values[name].strip():
+            # A file that came out empty (a write that failed or went elsewhere)
+            # would fill a brief with nothing; an empty value is given only
+            # as --value <name>= (spec 0014, R8).
+            raise Refused(f"--value-file {name}={shown(raw)}: the file is empty; give an empty "
+                          f"value only as --value {name}=")
     return values
 
 

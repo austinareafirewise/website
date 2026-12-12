@@ -148,6 +148,20 @@ class Fill(Fixture):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Body: . Again #2.", out.read_text())
 
+    def test_an_empty_value_file_is_refused(self) -> None:
+        self.template("t.md", SIMPLE)
+        for text in ("", "\n\n"):
+            with self.subTest(text=repr(text)):
+                empty = self.state / "empty.txt"
+                empty.write_text(text)
+                out = self.state / "b.md"
+                result = self.run_script("docs/reviewing/t.md", str(out), "--value", "pr=2",
+                                         "--value-file", f"text={empty}")
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("text", result.stdout + result.stderr)
+                self.assertIn("empty", result.stdout + result.stderr)
+                self.assertFalse(out.exists())
+
     def test_blocks_kept_and_dropped(self) -> None:
         self.template("t.md", """<!--
 Values:
