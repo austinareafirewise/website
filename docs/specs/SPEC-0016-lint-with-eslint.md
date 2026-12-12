@@ -101,7 +101,8 @@
     is off, as reporting nothing `no-tabs`, which is kept, doesn't. R4's
     check of a crash runs each rule once over the files of its kind it
     is still on, together, and quotes only the exit status and the
-    crash's own lines, its paths masked (R4).
+    crash's own lines, and every run R4's check quotes has its paths
+    masked (R4; the masking widened after review round 2).
 
 ## Problem
 
@@ -341,7 +342,11 @@ lints those either.
     for the files it was seen to stop ESLint on, each named, and only
     the rules seen to fail are off, each named (a list built from a
     plugin's rules may name them only when every rule on it was seen to
-    fail); the reason names the packages involved, with their versions
+    fail). A rule already off for every file for another of R4's
+    reasons (deprecated, for TypeScript, or needing options or a file)
+    isn't listed under this one, even where it also stops ESLint, so
+    that trying a crashed rule again never turns that one on; the
+    reason names the packages involved, with their versions
     (ESLint, the rule's own plugin, and any plugin or parser that hands
     it the file, such as eslint-plugin-html and `@html-eslint/parser`
     for a page), and a TODO.md item, named beside it, asks for the rule
@@ -398,15 +403,17 @@ lints those either.
     configuration object covers (the other pages, or the other
     JavaScript files), together, exits 0 or 1. The pull request quotes
     each run's exit status and its crash's `TypeError` and `Rule:`
-    lines, with every path made relative to the copy, never the stack
-    trace's absolute paths; each rule
+    lines; each rule
     off because it needs something is shown, by such a run on a file
     that holds what it reads (for eslint-plugin-jsdoc's rules, a sample
     file with a JSDoc block, written in the copy), to report nothing of
     its own or only that its options are missing in the JSON report, or
     to be refused (exit 2, ESLint naming the rule's key in the
     configuration), or to put text ahead of the JSON report on standard
-    output; each `@stylistic` rule
+    output, of which the pull request quotes the exit status and the
+    first line. Every line quoted from any of these runs has each path
+    made relative to the copy, never an absolute path, a stack trace's
+    or an error's; each `@stylistic` rule
     off has one of R4's reasons beside it (of the 35 its `all` leaves
     out at 6.0.1, 20 are for JSX, 8 deprecated and one experimental),
     and every other `@stylistic` rule, the other 6 of the 35 among them,
@@ -667,8 +674,15 @@ lints those either.
   and rules that read comments or indentation throw on the HTML
   (`capitalized-comments` and `@stylistic/spaced-comment` on 14 of the
   15 pages, every one but `docs/field-guide.html`, which has no HTML
-  comment; `@stylistic/indent`, and 51 of eslint-plugin-jsdoc's 78
-  rules, each run alone, on `docs/field-guide.html` only); and
+  comment; `@stylistic/indent`, and 44 of eslint-plugin-jsdoc's rules
+  that are on, on `docs/field-guide.html` only: of its 78 rules, each
+  run alone, 51 stop ESLint there, and 7 of those are already off for
+  every file for another of R4's reasons, `check-examples` as
+  deprecated, `no-unnecessary-type-assertion`,
+  `ts-method-signature-style`, `ts-no-unnecessary-template-expression`
+  and `ts-prefer-function-type` as for TypeScript, `text-escaping` as
+  needing options and `imports-as-dependencies` as needing a file
+  (F16, F18), so they aren't listed under the crash); and
   `@stylistic/lines-around-comment` throws, when ESLint runs from its
   command line as the scan runs it, on `src/admin/training/check.mjs`
   and `src/admin/training/generate-audio.mjs`, whose hashbang is
@@ -688,9 +702,9 @@ lints those either.
   nothing without them, or only that they are missing
   (eslint-plugin-jsdoc's five, which its `flat/all-error` preset leaves
   out: `no-missing-syntax` reports "missing a `contexts` option" once a
-  file, `match-name`, `no-restricted-syntax` and `require-tags` once for
-  each JSDoc block, and `text-escaping` once for a file that holds one,
-  so on the repository's files, which hold no JSDoc block today, only
+  file, and `match-name`, `no-restricted-syntax`, `require-tags` and
+  `text-escaping` once for each JSDoc block (`text-escaping` placing
+  every report at line 1), so on the repository's files, which hold no JSDoc block today, only
   `no-missing-syntax` reports; `text-escaping` also stops ESLint on
   `docs/field-guide.html`, and needing options is its reason, since it
   is off for every file), or ESLint refuses the
