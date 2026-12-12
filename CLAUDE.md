@@ -1832,6 +1832,26 @@ trigger.
 - With the default `core.quotePath`, a name with accents is printed quoted
   and escaped, so its real ending can't be matched. List names with
   `-c core.quotePath=false`; refuse any still quoted.
+- **A user's config can replace `git diff`'s patch, and still exit 0.**
+  With `diff.external` set, `git diff --no-color --unified=0` printed
+  only the external tool's output, exit 0, so a script reading `+`
+  lines finds none; with `diff.noprefix=true` its headers lose `a/` and
+  `b/` (`+++ x.md`). `--no-ext-diff --no-textconv --src-prefix=a/
+  --dst-prefix=b/` gave the normal patch with both set (Apple Git
+  2.54.0, 2026-12-11). A script that parses `git diff` passes them.
+- **A pathspec's case doesn't follow `core.ignorecase`.** `git diff ...
+  -- '*.md'` left out an added `Y.MD` even with `core.ignorecase=true`
+  on macOS; `':(glob,icase)**/*.md'` matched it (Apple Git 2.54.0,
+  2026-12-11). Ask for `icase` where case mustn't matter.
+- **A pathspec is read from the folder git runs in.** Run from a
+  subfolder, `git diff ... -- ':(glob,icase)**/*.md'` listed only that
+  subfolder's files, exit 0; with `top` added (`':(top,glob,icase)**/*.md'`)
+  it listed the whole checkout's (Apple Git 2.54.0, 2026-12-11). A
+  script that must read every file names its paths with `top`, or runs
+  git from the top of the checkout. A user's `diff.relative=true`
+  overrides even `top`: from a subfolder the diff still showed only that
+  subfolder, with paths relative to it (`+++ b/z.md`), exit 0, until
+  `--no-relative` was given (same version and date).
 - `color.ui=always` (or `color.diff=always`) in a user's config changes the
   output of commands that scripts parse. Force it off with
   `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_n` / `GIT_CONFIG_VALUE_n`.
@@ -2495,7 +2515,10 @@ trigger.
   its shell printed `child setpgid (...): Operation not permitted`, a
   harmless notice that it couldn't give the command a process group of
   its own (the command still ran). Close each tab when its run ends, so
-  the next one can run where it can be watched.
+  the next one can run where it can be watched. The notice doesn't show
+  that a command ran in the background: Claude Code's own Bash tool
+  printed it for a foreground command, and so did a subagent's, with
+  no Terminal tab involved (Claude Code 2.1.345, 2026-12-11).
 - **A watcher never ends by itself: stop it when the work it watches
   ends.** "Close the tab when its run ends" never fires for a watcher (a
   loop, a `tail -F`, a background monitor), which runs until it is
