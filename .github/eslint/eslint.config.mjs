@@ -402,6 +402,17 @@ export default [
     // and each group's Node version.
     ...forFiles([...nodeModules, ...commonJs], n.configs["flat/all"]),
     {
+        files: [...nodeModules, ...commonJs],
+        rules: {
+            // Its `all` preset still turns these two on, though its
+            // documentation marks them deprecated (R4: deprecated;
+            // eslint-plugin-n 18.6.0): n/shebang, replaced by n/hashbang,
+            // which is kept; and n/no-hide-core-modules.
+            "n/no-hide-core-modules": "off",
+            "n/shebang": "off",
+        },
+    },
+    {
         files: nodeModules,
         languageOptions: { ecmaVersion: "latest", globals: globals.node, sourceType: "module" },
     },

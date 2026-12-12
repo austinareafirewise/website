@@ -408,6 +408,17 @@ class PinnedEslintTest(Base):
         self.assertIn(("unicorn/no-javascript-url", "docs/guide.md", 3),
                       {f[:3] for f in self.findings(out)}, out)
 
+    def test_a_deprecated_rule_a_preset_turns_on_stays_off(self):  # R4: deprecated
+        # eslint-plugin-n's `all` turns on n/shebang, deprecated for n/hashbang;
+        # both look for a package.json to say whether the file may have one.
+        repo = Repo(self.tmp, {"lambda/fn/run.mjs": "#!/usr/bin/env node\nexport const a = 1;\n",
+                               "lambda/fn/package.json": "{\n  \"private\": true\n}\n"})
+        code, out = repo.scan(mode="gate")
+        self.assertEqual(code, 1, out)
+        rules = {f[0] for f in self.findings(out) if f[1] == "lambda/fn/run.mjs"}
+        self.assertIn("n/hashbang", rules, out)
+        self.assertNotIn("n/shebang", rules, out)
+
     def test_a_directive_comment_is_couldnt_look(self):
         repo = Repo(self.tmp, {"src/js/app.js": "/* eslint-disable */\ndocument.title = \"x\";\n"})
         self.assertCouldntLook(repo.scan(), "src/js/app.js: a message with no rule")
