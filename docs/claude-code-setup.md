@@ -442,15 +442,15 @@ below shows when either changes.
 | writing-desk | desktop app | 0.1.0 | https://github.com/najikay/claude-writing-desk | Naji Kayal | no | none | none | — |
 | claude-md-management | synced | 1.0.0 | synced from the account | Anthropic | yes | none | none | — |
 | cowork-plugin-management | synced | 0.2.2 | synced from the account | Anthropic | no | none | none | — |
-| design | synced | 1.2.0 | synced from the account | Anthropic | no | none | asana: https://mcp.asana.com/v2/mcp; atlassian: https://mcp.atlassian.com/v1/mcp; figma: https://mcp.figma.com/mcp; gmail: http; google calendar: http; intercom: https://mcp.intercom.com/mcp; linear: https://mcp.linear.app/mcp; notion: https://mcp.notion.com/mcp; slack: https://mcp.slack.com/mcp | f86a9a2f7405598826bd50246056f5406df04bde2585b01787cb250dc24698e2 |
+| design | synced | 1.2.0 | synced from the account | Anthropic | no | none | asana: https://mcp.asana.com/v2/mcp; atlassian: https://mcp.atlassian.com/v1/mcp; figma: https://mcp.figma.com/mcp; gmail: http; google calendar: http; intercom: https://mcp.intercom.com/mcp; linear: https://mcp.linear.app/mcp; notion: https://mcp.notion.com/mcp; slack: https://mcp.slack.com/mcp | f32439bece7a3499dfb127ddbcb2336e3f4c66ce4bcbde371a3546dbf23b74c5 |
 | editorial-standards | synced | none given | synced from the account | none given | no | none | none | — |
 | ghost-writer | synced | 1.0.0 | https://github.com/simonediroma/claude-ghost-writer | simone di roma | no | none | none | — |
 | policy-commentary | synced | none given | synced from the account | none given | no | none | none | — |
 | printable-form-design | synced | none given | synced from the account | none given | no | none | none | — |
-| research-desk | synced | 0.4.1 | https://github.com/najikay/claude-research-skills | Naji Kayal | no | none | reference-lookup-hosted: https://research-desk-checker.fly.dev/mcp; reference-lookup: python3 ${CLAUDE_PLUGIN_ROOT}/servers/reference_lookup/server.py | c333dc9816508452f4534fb07396e99ce61ec51fe77e8d8cf0fce477daae7936 |
+| research-desk | synced | 0.4.1 | https://github.com/najikay/claude-research-skills | Naji Kayal | no | none | reference-lookup-hosted: https://research-desk-checker.fly.dev/mcp; reference-lookup: python3 ${CLAUDE_PLUGIN_ROOT}/servers/reference_lookup/server.py | 66d2c9b9ed3a63b78cc9448282eba2df20573d383a87dd4a02393a053872e8f7 |
 | research-integrity | synced | 1.5.0 | https://github.com/ChaseHendrick/Research-Integrity | Chase Hendrick | no | none | none | — |
-| research-superpowers | synced | 0.41.1 | https://github.com/leiverkus/research-superpowers | Patrick Leiverkus | no | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" drift-check; SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | none | 9a145eb28cfb65b77bbc0d06ff6b033cf2daa894610957a6196b2578887bcf19 |
-| superpowers | synced | 7.0.2 | https://github.com/obra/superpowers | Jesse Vincent | yes | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | none | 7b445035c5a3e9a6de519d52fd0a8de2036e094ddbba5233ee7f84c84149cc09 |
+| research-superpowers | synced | 0.41.1 | https://github.com/leiverkus/research-superpowers | Patrick Leiverkus | no | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" drift-check; SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | none | d473439a474d9e02a32c37122be3105b126cec0e2300d7c345d947e1677a233e |
+| superpowers | synced | 7.1.0 | https://github.com/obra/superpowers | Jesse Vincent | yes | SessionStart: "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start | none | 5820040a05553f84fc93d822e465ae9b4219c5943792aad34cc2ec09ff9a0b69 |
 | writing-desk | synced | 0.1.0 | https://github.com/najikay/claude-writing-desk | Naji Kayal | no | none | none | — |
 
 Three are used here: `anthropic-skills` (its `pdf` and `built-in-browser`
@@ -479,7 +479,7 @@ of the four used here had an identical synced copy on 2026-12-10.
 | claude-md-management:revise-claude-md | desktop app | 2026-09-24 | d59ffd7ef2b793bdfda0efbeed6bb948cb9a455d1fe6cccb54fe4585788c68e9 |
 | claude-md-management:revise-claude-md | synced plugin | 2026-09-24 | d59ffd7ef2b793bdfda0efbeed6bb948cb9a455d1fe6cccb54fe4585788c68e9 |
 | superpowers:brainstorming | desktop app | 2026-12-12 | 281ecc64271d58ab2b4bde91e2bfe9d094c045975bd0677316915827addd9af0 |
-| superpowers:brainstorming | synced plugin | 2026-11-12 | b161f60e88c62fa46287408859e2279ea2de6aeed579ff70c28ff23f81a3f9df |
+| superpowers:brainstorming | synced plugin | none given | 281ecc64271d58ab2b4bde91e2bfe9d094c045975bd0677316915827addd9af0 |
 
 ### Skills in `~/.claude/skills/`
 
@@ -494,14 +494,11 @@ of the four used here had an identical synced copy on 2026-12-10.
 | synced/doc-coauthoring | d25cc378766faccc1ef912ba08ee277b55c7a7dc7d8161b373e4ff3a3c0199f1 |
 | synced/docs | de815eae805ce8b969b47900f6afb9f3c8a343af8c29dda50d9f8fa12e1a9e87 |
 | synced/docx | e0ee3c256acf16606c8ef9aa7d908ab361cb002adb2f72992434662075f6fa81 |
-| synced/editorial-standards | f2907b2776616374a09d92ef31b2c616613a4514128bb74c2e49a9ff4c264708 |
 | synced/google-workspace | 5fbbac2a5581e881ff4f6f9840acf7a0f3913e9a6df793c590eef9c123c6b804 |
 | synced/import-memory | adb8f424200c42818f7ff97201d1cd9164d0618175ff614f7ba77d5090bf2705 |
 | synced/morning | 0b62c8ebc2b0ed22b6d560b08eeec01b47b5cec1b9ede3579079acba22523efd |
 | synced/pdf | 09f741b34c59a9659bcf81282d89ea7d7ce28f75e88205e65d81c71766813e9f |
-| synced/policy-commentary | e8a1f3284fdb6d17b39f2257a63d49e2d25223bf13be42c75d92c5f38a606ae5 |
 | synced/pptx | 40196c480983b0c23afddb7e8f59327c37a80383b565918f21a91d06f11e1631 |
-| synced/printable-form-design | a1cc665b19cef02b2434f471975b2dc111f737d22a8679308fa9c81429378e83 |
 | synced/skill-creator | ecbf49a820964960a3186d8d4414ec1b717c48105372c0919d03467039ba5f13 |
 | synced/xlsx | 1944152f313263985dac4db80815d725eee2d112de25a9ac5f38adf9a706525f |
 
@@ -586,7 +583,18 @@ A second Claude Code, 2.1.341, has been installed on its own since
 `~/.local/share/claude/versions/2.1.341`. It appeared, at 23:09 that day,
 when the desktop app's own copy (2.1.337) was run by its full path in a
 Terminal tab; our work hasn't used it, beyond running it with
-`--version` to confirm what it is. The check doesn't
+`--version` to confirm what it is. On 2026-12-12, at 22:33 Central, the
+coordinating session ran it once, to let the account's plugins and
+skills sync: it updated itself to 2.1.346 (the link now points to
+`~/.local/share/claude/versions/2.1.346`) and completed a sync round at
+22:34. That round dropped the synced skills `editorial-standards`,
+`policy-commentary` and `printable-form-design` from
+`~/.claude/skills/synced/` (the account offers each as a plugin, whose
+synced folder was already there), brought the synced superpowers to
+7.1.0, the version the desktop app has, so its brainstorming skill's two
+copies are identical again, and wrote it to a folder named for its id
+with `~g2` added, beside a `~g2.meta.json`, which the manifest still
+names without the suffix. The check doesn't
 read it: the Claude Code version it compares is the one the transcripts
 name. The desktop app has since updated itself (to 18.57950.2) and
 brought its own copy of 2.1.341, under
