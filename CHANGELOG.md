@@ -6,6 +6,32 @@ history records), naming any [TODO.md](TODO.md) items it closed. How this file
 is kept is in [CLAUDE.md](CLAUDE.md#tracking-work-todomd-and-changelogmd).
 Work from before this file started is in the git history.
 
+## 2026-12-12
+
+- **Spec 0016 and ADR 0025: lint with ESLint, pinned and run in our own
+  Actions** ([#60](https://github.com/austinareafirewise/website/pull/60)).
+  Spec 0016 (*approved*) specifies ESLint for the JavaScript in `src/`
+  and `lambda/`, and the pages, styles, data and documents around it,
+  set up broadly with well-maintained plugins, pinned with hashes under
+  the seven-day wait, and run in a workflow of its own, **Lint**, as
+  `eslint (report)` until its findings are dealt with (T201, new); its
+  build also takes on T133. ADR 0025 (*accepted*) records the choice,
+  and that GitHub's CodeQL, Code Quality and the ruleset's two rules
+  that require their results were weighed and left off for now (T125).
+  T124 now points to the spec; T203 (new) records that
+  `scripts/merge.py` can't take a new job in a workflow it lists, and
+  T204 (new) that `scanner-pins.py` doesn't yet report Node's pin; T43
+  counts Script tests among a push's jobs.
+  Lessons: a section a check counts mustn't sit where a log is
+  appended; ESLint 10 applying a suppressions file and a nested
+  configuration by itself, exiting 0 for a file given but not linted
+  (its "File ignored" messages carrying no line), carrying each file's
+  text in its JSON report, and giving a finding at one point no
+  `endLine`; eslint-plugin-html working beside `@html-eslint` only
+  without `language`; a list endpoint leaving out what each entry
+  holds; and GitHub's Code Quality list not being a CodeQL suite at a
+  commit.
+
 ## 2026-12-11
 
 - **Correct docs/08 on how the site stack is deployed** ([#61](https://github.com/austinareafirewise/website/pull/61)). `docs/08-making-changes.md` §3.2 called the site stack, `aafa-site`, the "same shape" as the two stacks deployed with `aws cloudformation package` and `deploy`; it now says it isn't, since its template, `infra/site-stack.yaml`, holds no Lambda code for `package` to upload, and still points to `docs/02-deploy-stack.md`, which creates it in the CloudFormation console, as `docs/05-runbook.md` deletes it. Closes T121. Adds T202 (fresh sessions at natural breaks, and retiring the old ones when a fresh coordinating session starts).
