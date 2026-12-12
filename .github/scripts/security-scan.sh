@@ -402,10 +402,11 @@ semgrep_allowed() {
 eslint_config=.github/eslint/eslint.config.mjs
 eslint_results="$work/eslint-results.tsv"   # rule, file, line, end line, column
 
-# Why ESLint stopped, from its standard error: a crash puts the error, the
-# file and the rule at the top and ten or so stack frames after them, so
-# those lines are picked rather than the end; failing them, the first lines
-# that aren't a stack frame. The checkout's path is masked (it can spell out
+# Why ESLint stopped, from its standard error: a rule that throws in its own
+# code puts the error, the file and the rule at the top and ten or so stack
+# frames after them, so those lines are picked rather than the end (some
+# crashes, inside ESLint's linter, give the error alone); failing them, the
+# first lines that aren't a stack frame. The checkout's path is masked (it can spell out
 # the user's name), and anything else that looks like an absolute path too.
 eslint_crash_cause() {
     local lines

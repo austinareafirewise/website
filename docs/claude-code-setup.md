@@ -583,11 +583,11 @@ A second Claude Code, 2.1.341, has been installed on its own since
 `~/.local/share/claude/versions/2.1.341`. It appeared, at 23:09 that day,
 when the desktop app's own copy (2.1.337) was run by its full path in a
 Terminal tab; our work hasn't used it, beyond running it with
-`--version` to confirm what it is. On 2026-12-12, at 22:33 Central, the
+`--version` to confirm what it is. On 2026-12-12T04:33Z (22:33 Central on 2026-12-11), the
 coordinating session ran it once, to let the account's plugins and
 skills sync: it updated itself to 2.1.346 (the link now points to
 `~/.local/share/claude/versions/2.1.346`) and completed a sync round at
-22:34. That round dropped the synced skills `editorial-standards`,
+04:34Z. That round dropped the synced skills `editorial-standards`,
 `policy-commentary` and `printable-form-design` from
 `~/.claude/skills/synced/` (the account offers each as a plugin, whose
 synced folder was already there), brought the synced superpowers to
