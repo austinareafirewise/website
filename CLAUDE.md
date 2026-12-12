@@ -1902,7 +1902,7 @@ trigger.
   typed linting (`parserOptions.project`), a file the `tsconfig.json`
   doesn't include draws one fatal message with no rule ("Parsing error:
   \"parserOptions.project\" has been provided …"), exit 1, and no rule
-  runs on it (typescript-eslint 8.75.0, ESLint 10.16.0, 2026-12-12). A
+  runs on it (typescript-eslint 8.74.0, ESLint 10.16.0, 2026-12-12). A
   sample written to try a rule goes where the project includes it, and
   the run is checked for fatal messages before its silence is read.
 - **ESLint 10 no longer ships the `unix` formatter.** `-f unix` exits 2
