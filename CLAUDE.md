@@ -1694,6 +1694,33 @@ trigger.
   uploaded 2.5 minutes after 1.182.1 (2026-10-22), a backport. Picking
   "the newest release" by upload date can pick a lower version; order by
   version.
+- **ESLint 10 has ways to silence a finding besides inline comments.**
+  An `eslint-suppressions.json` in the folder it runs in (which
+  `--suppress-all` writes) is applied by itself on the next run: the
+  finding moves to the report's `suppressedMessages`, and ESLint exits
+  0. And a nested `eslint.config.*` replaces the root configuration for
+  the files below it unless `--config` names one: with an empty nested
+  file, an unused variable passed, exit 0, and `--config` brought the
+  finding back, exit 1 (10.17.0, 2026-12-11). Name the configuration,
+  refuse the suppressions file, and fail on any suppressed message.
+- **ESLint exits 0 for a file it was given but didn't lint.** A file
+  named on its command line that no part of the configuration covers
+  (a `.txt`), or one outside the folder it runs from, draws one
+  message with no rule and severity 1 ("File ignored because no
+  matching configuration was supplied", "… outside of base path"), and
+  exit 0 (10.17.0, 2026-12-11). Likewise `--no-inline-config` ignores
+  directive comments without a word, while
+  `linterOptions.noInlineConfig` in the configuration reports each as
+  a message with no rule ("has no effect because you have
+  'noInlineConfig'"). A check reads the JSON report and treats any
+  message with no rule as "couldn't look".
+- **ESLint's JSON report carries each file's whole text, and an
+  install carries config files of its own.** Each file in the report
+  with messages has a `source` field holding its entire text, beside
+  each rule's message; and a `node_modules` holding ESLint's plugins
+  had 12 `eslint.config.*` and `.eslintrc*` files within three folders'
+  depth (10.17.0, 2026-12-11). Print only rule, file and line from the
+  report, and look for stray configuration among the files git tracks.
 
 ### git
 
