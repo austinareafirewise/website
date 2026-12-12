@@ -89,7 +89,26 @@ if [ -n "$log" ]; then
     ( set -o noclobber; : > "$log" ) 2>/dev/null || die_usage "can't make the log"
 fi
 out="${log:-/dev/null}"
-say() { printf '%s\n' "$*" | tee -a "$out"; }
+# Each line goes to the log and to standard output separately, so a reader
+# that goes early (`| head`) stops neither the run nor the log: SIGPIPE is
+# ignored, a failed write to standard output is let go, and the log still
+# gets every tool's status and the marker (spec 0014, R7 and R11). A failed
+# write to the log is "couldn't look" (2).
+trap '' PIPE
+log_failed=0
+say() {
+    printf '%s\n' "$*" >> "$out" || log_failed=1
+    printf '%s\n' "$*" 2>/dev/null || true
+}
+# The same for a tool's output, line by line; exits 2 if the log failed.
+show() {
+    local line bad=0
+    while IFS= read -r line || [ -n "$line" ]; do
+        printf '%s\n' "$line" >> "$out" || bad=2
+        printf '%s\n' "$line" 2>/dev/null || true
+    done
+    return "$bad"
+}
 
 cache="${AAFA_SCAN_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/aafa-scan}"
 export SCANNER_BIN="$cache/bin"
@@ -140,10 +159,10 @@ worst=0
 summary=""
 for tool in "${tools[@]}"; do
     say "== scan-locally: $tool ($mode)"
-    # The tool's own status, read from PIPESTATUS straight away; a failure of
-    # tee (the log) counts as "couldn't look".
+    # The tool's own status, read from PIPESTATUS straight away; a failure to
+    # write the log counts as "couldn't look".
     set +e
-    ( set -e; scan_one "$tool" ) 2>&1 | tee -a "$out"
+    ( set -e; scan_one "$tool" ) 2>&1 | show
     statuses=("${PIPESTATUS[@]}")
     set -e
     status="${statuses[0]}"
@@ -154,5 +173,6 @@ for tool in "${tools[@]}"; do
     if [ "$status" -eq 2 ] || { [ "$status" -eq 1 ] && [ "$worst" -eq 0 ]; }; then worst="$status"; fi
 done
 say "== scan-locally: $summary"
-marker "$worst" | tee -a "$out"
+[ "$log_failed" -eq 0 ] || worst=2
+say "$(marker "$worst")"
 exit "$worst"

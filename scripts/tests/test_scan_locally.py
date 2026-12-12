@@ -126,6 +126,23 @@ class ScanLocallyTest(unittest.TestCase):
                 self.assertIn(f"== scan-locally: {other} exit 0", p.stdout)
                 self.assertEqual(self.lines(p.stdout)[-1], "WORK COMPLETE: scan-locally exit 2")
 
+    def test_a_reader_that_goes_early_stops_nothing_and_the_log_ends_with_the_marker(self):
+        log = self.logs / "scans.log"
+        env = {**os.environ, **GIT_ENV, "AAFA_SCAN_CACHE": str(self.tmp / "cache"),
+               "PATH": f"{self.bin}:{os.environ['PATH']}", "STUB_STATUS_bandit": "1"}
+        scan = subprocess.Popen([self.bash, str(self.main / ".github/scripts/scan-locally.sh"),
+                                 "exiftool", "bandit", "--log", str(log)],
+                                cwd=self.main, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env)
+        self.assertEqual(len(scan.stdout.read(1)), 1)
+        scan.stdout.close()   # the reader goes, as `| head -c1` would
+        self.assertEqual(scan.wait(timeout=60), 1)
+        text = log.read_text()
+        self.assertIn("scanned exiftool gate", text)
+        self.assertIn("== scan-locally: exiftool exit 0", text)
+        self.assertIn("scanned bandit gate", text)
+        self.assertIn("== scan-locally: bandit exit 1", text)
+        self.assertEqual(self.lines(text)[-1], "WORK COMPLETE: scan-locally exit 1")
+
     def test_a_tool_it_doesnt_install_fails_and_the_others_run(self):
         p = self.run_scan("shellcheck", "exiftool")
         self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
