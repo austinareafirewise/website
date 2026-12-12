@@ -23,6 +23,21 @@
     housekeeping (`docs/this-repository.md`, "Housekeeping before the
     site"); T125 stays open, as ADR 0025 says (Claude's call,
     2026-12-12, open to review).
+  - From the builder check (Claude's calls, 2026-12-12, open to
+    review): the known-bad samples are written inside the checkout,
+    since ESLint ignores a file outside its base path (R6); directive
+    comments are caught by ESLint's own report rather than a search
+    (R6); the globals the browser scripts share are exempt from
+    `no-unused-vars` in the file that defines them through the same
+    list (R4); refused configuration files are tracked files, and count
+    as read (R2, R6); Node is pinned as a release file with its
+    checksum, as the other scanners are (R3); a stale exception warns
+    in the report and fails the gate (R7); each Node file group's
+    version, and the accessibility check's imports, are named (R4, F4);
+    the tests run the pinned ESLint, which **Script tests** installs
+    (R10); R5's table has a "doesn't apply here" category (R5); the
+    decision's unit tests carry R2's cases (R2); and the browser
+    scripts' support is named once as a Baseline target (R4).
 
 ## Problem
 
@@ -116,13 +131,18 @@ lints those either.
   lints, by extension (`.js`, `.mjs` and `.cjs`; `.html` and `.htm`;
   `.css`; `.json`; `.md`), and its own
   files (R3's folder, its exceptions file, the scan script, the
-  decision's own scripts and the workflow). `is_known_check` names it.
-  The scan lints exactly the files that definition picks.
-  - *Check:* the decision's self-test (`scan-needed.sh`) shows `eslint`
-    scanning for a change to a file of each kind and to each of its own
-    files, and skipping for a change to a file of none of them (a
-    `.py`); the scan's log names how many files it linted, which equals
-    the count of tracked files the definition picks.
+  decision's own scripts and the workflow), and, as spec 0003's R3
+  asks, every file R6 refuses (an `eslint_refused` list beside
+  `actionlint_refused`). `is_known_check` names it. The scan lints
+  exactly the tracked files of those kinds; the decision's list is
+  that and the rest.
+  - *Check:* the decision's tests in `scripts/tests/` show `eslint`
+    scanning for a change to a file of each kind, to each of its own
+    files and to each refused name, and skipping for a change to a
+    file of none of them (a `.py`); `scan-needed.sh`'s self-test keeps
+    one sample for it (a `.js`), as for every check; the scan's log
+    names how many files it linted, which equals the count of tracked
+    files of those kinds.
     Seen in the repository as the building pull request leaves it.
 - **R3. Pinned, with every package held to the wait.** ESLint and its
   plugins are installed from a folder of their own, `.github/eslint/`:
@@ -133,9 +153,15 @@ lints those either.
   0006's R9 sets it for `.github/a11y/`, with `engine-strict=true`, so
   npm refuses a Node version a package doesn't support. The scan
   installs them with `npm ci --ignore-scripts`, so no package's install
-  script runs. Node is installed at one exact version, named in one
-  place the workflow and `scan-locally.sh` both read, which every
-  package's `engines` accepts. `.github/dependabot.yml` gains an `npm`
+  script runs. Node is installed at one exact version, which every
+  package's `engines` accepts, as a release file pinned by version and
+  SHA-256 in `.github/scan/tools.env` (`NODE_VERSION`, `NODE_SHA256`,
+  the Linux x64 build, checked against nodejs.org's `SHASUMS256.txt`
+  and our own download), downloaded by `install-scanner.sh` like the
+  other pinned scanners, and reported and moved by
+  `scanner-pins.py` (spec 0006), which gains it. `scan-locally.sh`
+  runs with the maintainer's own Node only when its version is the
+  pinned one, and otherwise refuses, saying which it needs. `.github/dependabot.yml` gains an `npm`
   entry for `.github/eslint`, monthly, grouped and with a seven-day
   `cooldown`, as the accessibility check's has. The same build adds
   `.github/a11y/.npmrc`, building spec 0006's R9 (T133).
@@ -180,8 +206,19 @@ lints those either.
   and the accessibility check's script are Node ES modules, checked by
   `eslint-plugin-n` against the Node version the Lambdas'
   CloudFormation templates name (`nodejs22.x` today) and, for the
-  scripts run in Actions, the one the workflows install; the browser scripts' browser support is named once, as a
-  `browserslist` query in `package.json`, for `eslint-plugin-compat`.
+  scripts run in Actions, the one the workflows install: for the
+  Lambdas, the templates' version; for the training scripts, run on a
+  maintainer's computer, and for `.github/eslint/eslint.config.mjs`,
+  R3's pinned Node; for `.github/a11y/check.mjs`, the Node inside the
+  Playwright image `accessibility.yml` pins. The globals the browser
+  scripts share are listed once, each with the file that defines it:
+  `no-undef` reads the list in the files that use them, and
+  `no-unused-vars` is narrowed by the same list in the file that
+  defines them (a narrowing whose reason is the list itself). The
+  browser scripts' support is named once, as a Baseline target
+  (Baseline "widely available"), given to `eslint-plugin-baseline-js`
+  as its option and to `eslint-plugin-compat` as the matching
+  `browserslist` query in `package.json`.
   Every rule is set to `error`, so a finding is never a warning that
   passes. A rule is turned off, or one of its options narrowed, only
   for a reason written beside it in the configuration, of one of these
@@ -209,7 +246,10 @@ lints those either.
   names, to what covers it here: the ESLint rule or rules; a rule of
   another check (Semgrep's pinned rules, gitleaks, TruffleHog, the
   accessibility check); "partly", with what is missing (most often,
-  CodeQL's data-flow analysis across functions); or "nothing". The
+  CodeQL's data-flow analysis across functions); "nothing"; or
+  "doesn't apply here", naming the framework or kind of query (React,
+  Express, a diagnostic or a summary), with `js/syntax-error` answered
+  by R6's fatal messages. The
   section says when to bring it up to date (when T125 trials CodeQL,
   and whenever a plugin is added or removed).
   - *Check:* every query the suite selects at the named commit has a
@@ -224,12 +264,15 @@ lints those either.
     key in any tracked `package.json`, and `.eslintignore`), and any
     bulk-suppressions file (`eslint-suppressions.json`, which ESLint
     10 applies by itself when it finds one), as `refuse_file` does for
-    the other tools;
-  - runs with `--no-inline-config`, the configuration also setting
-    `linterOptions.noInlineConfig`, and refuses any comment ESLint
-    would read as a directive (`eslint-disable`, `eslint-enable`,
-    `eslint`, `global`, `globals` and `exported`, in any comment form a
-    file of that kind has) in every file it lints, through `refuse`;
+    the other tools, among the files git tracks (an install's
+    `node_modules`, which git ignores, holds such files of its own);
+  - sets `linterOptions.noInlineConfig` in the configuration, and
+    doesn't pass `--no-inline-config`: with the setting, ESLint
+    ignores every directive comment (`eslint-disable`, `global` and
+    the rest) and reports each as a message with no rule ("has no
+    effect because you have 'noInlineConfig'"), which the next point
+    fails as "couldn't look", while `--no-inline-config` ignores them
+    without a word;
   - passes none of ESLint's options for writing or reading suppressions
     (`--suppress-all`, `--suppress-rule`, `--suppressions-location`);
   - reads ESLint's JSON report, and fails as "couldn't look" when the
@@ -241,7 +284,15 @@ lints those either.
     `suppressedMessages` isn't empty, naming the file and the kind of
     problem;
   - first runs ESLint over a known-bad sample of each kind of file R4
-    lints, and fails unless each is caught with the rule expected;
+    lints, and fails unless each is caught with the rule expected; the
+    samples are written in a folder inside the checkout that git
+    ignores, which the configuration's patterns give each sample's
+    environment, and removed afterwards, since ESLint ignores a file
+    outside the folder it runs from ("File ignored because outside of
+    base path", exit 0);
+  - never prints or keeps ESLint's JSON report itself, which holds each
+    file's whole text (`source`) and each rule's message, only the
+    rule, file and line it reads from it;
   - distinguishes a finding from ESLint failing: ESLint exits 1 for
     findings and 2 for a failure of its own, and the scan treats any
     exit status but 0 and 1 as "couldn't look".
@@ -254,8 +305,9 @@ lints those either.
   `semgrep-allowed.txt` uses: kind `finding`, the rule's id, the file,
   the SHA-256 of the lines the finding covers (from its first line to
   its last, read from the file), and the reason, separated by single
-  tabs. An entry that matches no finding fails the scan as stale, as
-  Semgrep's do. A finding Semgrep and ESLint both make, judged
+  tabs. An entry that matches no finding is stale: the report prints a
+  warning for it and passes, as Semgrep's did while it was a report,
+  and the gate fails on it. A finding Semgrep and ESLint both make, judged
   harmless, is listed in each tool's file. The file may be empty, but
   must exist.
   - *Check:* the scan's tests show a listed finding passing, a changed
@@ -297,7 +349,10 @@ lints those either.
     request leaves it.
 - **R10. Tests.** The scan's ESLint part, and the change to the
   decision, are tested where the other scanners' are
-  (`scripts/tests/`), run as spec 0014's R9 runner runs them.
+  (`scripts/tests/`), run as spec 0014's R9 runner runs them. The
+  tests of the scan run the pinned ESLint, and **Script tests** (spec
+  0014, R10) installs it as the scan does (R3), so in CI they run
+  rather than skip.
   - *Check:* the runner passes, its output naming the new tests; each
     negative test is seen to fail for its reason (R6, R7). Seen in the
     repository and its CI run as the building pull request leaves it.
@@ -334,7 +389,10 @@ lints those either.
   AWS SDK), which isn't installed beside it: `n/no-missing-import` and
   `import-x/no-unresolved` report it. The configuration names those
   packages as provided, with the reason, rather than turning the rules
-  off. Under R4.
+  off. `.github/a11y/check.mjs` imports packages installed only in
+  `.github/a11y/` (`playwright`, `@axe-core/playwright`): the scan runs
+  `npm ci --ignore-scripts` there too, from its own pinned lock file,
+  so those imports resolve. Under R4.
   - *Check:* read the configuration; a test shows an import of a package
     not named still reported.
 - **F5.** A file can't be parsed (a syntax error, or a kind a plugin
@@ -478,8 +536,9 @@ drafted on 2026-12-11 from the suite at `github/codeql`
 `19929869b7b6709bc9090b0d5f9b6ce77e8631af`. The suite file applies the
 security-extended selectors (queries tagged `security`, of high or very
 high precision, or medium with severity error or warning) and adds 102
-quality queries by id: 203 queries, 101 security, 98 quality, two
-diagnostics, two summaries and `js/syntax-error`. GitHub's Code Quality
+quality, diagnostic and summary queries by id: 203 queries, 101 of
+them security, 98 quality (`js/syntax-error` among them), two
+diagnostics and two summaries. GitHub's Code Quality
 lists the same 98 quality queries for JavaScript. Every ESLint rule the
 draft names was checked against the 1,598 rules the trial's plugins
 offer. In short:
@@ -568,8 +627,11 @@ New: `.github/eslint/package.json`, `package-lock.json`, `.npmrc`,
 the other scanners' are made, in `security-scan.sh`); tests in
 `scripts/tests/`. Changed: `.github/workflows/security-scan.yml` (the
 matrix, Node), `.github/scripts/security-scan.sh`, `install-scanner.sh`,
-`check-reads.sh`, `scan-needed.sh` (its self-test) and
-`scan-locally.sh`; `.github/dependabot.yml`; `.github/scan/README.md`;
+`check-reads.sh`, `scan-needed.sh` (its self-test's sample),
+`scan-locally.sh` and `scanner-pins.py` (Node's pin), with its tests;
+`.github/workflows/script-tests.yml` (Node and ESLint installed, R10);
+`.github/scan/tools.env` (Node); `.github/dependabot.yml`;
+`.github/scan/README.md`;
 `.github/a11y/README.md` ("Pins", T133); `docs/08-making-changes.md`
 §4.1 and §4.3; `.gitignore` (`.github/eslint/node_modules/`), and the
 allowed ignored paths of a worktree's removal check
@@ -599,7 +661,38 @@ follow-ups, through spec 0010's R4.
 
 ## Open questions
 
-To be asked of the maintainer after the builder check (spec 0008, R1).
+For the maintainer, before review round 1, each with Claude's
+recommendation:
+
+1. **Taste-only rules.** The strictest sets bring rules that only choose
+   a style (`id-length`, `no-magic-numbers`, `sort-keys`, `no-ternary`,
+   `capitalized-comments`, `func-names` and the like); the trial's
+   20,400 findings are mostly these and layout. Should R4 allow a fifth
+   reason for turning a rule off: "the maintainer has decided against
+   it", with the date beside it, decided case by case in T201's work?
+   Or should R4 keep only its four reasons? Recommended: allow the fifth
+   reason, decided in T201's work, keeping everything on until then.
+2. **Type-aware rules on plain JavaScript.** typescript-eslint's
+   type-checked rules run on unannotated JavaScript with a `tsconfig`
+   that sets `checkJs`, and TypeScript 6.0.x (its peer range stops
+   below 6.1). In the trial they found 6 promises left unawaited
+   (CodeQL's `js/missing-await`), and about 4,400 findings from the
+   `no-unsafe-*` and `restrict-*` rules, which can't be met without
+   JSDoc types, since values from `JSON.parse` and `fetch` are `any`.
+   Add the type-checked strict set, with those two families off for
+   that reason; add all of it; or leave typescript-eslint out?
+   Recommended: add it, with those two families off.
+3. **Kinds of file.** Lint the HTML, CSS, JSON and Markdown now, as R4
+   says, or only the JavaScript and the pages' inline scripts, leaving
+   the rest for later? Recommended: all of them now, since it only
+   reports.
+4. **A report first.** Start as `eslint (report)`, printing only counts,
+   until T201 deals with the findings (R8), or as a gate from the start?
+   Recommended: a report first.
+5. **Overlap with Semgrep.** Keep both tools' security rules on where
+   they overlap, listing a harmless finding in both exception files, or
+   turn off ESLint's rules that Semgrep's pinned rules duplicate?
+   Recommended: keep both.
 
 ## Follow-ups
 

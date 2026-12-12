@@ -97,7 +97,7 @@ gap stays open until then.
 
 ### Confirmation
 
-`.github/lint/` holds the pinned packages, the lock file and ESLint's one
+`.github/eslint/` holds the pinned packages, the lock file and ESLint's one
 configuration file; **Security scan** has an `eslint` job; and
 `.github/scan/README.md` holds spec 0016's map of CodeQL's queries. No
 workflow uploads code scanning results, and the ruleset's code scanning
