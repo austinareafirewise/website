@@ -6,7 +6,8 @@
   the seven-day wait and locked by hash, are installed from
   `.github/eslint/`, with Node 26.14.0 pinned by version and SHA-256,
   and configured to turn on every rule each plugin offers, at error,
-  with directive comments ignored and reported. A new workflow, **Lint**,
+  with directive comments ignored and reported, and a page holding one of
+  eslint-plugin-html's own refused. A new workflow, **Lint**,
   runs it as `eslint (report)` through Security scan's scripts: it
   decides first whether a push brings anything new for it, catches a
   known-bad sample of each kind of file, fails closed when ESLint
@@ -41,7 +42,8 @@
   heredoc inside `$(...)`; ESLint's report giving `fatal` only to
   messages with no rule, and `line` 0 or none; Claude Code's sync
   adding a `~g<N>` suffix to a plugin's folder that its manifest leaves
-  out; eslint-plugin-html running every rule over the pages' HTML; a
+  out; eslint-plugin-html running every rule over the pages' HTML, and its
+  directive comments outside `noInlineConfig`; a
   rule stopping ESLint from its command line only; a rule that needs
   options stopping the whole run; a preset turning off another
   plugin's rules once its `files` are replaced; and npm's abbreviated package document having no
