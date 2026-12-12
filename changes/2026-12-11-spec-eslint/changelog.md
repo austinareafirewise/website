@@ -18,5 +18,6 @@
   appended; three behaviours of ESLint 10 a check must allow for (a
   suppressions file and a nested configuration applied by themselves,
   a file given but not linted exiting 0, and a report carrying each
-  file's text); and a list endpoint can leave out what each entry
-  holds.
+  file's text, the "File ignored" messages carrying no line);
+  eslint-plugin-html working beside `@html-eslint` only without
+  `language`; and a list endpoint can leave out what each entry holds.
