@@ -2900,6 +2900,16 @@ trigger.
   by an id, so matching entries to plugins by their names finds none of
   those. Read the manifest before saying a synced copy has no date, and
   match its entries by folder.
+- **Claude Code's sync can rename a plugin's folder with a generation
+  suffix, which its manifest leaves out.** After a sync round of the
+  Claude Code installed apart from the desktop app (2.1.346,
+  2026-12-12), the synced superpowers plugin, updated from 7.0.2 to
+  7.1.0, sat in a folder named for its id with `~g2` added, beside a
+  `<id>~g2.meta.json`, while the plugins folder's `manifest.json` still
+  named its entry by the id alone; a check matching manifest entries to
+  folders by name then found no date for it. Match a folder to its
+  entry with any `~g<N>` suffix taken off, and expect more than one
+  generation of a folder to be possible.
 - **A skill's folder isn't all its use reads.** A script a skill
   bundles can read files elsewhere in its plugin: superpowers'
   `brainstorming/scripts/server.cjs` reads the plugin's own
