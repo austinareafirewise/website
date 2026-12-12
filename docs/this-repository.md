@@ -225,7 +225,9 @@ either way. *Falls short*: a gap, described in its row.
   Anything that fails stops the removal and is reported. The only
   ignored paths the removal check allows in a worktree (step 2) are
   `__pycache__/` folders and `.DS_Store` files anywhere in it,
-  `.github/a11y/node_modules/` and `.claude/settings.local.json`; it
+  `.github/a11y/node_modules/`, `.github/eslint/node_modules/`,
+  `.github/eslint/known-bad/` (spec 0016) and
+  `.claude/settings.local.json`; it
   refuses any other ignored path, `.claude/state/` and `.claude/tools/`
   among them (`scripts/pr-state.py`, `ignored_allowed`; spec 0013,
   R10). When a session's branch rename failed (spec 0013, F3), its line

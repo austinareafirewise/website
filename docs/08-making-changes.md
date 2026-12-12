@@ -586,6 +586,7 @@ The checks run in these places:
 | Your computer (`.githooks/`) | each `git commit`, once turned on | staged files, documents, the commit message |
 | GitHub (**Check for secrets**) | each push of any branch that brings a commit | the pushed commits including merges, their messages, documents |
 | GitHub (**Security scan**) | each push of any branch, each scanner only when the push changes something it reads; all of them weekly on `main` | nine scanners over the workflows, scripts, templates, code, history and media (§4.3) |
+| GitHub (**Lint**) | each push of any branch that changes a file ESLint reads or one of its own files; weekly on `main` | ESLint, as `eslint (report)`, over the JavaScript, pages, styles, JSON and Markdown (§4.3) |
 | GitHub (**Accessibility check**) | each push of any branch that changes something under `src/` or the check itself; weekly on `main` | every page under `src/`, in a browser (§4.4) |
 | GitHub (**Script tests**) | each push of any branch that changes a tracked file; weekly on `main` | the scripts' tests in `scripts/tests/`, run by `scripts/run-tests.py` on Python 3.12, the lowest version the scripts need; run them yourself with `python3 scripts/run-tests.py` (or `--copy` to run from a copy of the files git tracks) |
 | The deploy (**Deploy to Amplify**) | before every publish of the site | everything under `src/`, as it is about to go live |
@@ -594,7 +595,12 @@ The GitHub checks, **Check for secrets**, the `(gate)` jobs of **Security
 scan** and **Accessibility check**, are the ones a pull request must pass
 (§2.4), and they run whether or not anyone turned the hooks on.
 **Script tests** isn't yet one of them: it is made required once it has
-passed reliably for a week (TODO.md, T198). Each
+passed reliably for a week (TODO.md, T198). Nor is **Lint**, whose
+`eslint (report)` job passes unless it couldn't look: it becomes
+`eslint (gate)` and a required check once its findings are dealt with
+(TODO.md, T201; spec 0016, R8). Until then a failed **Lint** run on a
+pull request's head isn't seen at its merge, and its weekly run on `main`
+catches one meanwhile. Each
 runs on every push, as a pull request needs its result, but first decides
 whether the push brings anything new for it to read (spec 0003): on a
 branch, anything changed since it left `main`; on `main`, anything since
@@ -666,10 +672,17 @@ shellcheck (shell), TruffleHog (secrets, in every commit and in the files
 as they stand), cfn-lint and Checkov (CloudFormation), Bandit (Python),
 Semgrep (JavaScript, Python, shell, HTML and YAML), and exiftool (names and
 locations in pictures, sound, video and documents, in every version in the
-history). A job named `(gate)` fails on any finding and its log names the
+history). ESLint, pinned with its plugins in `.github/eslint/`, runs
+through the same scripts in a workflow of its own, **Lint**, over the
+JavaScript, the pages (their HTML and inline scripts), the styles, the
+JSON and the Markdown (spec 0016; ADR 0025); its findings are listed as
+harmless in `.github/scan/eslint-allowed.txt`, and
+`.github/scripts/scan-locally.sh eslint` prints, on your own computer,
+the hash each one needs. A job named `(gate)` fails on any finding and its log names the
 rule, file and line. Checkov runs as `(report)`: it prints only how many
 findings there are, because Actions logs are as public as the repository,
-until its existing findings are dealt with (TODO.md, T46). Semgrep ran that
+until its existing findings are dealt with (TODO.md, T46), and so does
+ESLint, as `eslint (report)`, until T201. Semgrep ran that
 way too until 2026-11-02, while its findings were triaged; the ones judged
 harmless are now listed, each with its reason, in
 `.github/scan/semgrep-allowed.txt`, and anything else fails the job.
@@ -687,10 +700,13 @@ brings something new that it reads (§4.1; spec 0003):
 | zizmor | anything under `.github/`, or a configuration file it would load |
 | Semgrep | JavaScript, Python, shell, HTML or YAML, or a script known by its first line |
 | exiftool | a picture, sound, video, document or archive |
+| ESLint (in **Lint**) | JavaScript (`.js`, `.mjs`, `.cjs`), a page (`.html`, `.htm`), a stylesheet, JSON or Markdown, or, on any path, a configuration or suppressions file ESLint would load by itself (`eslint.config.*`, `.eslintrc*`, `.eslintignore`, `eslint-suppressions.json`); it lints every file of those kinds whenever it scans |
 
 Each also scans when its own files change: its workflow, the scripts it
 runs (the decision's own, `scan-needed.sh` and `check-reads.sh`,
-included), `.github/scan/` and `.githooks/file-types`. The job's first step, "Decide whether
+included), `.github/scan/` and `.githooks/file-types`; for ESLint, its
+workflow `lint.yml`, `security-scan.sh`, `install-scanner.sh`,
+`.github/scan/`, `.github/eslint/` and the decision's scripts. The job's first step, "Decide whether
 there is anything new to scan", says which: `skip:` with the commits
 compared, and the job passes without installing anything; or `scan:` with
 what was new, or why it couldn't tell, and the scan runs in full. Before
@@ -705,7 +721,7 @@ other. GitHub turns off a public repository's scheduled workflows after
 60 days with no activity in it. The workflow's page under the **Actions**
 tab then shows it as disabled, and its **Enable workflow** button (or
 `gh workflow enable security-scan.yml`) turns it back on; the same goes
-for **Accessibility check** (§4.4) and **Scanner pins** (below). Whoever
+for **Lint**, **Accessibility check** (§4.4) and **Scanner pins** (below). Whoever
 enables **Scanner pins** again is then the one GitHub tells of its failed
 runs.
 
@@ -719,7 +735,11 @@ is how we're told. It runs only on its schedule and on demand, never on a
 push, so it isn't one of the checks a pull request must pass. The same
 script moves a pin. [`.github/scan/README.md`](../.github/scan/README.md)
 ("Moving a pin") says what a failed run means and what to do, how a pin
-is held back, and what a move's pull request must show.
+is held back, and what a move's pull request must show. ESLint's npm
+packages aren't among those pins: Dependabot moves them, as it does the
+accessibility check's, held to the same seven-day wait by
+`.github/eslint/.npmrc`, and Node, which the ESLint scan runs on, is moved
+by hand (`.github/eslint/README.md`; TODO.md, T204).
 
 Every job first checks that its tool catches a known-bad sample, and fails
 if the tool errors or reads nothing. The ways the tools offer to silence a
@@ -775,6 +795,7 @@ what to do if GitHub has turned that schedule off.
 | A check passed in seconds | Nothing it reads changed, so it didn't scan: its first step's `skip:` line names the commits it compared. It isn't a failure (§4.1) |
 | A job failed at "Fail if the decision failed" | The decision whether to scan is broken (its self-test, or it couldn't run): its own step says which. The scan ran in full anyway, so any finding is in the log as usual; this failure is not one (§4.3) |
 | A **Security scan** `(gate)` job failed | Its log names the rule, file and line. Fix it on the branch and push again; if instead it says the tool failed, read nothing, had nothing to scan or "did not catch its known sample", the check itself is broken (§4.3). Semgrep also fails on a file it couldn't parse, on one it timed out on (run it again), and on an entry in `.github/scan/semgrep-allowed.txt` that no longer matches: remove the entry (unless Semgrep also timed out, which can make good entries look stale: run it again first), or, for a new finding judged harmless, add one with its reason (the file's header says how) |
+| **Lint**'s `eslint (report)` job failed | While it is a report it fails only when the scan couldn't look, never for a finding: its log says why (ESLint failed, read nothing, left a file out of its report, couldn't parse a file, met a directive comment or a suppressed finding, or missed its known-bad sample), naming the file, never a rule's message. Its findings are only counted there; `.github/scripts/scan-locally.sh eslint` lists them on your own computer, each with the hash `.github/scan/eslint-allowed.txt` needs (§4.3) |
 | Deploy stopped at "Check the site" | Something under `src/` looks like a secret or personal data, and nothing was published. Its log says what |
 | A page is blank in a browser | JavaScript may be off. Every page now says so rather than showing nothing |
 
