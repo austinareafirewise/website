@@ -20,4 +20,6 @@
   a file given but not linted exiting 0, and a report carrying each
   file's text, the "File ignored" messages carrying no line);
   eslint-plugin-html working beside `@html-eslint` only without
-  `language`; and a list endpoint can leave out what each entry holds.
+  `language`, and its findings at one point carrying no `endLine`; a
+  list endpoint can leave out what each entry holds; and GitHub's Code
+  Quality list isn't a CodeQL suite at a commit.
